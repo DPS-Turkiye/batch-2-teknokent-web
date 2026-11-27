@@ -52,6 +52,14 @@ describe("MentorComparisonPage", () => {
     expect(screen.queryByText("Bu Mentoru Seç")).not.toBeInTheDocument();
   });
 
+  it("opens each compared mentor's page from their picture", async () => {
+    render(await MentorComparisonPage());
+
+    expect(
+      screen.getByRole("link", { name: "Dr. Kemal Arslan profilini aç" }),
+    ).toHaveAttribute("href", mentorProfileHref(mentorProfile.id));
+  });
+
   it("shows saved option values in English, keeping unknown ones as stored", async () => {
     page.locale = "en";
     render(await MentorComparisonPage());

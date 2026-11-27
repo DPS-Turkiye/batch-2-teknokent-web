@@ -168,6 +168,14 @@ describe("RequestStatusPage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("opens the mentor's page from their picture", () => {
+    renderWithQueryClient(<RequestStatusPage />);
+
+    expect(
+      screen.getByRole("link", { name: "Leyla Aksoy profilini aç" }),
+    ).toHaveAttribute("href", `/mentors/${requestFixture.mentorId}`);
+  });
+
   it("reads in English", () => {
     renderWithQueryClient(
       <InLocale locale="en">

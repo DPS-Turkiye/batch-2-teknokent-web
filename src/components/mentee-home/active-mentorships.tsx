@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/common/avatar";
 import { SectionHeader } from "@/components/mentee-home/section-header";
 import { SectionPlaceholder } from "@/components/mentee-home/section-placeholder";
+import { MentorPictureLink } from "@/components/people/profile-picture-link";
 import type { MeetingItem } from "@/interfaces/meeting";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { activeMentorshipFooter } from "@/lib/mentee-home";
@@ -54,10 +55,15 @@ export function ActiveMentorships({
             className="rounded-[20px] border-[0.685px] border-[#dde1e6] bg-white p-4"
           >
             <div className="flex items-center gap-3">
-              <Avatar
-                initials={initials(request.mentorName) || "MN"}
-                tone="orange"
-              />
+              <MentorPictureLink
+                userId={request.mentorId}
+                name={request.mentorName}
+              >
+                <Avatar
+                  initials={initials(request.mentorName) || "MN"}
+                  tone="orange"
+                />
+              </MentorPictureLink>
               <div className="min-w-0">
                 <h3 className="truncate text-sm font-medium leading-[21px] text-[#2b303a]">
                   {request.mentorName}

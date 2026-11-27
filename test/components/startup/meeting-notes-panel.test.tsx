@@ -87,6 +87,14 @@ describe("MeetingNotesPanel", () => {
     ).toHaveAttribute("href", "/notes/held");
   });
 
+  it("opens the mentor's page from their picture beside the note", () => {
+    renderPanel();
+
+    expect(
+      screen.getByRole("link", { name: "Nihan Öztürk profilini aç" }),
+    ).toHaveAttribute("href", "/mentors/mentor-1");
+  });
+
   it("uploads photos and files to the meeting", async () => {
     const user = userEvent.setup();
     const photo = new File(["png"], "board.png", { type: "image/png" });

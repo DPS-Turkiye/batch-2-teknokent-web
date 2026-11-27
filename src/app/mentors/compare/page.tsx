@@ -4,6 +4,7 @@ import { Avatar } from "@/components/common/avatar";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { SecondaryButton } from "@/components/common/secondary-button";
 import { AppShell } from "@/components/hoc/app-shell";
+import { MentorPictureLink } from "@/components/people/profile-picture-link";
 import { mentorProfileHref } from "@/lib/mentor-profile-request";
 import { loadMentors } from "@/lib/mentors";
 
@@ -73,7 +74,12 @@ export default async function MentorComparisonPage() {
                       className="w-1/4 p-4 text-left font-medium"
                     >
                       <span className="flex items-center gap-3">
-                        <Avatar initials={mentor.initials} size="sm" />
+                        <MentorPictureLink
+                          userId={mentor.id}
+                          name={mentor.fullName}
+                        >
+                          <Avatar initials={mentor.initials} size="sm" />
+                        </MentorPictureLink>
                         {mentor.fullName}
                       </span>
                       <span className="mt-3 block text-xs text-[#777]">
