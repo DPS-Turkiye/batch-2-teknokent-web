@@ -2419,7 +2419,8 @@
     "linkedinOpen": "Profili aç →",
     "requests": "Sana gönderdiği talepler",
     "noRequests": "Bu kişi sana henüz talep göndermedi.",
-    "details": "Bilgiler"
+    "details": "Bilgiler",
+    "requestsFailed": "Talepler yüklenemedi."
   },
   "profileAnalysis": {
     "title": "Girişim Profili",

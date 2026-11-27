@@ -2417,7 +2417,8 @@
     "linkedinOpen": "Open profile →",
     "requests": "Requests sent to you",
     "noRequests": "This person has not sent you a request yet.",
-    "details": "Details"
+    "details": "Details",
+    "requestsFailed": "Requests could not be loaded."
   },
   "profileAnalysis": {
     "title": "Startup profile",

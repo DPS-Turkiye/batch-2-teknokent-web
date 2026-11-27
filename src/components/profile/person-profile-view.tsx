@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { PhotoAvatar } from "@/components/common/avatar";
 import { ProfileCard } from "@/components/profile/profile-card";
-import type { PersonRequestRow } from "@/hooks/use-person-page";
 import type { PersonPublicProfile } from "@/interfaces/person-public-profile";
 import {
   PROFILE_CHIP_CLASSES,
@@ -12,17 +11,20 @@ import {
 } from "@/lib/const/profile";
 import { ProfileChipTone } from "@/lib/personal-profile";
 import { initials } from "@/lib/utils";
+import type { PersonRequestRow } from "@/types/person-page";
 
 /** What a profile picture opens: never an e-mail, phone or document (Trello #90). */
 export function PersonProfileView({
   person,
   startupHref,
   requests,
+  requestsFailed = false,
 }: {
   person: PersonPublicProfile;
   startupHref: string | null;
-  /** The requests this person sent the signed-in mentor; null when the viewer is not a mentor. */
+  /** The requests this person sent the signed-in mentor; null for anyone else, or until the list arrives. */
   requests: PersonRequestRow[] | null;
+  requestsFailed?: boolean;
 }) {
   const t = useTranslations("personProfile");
   const tStatus = useTranslations("requestStatus");
@@ -106,10 +108,14 @@ export function PersonProfileView({
               </div>
             </ProfileCard>
           ) : null}
-          {requests ? (
+          {requests || requestsFailed ? (
             // TEST UI: placeholder until the design team's screen; replace when it arrives.
             <ProfileCard title={t("requests")}>
-              {requests.length === 0 ? (
+              {!requests ? (
+                <p role="alert" className="text-[13px] leading-5 text-red-700">
+                  {t("requestsFailed")}
+                </p>
+              ) : requests.length === 0 ? (
                 <p className="text-[13px] leading-5 text-[#676e78]">
                   {t("noRequests")}
                 </p>

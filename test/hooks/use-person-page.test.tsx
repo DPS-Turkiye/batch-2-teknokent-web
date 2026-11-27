@@ -139,6 +139,44 @@ describe("usePersonPage", () => {
       expect(replace).toHaveBeenCalledWith("/profile/personal");
     });
     expect(result.current.redirectingOwn).toBe(true);
+    expect(getPersonPublicProfile).not.toHaveBeenCalled();
+  });
+
+  it("hides the requests until the mentor's list arrives, and says when it failed", async () => {
+    mockSession.mockReturnValue(
+      appSession({ userId: "mentor-1", role: UserRole.Mentor }),
+    );
+    vi.mocked(getMentorRequests).mockRejectedValue(new Error("down"));
+    const { result } = renderHook(() => usePersonPage("mentee-1"), {
+      wrapper,
+    });
+
+    expect(result.current.requests).toBeNull();
+    expect(result.current.requestsFailed).toBe(false);
+    await waitFor(() => {
+      expect(result.current.requestsFailed).toBe(true);
+    });
+    expect(result.current.requests).toBeNull();
+  });
+
+  it("gives someone with the mentor permission the mentor's view, on their own home", async () => {
+    mockSession.mockReturnValue(
+      appSession({
+        userId: "coord-1",
+        role: UserRole.Coordinator,
+        permissions: [UserRole.Coordinator, UserRole.Mentor],
+      }),
+    );
+    const { result } = renderHook(() => usePersonPage("mentee-1"), {
+      wrapper,
+    });
+
+    await waitFor(() => {
+      expect(result.current.requests).toHaveLength(1);
+    });
+    expect(result.current.startupHref).toBe("/organizations/org-1");
+    expect(result.current.mentorHome).toBe(false);
+    expect(result.current.homeHref).toBe("/dashboard");
   });
 
   it("reports the backend's not found", async () => {

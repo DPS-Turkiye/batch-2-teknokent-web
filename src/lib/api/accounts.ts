@@ -29,7 +29,7 @@ export function fetchUsers(
   });
 }
 
-/** The backend answers 404 unless `actorId` is the person, an admin, or related to them. */
+/** The backend answers 404 unless `actorId` is the person, an admin, or related to them (not as their mentor). */
 export function fetchUser(userId: string, actorId: string, timeout?: number) {
   return backendRequest<BackendUser>({
     method: HttpMethod.Get,

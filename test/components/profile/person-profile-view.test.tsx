@@ -104,4 +104,19 @@ describe("PersonProfileView", () => {
       screen.getByText("Bu kişi sana henüz talep göndermedi."),
     ).toBeInTheDocument();
   });
+
+  it("says when the mentor's requests could not be loaded", () => {
+    render(
+      <PersonProfileView
+        person={person}
+        startupHref={null}
+        requests={null}
+        requestsFailed
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Talepler yüklenemedi.",
+    );
+  });
 });

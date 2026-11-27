@@ -2,6 +2,7 @@ import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import type { PersonPublicProfile } from "@/interfaces/person-public-profile";
 import { UserRole } from "@/interfaces/session";
 import { mentorRequestStartupHref } from "@/lib/mentorship-workspace";
+import { hasPermission } from "@/lib/permissions";
 import {
   organizationStartupHref,
   programPersonHref,
@@ -35,7 +36,7 @@ export function personStartupHref(
   if (!viewer || !person.organizationId || person.personalOrganization) {
     return null;
   }
-  if (viewer.role === UserRole.Mentor) {
+  if (hasPermission(viewer, UserRole.Mentor)) {
     return organizationStartupHref(person.organizationId);
   }
   return viewer.organizationId === person.organizationId ? "/startup" : null;

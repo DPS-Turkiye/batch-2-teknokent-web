@@ -17,8 +17,8 @@ export default function PersonProfilePage() {
   return (
     <AppShell
       active={AppArea.Home}
-      menteeHome={page.viewerIsMentee}
-      mentorHome={page.viewerIsMentor}
+      menteeHome={page.menteeHome}
+      mentorHome={page.mentorHome}
     >
       <div className="mx-auto w-full max-w-[1440px] px-4 pt-3 sm:px-8 xl:px-[106px]">
         <nav className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-[#676e78]">
@@ -50,6 +50,7 @@ export default function PersonProfilePage() {
             person={page.person}
             startupHref={page.startupHref}
             requests={page.requests}
+            requestsFailed={page.requestsFailed}
           />
         </div>
       ) : null}

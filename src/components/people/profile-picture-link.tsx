@@ -8,7 +8,10 @@ import { usePersonProfileHref } from "@/hooks/use-person-profile-href";
 import { useMenteePictureHref } from "@/hooks/use-profile-picture-links";
 import { mentorPictureHref } from "@/lib/profile-picture-links";
 
-/** A person's picture as the way to their profile; just the picture when the viewer may not open it. */
+/**
+ * A person's picture as the way to their profile; just the picture when the viewer may not open it. Put it
+ * beside a row's own link or button, never inside one: a link inside a link is invalid and clicks twice.
+ */
 export function ProfilePictureLink({
   href,
   name,
@@ -24,7 +27,7 @@ export function ProfilePictureLink({
     <Link
       href={href}
       aria-label={t("open", { name })}
-      className="relative inline-flex shrink-0 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26a4ff]"
+      className="relative inline-flex shrink-0 rounded-full transition-opacity after:absolute after:-inset-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26a4ff] [@media(hover:hover)]:hover:opacity-80"
     >
       {children}
     </Link>
