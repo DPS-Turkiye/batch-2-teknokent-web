@@ -12,6 +12,7 @@ import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { MeetingProposalCards } from "@/components/meeting-proposal-cards";
 import { AssignTaskButton } from "@/components/mentor-dashboard/assign-task-button";
+import { MenteePictureLink } from "@/components/people/profile-picture-link";
 import { useMentorDashboard } from "@/hooks/use-mentor-dashboard";
 import { useMentorNextMeeting } from "@/hooks/use-mentor-next-meeting";
 import { useMentorshipFiles } from "@/hooks/use-mentorship-files";
@@ -30,6 +31,7 @@ import {
   mentorRequestProposeHref,
   mentorRequestStartupHref,
 } from "@/lib/mentorship-workspace";
+import { soloRequester } from "@/lib/profile-picture-links";
 import { initials as toInitials } from "@/lib/utils";
 import { AppArea } from "@/types/app-area";
 
@@ -524,10 +526,13 @@ function RequestCard({
   time,
   fresh,
   onReview,
+  soloMentee = null,
 }: {
   name: string;
   initials: string;
   person: string;
+  /** A personal team's requester, whose own initials the picture shows. */
+  soloMentee?: ReturnType<typeof soloRequester>;
   role?: string;
   areas: string;
   time: string;
@@ -539,9 +544,15 @@ function RequestCard({
     <article className="rounded-[20px] border border-[#e4e7ea] bg-white p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-[10px]">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e6f1f8] text-[11px] font-semibold text-[#26a4ff]">
-            {initials}
-          </span>
+          <MenteePictureLink
+            userId={soloMentee?.userId}
+            organizationId={soloMentee?.organizationId}
+            name={name}
+          >
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#e6f1f8] text-[11px] font-semibold text-[#26a4ff]">
+              {initials}
+            </span>
+          </MenteePictureLink>
           <div className="min-w-0">
             <h3 className="truncate text-[13.5px] font-medium leading-5">
               {name}
@@ -686,9 +697,15 @@ function RequestDrawer({
         <div className="space-y-5 border-y border-[#eceef0] px-7 py-[22px]">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-[10px] bg-[#e6f1f8] text-[13px] font-semibold text-[#26a4ff]">
-                {toInitials(startup) || "MN"}
-              </span>
+              <MenteePictureLink
+                userId={soloRequester(request)?.userId}
+                organizationId={request.organizationId}
+                name={startup}
+              >
+                <span className="grid size-11 place-items-center rounded-[10px] bg-[#e6f1f8] text-[13px] font-semibold text-[#26a4ff]">
+                  {toInitials(startup) || "MN"}
+                </span>
+              </MenteePictureLink>
               <div>
                 <h3 className="text-[17px] font-semibold leading-[26px]">
                   {startup}
@@ -1080,6 +1097,7 @@ export function MentorDashboardView() {
                             name={startup}
                             initials={toInitials(startup) || "MN"}
                             person={request.requesterName ?? ""}
+                            soloMentee={soloRequester(request)}
                             areas={request.supportArea}
                             time={formatSlotDateTime(request.createdAt, locale)}
                             fresh
