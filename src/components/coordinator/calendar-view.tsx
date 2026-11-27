@@ -12,6 +12,7 @@ import {
   SolidButton,
 } from "@/components/admin/admin-ui";
 import { PillSelect } from "@/components/coordinator/pill-select";
+import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import { ProposeMeetingDialog } from "@/components/propose-meeting-dialog";
 import { useCoordinatorCalendar } from "@/hooks/use-coordinator-calendar";
 import { useMentorshipMeetingProposals } from "@/hooks/use-meeting-proposals";
@@ -649,7 +650,12 @@ function ItemCard({
       <div className="flex items-start gap-3">
         {meeting ? (
           <span className="flex -space-x-1.5">
-            <Avatar initials={initials(item.mentorName ?? "M")} tone="blue" />
+            <StaffPictureLink
+              userId={item.mentorId}
+              name={item.mentorName ?? ""}
+            >
+              <Avatar initials={initials(item.mentorName ?? "M")} tone="blue" />
+            </StaffPictureLink>
             <Avatar initials={initials(item.organizationName ?? "T")} />
           </span>
         ) : null}

@@ -174,6 +174,9 @@ describe("ProgramMatchingView", () => {
   it("warns when a match fills a mentor's capacity and confirms it", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(<ProgramMatchingView programId="program-1" />);
+    expect(
+      await screen.findByRole("link", { name: "Nihan Öztürk profilini aç" }),
+    ).toHaveAttribute("href", "/coordinator/people/nihan");
 
     await user.click(
       await screen.findByRole("button", { name: "Nihan Öztürk ile eşleştir" }),

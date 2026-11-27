@@ -15,6 +15,7 @@ import {
 import { MentorshipDrawer } from "@/components/coordinator/mentorship-drawer";
 import { PillSelect } from "@/components/coordinator/pill-select";
 import { ProgramTypeChip } from "@/components/coordinator/program-type-chip";
+import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import { useCoordinatorMentorshipList } from "@/hooks/use-coordinator-mentorships";
 import { useOptionLabel } from "@/hooks/use-option-label";
 import {
@@ -201,7 +202,9 @@ function MentorshipRow({
     >
       <span className="flex min-w-0 items-center gap-3">
         <span className="flex -space-x-1.5">
-          <Avatar initials={initials(row.mentorName)} tone="blue" />
+          <StaffPictureLink userId={row.mentorId} name={row.mentorName}>
+            <Avatar initials={initials(row.mentorName)} tone="blue" />
+          </StaffPictureLink>
           <Avatar initials={initials(row.organizationName)} />
         </span>
         <span className="min-w-0">

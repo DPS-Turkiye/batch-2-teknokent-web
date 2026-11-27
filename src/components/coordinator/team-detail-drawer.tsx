@@ -16,6 +16,7 @@ import { TeamPhase } from "@/components/coordinator/team-phase";
 import { ChangeFounderButton } from "@/components/people/change-founder-dialog";
 import { MoveMemberButton } from "@/components/people/move-member-dialog";
 import { ProfileLink } from "@/components/people/profile-link";
+import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import { useFounderChangeAvailable } from "@/hooks/use-change-founder";
 import { useTeamMoveAvailable } from "@/hooks/use-move-member";
 import { useOptionLabel } from "@/hooks/use-option-label";
@@ -178,7 +179,9 @@ export function TeamDetailDrawer({
                         key={member.id}
                         className="flex items-center gap-3 px-4 py-3"
                       >
-                        <Avatar initials={initials(member.name)} />
+                        <StaffPictureLink userId={member.id} name={member.name}>
+                          <Avatar initials={initials(member.name)} />
+                        </StaffPictureLink>
                         <div className="min-w-0 flex-1">
                           <p className="text-[13.5px] text-[#22262b]">
                             {member.name}
