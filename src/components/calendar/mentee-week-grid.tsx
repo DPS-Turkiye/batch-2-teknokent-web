@@ -57,20 +57,20 @@ export function MenteeWeekGrid({
   const locale = useLocale();
   const columnHeight = DAY_HEADER_HEIGHT + hours.length * HOUR_ROW_HEIGHT;
 
+  // No minimum width: beside the 400 px sidebar the grid gets about 700 px, and a fixed 760 px pushed Sunday out of
+  // view. On a phone each day is ~38 px wide, so its header stacks the weekday over the date.
   return (
-    <div className="overflow-x-auto">
+    <div>
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       {allDayByDay.some((events) => events.length > 0) ? (
-        <div className="min-w-[760px]">
-          <ProgramDayRow
-            label={tProgram("allDay")}
-            days={days}
-            eventsByDay={allDayByDay}
-            onSelect={onSelectProgramEvent}
-          />
-        </div>
+        <ProgramDayRow
+          label={tProgram("allDay")}
+          days={days}
+          eventsByDay={allDayByDay}
+          onSelect={onSelectProgramEvent}
+        />
       ) : null}
-      <div className="flex min-w-[760px]">
+      <div className="flex">
         <div className="w-[52px] shrink-0" style={{ height: columnHeight }}>
           <div style={{ height: DAY_HEADER_HEIGHT }} />
           {hours.map((hour) => (
@@ -93,7 +93,7 @@ export function MenteeWeekGrid({
               style={{ height: columnHeight }}
             >
               <div
-                className="flex items-center justify-center gap-[5px]"
+                className="flex flex-col items-center justify-center sm:flex-row sm:gap-[5px]"
                 style={{ height: DAY_HEADER_HEIGHT }}
               >
                 <span className="text-[11.5px] leading-4 text-[#676e78]">
