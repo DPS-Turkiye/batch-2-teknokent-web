@@ -27,7 +27,8 @@ export function ProfilePictureLink({
     <Link
       href={href}
       aria-label={t("open", { name })}
-      className="relative inline-flex shrink-0 rounded-full transition-opacity after:absolute after:-inset-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26a4ff] [@media(hover:hover)]:hover:opacity-80"
+      // z-10: cards stretch their title link over the whole card (after:inset-0); the picture must sit above it.
+      className="relative z-10 inline-flex shrink-0 rounded-full transition-opacity after:absolute after:-inset-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26a4ff] [@media(hover:hover)]:hover:opacity-80"
     >
       {children}
     </Link>
