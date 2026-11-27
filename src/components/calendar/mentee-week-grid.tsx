@@ -57,10 +57,10 @@ export function MenteeWeekGrid({
   const locale = useLocale();
   const columnHeight = DAY_HEADER_HEIGHT + hours.length * HOUR_ROW_HEIGHT;
 
-  // No minimum width: beside the 400 px sidebar the grid gets about 700 px, and a fixed 760 px pushed Sunday out of
-  // view. On a phone each day is ~38 px wide, so its header stacks the weekday over the date.
+  // No minimum width: beside the sidebar the box is narrower than a fixed minimum, which pushed Sunday out of view.
+  // On a phone the days are narrow, so each header stacks the weekday over the date and events pad less.
   return (
-    <div>
+    <div className="overflow-x-auto">
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       {allDayByDay.some((events) => events.length > 0) ? (
         <ProgramDayRow
@@ -115,7 +115,7 @@ export function MenteeWeekGrid({
 
               {layoutDay(entriesByDay[index] ?? []).map(
                 ({ entry, top, height, lane, lanes }) => {
-                  const className = `absolute overflow-hidden rounded-[6px] px-2 py-1.5 text-left text-[11px] leading-[15px] ${EVENT_STYLES[entry.kind]}`;
+                  const className = `absolute overflow-hidden rounded-[6px] px-1 py-1.5 text-left sm:px-2 text-[11px] leading-[15px] ${EVENT_STYLES[entry.kind]}`;
                   const style = {
                     top,
                     height,

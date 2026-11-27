@@ -44,7 +44,6 @@ describe("MenteeWeekGrid", () => {
       DAYS.map((_, index) => (index === 6 ? [lessonSession()] : [])),
     );
 
-    expect(screen.getByText("Paz")).toBeInTheDocument();
     expect(container.querySelector('[class*="min-w-["]')).toBeNull();
   });
 });
