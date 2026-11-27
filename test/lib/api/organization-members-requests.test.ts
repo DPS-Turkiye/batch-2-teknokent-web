@@ -22,9 +22,13 @@ type RequestCase = [
 
 const cases: RequestCase[] = [
   [
-    "lists an encoded startup's members",
-    () => fetchOrganizationMembers("org/1"),
-    { method: "GET", url: "/api/organizations/org%2F1/members" },
+    "lists an encoded startup's members as the named actor",
+    () => fetchOrganizationMembers("org/1", "viewer-1"),
+    {
+      method: "GET",
+      url: "/api/organizations/org%2F1/members",
+      params: { actorId: "viewer-1" },
+    },
   ],
   [
     "updates an encoded member with the actor added to the body",

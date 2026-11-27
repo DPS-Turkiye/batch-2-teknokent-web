@@ -21,8 +21,10 @@ const memberSchema = z.object({
 
 export async function GET() {
   try {
-    const { organizationId } = await getSessionIds();
-    return backendResponse(await fetchOrganizationMembers(organizationId));
+    const { userId, organizationId } = await getSessionIds();
+    return backendResponse(
+      await fetchOrganizationMembers(organizationId, userId),
+    );
   } catch (error) {
     return apiErrorResponse(error, {
       message: await apiText("teamMembersLoadFailed"),

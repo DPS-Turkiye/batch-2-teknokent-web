@@ -1,10 +1,11 @@
 import "server-only";
 
+import type { PersonPublicProfile } from "@/interfaces/person-public-profile";
 import type { UserProfile, UserProfileInput } from "@/interfaces/user-profile";
 import { HttpMethod } from "@/lib/http-method";
 import { backendRequest } from "@/lib/server/backend-client";
 
-/** The backend answers 404 unless `actorId` is the person, an admin, or related to them. */
+/** The backend answers 404 unless `actorId` is the person, an admin, or related to them (not as their mentor). */
 export function fetchUserProfile(
   userId: string,
   actorId: string,
@@ -34,4 +35,13 @@ export function updateUserProfile(
     },
     idToken ? { idToken } : undefined,
   );
+}
+
+/** What a profile picture opens; 404 unless `actorId` is the person, an admin, or related to them. */
+export function fetchPersonPublicProfile(userId: string, actorId: string) {
+  return backendRequest<PersonPublicProfile>({
+    method: HttpMethod.Get,
+    url: `/api/users/${encodeURIComponent(userId)}/public-profile`,
+    params: { actorId },
+  });
 }

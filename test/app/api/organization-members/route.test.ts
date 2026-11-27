@@ -36,7 +36,7 @@ describe("/api/organization-members", () => {
 
     await GET();
 
-    expect(fetchOrganizationMembers).toHaveBeenCalledWith("org-1");
+    expect(fetchOrganizationMembers).toHaveBeenCalledWith("org-1", "user-1");
   });
 
   it("GET returns 401 when there is no session instead of the demo organization", async () => {

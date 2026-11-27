@@ -4,10 +4,15 @@ import type { OrganizationMemberInput } from "@/interfaces/organization-member";
 import { HttpMethod } from "@/lib/http-method";
 import { backendRequest } from "@/lib/server/backend-client";
 
-export function fetchOrganizationMembers(organizationId: string) {
+/** The team, admins and its coordinators get e-mails; its mentors get the list without them; anyone else 404. */
+export function fetchOrganizationMembers(
+  organizationId: string,
+  actorId: string,
+) {
   return backendRequest({
-    method: "GET",
+    method: HttpMethod.Get,
     url: `/api/organizations/${encodeURIComponent(organizationId)}/members`,
+    params: { actorId },
   });
 }
 

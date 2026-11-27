@@ -2412,11 +2412,12 @@
     "expertise": "Areas of expertise",
     "startup": "Startup",
     "startupLink": "Go to the startup profile →",
-    "contact": "Contact",
-    "email": "Email",
     "role": "Role",
     "linkedin": "LinkedIn",
-    "linkedinOpen": "Open profile →"
+    "linkedinOpen": "Open profile →",
+    "requests": "Requests sent to you",
+    "noRequests": "This person has not sent you a request yet.",
+    "details": "Details"
   },
   "profileAnalysis": {
     "title": "Startup profile",
@@ -7652,5 +7653,8 @@
       "SUPPRESSED": "Gets no e-mails",
       "NOT_ON_ALLOWLIST": "Test mode"
     }
+  },
+  "profilePicture": {
+    "open": "Open {name}'s profile"
   }
 }
