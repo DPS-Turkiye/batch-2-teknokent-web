@@ -183,6 +183,11 @@ describe("ProgramMentorsView", () => {
         screen.getByRole("row", { name: /cagri@yilmazfinans\.com/ }),
       ).queryByRole("link", { name: /^Profili gör/ }),
     ).toBeNull();
+    expect(
+      within(
+        screen.getByRole("row", { name: /cagri@yilmazfinans\.com/ }),
+      ).queryByRole("link", { name: /profilini aç$/ }),
+    ).toBeNull();
   });
 
   it("reads in English and filters by capacity", async () => {

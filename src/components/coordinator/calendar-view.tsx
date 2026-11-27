@@ -651,7 +651,7 @@ function ItemCard({
         {meeting ? (
           <span className="flex -space-x-1.5">
             <StaffPictureLink
-              userId={item.mentorId}
+              userId={item.mentorName ? item.mentorId : null}
               name={item.mentorName ?? ""}
             >
               <Avatar initials={initials(item.mentorName ?? "M")} tone="blue" />
