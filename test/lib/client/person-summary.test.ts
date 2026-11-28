@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ClientApiError } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { getPersonSummary } from "@/lib/client/person-summary";
-import { createAxiosResponse } from "@test/fixtures/health";
+import { createAxiosResponse } from "@test/fixtures/axios-response";
 import { mentorSummary } from "@test/fixtures/person-summary";
 
 vi.mock("@/lib/client/backend-http", async () =>

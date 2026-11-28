@@ -6168,7 +6168,6 @@
     "score": "{score}/{total} right"
   },
   "apiErrors": {
-    "healthCheckFailed": "The health check failed unexpectedly.",
     "invalidRequestBody": "The request body could not be read.",
     "unsubscribeFailed": "That did not work."
   },

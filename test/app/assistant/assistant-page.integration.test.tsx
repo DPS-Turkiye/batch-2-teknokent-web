@@ -17,7 +17,7 @@ import {
 } from "@/lib/const";
 import { currentIdToken } from "@/lib/firebase/auth";
 import { aiFeatures } from "@test/fixtures/ai-features";
-import { createAxiosResponse } from "@test/fixtures/health";
+import { createAxiosResponse } from "@test/fixtures/axios-response";
 import { successQuery } from "@test/mocks/query-results";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 

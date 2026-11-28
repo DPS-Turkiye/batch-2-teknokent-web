@@ -54,7 +54,6 @@ and check each call with `itSendsEachClientCall(calls, backendHttp)` from `@test
 Only two route handlers remain, and `test/app/api/routes.test.ts` keeps it that way. Neither reads a session or sends
 a credential.
 
-- `src/app/api/health`: the frontend's health check; it asks the backend's `/api/health`.
 - `src/app/api/email-unsubscribe`: the one-click `List-Unsubscribe` URL in mail already sent. It checks the link's
   token and posts it to the backend's public `/api/email-center/unsubscribe`; the token is the only proof.
 

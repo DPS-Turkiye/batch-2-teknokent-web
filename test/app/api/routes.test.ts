@@ -12,8 +12,8 @@ const routes = readdirSync(API_DIR, { recursive: true })
 
 describe("this app's own API routes", () => {
   // The browser calls the backend itself, on the API's session cookie; nothing here acts for a signed-in user.
-  it("are only the health check and the unsubscribe link in mail", () => {
-    expect(routes).toEqual(["email-unsubscribe/route.ts", "health/route.ts"]);
+  it("are only the unsubscribe link in mail", () => {
+    expect(routes).toEqual(["email-unsubscribe/route.ts"]);
   });
 
   it("send no credential and read no session", () => {

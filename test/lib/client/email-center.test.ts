@@ -16,7 +16,7 @@ import {
   unsubscribeFromEmails,
 } from "@/lib/client/email-center";
 import { httpClient } from "@/lib/http-client";
-import { createAxiosResponse } from "@test/fixtures/health";
+import { createAxiosResponse } from "@test/fixtures/axios-response";
 
 vi.mock("@/lib/client/backend-http", async () =>
   (await import("@test/mocks/backend-http")).backendHttpMock(),

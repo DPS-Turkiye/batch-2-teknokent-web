@@ -8,14 +8,6 @@ export type {
   TranscriptSegment,
 } from "@/types/assistant";
 export { BotStatus, MeetingPlatform, MeetingStatus } from "@/types/assistant";
-
-export type {
-  BackendHealthResult,
-  HealthComponentsResponse,
-  HealthResponse,
-  UseHealthStatusResult,
-} from "@/interfaces/health";
-export { HealthStatus, isHealthStatus } from "@/interfaces/health";
 export { AppArea } from "@/types/app-area";
 export type {
   DashboardNotification,

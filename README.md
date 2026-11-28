@@ -15,7 +15,6 @@ npm run dev
 ```
 
 - App: http://localhost:3000
-- Health API: http://localhost:3000/api/health (proxies backend)
 
 ## Configuration
 

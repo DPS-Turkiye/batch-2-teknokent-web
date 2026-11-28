@@ -8,7 +8,7 @@ import {
   submitPlatformFeedback,
 } from "@/lib/client/platform-feedback";
 import { platformFeedbackSubmissionSchema } from "@/lib/platform-feedback";
-import { createAxiosResponse } from "@test/fixtures/health";
+import { createAxiosResponse } from "@test/fixtures/axios-response";
 import { platformFeedback } from "@test/fixtures/platform-feedback";
 
 vi.mock("@/lib/client/backend-http", async () =>

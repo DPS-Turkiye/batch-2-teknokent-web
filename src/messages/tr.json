@@ -6170,7 +6170,6 @@
     "score": "{score}/{total} doğru"
   },
   "apiErrors": {
-    "healthCheckFailed": "Sağlık kontrolü beklenmedik biçimde başarısız oldu.",
     "invalidRequestBody": "İstek gövdesi okunamadı.",
     "unsubscribeFailed": "İşlem tamamlanamadı."
   },

@@ -10,8 +10,6 @@ import { MentorshipWorkspaceTab } from "@/types/mentorship";
 
 export const DEFAULT_APP_URL = "http://localhost:3000";
 export const DEFAULT_BACKEND_URL = "http://localhost:8080";
-export const BACKEND_HEALTH_PATH = "/api/health";
-export const HEALTH_API_PATH = "/api/health";
 
 export * from "./programs";
 export * from "./mentorships";
@@ -43,10 +41,6 @@ export const PUBLIC_BACKEND_URL = normalizeUrl(
 
 export function getPublicBackendUrl(): string {
   return PUBLIC_BACKEND_URL;
-}
-
-export function getBackendHealthUrl(): string {
-  return `${BACKEND_URL}${BACKEND_HEALTH_PATH}`;
 }
 
 /** Sign-up e-mail domains for this deployment (metu.edu.tr for ODTÜ); empty lets any address sign up. */

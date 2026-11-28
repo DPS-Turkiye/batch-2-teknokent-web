@@ -4,7 +4,7 @@ import { getAiFeatures } from "@/lib/client/ai-features";
 import { ClientApiError } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { aiFeatures } from "@test/fixtures/ai-features";
-import { createAxiosResponse } from "@test/fixtures/health";
+import { createAxiosResponse } from "@test/fixtures/axios-response";
 
 vi.mock("@/lib/client/backend-http", async () =>
   (await import("@test/mocks/backend-http")).backendHttpMock(),
