@@ -9,6 +9,7 @@ import {
   postMeeting,
   postMeetingFeedback,
   postMeetingGuest,
+  postMeetingPreview,
   postMentorMeeting,
   setMeetingHeld,
 } from "@/lib/client/meetings";
@@ -24,6 +25,12 @@ vi.mock("@/lib/client/backend-http", async () =>
 );
 
 const feedback = { ratings: [5, 4], benefits: ["Yol haritası"] };
+
+const preview = {
+  scheduledAt: "2026-11-30T17:00:00.000Z",
+  durationMinutes: 45,
+  recipients: [{ programId: "p1", organizationId: "org-1" }],
+};
 
 const calls: ClientCall[] = [
   {
@@ -48,6 +55,12 @@ const calls: ClientCall[] = [
       "/api/meetings",
       { organizationId: "org-1", mentorId: SIGNED_IN_USER_ID },
     ],
+  },
+  {
+    title: "postMeetingPreview asks who the session would reach",
+    call: () => postMeetingPreview(preview),
+    method: "post",
+    args: ["/api/meetings/preview", preview],
   },
   {
     title: "postMeetingFeedback posts the ratings for the encoded meeting",

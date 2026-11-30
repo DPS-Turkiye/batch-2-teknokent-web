@@ -5,12 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { TranscribeRequestedField } from "@/components/meetings/transcribe-requested-field";
+import { CreateMeetingReview } from "@/components/mentor-dashboard/create-meeting-review";
 import {
   DocumentRequestTitleEditor,
   normalizeDocumentTitles,
   titlesOf,
   type DocumentTitleRow,
 } from "@/components/mentorships/document-request-title-editor";
+import { useCreateMeetingReview } from "@/hooks/use-create-meeting-review";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import type { Program } from "@/interfaces/program";
 import type { RegularMentorship } from "@/interfaces/regular-mentorship";
@@ -91,16 +93,6 @@ export type CreateMeetingBatch = {
   recipients: CreateMeetingRecipient[];
 };
 
-/** Preselects the first program's startups, or else the first regular mentee. */
-function defaultSelectedKeys(grouped: ReturnType<typeof groupMeetingTargets>) {
-  const firstProgram = grouped.byProgram[0];
-  if (firstProgram && firstProgram.items.length > 0) {
-    return firstProgram.items.map((item) => item.key);
-  }
-  const firstRegular = grouped.regular[0];
-  return firstRegular ? [firstRegular.key] : [];
-}
-
 export function CreateMeetingDialog({
   mentorName,
   mentorships,
@@ -136,9 +128,8 @@ export function CreateMeetingDialog({
     [grouped],
   );
   const hasTargets = allTargets.length > 0;
-  const [selectedKeys, setSelectedKeys] = useState<string[]>(() =>
-    defaultSelectedKeys(grouped),
-  );
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
+  const review = useCreateMeetingReview(onSubmit);
   const [slotIso, setSlotIso] = useState("");
   const [openProgramId, setOpenProgramId] = useState(
     grouped.byProgram[0]?.program.id ?? "",
@@ -156,7 +147,11 @@ export function CreateMeetingDialog({
   const recipients = allTargets.filter((target) =>
     selectedKeys.includes(target.key),
   );
-  const canSubmit = recipients.length > 0 && Boolean(scheduledAt) && !isSaving;
+  const canSubmit =
+    recipients.length > 0 &&
+    Boolean(scheduledAt) &&
+    !isSaving &&
+    !review.isChecking;
 
   function toggleStartup(key: string) {
     setSelectedKeys((current) =>
@@ -174,7 +169,7 @@ export function CreateMeetingDialog({
     });
   }
 
-  function submitBatch(meetLink?: string) {
+  function reviewBatch(meetLink?: string) {
     if (!scheduledAt) return;
     const uniqueRecipients = new Map<string, CreateMeetingRecipient>();
     for (const target of recipients) {
@@ -184,7 +179,7 @@ export function CreateMeetingDialog({
         `${recipient.programId ?? ""}:${recipient.organizationId ?? ""}`;
       uniqueRecipients.set(dedupeKey, recipient);
     }
-    void onSubmit({
+    review.start({
       scheduledAt: scheduledAt.toISOString(),
       durationMinutes: CALENDAR_MEETING_DURATION_MINUTES,
       agenda,
@@ -205,11 +200,11 @@ export function CreateMeetingDialog({
         return;
       }
       setLinkError("");
-      submitBatch(parsed);
+      reviewBatch(parsed);
       return;
     }
     setLinkError("");
-    submitBatch();
+    reviewBatch();
   }
 
   return (
@@ -234,6 +229,14 @@ export function CreateMeetingDialog({
 
         {!hasTargets ? (
           <p className="mt-4 text-sm text-[#676e78]">{t("noTargets")}</p>
+        ) : review.preview ? (
+          <CreateMeetingReview
+            preview={review.preview}
+            isSaving={isSaving}
+            error={error}
+            onBack={review.back}
+            onConfirm={review.confirm}
+          />
         ) : (
           <>
             {grouped.byProgram.length > 0 ? (
@@ -423,6 +426,14 @@ export function CreateMeetingDialog({
                 {error.message}
               </p>
             ) : null}
+            {review.error ? (
+              <p
+                role="alert"
+                className="mt-3 rounded-lg bg-[#fdeaea] px-3 py-2 text-xs text-[#b42318]"
+              >
+                {review.error}
+              </p>
+            ) : null}
 
             <TranscribeRequestedField
               checked={transcribeRequested}
@@ -441,7 +452,7 @@ export function CreateMeetingDialog({
               onClick={handleSubmit}
               className="mt-4 w-full rounded-xl bg-[#e86f22] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#ce5e19] disabled:opacity-60"
             >
-              {isSaving ? t("sending") : t("send")}
+              {review.isChecking ? t("review.checking") : t("send")}
             </button>
           </>
         )}

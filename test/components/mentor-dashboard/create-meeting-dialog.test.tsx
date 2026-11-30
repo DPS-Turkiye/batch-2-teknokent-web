@@ -1,11 +1,18 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CreateMeetingDialog } from "@/components/mentor-dashboard/create-meeting-dialog";
+import type { MeetingPreview } from "@/interfaces/meeting";
+import type { Program } from "@/interfaces/program";
 import type { RegularMentorship } from "@/interfaces/regular-mentorship";
-import { InLocale } from "@test/test-utils";
+import { postMeetingPreview } from "@/lib/client/meetings";
+import { CALENDAR_MEETING_DURATION_MINUTES } from "@/lib/const";
+import { program } from "@test/fixtures/program";
+import { InLocale, renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/meetings", () => ({ postMeetingPreview: vi.fn() }));
 
 const regular: RegularMentorship = {
   id: "reg-1",
@@ -28,17 +35,19 @@ function dialog(
     startAt = null,
     onSubmit = vi.fn(),
     error = null,
+    programs = [],
   }: {
     startAt?: Date | null;
     onSubmit?: ComponentProps<typeof CreateMeetingDialog>["onSubmit"];
     error?: Error | null;
+    programs?: Program[];
   } = {},
 ) {
   return (
     <CreateMeetingDialog
       mentorName="Nihan Öztürk"
       mentorships={[]}
-      programs={[]}
+      programs={programs}
       regularMentorships={regularMentorships}
       startAt={startAt}
       isSaving={false}
@@ -49,9 +58,120 @@ function dialog(
   );
 }
 
+function previewed(overrides: Partial<MeetingPreview> = {}) {
+  vi.mocked(postMeetingPreview).mockResolvedValue({
+    teamCount: 1,
+    callerBusy: false,
+    otherMentors: [],
+    ...overrides,
+  });
+}
+
+const startAt = new Date("2026-09-18T11:00:00");
+
 describe("CreateMeetingDialog", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    previewed();
+  });
+
+  it("selects no team by itself, so nothing can be sent yet", () => {
+    renderWithQueryClient(
+      dialog([regular], {
+        startAt,
+        programs: [
+          program({ id: "p1", startups: [{ id: "org-1", name: "Döngü" }] }),
+        ],
+      }),
+    );
+
+    for (const team of screen.getAllByRole("checkbox", {
+      name: /Döngü|Orbit/,
+    })) {
+      expect(team).not.toBeChecked();
+    }
+    expect(screen.getByRole("button", { name: "Gönder" })).toBeDisabled();
+  });
+
+  it("shows how many teams and mentors it reaches and who is booked before sending", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    previewed({
+      teamCount: 39,
+      callerBusy: true,
+      otherMentors: [
+        { id: "m1", fullName: "Kemal Arslan", busy: true },
+        { id: "m2", fullName: "Ece Toprak", busy: false },
+      ],
+    });
+    renderWithQueryClient(dialog([regular], { startAt, onSubmit }));
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
+
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+
+    expect(
+      await screen.findByText(
+        "Bu görüşme 39 takıma gidecek ve senin dışında 2 mentorun takvimine de eklenecek.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Göndermeden önce kontrol et" }),
+    ).toHaveFocus();
+    expect(
+      screen.getByText("Kemal Arslan · bu saatte başka görüşmesi var"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Ece Toprak")).toBeInTheDocument();
+    expect(
+      screen.getByText("Bu saatte senin de başka bir görüşmen var."),
+    ).toBeInTheDocument();
+    expect(postMeetingPreview).toHaveBeenCalledWith({
+      scheduledAt: startAt.toISOString(),
+      durationMinutes: CALENDAR_MEETING_DURATION_MINUTES,
+      recipients: [{ programId: undefined, organizationId: "org-9" }],
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Evet, gönder" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back to the filled form without sending", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderWithQueryClient(dialog([regular], { startAt, onSubmit }));
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+    expect(
+      await screen.findByText("Bu görüşme 1 takıma gidecek."),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Geri dön" }));
+
+    expect(screen.getByRole("checkbox", { name: /Orbit/ })).toBeChecked();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the check fails", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    vi.mocked(postMeetingPreview).mockRejectedValue(
+      new Error("Bu programın mentorları arasında değilsin."),
+    );
+    renderWithQueryClient(dialog([regular], { startAt, onSubmit }));
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Bu programın mentorları arasında değilsin.",
+    );
+    expect(
+      screen.queryByRole("button", { name: "Evet, gönder" }),
+    ).not.toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("explains that a meeting needs someone to meet", () => {
-    render(dialog());
+    renderWithQueryClient(dialog());
 
     expect(
       screen.getByText(/kabul edilmiş bir mentorluk veya/),
@@ -59,7 +179,7 @@ describe("CreateMeetingDialog", () => {
   });
 
   it("reads in English, with the regular mentorship's rhythm", () => {
-    render(<InLocale locale="en">{dialog([regular])}</InLocale>);
+    renderWithQueryClient(<InLocale locale="en">{dialog([regular])}</InLocale>);
 
     expect(
       screen.getByRole("dialog", { name: "Create a meeting" }),
@@ -76,14 +196,18 @@ describe("CreateMeetingDialog", () => {
   it("sends without a link when the field is left empty", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    render(
+    renderWithQueryClient(
       dialog([regular], { startAt: new Date("2026-09-18T11:00:00"), onSubmit }),
     );
 
     expect(
       screen.getByLabelText(/Google Meet linki/),
     ).toHaveAccessibleDescription(/Menton bağlantıyı kendisi oluşturur/);
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
     await user.click(screen.getByRole("button", { name: "Gönder" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Evet, gönder" }),
+    );
 
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ meetLink: undefined }),
@@ -93,11 +217,12 @@ describe("CreateMeetingDialog", () => {
   it("sends the mentor's own Meet link and refuses another address", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
-    render(
+    renderWithQueryClient(
       dialog([regular], { startAt: new Date("2026-09-18T11:00:00"), onSubmit }),
     );
     const field = screen.getByLabelText(/Google Meet linki/);
 
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
     await user.type(field, "https://example.com/oda");
     await user.click(screen.getByRole("button", { name: "Gönder" }));
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -110,6 +235,9 @@ describe("CreateMeetingDialog", () => {
     await user.clear(field);
     await user.type(field, "https://meet.google.com/abc-defg-hij");
     await user.click(screen.getByRole("button", { name: "Gönder" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Evet, gönder" }),
+    );
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
         meetLink: "https://meet.google.com/abc-defg-hij",
@@ -118,7 +246,9 @@ describe("CreateMeetingDialog", () => {
   });
 
   it("shows why a meeting could not be saved", () => {
-    render(dialog([regular], { error: new Error("Tüm kayıt yerleri dolu.") }));
+    renderWithQueryClient(
+      dialog([regular], { error: new Error("Tüm kayıt yerleri dolu.") }),
+    );
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Tüm kayıt yerleri dolu.",

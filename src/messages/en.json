@@ -3111,7 +3111,18 @@
       "meetLinkHint": "Leave it empty and Menton makes the link; it shows in the calendar within a few minutes.",
       "invalidLink": "Paste a valid Google Meet link.",
       "sending": "Sending...",
-      "send": "Send"
+      "send": "Send",
+      "review": {
+        "title": "Check before you send",
+        "reach": "This meeting goes to {teams, plural, one {# team} other {# teams}}{mentors, plural, =0 {.} one { and is added to the calendar of # other mentor.} other { and is added to the calendars of # other mentors.}}",
+        "mentors": "Mentors who will get it:",
+        "busyMentor": "{name} · has another meeting at this time",
+        "callerBusy": "You have another meeting at this time too.",
+        "checking": "Checking...",
+        "failed": "Could not check who this reaches. Try again.",
+        "back": "Go back",
+        "confirm": "Yes, send"
+      }
     },
     "weekChecks": {
       "title": "Regular mentorships to meet this week",

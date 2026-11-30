@@ -5,6 +5,14 @@ export enum MeetingStatus {
   Scheduled = "SCHEDULED",
 }
 
+/** Who a mentor's session would reach, before it is sent. */
+export type MeetingPreview = {
+  teamCount: number;
+  callerBusy: boolean;
+  /** The program's other mentors, each of whom would get a copy. */
+  otherMentors: { id: string; fullName: string; busy: boolean }[];
+};
+
 export type MeetingItem = {
   id: string;
   organizationId: string;

@@ -1,4 +1,8 @@
-import type { MeetingItem, MeetingStatus } from "@/interfaces/meeting";
+import type {
+  MeetingItem,
+  MeetingPreview,
+  MeetingStatus,
+} from "@/interfaces/meeting";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp, signedInUserId } from "@/lib/client/backend-http";
 
@@ -28,6 +32,21 @@ export async function postMentorMeeting(payload: Record<string, unknown>) {
       ...payload,
       mentorId: await signedInUserId(),
     }),
+  );
+}
+
+/** Counts who a session would reach and tells which mentors are booked then; saves nothing. */
+export async function postMeetingPreview(payload: {
+  scheduledAt: string;
+  durationMinutes: number;
+  recipients: {
+    mentorshipRequestId?: string | undefined;
+    programId?: string | undefined;
+    organizationId?: string | undefined;
+  }[];
+}) {
+  return requireSuccess(
+    await backendHttp.post<MeetingPreview>("/api/meetings/preview", payload),
   );
 }
 
