@@ -100,6 +100,7 @@ describe("MobileAccountView", () => {
       screen.getByRole("switch", { name: "Task due date" }),
     ).not.toBeChecked();
     expect(screen.getByText("1 day before")).toBeInTheDocument();
+    expect(screen.getByText("1 hour before")).toBeInTheDocument();
     expect(
       screen.getByText("Notifications on this device"),
     ).toBeInTheDocument();

@@ -925,7 +925,7 @@
       },
       "meetingReminders": {
         "label": "Meeting reminders",
-        "hint": "30 min before"
+        "hint": "1 hour before"
       },
       "meetingChanges": {
         "label": "Meeting changes",
