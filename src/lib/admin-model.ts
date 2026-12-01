@@ -166,6 +166,19 @@ export function moveTargetsForStartup(
   );
 }
 
+/** Open startup programs the team is not in yet, so it can be added while keeping its current ones. */
+export function assignableProgramsForStartup(
+  data: AdminOverview,
+  organizationId: string,
+) {
+  return data.programs.filter(
+    (program) =>
+      program.status === ProgramStatus.Active &&
+      program.type === ProgramType.StartupMentoring &&
+      !program.startups.some((startup) => startup.id === organizationId),
+  );
+}
+
 /** The programs the mentor is in or invited to; a program that turned them down is not one of them. */
 export function programsForMentor(data: AdminOverview, userId: string) {
   return data.programs.filter((program) =>
