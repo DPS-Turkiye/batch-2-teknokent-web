@@ -8,10 +8,8 @@ import {
   requireSuccess,
 } from "@/lib/client/api";
 import { backendHttp, withToken } from "@/lib/client/backend-http";
-import { getPublicBackendUrl } from "@/lib/const";
-import { currentIdToken } from "@/lib/firebase/auth";
+import { optionalBearerHeader } from "@/lib/client/bearer";
 import {
-  httpClient,
   UPLOAD_CONNECT_MS,
   UPLOAD_RESPONSE_TIMEOUT_MS,
   UPLOAD_STALL_MS,
@@ -86,9 +84,8 @@ function uploaded<T>(response: AxiosResponse<T>) {
 
 /**
  * Uploads the form straight to the backend at `path`, with upload progress and
- * stall detection that the session-cookie client does not give. Always resolves a
- * fresh Firebase token when the caller doesn't already have one on hand,
- * rather than requiring every call site to plumb it through.
+ * stall detection. Sent with `idToken` when the caller has one (onboarding, before any session exists), else with
+ * the tab's own Firebase token, else on the session cookie alone.
  */
 export async function postUpload<T>(
   path: string,
@@ -96,16 +93,13 @@ export async function postUpload<T>(
   idToken?: string,
   { onProgress, signal }: UploadOptions = {},
 ): Promise<T> {
-  const token = idToken ?? (await currentIdToken());
-  if (!token) {
-    throw new Error(clientText("sessionExpired"));
-  }
+  const headers = withToken(idToken)?.headers ?? (await optionalBearerHeader());
   if (signal?.aborted) throw uploadCanceledError();
 
   // No fixed total timeout: the request is aborted only when no progress arrives for UPLOAD_STALL_MS (longer
   // before the first byte), or when the answer takes longer than UPLOAD_RESPONSE_TIMEOUT_MS once the whole
   // file is out.
-  const post = async (url: string) => {
+  const post = async () => {
     // Only the watchdog aborts it, so an aborted signal means it gave up; `sent` says in which phase.
     const controller = new AbortController();
     const cancel = () => controller.abort();
@@ -119,8 +113,8 @@ export async function postUpload<T>(
     };
     giveUpAfter(UPLOAD_CONNECT_MS);
     try {
-      return await httpClient.post<T>(url, data, {
-        headers: { Authorization: `Bearer ${token}` },
+      return await backendHttp.post<T>(path, data, {
+        headers,
         timeout: 0,
         signal: controller.signal,
         onUploadProgress: (event) => {
@@ -154,7 +148,7 @@ export async function postUpload<T>(
   };
 
   try {
-    return uploaded(await post(`${getPublicBackendUrl()}${path}`));
+    return uploaded(await post());
   } catch (error) {
     if (
       error instanceof ClientApiError &&
@@ -216,11 +210,11 @@ export async function listOwnDocuments() {
 }
 
 /**
- * A brand-new signup has no account yet, so the backend 401s and that means
- * "nothing stored" rather than an error worth surfacing.
+ * The files of `idToken`'s person, or without one the session's. A brand-new signup has no account yet, so the
+ * backend 401s and that means "nothing stored" rather than an error worth surfacing.
  */
 export async function listDocuments(
-  idToken: string,
+  idToken?: string,
 ): Promise<StoredDocument[]> {
   const response = await backendHttp.get<StoredDocument[]>(
     "/api/documents",

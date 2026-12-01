@@ -68,7 +68,8 @@ export function useAccountDeletion() {
 
   const options = useQuery({
     queryKey: [...SELF_DELETION_QUERY_KEY, session?.userId],
-    queryFn: async () => getSelfDeletionOptions(await idToken()),
+    queryFn: async () =>
+      getSelfDeletionOptions((await currentIdToken()) ?? undefined),
     enabled: asksForSelfDeletion(session),
   });
 

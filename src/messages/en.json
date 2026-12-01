@@ -974,7 +974,6 @@
     "httpOther": "The action could not be completed (HTTP {status}).",
     "rateLimit": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "sessionExpired": "Your session has ended. Please sign in again.",
-    "notificationsSignIn": "You need to sign in to see notifications.",
     "notebookUnreadable": "The transcript or report in the notebook could not be read.",
     "verifySignIn": "Sign in first to get the verification e-mail.",
     "authFailed": "Authentication could not be completed.",
@@ -5193,8 +5192,7 @@
       "cancel": "Cancel",
       "done": "User deleted.",
       "donePending": "User deleted; removing the login and files will finish in the background.",
-      "failed": "Couldn't delete the user.",
-      "signInAgain": "You need to sign in again for this action."
+      "failed": "Couldn't delete the user."
     },
     "moveProgram": {
       "action": "Change program",
