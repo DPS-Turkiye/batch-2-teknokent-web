@@ -43,6 +43,7 @@ import { MentorshipStatus } from "@/interfaces/coordinator-mentorship";
 import { UserAccountStatus } from "@/interfaces/session";
 import {
   activeMentorshipFor,
+  assignableProgramsForStartup,
   canRemoveMentorFromProgram,
   coordinatorsOf,
   mentorsOf,
@@ -992,6 +993,7 @@ function TeamDrawer({
   const requests = ofOrganization(data.requests, startup.id);
   const health = teamHealth(data, startup);
   const canChangeFounder = useFounderChangeAvailable();
+  const otherPrograms = assignableProgramsForStartup(data, startup.id);
 
   function requestClose() {
     if (closing.current) return;
@@ -1084,6 +1086,19 @@ function TeamDrawer({
                 programs={moveTargetsForStartup(data, startup)}
                 onMoved={requestClose}
               />
+              {otherPrograms.length > 0 ? (
+                <>
+                  {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+                  <AssignToProgram
+                    kind={ProgramMemberKind.Startups}
+                    targetId={startup.id}
+                    programs={otherPrograms}
+                  />
+                  <p className="text-[12.5px] text-[#858c96]">
+                    {t("addProgramHint")}
+                  </p>
+                </>
+              ) : null}
               {canChangeFounder ? (
                 <>
                   {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}

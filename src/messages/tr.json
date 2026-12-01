@@ -5342,6 +5342,7 @@
     "assignedToProgram": "{program} programına eklendi.",
     "assignToProgramFailed": "Programa eklenemedi.",
     "noOpenProgram": "Eklenebilecek açık program yok.",
+    "addProgramHint": "Startup şu anki programında da kalır. Üyeler programlar arasında Mentorluklarım ekranından geçiş yapar; seçim tüm ekip için geçerlidir.",
     "teamsMentors": "{teams} takım · {mentors} mentor",
     "accessNote": "Pasife alınan koordinatör giriş yapamaz; programları ve mesajları olduğu gibi kalır.",
     "createdAt": "Hesap {when} oluşturuldu.",
