@@ -15,6 +15,7 @@ import {
 import {
   activeMentorshipFor,
   assignableProgramsForMentor,
+  assignableProgramsForStartup,
   canRemoveMentorFromProgram,
   coordinatorUsersHref,
   countsInProgram,
@@ -123,6 +124,27 @@ describe("admin-model programs the admin can still assign to", () => {
     expect(
       moveTargetsForStartup(all, lumenInGrowth).map((item) => item.id),
     ).toEqual(["program-1"]);
+  });
+
+  it("offers only open startup programs a team is not in yet as a second program", () => {
+    const peer: AdminProgram = {
+      ...programOf(lumenIn("program-4", "Akran Programı")),
+      type: ProgramType.PeerMentoring,
+      startups: [],
+    };
+    const fresh: AdminProgram = {
+      ...withMentors,
+      id: "program-5",
+      startups: [],
+    };
+    const all = {
+      ...data,
+      programs: [stars, withMentors, closed, peer, fresh],
+    };
+
+    expect(
+      assignableProgramsForStartup(all, lumenInStars.id).map((item) => item.id),
+    ).toEqual(["program-5"]);
   });
 });
 
