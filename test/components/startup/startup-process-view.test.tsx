@@ -45,6 +45,11 @@ function softwareCard(overrides: Partial<SoftwareCard> = {}): SoftwareCard {
 }
 
 const uploadAssignment = vi.fn();
+const replaceSubmission = vi.fn();
+const askWithdraw = vi.fn();
+const cancelWithdraw = vi.fn();
+const confirmWithdraw = vi.fn();
+const cancelUpload = vi.fn();
 const markDone = vi.fn();
 const toggleShowAll = vi.fn();
 const selectPhase = vi.fn();
@@ -70,6 +75,7 @@ function assignment(
     createdAt: "2026-08-10T09:00:00Z",
     programAssignmentId: null,
     fileRequired: true,
+    replaceable: false,
     ...overrides,
   };
 }
@@ -104,6 +110,7 @@ function state(overrides: Partial<Process> = {}): Process {
       },
     ],
     error: null,
+    focusedAssignmentId: null,
     isLoading: false,
     roundName: (roundId) => (roundId === "round-1" ? "MVP test turu" : null),
     hasPhases: true,
@@ -129,7 +136,16 @@ function state(overrides: Partial<Process> = {}): Process {
     unphasedCount: 0,
     totalAssignments: 7,
     uploadAssignment,
+    replaceSubmission,
+    withdrawTarget: null,
+    askWithdraw,
+    cancelWithdraw,
+    confirmWithdraw,
+    isWithdrawing: false,
+    cancelUpload,
     uploadingAssignmentId: null,
+    uploadPercent: null,
+    isAnyUploading: false,
     markDone,
     markingAssignmentId: null,
     ...overrides,
@@ -314,6 +330,201 @@ describe("StartupProcessView", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows a handed-in file's name and swaps it while the due day has not passed", async () => {
+    const user = userEvent.setup();
+    const file = new File(["%PDF-1.4"], "model-v2.pdf", {
+      type: "application/pdf",
+    });
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({
+        assignments: [
+          assignment("finance", "Finansal model taslağı", {
+            status: ActionItemStatus.Completed,
+            submissionDocumentId: "doc-1",
+            submissionFilename: "model.pdf",
+            replaceable: true,
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<StartupProcessView />);
+
+    expect(screen.getByText("Yüklenen dosya: model.pdf")).toBeInTheDocument();
+    await user.upload(
+      screen.getByLabelText(
+        "Finansal model taslağı için yüklenen dosyayı değiştir",
+      ),
+      file,
+    );
+
+    expect(replaceSubmission).toHaveBeenCalledWith("finance", file);
+    expect(uploadAssignment).not.toHaveBeenCalled();
+  });
+
+  it("shows how much of the Ödev's file has gone out", () => {
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({
+        uploadingAssignmentId: "finance",
+        isAnyUploading: true,
+        uploadPercent: 42,
+      }),
+    );
+    renderWithQueryClient(<StartupProcessView />);
+
+    expect(screen.getByText("Yükleniyor %42")).toBeInTheDocument();
+    expect(
+      screen.getByRole("progressbar", {
+        name: "Finansal model taslağı yükleniyor",
+      }),
+    ).toHaveAttribute("value", "42");
+  });
+
+  it("holds every other Ödev's picker while one upload runs", () => {
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({
+        assignments: [
+          assignment("finance", "Finansal model taslağı"),
+          assignment("market", "Pazar araştırması"),
+        ],
+        uploadingAssignmentId: "finance",
+        isAnyUploading: true,
+        uploadPercent: 30,
+      }),
+    );
+    renderWithQueryClient(<StartupProcessView />);
+
+    expect(
+      screen.getByLabelText("Pazar araştırması için ödev yükle"),
+    ).toBeDisabled();
+  });
+
+  it("stops the running upload from its row", async () => {
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({
+        uploadingAssignmentId: "finance",
+        isAnyUploading: true,
+        uploadPercent: 10,
+      }),
+    );
+    renderWithQueryClient(<StartupProcessView />);
+
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Finansal model taslağı yüklemesini iptal et",
+      }),
+    );
+
+    expect(cancelUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables the swap while the new file is going up", () => {
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({
+        assignments: [
+          assignment("finance", "Finansal model taslağı", {
+            status: ActionItemStatus.Completed,
+            submissionDocumentId: "doc-1",
+            submissionFilename: "model.pdf",
+            replaceable: true,
+          }),
+        ],
+        uploadingAssignmentId: "finance",
+        isAnyUploading: true,
+      }),
+    );
+    renderWithQueryClient(<StartupProcessView />);
+
+    expect(screen.getByText("Yükleniyor…")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(
+        "Finansal model taslağı için yüklenen dosyayı değiştir",
+      ),
+    ).toBeDisabled();
+  });
+
+  it("offers Kaldır beside Değiştir and asks before removing the file", async () => {
+    const user = userEvent.setup();
+    const handedIn = assignment("finance", "Finansal model taslağı", {
+      status: ActionItemStatus.Completed,
+      submissionDocumentId: "doc-1",
+      submissionFilename: "model.pdf",
+      replaceable: true,
+    });
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({ assignments: [handedIn] }),
+    );
+    const { rerender } = renderWithQueryClient(<StartupProcessView />);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Finansal model taslağı için yüklenen dosyayı kaldır",
+      }),
+    );
+    expect(askWithdraw).toHaveBeenCalledWith("finance");
+
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({ assignments: [handedIn], withdrawTarget: handedIn }),
+    );
+    rerender(<StartupProcessView />);
+    const dialog = screen.getByRole("dialog", {
+      name: "Yüklenen dosya kaldırılsın mı?",
+    });
+    expect(within(dialog).getByText(/model\.pdf/)).toBeInTheDocument();
+    await user.click(
+      within(dialog).getByRole("button", { name: "Dosyayı kaldır" }),
+    );
+    expect(confirmWithdraw).toHaveBeenCalledTimes(1);
+    await user.click(within(dialog).getByRole("button", { name: "Vazgeç" }));
+    expect(cancelWithdraw).toHaveBeenCalled();
+  });
+
+  it("keeps a handed-in file's name but offers no swap once the due day is over", () => {
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({
+        assignments: [
+          assignment("finance", "Finansal model taslağı", {
+            status: ActionItemStatus.Completed,
+            submissionDocumentId: "doc-1",
+            submissionFilename: "model.pdf",
+            replaceable: false,
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<StartupProcessView />);
+
+    expect(screen.getByText("Yüklenen dosya: model.pdf")).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(
+        "Finansal model taslağı için yüklenen dosyayı değiştir",
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: "Finansal model taslağı için yüklenen dosyayı kaldır",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens on the Ödev a link points at and brings its row into view", () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({ focusedAssignmentId: "finance" }),
+    );
+
+    renderWithQueryClient(<StartupProcessView focusAssignmentId="finance" />);
+
+    expect(useStartupProcess).toHaveBeenLastCalledWith("finance");
+    const [focused] = within(
+      screen.getByRole("region", { name: "Bu fazdaki ödevlerin" }),
+    ).getAllByRole("listitem");
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(focused);
+    expect(focused).toHaveAttribute("aria-current", "true");
+    expect(focused).toHaveFocus();
+    scrollIntoView.mockRestore();
+  });
+
   it("uploads an open Ödev and shows the upload in progress on its row", async () => {
     const user = userEvent.setup();
     const file = new File(["%PDF-1.4"], "model.pdf", {
@@ -328,7 +539,7 @@ describe("StartupProcessView", () => {
     expect(uploadAssignment).toHaveBeenCalledWith("finance", file);
 
     vi.mocked(useStartupProcess).mockReturnValue(
-      state({ uploadingAssignmentId: "finance" }),
+      state({ uploadingAssignmentId: "finance", isAnyUploading: true }),
     );
     rerender(<StartupProcessView />);
 

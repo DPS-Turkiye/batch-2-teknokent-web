@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { ClientApiError, requireSuccess } from "@/lib/client/api";
 import { clientTextsIn } from "@test/client-texts";
-import { createAxiosResponse } from "@test/fixtures/health";
+import { createAxiosResponse } from "@test/fixtures/axios-response";
 
 function response<T>(
   status: number,

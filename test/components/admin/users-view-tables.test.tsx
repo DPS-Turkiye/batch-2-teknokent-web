@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UsersView } from "@/components/admin/users-view";
 import {
   BottleneckSeverity,
+  ProgramMemberKind,
   type AdminMentorMembership,
   type AdminOverview,
   type AdminUser,
@@ -13,7 +14,10 @@ import { MentorshipStatus } from "@/interfaces/coordinator-mentorship";
 import { ProgramMentorStatus, ProgramStatus } from "@/interfaces/program";
 import { UserAccountStatus, UserRole } from "@/interfaces/session";
 import { setCoordinatorAccess } from "@/lib/client/admin-coordinators";
-import { moveStartupToProgram } from "@/lib/client/admin-program-members";
+import {
+  assignToProgram,
+  moveStartupToProgram,
+} from "@/lib/client/admin-program-members";
 import { decidePendingAccount } from "@/lib/client/admin-users";
 import { UserTab } from "@/types/admin-users";
 import {
@@ -609,7 +613,7 @@ describe("UsersView teams", () => {
     expect(screen.getByText("Bu filtrede takım yok.")).toBeInTheDocument();
   });
 
-  it("moves a team to another open program from its drawer, instead of adding it to a second one", async () => {
+  it("moves a team to another open program from its drawer", async () => {
     const user = userEvent.setup();
     vi.mocked(moveStartupToProgram).mockResolvedValue({
       id: "move-1",
@@ -638,9 +642,6 @@ describe("UsersView teams", () => {
 
     await user.click(rowOf("Lumen").getByRole("button", { name: "Detay" }));
 
-    expect(
-      screen.queryByRole("button", { name: "Programa ata" }),
-    ).not.toBeInTheDocument();
     const target = screen.getByRole("combobox", { name: "Taşınacak program" });
     expect(
       within(target)
@@ -665,5 +666,53 @@ describe("UsersView teams", () => {
         "stars",
       ),
     );
+  });
+
+  it("adds a team to a second open program while it keeps its current one", async () => {
+    const user = userEvent.setup();
+    vi.mocked(assignToProgram).mockResolvedValue(undefined);
+    show(
+      UserTab.Teams,
+      overview({
+        programs: [
+          program,
+          adminProgram({ id: "growth", name: "Growth Circuit" }),
+        ],
+      }),
+    );
+
+    await user.click(rowOf("Lumen").getByRole("button", { name: "Detay" }));
+    const target = screen.getByRole("combobox", { name: "Atanacak program" });
+    expect(
+      within(target)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Program seç", "Growth Circuit"]);
+    expect(
+      screen.getByText(/Startup şu anki programında da kalır/),
+    ).toBeInTheDocument();
+
+    await user.selectOptions(target, "growth");
+    await user.click(screen.getByRole("button", { name: "Programa ata" }));
+
+    await waitFor(() =>
+      expect(assignToProgram).toHaveBeenCalledWith(
+        "growth",
+        ProgramMemberKind.Startups,
+        "org-1",
+      ),
+    );
+    expect(moveStartupToProgram).not.toHaveBeenCalled();
+  });
+
+  it("does not offer adding a team when it is already in every open program", async () => {
+    const user = userEvent.setup();
+    show(UserTab.Teams, data());
+
+    await user.click(rowOf("Lumen").getByRole("button", { name: "Detay" }));
+
+    expect(
+      screen.queryByRole("button", { name: "Programa ata" }),
+    ).not.toBeInTheDocument();
   });
 });
