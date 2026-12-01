@@ -5340,6 +5340,7 @@
     "assignedToProgram": "Added to {program}.",
     "assignToProgramFailed": "Could not add to the program.",
     "noOpenProgram": "No open program left to add to.",
+    "addProgramHint": "The startup also stays in its current program. Members switch between programs on My mentorships; the choice applies to the whole team.",
     "teamsMentors": "{teams, plural, one {# team} other {# teams}} · {mentors, plural, one {# mentor} other {# mentors}}",
     "accessNote": "A deactivated coordinator can't sign in; their programs and messages stay as they are.",
     "createdAt": "Account created {when}.",
