@@ -1,7 +1,7 @@
 import type { AxiosResponse } from "axios";
 
 import type { MentorProfile } from "@/interfaces/mentor";
-import { createAxiosResponse } from "@test/fixtures/health";
+import { createAxiosResponse } from "@test/fixtures/axios-response";
 
 export const mentorProfile: MentorProfile = {
   id: "00000000-0000-0000-0000-000000000002",

@@ -10,8 +10,6 @@ import { MentorshipWorkspaceTab } from "@/types/mentorship";
 
 export const DEFAULT_APP_URL = "http://localhost:3000";
 export const DEFAULT_BACKEND_URL = "http://localhost:8080";
-export const BACKEND_HEALTH_PATH = "/api/health";
-export const HEALTH_API_PATH = "/api/health";
 
 export * from "./programs";
 export * from "./mentorships";
@@ -45,10 +43,6 @@ export function getPublicBackendUrl(): string {
   return PUBLIC_BACKEND_URL;
 }
 
-export function getBackendHealthUrl(): string {
-  return `${BACKEND_URL}${BACKEND_HEALTH_PATH}`;
-}
-
 /** Sign-up e-mail domains for this deployment (metu.edu.tr for ODTÜ); empty lets any address sign up. */
 export const ALLOWED_EMAIL_DOMAINS = parseEmailDomains(
   process.env.NEXT_PUBLIC_ALLOWED_EMAIL_DOMAINS,
@@ -63,6 +57,9 @@ export const ACCOUNT_NOT_APPROVED = "ACCOUNT_NOT_APPROVED";
 /** A program-coordinator assignment that already exists; the admin flow treats it as done. */
 export const ALREADY_COORDINATOR = "ALREADY_COORDINATOR";
 export const REGISTRATION_REQUIRED = "REGISTRATION_REQUIRED";
+/** No usable session: signed out, or signed in to an account that has no workspace yet. */
+export const SESSION_REQUIRED = "SESSION_REQUIRED";
+export const FORBIDDEN = "FORBIDDEN";
 
 export const TRANSCRIPT_BOT_LEAD_MS = 60_000;
 export const TRANSCRIPT_BOT_MAX_TIMER_MS = 86_400_000;
@@ -70,11 +67,16 @@ export const TRANSCRIPT_POLL_MS = 5_000;
 export const CALENDAR_MEETING_DURATION_MINUTES = 60;
 export const MENTORSHIP_MEETING_DURATION_MINUTES = 45;
 
-export const BOT_API_PATH = "/api/botapi";
-export const TRANSCRIPT_API_PATH = "/api/transcriptapi";
+/** The backend's meeting assistant: it checks the signed-in caller against the meeting. */
+export const BOT_API_PATH = "/api/assistant/bots";
+export const TRANSCRIPT_API_PATH = "/api/assistant/transcripts";
 
 export function getBotApiUrl(): string {
   return BOT_API_PATH;
+}
+
+function meetingSegment(platform: string, nativeMeetingId: string) {
+  return `${encodeURIComponent(platform)}/${encodeURIComponent(nativeMeetingId)}`;
 }
 
 /** The meeting's bot: GET reads its state, DELETE stops it. */
@@ -82,26 +84,21 @@ export function getMeetingBotApiUrl(
   platform: string,
   nativeMeetingId: string,
 ): string {
-  const q = new URLSearchParams({ platform, nativeMeetingId });
-  return `${BOT_API_PATH}?${q.toString()}`;
+  return `${BOT_API_PATH}/${meetingSegment(platform, nativeMeetingId)}`;
 }
 
 export function getTranscriptApiUrl(
   platform: string,
   nativeMeetingId: string,
 ): string {
-  const q = new URLSearchParams({ platform, nativeMeetingId });
-  return `${TRANSCRIPT_API_PATH}?${q.toString()}`;
+  return `${TRANSCRIPT_API_PATH}/${meetingSegment(platform, nativeMeetingId)}`;
 }
-
-export const MEETING_REPORT_API_PATH = "/api/botapi/report";
 
 export function getMeetingReportApiUrl(
   platform: string,
   nativeMeetingId: string,
 ): string {
-  const q = new URLSearchParams({ platform, nativeMeetingId });
-  return `${MEETING_REPORT_API_PATH}?${q.toString()}`;
+  return `${getMeetingBotApiUrl(platform, nativeMeetingId)}/report`;
 }
 
 export const DEFAULT_REALTIME_URL = "ws://localhost:8080/ws";
