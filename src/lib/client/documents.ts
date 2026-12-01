@@ -7,9 +7,39 @@ import {
   ClientErrorCode,
   requireSuccess,
 } from "@/lib/client/api";
+import { backendHttp, withToken } from "@/lib/client/backend-http";
 import { getPublicBackendUrl } from "@/lib/const";
 import { currentIdToken } from "@/lib/firebase/auth";
-import { httpClient, UPLOAD_TIMEOUT_MS } from "@/lib/http-client";
+import {
+  httpClient,
+  UPLOAD_CONNECT_MS,
+  UPLOAD_RESPONSE_TIMEOUT_MS,
+  UPLOAD_STALL_MS,
+} from "@/lib/http-client";
+
+/** How much of the file has gone out, from 0 to 1. */
+export type UploadProgress = (sent: number) => void;
+
+export type UploadOptions = {
+  onProgress?: UploadProgress;
+  /** Aborting it stops the upload (İptal); the call then fails with ClientErrorCode.Canceled. */
+  signal?: AbortSignal;
+};
+
+/** The error an upload stopped by its own İptal fails with. */
+export function uploadCanceledError() {
+  return new ClientApiError(
+    clientText("uploadCanceled"),
+    0,
+    ClientErrorCode.Canceled,
+  );
+}
+
+export function isUploadCanceled(error: unknown) {
+  return (
+    error instanceof ClientApiError && error.code === ClientErrorCode.Canceled
+  );
+}
 
 export type StoredDocument = {
   id: string;
@@ -55,41 +85,76 @@ function uploaded<T>(response: AxiosResponse<T>) {
 }
 
 /**
- * The Amplify-hosted frontend's own edge blocks any request body over ~8KB on
- * its proxy routes, so an upload goes straight to the backend at `path`
- * instead of through this app's route of the same path. Always resolves a
+ * Uploads the form straight to the backend at `path`, with upload progress and
+ * stall detection that the session-cookie client does not give. Always resolves a
  * fresh Firebase token when the caller doesn't already have one on hand,
- * rather than requiring every call site to plumb it through. Locally, if the
- * public backend is unreachable, falls back to the Next.js proxy.
+ * rather than requiring every call site to plumb it through.
  */
 export async function postUpload<T>(
   path: string,
   data: FormData,
   idToken?: string,
+  { onProgress, signal }: UploadOptions = {},
 ): Promise<T> {
   const token = idToken ?? (await currentIdToken());
   if (!token) {
     throw new Error(clientText("sessionExpired"));
   }
+  if (signal?.aborted) throw uploadCanceledError();
 
-  const post = (url: string) =>
-    httpClient.post<T>(url, data, {
-      headers: { Authorization: `Bearer ${token}` },
-      timeout: UPLOAD_TIMEOUT_MS,
-    });
+  // No fixed total timeout: the request is aborted only when no progress arrives for UPLOAD_STALL_MS (longer
+  // before the first byte), or when the answer takes longer than UPLOAD_RESPONSE_TIMEOUT_MS once the whole
+  // file is out.
+  const post = async (url: string) => {
+    // Only the watchdog aborts it, so an aborted signal means it gave up; `sent` says in which phase.
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    signal?.addEventListener("abort", cancel, { once: true });
+    if (signal?.aborted) cancel();
+    const watch = { sent: false, settled: false };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const giveUpAfter = (ms: number) => {
+      clearTimeout(timer);
+      if (!watch.settled) timer = setTimeout(() => controller.abort(), ms);
+    };
+    giveUpAfter(UPLOAD_CONNECT_MS);
+    try {
+      return await httpClient.post<T>(url, data, {
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 0,
+        signal: controller.signal,
+        onUploadProgress: (event) => {
+          if (watch.settled) return;
+          const sent = event.total
+            ? Math.min(1, event.loaded / event.total)
+            : (event.progress ?? 0);
+          watch.sent = sent >= 1;
+          onProgress?.(sent);
+          giveUpAfter(
+            watch.sent ? UPLOAD_RESPONSE_TIMEOUT_MS : UPLOAD_STALL_MS,
+          );
+        },
+      });
+    } catch (error) {
+      if (signal?.aborted) throw uploadCanceledError();
+      if (controller.signal.aborted) {
+        // A file that was fully sent may already be stored, so a blind retry could store it twice.
+        throw new ClientApiError(
+          clientText(watch.sent ? "uploadNoAnswer" : "uploadStalled"),
+          0,
+          ClientErrorCode.Timeout,
+        );
+      }
+      throw error;
+    } finally {
+      watch.settled = true;
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
+    }
+  };
 
   try {
     return uploaded(await post(`${getPublicBackendUrl()}${path}`));
-  } catch (error) {
-    if (
-      !(error instanceof ClientApiError) ||
-      error.code !== ClientErrorCode.Network
-    ) {
-      throw error;
-    }
-  }
-  try {
-    return uploaded(await post(path));
   } catch (error) {
     if (
       error instanceof ClientApiError &&
@@ -105,23 +170,48 @@ export async function postUpload<T>(
   }
 }
 
+function documentForm(file: File, kind: DocumentKind, meetingId?: string) {
+  const data = new FormData();
+  data.set("file", file);
+  data.set("kind", kind);
+  if (meetingId) data.set("meetingId", meetingId);
+  return data;
+}
+
 export async function uploadDocument(
   file: File,
   kind: DocumentKind,
   idToken?: string,
   meetingId?: string,
 ) {
-  const data = new FormData();
-  data.set("file", file);
-  data.set("kind", kind);
-  if (meetingId) data.set("meetingId", meetingId);
-  return postUpload<StoredDocument>("/api/documents", data, idToken);
+  return postUpload<StoredDocument>(
+    "/api/documents",
+    documentForm(file, kind, meetingId),
+    idToken,
+  );
+}
+
+/**
+ * As uploadDocument, with the signed-in person's own token, reporting how much of the file has gone out and
+ * stoppable through `signal`.
+ */
+export async function uploadDocumentWithProgress(
+  file: File,
+  kind: DocumentKind,
+  options: UploadOptions,
+) {
+  return postUpload<StoredDocument>(
+    "/api/documents",
+    documentForm(file, kind),
+    undefined,
+    options,
+  );
 }
 
 /** The signed-in person's own files, newest first, through their session. */
 export async function listOwnDocuments() {
   return requireSuccess(
-    await httpClient.get<StoredDocument[]>("/api/documents"),
+    await backendHttp.get<StoredDocument[]>("/api/documents"),
   );
 }
 
@@ -132,8 +222,9 @@ export async function listOwnDocuments() {
 export async function listDocuments(
   idToken: string,
 ): Promise<StoredDocument[]> {
-  const response = await httpClient.get<StoredDocument[]>("/api/documents", {
-    headers: { Authorization: `Bearer ${idToken}` },
-  });
+  const response = await backendHttp.get<StoredDocument[]>(
+    "/api/documents",
+    withToken(idToken),
+  );
   return response.status === 200 ? response.data : [];
 }
