@@ -927,7 +927,7 @@
       },
       "meetingReminders": {
         "label": "Görüşme hatırlatmaları",
-        "hint": "30 dk önce"
+        "hint": "1 saat önce"
       },
       "meetingChanges": {
         "label": "Görüşme değişiklikleri",
