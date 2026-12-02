@@ -25,7 +25,6 @@ export type CreateMeetingBatch = {
   copyToMentorIds?: string[];
 };
 
-/** Who a mentor's session would reach, before it is sent. */
 /** What deleting a meeting would take off the calendars, for the caller who asks. */
 export type MeetingRemoval = {
   meetingCount: number;
@@ -33,6 +32,7 @@ export type MeetingRemoval = {
   mentorCount: number;
 };
 
+/** Who a mentor's session would reach, before it is sent. */
 export type MeetingPreview = {
   teamCount: number;
   callerBusy: boolean;

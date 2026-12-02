@@ -47,6 +47,22 @@ describe("DeleteMeetingConfirm", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it("opens on its cancel button and announces the count when it arrives", async () => {
+    vi.mocked(getMeetingRemoval).mockResolvedValue({
+      meetingCount: 2,
+      teamCount: 1,
+      mentorCount: 2,
+    });
+    confirm();
+
+    expect(screen.getByRole("button", { name: "Vazgeç" })).toHaveFocus();
+    const count = await screen.findByText(/2 kopya silinecek/);
+    expect(count.closest("[aria-live]")).not.toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Evet, sil" }).closest("[aria-live]"),
+    ).toBeNull();
+  });
+
   it("names a single meeting plainly", async () => {
     vi.mocked(getMeetingRemoval).mockResolvedValue({
       meetingCount: 1,

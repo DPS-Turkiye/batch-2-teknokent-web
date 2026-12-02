@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, FileText, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { ProgramDayRow } from "@/components/calendar/program-day-row";
 import { ProgramEntryDialog } from "@/components/calendar/program-entry-dialog";
@@ -62,6 +62,13 @@ function MeetingModal({
   const tEvaluation = useTranslations("mentorEvaluation");
   const locale = useLocale();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+
+  function cancelDelete() {
+    setConfirmingDelete(false);
+    // The confirmation's buttons leave with it; focus returns to the delete button that opened it.
+    requestAnimationFrame(() => deleteButton.current?.focus());
+  }
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-[#22262b]/35 px-4"
@@ -143,13 +150,14 @@ function MeetingModal({
           <DeleteMeetingConfirm
             meetingId={meeting.id}
             isBusy={isBusy}
-            onCancel={() => setConfirmingDelete(false)}
+            onCancel={cancelDelete}
             onConfirm={onDelete}
           />
         ) : null}
         <footer className="flex items-center justify-between gap-3 border-t border-[#eef0f3] px-6 py-4">
           <span className="flex flex-wrap gap-2">
             <button
+              ref={deleteButton}
               onClick={() => setConfirmingDelete(true)}
               disabled={isBusy || confirmingDelete}
               className="rounded-full border border-[#d4d8dd] px-5 py-2.5 text-[12.5px] disabled:opacity-50"
