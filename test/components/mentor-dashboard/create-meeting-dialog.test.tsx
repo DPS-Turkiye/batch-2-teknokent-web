@@ -186,6 +186,10 @@ describe("CreateMeetingDialog", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Gönder" })).toHaveFocus(),
     );
+
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+    await screen.findByRole("button", { name: "Evet, gönder" });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("goes back to the filled form without sending", async () => {
