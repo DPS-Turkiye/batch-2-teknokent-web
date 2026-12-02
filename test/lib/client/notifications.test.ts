@@ -1,6 +1,6 @@
-import axios from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { backendHttp } from "@/lib/client/backend-http";
 import {
   markAllNotificationsRead,
   registerPushToken,
@@ -8,35 +8,30 @@ import {
   unregisterPushToken,
 } from "@/lib/client/notifications";
 
-vi.mock("axios", () => ({
-  default: {
-    get: vi.fn(),
-    patch: vi.fn(),
-    put: vi.fn(),
-    post: vi.fn(),
-    delete: vi.fn(),
-  },
-}));
+vi.mock("@/lib/client/backend-http", async () =>
+  (await import("@test/mocks/backend-http")).backendHttpMock(),
+);
 vi.mock("@/lib/firebase/auth", () => ({
   currentIdToken: vi.fn().mockResolvedValue("id-token"),
-}));
-vi.mock("@/lib/const", () => ({
-  getPublicBackendUrl: () => "http://backend",
 }));
 
 const AUTH = { headers: { Authorization: "Bearer id-token" } };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(axios.put).mockResolvedValue({ data: {} });
+  const done = { status: 200, data: {} };
+  vi.mocked(backendHttp.patch).mockResolvedValue(done);
+  vi.mocked(backendHttp.put).mockResolvedValue(done);
+  vi.mocked(backendHttp.post).mockResolvedValue(done);
+  vi.mocked(backendHttp.delete).mockResolvedValue(done);
 });
 
 describe("notifications client", () => {
   it("marks every notification read", async () => {
     await markAllNotificationsRead();
 
-    expect(axios.patch).toHaveBeenCalledWith(
-      "http://backend/api/notifications/read-all",
+    expect(backendHttp.patch).toHaveBeenCalledWith(
+      "/api/notifications/read-all",
       undefined,
       AUTH,
     );
@@ -54,8 +49,8 @@ describe("notifications client", () => {
 
     await saveNotificationPreferences(preferences);
 
-    expect(axios.put).toHaveBeenCalledWith(
-      "http://backend/api/notifications/preferences",
+    expect(backendHttp.put).toHaveBeenCalledWith(
+      "/api/notifications/preferences",
       preferences,
       AUTH,
     );
@@ -65,14 +60,29 @@ describe("notifications client", () => {
     await registerPushToken("fcm");
     await unregisterPushToken("fcm");
 
-    expect(axios.post).toHaveBeenCalledWith(
-      "http://backend/api/notifications/push-tokens",
+    expect(backendHttp.post).toHaveBeenCalledWith(
+      "/api/notifications/push-tokens",
       { token: "fcm" },
       AUTH,
     );
-    expect(axios.delete).toHaveBeenCalledWith(
-      "http://backend/api/notifications/push-tokens",
+    expect(backendHttp.delete).toHaveBeenCalledWith(
+      "/api/notifications/push-tokens",
       { data: { token: "fcm" }, ...AUTH },
     );
+  });
+
+  it("fails when the backend refuses, rather than taking its error for an answer", async () => {
+    vi.mocked(backendHttp.put).mockResolvedValue({ status: 500, data: {} });
+
+    await expect(
+      saveNotificationPreferences({
+        messages: true,
+        meetingReminders: true,
+        meetingChanges: true,
+        newTasks: true,
+        taskDeadlines: true,
+        startupActivity: true,
+      }),
+    ).rejects.toMatchObject({ status: 500 });
   });
 });
