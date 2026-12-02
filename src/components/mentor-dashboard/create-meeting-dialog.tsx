@@ -225,7 +225,7 @@ export function CreateMeetingDialog({
             copyTo={review.copyTo}
             onToggleMentor={review.toggleMentor}
             isSaving={isSaving}
-            error={error}
+            error={formError}
             onBack={goBack}
             onConfirm={() => void review.confirm()}
           />
