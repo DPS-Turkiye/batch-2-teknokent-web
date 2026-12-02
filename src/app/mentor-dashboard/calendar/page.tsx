@@ -11,6 +11,7 @@ import { AppShell } from "@/components/hoc/app-shell";
 import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { CreateMeetingDialog } from "@/components/mentor-dashboard/create-meeting-dialog";
+import { DeleteMeetingConfirm } from "@/components/mentor-dashboard/delete-meeting-confirm";
 import { RegularMentorshipWeekChecksPanel } from "@/components/mentor-dashboard/regular-mentorship-week-checks";
 import { useAppSession } from "@/components/providers/session-provider";
 import { RescheduleMeetingButton } from "@/components/reschedule-meeting-button";
@@ -60,6 +61,7 @@ function MeetingModal({
   const t = useTranslations("mentorCalendar");
   const tEvaluation = useTranslations("mentorEvaluation");
   const locale = useLocale();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-[#22262b]/35 px-4"
@@ -137,11 +139,19 @@ function MeetingModal({
             <p className="text-[#858c96]">{t("modal.noNotes")}</p>
           ) : null}
         </div>
+        {confirmingDelete ? (
+          <DeleteMeetingConfirm
+            meetingId={meeting.id}
+            isBusy={isBusy}
+            onCancel={() => setConfirmingDelete(false)}
+            onConfirm={onDelete}
+          />
+        ) : null}
         <footer className="flex items-center justify-between gap-3 border-t border-[#eef0f3] px-6 py-4">
           <span className="flex flex-wrap gap-2">
             <button
-              onClick={onDelete}
-              disabled={isBusy}
+              onClick={() => setConfirmingDelete(true)}
+              disabled={isBusy || confirmingDelete}
               className="rounded-full border border-[#d4d8dd] px-5 py-2.5 text-[12.5px] disabled:opacity-50"
             >
               {t("modal.delete")}

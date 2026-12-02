@@ -3,6 +3,7 @@ import type {
   CreateMeetingRecipient,
   MeetingItem,
   MeetingPreview,
+  MeetingRemoval,
   MeetingStatus,
 } from "@/interfaces/meeting";
 import { requireSuccess } from "@/lib/client/api";
@@ -147,6 +148,15 @@ export async function postMeetingGuest(
     await backendHttp.post<MeetingItem>(
       `/api/meetings/${encodeURIComponent(id)}/guests`,
       payload,
+    ),
+  );
+}
+
+/** What deleting this meeting would remove for the caller; deletes nothing. */
+export async function getMeetingRemoval(id: string) {
+  return requireSuccess(
+    await backendHttp.get<MeetingRemoval>(
+      `/api/meetings/${encodeURIComponent(id)}/removal`,
     ),
   );
 }

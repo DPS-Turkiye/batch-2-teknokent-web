@@ -4,6 +4,7 @@ import { backendHttp } from "@/lib/client/backend-http";
 import {
   deleteMeeting,
   getMeetingFeedback,
+  getMeetingRemoval,
   getMeetingRoom,
   getMeetings,
   postMeeting,
@@ -94,6 +95,12 @@ const calls: ClientCall[] = [
     call: () => postMeetingGuest("m/1", { mentorId: "mentor-2" }),
     method: "post",
     args: ["/api/meetings/m%2F1/guests", { mentorId: "mentor-2" }],
+  },
+  {
+    title: "getMeetingRemoval asks what deleting the meeting would remove",
+    call: () => getMeetingRemoval("m/1"),
+    method: "get",
+    args: ["/api/meetings/m%2F1/removal"],
   },
   {
     title: "deleteMeeting deletes the encoded meeting",
