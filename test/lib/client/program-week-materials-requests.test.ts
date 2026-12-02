@@ -5,7 +5,9 @@ import { postUpload } from "@/lib/client/documents";
 import { downloadBackendFile } from "@/lib/client/download";
 import {
   deleteProgramWeekMaterial,
+  downloadMyWeekMaterial,
   downloadProgramWeekMaterial,
+  getMyWeekMaterials,
   getProgramWeekMaterials,
   uploadProgramWeekMaterial,
 } from "@/lib/client/program-week-materials";
@@ -40,6 +42,12 @@ const calls: ClientCall[] = [
     args: ["/api/coordinator/programs/prog%2F1/weeks/3/materials/mat%2F1"],
     returnsNothing: true,
   },
+  {
+    title: "getMyWeekMaterials reads the files of the caller's visible weeks",
+    call: () => getMyWeekMaterials(),
+    method: "get",
+    args: ["/api/programs/mine/weeks/materials"],
+  },
 ];
 
 describe("program week material calls", () => {
@@ -69,6 +77,18 @@ describe("program week material calls", () => {
     expect([...form.keys()]).toEqual(["file"]);
     expect(idToken).toBeUndefined();
     expect(sent).toBe(options);
+  });
+
+  it("downloads a participant's file through their own program's path", async () => {
+    await downloadMyWeekMaterial(
+      weekMaterial({ id: "mat/1", filename: "Okuma.docx" }),
+    );
+
+    expect(downloadBackendFile).toHaveBeenCalledWith(
+      "/api/programs/mine/weeks/materials/mat%2F1/content",
+      {},
+      "Okuma.docx",
+    );
   });
 
   it("downloads a file under its own name", async () => {

@@ -6949,6 +6949,11 @@
     "tooLarge": "Dosya 25 MB'tan büyük olamaz.",
     "weekFull": "Bir haftaya en fazla {max} dosya eklenebilir."
   },
+  "programWeekFiles": {
+    "title": "Eğitim materyalleri",
+    "downloadLabel": "{name} dosyasını indir",
+    "downloadFailed": "Dosya indirilemedi."
+  },
   "weeklyProgram": {
     "manualHint": "Bu sistemde haftalık program dosyası otomatik okunmuyor; fazları burada, haftaları Haftalık plan’da elle ekle.",
     "noFile": "Haftalık program dosyası yok",

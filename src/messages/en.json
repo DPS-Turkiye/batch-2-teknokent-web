@@ -6947,6 +6947,11 @@
     "tooLarge": "The file can't be larger than 25 MB.",
     "weekFull": "A week holds at most {max} files."
   },
+  "programWeekFiles": {
+    "title": "Training materials",
+    "downloadLabel": "Download {name}",
+    "downloadFailed": "The file could not be downloaded."
+  },
   "weeklyProgram": {
     "manualHint": "Automatic weekly program reading is disabled here; add phases here and weeks in the Weekly plan manually.",
     "noFile": "No weekly program file",

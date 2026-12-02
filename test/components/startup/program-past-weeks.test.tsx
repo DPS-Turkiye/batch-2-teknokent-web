@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProgramPastWeeks } from "@/components/startup/program-past-weeks";
 import { PROGRAM_PAST_WEEKS_QUERY_KEY } from "@/hooks/use-program-past-weeks";
 import { ClientApiError } from "@/lib/client/api";
+import { getMyWeekMaterials } from "@/lib/client/program-week-materials";
 import { getProgramWeeksSoFar } from "@/lib/client/program-weeks";
 import {
   planSession,
@@ -13,10 +14,15 @@ import {
   weekSoFar,
   weeksSoFar,
 } from "@test/fixtures/program-week";
+import { weekMaterial } from "@test/fixtures/program-week-material";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/program-weeks", () => ({
   getProgramWeeksSoFar: vi.fn(),
+}));
+vi.mock("@/lib/client/program-week-materials", () => ({
+  downloadMyWeekMaterial: vi.fn(),
+  getMyWeekMaterials: vi.fn(),
 }));
 
 const secondWeek = weekSoFar(2, {
@@ -51,6 +57,7 @@ const firstWeek = weekSoFar(1, {
 });
 
 beforeEach(() => {
+  vi.mocked(getMyWeekMaterials).mockReset().mockResolvedValue([]);
   vi.mocked(getProgramWeeksSoFar)
     .mockReset()
     .mockResolvedValue(
@@ -61,6 +68,24 @@ beforeEach(() => {
 });
 
 describe("ProgramPastWeeks", () => {
+  it("shows a past week's training materials inside its card", async () => {
+    vi.mocked(getMyWeekMaterials).mockResolvedValue([
+      weekMaterial({ id: "reading", week: 1, filename: "Okuma.pdf" }),
+    ]);
+    renderWithQueryClient(<ProgramPastWeeks />);
+    const section = await screen.findByRole("region", {
+      name: "Geçmiş haftalar",
+    });
+
+    await userEvent.click(within(section).getByText(/Tanışma/));
+
+    expect(
+      await within(section).findByRole("button", {
+        name: "Okuma.pdf dosyasını indir",
+      }),
+    ).toBeVisible();
+  });
+
   it("lists the past weeks newest first, collapsed, without the running week", async () => {
     renderWithQueryClient(<ProgramPastWeeks />);
 

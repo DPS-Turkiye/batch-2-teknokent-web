@@ -1,8 +1,13 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramWeekCard } from "@/components/startup/program-week-card";
 import { ClientApiError } from "@/lib/client/api";
+import {
+  downloadMyWeekMaterial,
+  getMyWeekMaterials,
+} from "@/lib/client/program-week-materials";
 import { getProgramThisWeek } from "@/lib/client/program-weeks";
 import {
   planSession,
@@ -10,17 +15,55 @@ import {
   specialDay,
   thisWeek,
 } from "@test/fixtures/program-week";
+import { weekMaterial } from "@test/fixtures/program-week-material";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/program-weeks", () => ({
   getProgramThisWeek: vi.fn(),
 }));
+vi.mock("@/lib/client/program-week-materials", () => ({
+  downloadMyWeekMaterial: vi.fn(),
+  getMyWeekMaterials: vi.fn(),
+}));
 
 beforeEach(() => {
   vi.mocked(getProgramThisWeek).mockReset().mockResolvedValue(thisWeek());
+  vi.mocked(getMyWeekMaterials).mockReset().mockResolvedValue([]);
+  vi.mocked(downloadMyWeekMaterial).mockReset().mockResolvedValue(undefined);
 });
 
 describe("ProgramWeekCard", () => {
+  it("lists the running week's training materials and downloads one", async () => {
+    const slides = weekMaterial({
+      id: "slides",
+      week: 2,
+      filename: "Hafta 2 - Sunum.pptx",
+    });
+    vi.mocked(getMyWeekMaterials).mockResolvedValue([
+      weekMaterial({ id: "earlier", week: 1, filename: "Hafta 1.pdf" }),
+      slides,
+    ]);
+    renderWithQueryClient(<ProgramWeekCard />);
+
+    const files = await screen.findByRole("list", {
+      name: "Eğitim materyalleri",
+    });
+    expect(within(files).getAllByRole("listitem")).toHaveLength(1);
+    await userEvent.click(
+      within(files).getByRole("button", {
+        name: "Hafta 2 - Sunum.pptx dosyasını indir",
+      }),
+    );
+    expect(downloadMyWeekMaterial).toHaveBeenCalledWith(slides);
+  });
+
+  it("shows no materials heading for a week without files", async () => {
+    renderWithQueryClient(<ProgramWeekCard />);
+
+    await screen.findByRole("heading", { name: "Konular" });
+    expect(screen.queryByText("Eğitim materyalleri")).toBeNull();
+  });
+
   it("keeps the counter and days of a hidden week and says its plan is not shared yet", async () => {
     vi.mocked(getProgramThisWeek).mockResolvedValue(
       thisWeek({
