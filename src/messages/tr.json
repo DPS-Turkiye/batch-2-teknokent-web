@@ -976,7 +976,6 @@
     "httpOther": "İşlem tamamlanamadı (HTTP {status}).",
     "rateLimit": "Çok fazla deneme yapıldı. {minutes} dakika sonra tekrar dene.",
     "sessionExpired": "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
-    "notificationsSignIn": "Bildirimler için oturum açmanız gerekiyor.",
     "notebookUnreadable": "Not defterindeki transkript veya rapor okunamadı.",
     "verifySignIn": "Doğrulama maili için önce giriş yapın.",
     "authFailed": "Kimlik doğrulama tamamlanamadı.",
@@ -5195,8 +5194,7 @@
       "cancel": "Vazgeç",
       "done": "Kullanıcı silindi.",
       "donePending": "Kullanıcı silindi; giriş bilgisi ve dosyaların kaldırılması arka planda tamamlanacak.",
-      "failed": "Kullanıcı silinemedi.",
-      "signInAgain": "Bu işlem için yeniden giriş yapman gerekiyor."
+      "failed": "Kullanıcı silinemedi."
     },
     "moveProgram": {
       "action": "Programı değiştir",

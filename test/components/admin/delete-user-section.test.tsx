@@ -141,9 +141,13 @@ describe("DeleteUserSection", () => {
     expect(navigation.replace).not.toHaveBeenCalled();
   });
 
-  it("asks for a fresh sign-in when no Firebase token is available", async () => {
+  it("deletes on the session in a second tab, which has no Firebase sign-in", async () => {
     const person = showPerson();
     vi.mocked(currentIdToken).mockResolvedValue(null);
+    vi.mocked(deleteUserAccount).mockResolvedValue({
+      deletedUserId: "user-1",
+      cleanupPending: false,
+    });
 
     await openDialog();
     await userEvent.type(
@@ -154,10 +158,12 @@ describe("DeleteUserSection", () => {
       screen.getByRole("button", { name: "Kalıcı olarak sil" }),
     );
 
-    expect(
-      await screen.findByText("Bu işlem için yeniden giriş yapman gerekiyor."),
-    ).toBeInTheDocument();
-    expect(deleteUserAccount).not.toHaveBeenCalled();
+    expect(await screen.findByText("Kullanıcı silindi.")).toBeInTheDocument();
+    expect(deleteUserAccount).toHaveBeenCalledWith(
+      "user-1",
+      person.email,
+      undefined,
+    );
   });
 
   it("clears the typed address when cancelled", async () => {

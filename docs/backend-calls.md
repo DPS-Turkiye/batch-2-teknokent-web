@@ -41,7 +41,10 @@ export async function declineMeetingProposal(id: string, reason: string) {
   Firebase sign-in and sends the call once more.
 - `signedInUserId()` gives the caller's own account id when a path needs it (`/api/mentors/{own id}/…`). Never use
   it, or anything else the browser knows, for an access decision: the backend makes those.
-- `withToken(idToken)` is only for onboarding calls made before a session exists.
+- `withToken(idToken)` is only for onboarding calls made before a session exists, and for deleting one's own account.
+- Never require a Firebase token for a signed-in call: an e-mail sign-in is kept per tab, so a second tab has only the
+  session cookie. Older calls that send the tab's token add it with `optionalBearerHeader()`, which leaves it out when
+  there is none.
 - A file download: `backendHttp` with `responseType: "blob"`, and the browser saves it.
 - Reshaping a response, or combining calls, goes in the client module or in a pure `src/lib` function with a test.
 
