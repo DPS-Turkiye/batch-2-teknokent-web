@@ -3,7 +3,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from "react";
 
 import type { AppSession } from "@/interfaces/session";
 import { reloadPage } from "@/lib/assign-location";
@@ -52,15 +58,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         !isPublicPath(window.location.pathname) &&
         (await dropLoginOfAnotherPerson(read));
       // Someone else signed in from another tab: nothing cached or on screen may be shown as theirs. The page
-      // keeps what it showed while it goes; the next one says which account the tab now shows.
+      // after the reload says which account the tab now shows.
       if (shown && read && shown.userId !== read.userId) {
-        noteAccountSwitch();
+        noteAccountSwitch({ afterReload: true });
         queryClient.clear();
         reloadPage();
-        return shown;
+      } else if (dropped && !shown) {
+        // Opened on someone else's login (a restored tab, a sign-out it missed): it shows the session's person.
+        noteAccountSwitch({ afterReload: false });
       }
-      // Opened on someone else's login (a restored tab, a sign-out it missed): it shows the session's person.
-      if (dropped && !shown) noteAccountSwitch();
       return read;
     },
     staleTime: 0,
@@ -87,6 +93,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (leaving) router.replace(loginPathFor(pathname));
   }, [leaving, pathname, router]);
+
+  // A public page leaves a login alone (see the session read), so arriving from one on a page that needs a
+  // session checks it again.
+  const onPublicPage = isPublicPath(pathname);
+  const wasOnPublicPage = useRef(onPublicPage);
+  useEffect(() => {
+    if (wasOnPublicPage.current && !onPublicPage) {
+      void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY });
+    }
+    wasOnPublicPage.current = onPublicPage;
+  }, [onPublicPage, queryClient]);
 
   const t = useTranslations("accountMenu");
   const { showToast } = useToast();

@@ -184,7 +184,8 @@ function sameAddress(left: string | null, right: string) {
  * login stays per tab without "beni hatırla" while the API's cookie is one per browser, and the API trusts a token
  * over its cookie: a login left from someone who signed in here before another account took over the browser
  * would otherwise go on acting as them under the other person's pages. The address decides; when it differs, the
- * API is asked whose login it is, since an address may have changed on one side only.
+ * API is asked whose login it is, since an address may have changed on one side only. Never throws: it runs inside
+ * the session read.
  */
 export async function dropLoginOfAnotherPerson(
   session: AppSession,
@@ -194,9 +195,12 @@ export async function dropLoginOfAnotherPerson(
   const response = await backendHttp
     .get<BackendUser>(ME_PATH, withToken(login.idToken))
     .catch(() => null);
-  if (response?.status === 200 && response.data.id === session.userId) {
-    return false;
-  }
+  const someoneElse =
+    response?.status === 200
+      ? response.data.id !== session.userId
+      : response?.status === 401 || response?.status === 403;
+  // No clear answer (the API unreachable or failing): kept, and asked about again on the next read.
+  if (!someoneElse) return false;
   await endFirebaseLogin();
   return true;
 }

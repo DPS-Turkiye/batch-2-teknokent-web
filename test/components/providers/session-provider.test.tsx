@@ -331,15 +331,47 @@ describe("SessionProvider and a Firebase login left in the tab", () => {
     answerSessionOf("Ayşe Kaya", "user-2");
     anotherTabWrites(SIGNED_IN_KEY, String(Date.now()));
     await waitFor(() => expect(reloadPage).toHaveBeenCalled());
-    // Not on the page that is about to go away.
+    // Rendered again before the reload lands, the page going away reads the session it no longer has cached,
+    // but leaves the note to the next one.
+    first.rerender(
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider>
+          <SessionLabel />
+        </SessionProvider>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Ayşe Kaya")).toBeInTheDocument();
     expect(shownNotes()).toEqual([]);
 
     first.unmount();
+    vi.spyOn(performance, "timeOrigin", "get").mockReturnValue(
+      performance.timeOrigin + 1_000,
+    );
     renderSession(new QueryClient());
 
-    expect(await screen.findByText("Ayşe Kaya")).toBeInTheDocument();
     await waitFor(() =>
       expect(shownNotes()).toEqual([expect.stringContaining("Ayşe Kaya")]),
     );
+    vi.restoreAllMocks();
+  });
+
+  it("checks again on arriving from a public page, which leaves the login alone", async () => {
+    onPage("/application-status");
+    leylasLoginUnderAysesSession();
+    const queryClient = new QueryClient();
+    const view = renderSession(queryClient);
+    expect(await screen.findByText("Ayşe Kaya")).toBeInTheDocument();
+    expect(signOutOfFirebase).not.toHaveBeenCalled();
+
+    onPage("/dashboard");
+    view.rerender(
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider>
+          <SessionLabel />
+        </SessionProvider>
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => expect(signOutOfFirebase).toHaveBeenCalled());
   });
 });

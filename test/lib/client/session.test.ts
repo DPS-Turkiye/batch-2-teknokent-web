@@ -444,19 +444,48 @@ describe("dropLoginOfAnotherPerson", () => {
     expect(signOutOfFirebase).not.toHaveBeenCalled();
   });
 
-  it("drops a login of another address the API cannot vouch for", async () => {
-    tabLoginOf("leyla@menton.test");
-    vi.mocked(backendHttp.get).mockRejectedValue(new Error("offline"));
+  it.each([
+    ["it cannot be reached", () => Promise.reject(new Error("offline"))],
+    ["it fails", () => Promise.resolve({ status: 503, data: {} })],
+  ])(
+    "keeps a login of another address while the API cannot say whose it is (%s), to ask again next time",
+    async (_case, answer) => {
+      tabLoginOf("old-address@menton.test");
+      vi.mocked(backendHttp.get).mockImplementation(answer);
 
-    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(true);
+      await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(false);
 
-    expect(signOutOfFirebase).toHaveBeenCalled();
-  });
+      expect(signOutOfFirebase).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([401, 403])(
+    "drops a login the API turns away (%s) under someone else's session",
+    async (status) => {
+      tabLoginOf("leyla@menton.test");
+      answerMe(status);
+
+      await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(true);
+
+      expect(signOutOfFirebase).toHaveBeenCalled();
+    },
+  );
 
   it("drops a login without an address that the API names as someone else", async () => {
     tabLoginOf(null);
-    answerMe(401);
+    answerMe(200, backendUser({ id: "user-1" }));
 
+    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(true);
+  });
+
+  it("never throws, as it runs inside the session read", async () => {
+    vi.mocked(currentFirebaseLogin).mockRejectedValue(new Error("no Firebase"));
+    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(false);
+
+    tabLoginOf("leyla@menton.test");
+    answerMe(401);
+    vi.mocked(signOutOfFirebase).mockRejectedValueOnce(new Error("offline"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(true);
   });
 

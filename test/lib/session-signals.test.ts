@@ -80,26 +80,44 @@ describe("subscribeToSessionSignals", () => {
 });
 
 describe("the account-switch note", () => {
-  it("is taken once, after the reload that follows the switch", () => {
-    noteAccountSwitch();
+  /** A reload: the next page load has its own start time. */
+  function nextPageLoad() {
+    vi.spyOn(performance, "timeOrigin", "get").mockReturnValue(
+      performance.timeOrigin + 1_000,
+    );
+  }
+
+  it("left for the next page is not taken by the page that is going away", () => {
+    noteAccountSwitch({ afterReload: true });
+
+    expect(takeAccountSwitchNote()).toBe(false);
+    nextPageLoad();
+    expect(takeAccountSwitchNote()).toBe(true);
+    expect(takeAccountSwitchNote()).toBe(false);
+  });
+
+  it("for this page is taken here, once", () => {
+    noteAccountSwitch({ afterReload: false });
 
     expect(takeAccountSwitchNote()).toBe(true);
     expect(takeAccountSwitchNote()).toBe(false);
   });
 
   it("stays with this tab, not the browser", () => {
-    noteAccountSwitch();
+    noteAccountSwitch({ afterReload: false });
 
     expect(sessionStorage.getItem(ACCOUNT_SWITCHED_KEY)).not.toBeNull();
     expect(localStorage.getItem(ACCOUNT_SWITCHED_KEY)).toBeNull();
   });
 
   it("is simply not shown when storage is blocked", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
+    for (const method of ["setItem", "getItem", "removeItem"] as const) {
+      vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+        throw new Error("blocked");
+      });
+    }
 
-    expect(() => noteAccountSwitch()).not.toThrow();
+    expect(() => noteAccountSwitch({ afterReload: false })).not.toThrow();
     expect(takeAccountSwitchNote()).toBe(false);
   });
 });
