@@ -6923,7 +6923,7 @@
     "title": "Training materials",
     "add": "Add file",
     "saveFirst": "Save the plan first to add files.",
-    "addTo": "Add a training material to week {week}",
+    "addTo": "Add file: week {week} training materials",
     "adding": "Uploading… {percent}%",
     "progressOf": "Week {week} file upload progress",
     "cancel": "Cancel",

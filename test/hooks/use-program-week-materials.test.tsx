@@ -4,7 +4,10 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Toaster } from "@/components/common/toaster";
-import { useProgramWeekMaterials } from "@/hooks/use-program-week-materials";
+import {
+  programWeekMaterialsQueryKey,
+  useProgramWeekMaterials,
+} from "@/hooks/use-program-week-materials";
 import type { ProgramWeekMaterial } from "@/interfaces/program-week-material";
 import { ClientApiError } from "@/lib/client/api";
 import { uploadCanceledError } from "@/lib/client/documents";
@@ -24,9 +27,11 @@ vi.mock("@/lib/client/program-week-materials", () => ({
   uploadProgramWeekMaterial: vi.fn(),
 }));
 
+let createdClient = createTestQueryClient();
+
 function wrapper({ children }: { children: ReactNode }) {
   return (
-    <QueryClientProvider client={createTestQueryClient()}>
+    <QueryClientProvider client={createdClient}>
       <>
         {children}
         <Toaster />
@@ -47,6 +52,7 @@ async function loaded() {
 }
 
 beforeEach(() => {
+  createdClient = createTestQueryClient();
   vi.mocked(getProgramWeekMaterials).mockReset().mockResolvedValue([reading]);
   vi.mocked(uploadProgramWeekMaterial).mockReset();
   vi.mocked(deleteProgramWeekMaterial).mockReset();
@@ -94,6 +100,31 @@ describe("useProgramWeekMaterials", () => {
     expect(result.current.materialsOf(2)).toEqual([added]);
     expect(result.current.uploadingWeek).toBeNull();
     expect(result.current.uploadPercent).toBeNull();
+  });
+
+  it("lists a file once when a refetch already brought it in", async () => {
+    const added = weekMaterial({ id: "deck", week: 2 });
+    let finish: (material: ProgramWeekMaterial) => void = () => undefined;
+    vi.mocked(uploadProgramWeekMaterial).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const { result } = await loaded();
+    act(() => result.current.add(2, pdf()));
+    await waitFor(() => expect(result.current.uploadingWeek).toBe(2));
+    vi.mocked(getProgramWeekMaterials).mockResolvedValue([reading, added]);
+    await act(() =>
+      createdClient.invalidateQueries({
+        queryKey: programWeekMaterialsQueryKey("program-1"),
+      }),
+    );
+
+    act(() => finish(added));
+
+    expect(await screen.findByText("Dosya eklendi.")).toBeInTheDocument();
+    expect(result.current.materialsOf(2)).toEqual([added]);
   });
 
   it("runs one upload at a time", async () => {

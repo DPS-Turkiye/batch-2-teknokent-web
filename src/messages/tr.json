@@ -6925,7 +6925,7 @@
     "title": "Eğitim materyalleri",
     "add": "Dosya ekle",
     "saveFirst": "Dosya eklemek için önce planı kaydet.",
-    "addTo": "{week}. haftaya eğitim materyali ekle",
+    "addTo": "Dosya ekle: {week}. hafta eğitim materyalleri",
     "adding": "Yükleniyor… %{percent}",
     "progressOf": "{week}. hafta dosya yükleme ilerlemesi",
     "cancel": "İptal",

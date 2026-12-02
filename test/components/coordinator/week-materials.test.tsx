@@ -64,7 +64,7 @@ describe("WeekMaterials", () => {
     const file = new File(["%PDF"], "okuma.pdf", { type: "application/pdf" });
 
     await userEvent.upload(
-      screen.getByLabelText("2. haftaya eğitim materyali ekle"),
+      screen.getByLabelText("Dosya ekle: 2. hafta eğitim materyalleri"),
       file,
     );
 
@@ -73,7 +73,9 @@ describe("WeekMaterials", () => {
 
   it("keeps adding off with the reason until the week is saved", () => {
     renderBlock({ canEdit: false });
-    const input = screen.getByLabelText("2. haftaya eğitim materyali ekle");
+    const input = screen.getByLabelText(
+      "Dosya ekle: 2. hafta eğitim materyalleri",
+    );
 
     expect(input).toBeDisabled();
     expect(input).toHaveAccessibleDescription(
@@ -93,7 +95,7 @@ describe("WeekMaterials", () => {
     ).toHaveAttribute("value", "40");
     expect(screen.getByText("Yükleniyor… %40")).toBeInTheDocument();
     expect(
-      screen.getByLabelText("2. haftaya eğitim materyali ekle"),
+      screen.getByLabelText("Dosya ekle: 2. hafta eğitim materyalleri"),
     ).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "İptal" }));
     expect(materials.cancelUpload).toHaveBeenCalled();
@@ -105,7 +107,7 @@ describe("WeekMaterials", () => {
     });
 
     expect(
-      screen.getByLabelText("2. haftaya eğitim materyali ekle"),
+      screen.getByLabelText("Dosya ekle: 2. hafta eğitim materyalleri"),
     ).toBeDisabled();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
@@ -114,7 +116,7 @@ describe("WeekMaterials", () => {
     renderBlock({ locked: true });
 
     expect(
-      screen.queryByLabelText("2. haftaya eğitim materyali ekle"),
+      screen.queryByLabelText("Dosya ekle: 2. hafta eğitim materyalleri"),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /dosyasını kaldır/ }),

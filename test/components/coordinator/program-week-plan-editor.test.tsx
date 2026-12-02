@@ -163,7 +163,7 @@ describe("ProgramWeekPlanEditor mentee visibility", () => {
     renderWithQueryClient(<Harness />);
     await screen.findByDisplayValue("Kullanıcı görüşmeleri");
     const addFile = () =>
-      screen.getByLabelText("2. haftaya eğitim materyali ekle");
+      screen.getByLabelText("Dosya ekle: 2. hafta eğitim materyalleri");
 
     expect(
       screen.getByRole("region", { name: "Eğitim materyalleri" }),

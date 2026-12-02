@@ -63,8 +63,9 @@ export function useProgramWeekMaterials(programId: string) {
       uploadAbort.current = null;
     },
     onSuccess: (added) => {
+      // A refetch that landed during the upload may already list it.
       client.setQueryData<ProgramWeekMaterial[]>(queryKey, (current) => [
-        ...(current ?? []),
+        ...(current ?? []).filter((item) => item.id !== added.id),
         added,
       ]);
       showToast({ message: t("added"), tone: ToastTone.Success });
