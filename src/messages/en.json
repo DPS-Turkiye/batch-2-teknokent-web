@@ -900,7 +900,8 @@
     "settings": "Account settings",
     "notifications": "Notification preferences",
     "help": "Help & support",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "switched": "Someone signed in with another account in this browser. This tab now shows {name}'s account."
   },
   "accountDialogs": {
     "close": "Close",

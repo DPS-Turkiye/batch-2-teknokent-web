@@ -74,3 +74,26 @@ export function subscribeToSessionSignals({
   window.addEventListener("storage", onStorage);
   return () => window.removeEventListener("storage", onStorage);
 }
+
+/** Set in a tab that moved to another account, so it can say so once the page has loaded again (sessionStorage). */
+export const ACCOUNT_SWITCHED_KEY = "menton_account_switched";
+
+/** This tab now shows another account than before: says so after the reload that follows. */
+export function noteAccountSwitch() {
+  try {
+    window.sessionStorage.setItem(ACCOUNT_SWITCHED_KEY, "1");
+  } catch {
+    // Blocked storage: the tab still switches, just without the note.
+  }
+}
+
+/** Whether this tab moved to another account since the note was last taken; taking it clears it. */
+export function takeAccountSwitchNote(): boolean {
+  try {
+    const noted = window.sessionStorage.getItem(ACCOUNT_SWITCHED_KEY) !== null;
+    window.sessionStorage.removeItem(ACCOUNT_SWITCHED_KEY);
+    return noted;
+  } catch {
+    return false;
+  }
+}

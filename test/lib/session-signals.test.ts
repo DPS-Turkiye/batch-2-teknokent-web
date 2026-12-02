@@ -1,17 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ACCOUNT_SWITCHED_KEY,
   isMarkedSignedOut,
   markSignedIn,
   markSignedOut,
+  noteAccountSwitch,
   SIGNED_IN_KEY,
   SIGNED_OUT_KEY,
   subscribeToSessionSignals,
+  takeAccountSwitchNote,
 } from "@/lib/session-signals";
 
 afterEach(() => {
   markSignedIn();
   localStorage.clear();
+  sessionStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -72,5 +76,30 @@ describe("subscribeToSessionSignals", () => {
     stop();
     fromAnotherTab(SIGNED_OUT_KEY, "3");
     expect(onSignedOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the account-switch note", () => {
+  it("is taken once, after the reload that follows the switch", () => {
+    noteAccountSwitch();
+
+    expect(takeAccountSwitchNote()).toBe(true);
+    expect(takeAccountSwitchNote()).toBe(false);
+  });
+
+  it("stays with this tab, not the browser", () => {
+    noteAccountSwitch();
+
+    expect(sessionStorage.getItem(ACCOUNT_SWITCHED_KEY)).not.toBeNull();
+    expect(localStorage.getItem(ACCOUNT_SWITCHED_KEY)).toBeNull();
+  });
+
+  it("is simply not shown when storage is blocked", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+
+    expect(() => noteAccountSwitch()).not.toThrow();
+    expect(takeAccountSwitchNote()).toBe(false);
   });
 });

@@ -1,16 +1,27 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 
 import type { AppSession } from "@/interfaces/session";
 import { reloadPage } from "@/lib/assign-location";
 import { createSession, refreshSession } from "@/lib/client/auth";
-import { readSession, signOut, signOutOfThisTab } from "@/lib/client/session";
+import {
+  dropLoginOfAnotherPerson,
+  readSession,
+  signOut,
+  signOutOfThisTab,
+} from "@/lib/client/session";
 import { onFirebaseAccountChange } from "@/lib/firebase/auth";
 import { isPublicPath, loginPathFor } from "@/lib/public-paths";
-import { subscribeToSessionSignals } from "@/lib/session-signals";
+import {
+  noteAccountSwitch,
+  subscribeToSessionSignals,
+  takeAccountSwitchNote,
+} from "@/lib/session-signals";
+import { useToast } from "@/stores/toast-store";
 
 type SessionContextValue = {
   isLoading: boolean;
@@ -34,11 +45,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         SESSION_QUERY_KEY,
       );
       const read = await readSession();
-      // Someone else signed in from another tab: nothing cached or on screen may be shown as theirs.
+      // Before the page gets the session: a login of someone else's left in this tab would act as them. Public
+      // pages keep it, as it may be a sign-up or an application in progress.
+      const dropped =
+        read !== null &&
+        !isPublicPath(window.location.pathname) &&
+        (await dropLoginOfAnotherPerson(read));
+      // Someone else signed in from another tab: nothing cached or on screen may be shown as theirs. The page
+      // keeps what it showed while it goes; the next one says which account the tab now shows.
       if (shown && read && shown.userId !== read.userId) {
+        noteAccountSwitch();
         queryClient.clear();
         reloadPage();
+        return shown;
       }
+      // Opened on someone else's login (a restored tab, a sign-out it missed): it shows the session's person.
+      if (dropped && !shown) noteAccountSwitch();
       return read;
     },
     staleTime: 0,
@@ -65,6 +87,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (leaving) router.replace(loginPathFor(pathname));
   }, [leaving, pathname, router]);
+
+  const t = useTranslations("accountMenu");
+  const { showToast } = useToast();
+  const shownName = sessionQuery.data?.fullName;
+  useEffect(() => {
+    if (shownName && takeAccountSwitchNote()) {
+      showToast({ message: t("switched", { name: shownName }) });
+    }
+  }, [shownName, showToast, t]);
 
   const refreshMutation = useMutation({
     mutationFn: refreshSession,
