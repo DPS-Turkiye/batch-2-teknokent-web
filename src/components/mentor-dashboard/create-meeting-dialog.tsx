@@ -2,7 +2,7 @@
 
 import { ChevronDown, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { TranscribeRequestedField } from "@/components/meetings/transcribe-requested-field";
 import { CreateMeetingReview } from "@/components/mentor-dashboard/create-meeting-review";
@@ -13,6 +13,10 @@ import {
   type DocumentTitleRow,
 } from "@/components/mentorships/document-request-title-editor";
 import { useCreateMeetingReview } from "@/hooks/use-create-meeting-review";
+import type {
+  CreateMeetingBatch,
+  CreateMeetingRecipient,
+} from "@/interfaces/meeting";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import type { Program } from "@/interfaces/program";
 import type { RegularMentorship } from "@/interfaces/regular-mentorship";
@@ -68,31 +72,6 @@ function StartupCard({
   );
 }
 
-export type CreateMeetingRecipient = {
-  mentorshipRequestId?: string;
-  programId?: string | undefined;
-  organizationId?: string;
-};
-
-export type CreateMeetingInput = CreateMeetingRecipient & {
-  scheduledAt: string;
-  durationMinutes: number;
-  agenda: string;
-  meetLink?: string;
-  transcribeRequested?: boolean;
-  requestedDocuments?: string[];
-};
-
-export type CreateMeetingBatch = {
-  scheduledAt: string;
-  durationMinutes: number;
-  agenda: string;
-  meetLink?: string | undefined;
-  transcribeRequested?: boolean;
-  requestedDocuments?: string[];
-  recipients: CreateMeetingRecipient[];
-};
-
 export function CreateMeetingDialog({
   mentorName,
   mentorships,
@@ -130,6 +109,17 @@ export function CreateMeetingDialog({
   const hasTargets = allTargets.length > 0;
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const review = useCreateMeetingReview(onSubmit);
+  // A failed send stays with the review it belongs to; going back starts the form clean.
+  const [dismissedError, setDismissedError] = useState<Error | null>(null);
+  const sendButton = useRef<HTMLButtonElement>(null);
+  const formError = error && error !== dismissedError ? error : null;
+
+  function goBack() {
+    setDismissedError(error ?? null);
+    review.back();
+    // The review's buttons leave the page with it; focus returns to where the mentor pressed send.
+    requestAnimationFrame(() => sendButton.current?.focus());
+  }
   const [slotIso, setSlotIso] = useState("");
   const [openProgramId, setOpenProgramId] = useState(
     grouped.byProgram[0]?.program.id ?? "",
@@ -232,10 +222,12 @@ export function CreateMeetingDialog({
         ) : review.preview ? (
           <CreateMeetingReview
             preview={review.preview}
+            copyTo={review.copyTo}
+            onToggleMentor={review.toggleMentor}
             isSaving={isSaving}
             error={error}
-            onBack={review.back}
-            onConfirm={review.confirm}
+            onBack={goBack}
+            onConfirm={() => void review.confirm()}
           />
         ) : (
           <>
@@ -418,12 +410,12 @@ export function CreateMeetingDialog({
               ) : null}
             </div>
 
-            {error ? (
+            {formError ? (
               <p
                 role="alert"
                 className="mt-3 rounded-lg bg-[#fdeaea] px-3 py-2 text-xs text-[#b42318]"
               >
-                {error.message}
+                {formError.message}
               </p>
             ) : null}
             {review.error ? (
@@ -447,9 +439,11 @@ export function CreateMeetingDialog({
             />
 
             <button
+              ref={sendButton}
               type="button"
               disabled={!canSubmit}
               onClick={handleSubmit}
+              aria-busy={review.isChecking}
               className="mt-4 w-full rounded-xl bg-[#e86f22] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#ce5e19] disabled:opacity-60"
             >
               {review.isChecking ? t("review.checking") : t("send")}

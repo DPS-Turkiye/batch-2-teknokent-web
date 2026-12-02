@@ -11,12 +11,16 @@ function focusOnMount(node: HTMLElement | null) {
 
 export function CreateMeetingReview({
   preview,
+  copyTo,
+  onToggleMentor,
   isSaving,
   error,
   onBack,
   onConfirm,
 }: {
   preview: MeetingPreview;
+  copyTo: string[];
+  onToggleMentor: (mentorId: string) => void;
   isSaving: boolean;
   error?: Error | null | undefined;
   onBack: () => void;
@@ -32,10 +36,10 @@ export function CreateMeetingReview({
       >
         {t("review.title")}
       </h3>
-      <p className="mt-2">
+      <p className="mt-2" aria-live="polite">
         {t("review.reach", {
           teams: preview.teamCount,
-          mentors: preview.otherMentors.length,
+          mentors: copyTo.length,
         })}
       </p>
       {preview.callerBusy ? (
@@ -44,21 +48,28 @@ export function CreateMeetingReview({
         </p>
       ) : null}
       {preview.otherMentors.length > 0 ? (
-        <>
-          <p className="mt-3 font-semibold">{t("review.mentors")}</p>
+        <fieldset className="mt-3">
+          <legend className="font-semibold">{t("review.mentors")}</legend>
           <ul className="mt-1 max-h-60 space-y-1 overflow-y-auto">
             {preview.otherMentors.map((mentor) => (
-              <li
-                key={mentor.id}
-                className={mentor.busy ? "text-[#9e4400]" : undefined}
-              >
-                {mentor.busy
-                  ? t("review.busyMentor", { name: mentor.fullName })
-                  : mentor.fullName}
+              <li key={mentor.id}>
+                <label
+                  className={`flex items-center gap-2 ${mentor.busy ? "text-[#9e4400]" : ""}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={copyTo.includes(mentor.id)}
+                    onChange={() => onToggleMentor(mentor.id)}
+                    disabled={isSaving}
+                  />
+                  {mentor.busy
+                    ? t("review.busyMentor", { name: mentor.fullName })
+                    : mentor.fullName}
+                </label>
               </li>
             ))}
           </ul>
-        </>
+        </fieldset>
       ) : null}
       {error ? (
         <p

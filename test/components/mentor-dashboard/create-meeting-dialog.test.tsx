@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -93,9 +93,9 @@ describe("CreateMeetingDialog", () => {
     expect(screen.getByRole("button", { name: "Gönder" })).toBeDisabled();
   });
 
-  it("shows how many teams and mentors it reaches and who is booked before sending", async () => {
+  it("shows how many teams it reaches and who is booked, and copies to no mentor unless picked", async () => {
     const user = userEvent.setup();
-    const onSubmit = vi.fn();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
     previewed({
       teamCount: 39,
       callerBusy: true,
@@ -111,16 +111,19 @@ describe("CreateMeetingDialog", () => {
 
     expect(
       await screen.findByText(
-        "Bu görüşme 39 takıma gidecek ve senin dışında 2 mentorun takvimine de eklenecek.",
+        "Bu görüşme 39 takıma gidecek. Başka mentor eklenmeyecek.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Göndermeden önce kontrol et" }),
     ).toHaveFocus();
+    const kemal = screen.getByRole("checkbox", {
+      name: "Kemal Arslan · bu saatte başka görüşmesi var",
+    });
+    expect(kemal).not.toBeChecked();
     expect(
-      screen.getByText("Kemal Arslan · bu saatte başka görüşmesi var"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Ece Toprak")).toBeInTheDocument();
+      screen.getByRole("checkbox", { name: "Ece Toprak" }),
+    ).not.toBeChecked();
     expect(
       screen.getByText("Bu saatte senin de başka bir görüşmen var."),
     ).toBeInTheDocument();
@@ -129,10 +132,60 @@ describe("CreateMeetingDialog", () => {
       durationMinutes: CALENDAR_MEETING_DURATION_MINUTES,
       recipients: [{ programId: undefined, organizationId: "org-9" }],
     });
+
+    await user.click(screen.getByRole("checkbox", { name: "Ece Toprak" }));
+    expect(
+      screen.getByText(
+        "Bu görüşme 39 takıma gidecek. Seçtiğin 1 mentorun takvimine de eklenecek.",
+      ),
+    ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "Evet, gönder" }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ copyToMentorIds: ["m2"] }),
+    );
+  });
+
+  it("sends once however fast the confirmation is pressed twice", async () => {
+    const user = userEvent.setup();
+    let finish = () => {};
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderWithQueryClient(dialog([regular], { startAt, onSubmit }));
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+    const confirm = await screen.findByRole("button", { name: "Evet, gönder" });
+
+    await user.dblClick(confirm);
+    finish();
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a failed send on the review and starts the form clean after going back", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithQueryClient(dialog([regular], { startAt }));
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+    await screen.findByRole("button", { name: "Evet, gönder" });
+
+    rerender(
+      dialog([regular], { startAt, error: new Error("Kaydedilemedi.") }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Kaydedilemedi.");
+
+    await user.click(screen.getByRole("button", { name: "Geri dön" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Gönder" })).toHaveFocus(),
+    );
   });
 
   it("goes back to the filled form without sending", async () => {
@@ -142,7 +195,7 @@ describe("CreateMeetingDialog", () => {
     await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
     await user.click(screen.getByRole("button", { name: "Gönder" }));
     expect(
-      await screen.findByText("Bu görüşme 1 takıma gidecek."),
+      await screen.findByText(/Bu görüşme 1 takıma gidecek\./),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Geri dön" }));
