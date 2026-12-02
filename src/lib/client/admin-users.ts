@@ -39,13 +39,13 @@ export async function revokeUserSignIns(userId: string) {
 }
 
 /**
- * The backend takes the acting admin from their own sign-in alone and refuses the shared service credentials, so
- * the call carries the admin's Firebase token rather than riding on the session cookie.
+ * The backend takes the acting admin from their own sign-in alone: the tab's Firebase token when there is one, else
+ * the session cookie.
  */
 export async function deleteUserAccount(
   userId: string,
   confirmEmail: string,
-  idToken: string,
+  idToken?: string,
 ) {
   return requireSuccess(
     await backendHttp.post<UserDeletionResult>(

@@ -10,9 +10,10 @@ import {
   withToken,
 } from "@/lib/client/backend-http";
 
-// The backend takes who is asking, and how recent the sign-in is, from the Firebase token alone.
+// Deleting goes on the Firebase token, so the sign-in must be this tab's own; what may be deleted is also answered
+// on the session cookie.
 
-export async function getSelfDeletionOptions(idToken: string) {
+export async function getSelfDeletionOptions(idToken?: string) {
   return requireSuccess(
     await backendHttp.get<SelfDeletionOptions>(
       "/api/me/deletion",
