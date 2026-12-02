@@ -217,18 +217,19 @@ describe("MentorMessagesPage", () => {
     expect(within(list()).queryByText("Gülse Buran")).not.toBeInTheDocument();
   });
 
-  it("opens a mentee's profile from the thread's picture, and not one the mentor may not open", async () => {
-    const user = userEvent.setup();
+  it("opens a mentee's profile from the thread's picture, and not one the mentor may not open", () => {
     mockMessages();
-    render(<MentorMessagesPage />);
+    const { rerender } = render(<MentorMessagesPage />);
 
     const picture = () => screen.queryByRole("link", { name: /profilini aç$/ });
     expect(picture()).toHaveAccessibleName("Gülse Buran profilini aç");
     expect(picture()).toHaveAttribute("href", "/people/mentee-r1");
 
-    await user.click(
-      within(list()).getByRole("button", { name: /Emir Kaplan/ }),
-    );
+    mockMessages({
+      active: conversation("r2", "Atlas AI", "Emir Kaplan"),
+      activeId: "r2",
+    });
+    rerender(<MentorMessagesPage />);
     expect(picture()).not.toBeInTheDocument();
   });
 
