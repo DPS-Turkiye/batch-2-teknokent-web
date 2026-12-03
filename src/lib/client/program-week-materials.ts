@@ -55,3 +55,20 @@ export async function downloadProgramWeekMaterial(
     material.filename,
   );
 }
+
+const MINE_URL = "/api/programs/mine/weeks/materials";
+
+/** The files of the weeks of the caller's program that the caller may see (a participant's Süreç). */
+export async function getMyWeekMaterials() {
+  return requireSuccess(await backendHttp.get<ProgramWeekMaterial[]>(MINE_URL));
+}
+
+export async function downloadMyWeekMaterial(
+  material: Pick<ProgramWeekMaterial, "id" | "filename">,
+) {
+  await downloadBackendFile(
+    `${MINE_URL}/${encodeURIComponent(material.id)}/content`,
+    {},
+    material.filename,
+  );
+}

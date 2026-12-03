@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { ProgramPlanDays } from "@/components/program-plan-days";
+import { WeekMaterialFiles } from "@/components/startup/week-material-files";
 import type { ProgramWeekSoFar } from "@/interfaces/program-week";
 import { occurrenceKeys } from "@/lib/keyed-list";
 import { dayRangeLabel } from "@/lib/program-week";
@@ -52,6 +53,7 @@ export function PlanWeekCard({ week }: { week: ProgramWeekSoFar }) {
             </div>
           ))}
         </div>
+        <WeekMaterialFiles week={plan.week} />
       </div>
     </details>
   );
