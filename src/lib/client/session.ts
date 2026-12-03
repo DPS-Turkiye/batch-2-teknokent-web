@@ -20,7 +20,11 @@ import {
   SESSION_REQUIRED,
 } from "@/lib/const";
 import { clientEdition } from "@/lib/edition";
-import { signOutOfFirebase } from "@/lib/firebase/auth";
+import {
+  currentFirebaseLogin,
+  currentUserEmail,
+  signOutOfFirebase,
+} from "@/lib/firebase/auth";
 import { clearGoogleCalendarAccess } from "@/lib/google-calendar";
 import { readLastWorkspace, saveLastWorkspace } from "@/lib/last-workspace";
 import { clearNeedDraft } from "@/lib/mentor-request-need";
@@ -169,6 +173,36 @@ export async function readSession(): Promise<AppSession | null> {
   }
   saveAccountTypeCookie(opened);
   return opened;
+}
+
+function sameAddress(left: string | null, right: string) {
+  return left?.trim().toLowerCase() === right.trim().toLowerCase();
+}
+
+/**
+ * Signs the tab's Firebase login out of this tab when it is not the person `session` names; true when it did. The
+ * login stays per tab without "beni hatırla" while the API's cookie is one per browser, and the API trusts a token
+ * over its cookie: a login left from someone who signed in here before another account took over the browser
+ * would otherwise go on acting as them under the other person's pages. The address decides; when it differs, the
+ * API is asked whose login it is, since an address may have changed on one side only. Never throws: it runs inside
+ * the session read.
+ */
+export async function dropLoginOfAnotherPerson(
+  session: AppSession,
+): Promise<boolean> {
+  const login = await currentFirebaseLogin().catch(() => null);
+  if (!login || sameAddress(currentUserEmail(), session.email)) return false;
+  const response = await backendHttp
+    .get<BackendUser>(ME_PATH, withToken(login.idToken))
+    .catch(() => null);
+  const someoneElse =
+    response?.status === 200
+      ? response.data.id !== session.userId
+      : response?.status === 401 || response?.status === 403;
+  // No clear answer (the API unreachable or failing): kept, and asked about again on the next read.
+  if (!someoneElse) return false;
+  await endFirebaseLogin();
+  return true;
 }
 
 /** Opens `workspace` if the account can, and remembers it for the next sign-in in this browser. */

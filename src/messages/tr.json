@@ -902,7 +902,8 @@
     "settings": "Hesap ayarları",
     "notifications": "Bildirim tercihleri",
     "help": "Yardım & destek",
-    "logout": "Çıkış yap"
+    "logout": "Çıkış yap",
+    "switched": "Bu tarayıcıda başka bir hesapla giriş yapıldı. Bu sekme artık {name} hesabını gösteriyor."
   },
   "accountDialogs": {
     "close": "Kapat",
