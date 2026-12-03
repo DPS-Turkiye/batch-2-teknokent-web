@@ -7,9 +7,10 @@ import {
   getMeetingRoom,
   getMeetings,
   postMeeting,
+  postMeetingBatch,
   postMeetingFeedback,
   postMeetingGuest,
-  postMentorMeeting,
+  postMeetingPreview,
   setMeetingHeld,
 } from "@/lib/client/meetings";
 import {
@@ -17,13 +18,18 @@ import {
   type ClientCall,
 } from "@test/fixtures/client-calls";
 import { createMentorResponse } from "@test/fixtures/mentors";
-import { SIGNED_IN_USER_ID } from "@test/mocks/backend-http";
 
 vi.mock("@/lib/client/backend-http", async () =>
   (await import("@test/mocks/backend-http")).backendHttpMock(),
 );
 
 const feedback = { ratings: [5, 4], benefits: ["Yol haritası"] };
+
+const preview = {
+  scheduledAt: "2026-11-30T17:00:00.000Z",
+  durationMinutes: 45,
+  recipients: [{ programId: "p1", organizationId: "org-1" }],
+};
 
 const calls: ClientCall[] = [
   {
@@ -40,13 +46,23 @@ const calls: ClientCall[] = [
     args: ["/api/meetings", { scheduledAt: "2099-01-05T10:00:00Z" }],
   },
   {
-    title:
-      "postMentorMeeting names the signed-in mentor, which the backend checks",
-    call: () => postMentorMeeting({ organizationId: "org-1" }),
+    title: "postMeetingPreview asks who the session would reach",
+    call: () => postMeetingPreview(preview),
+    method: "post",
+    args: ["/api/meetings/preview", preview],
+  },
+  {
+    title: "postMeetingBatch sends the whole session in one call",
+    call: () =>
+      postMeetingBatch({
+        ...preview,
+        agenda: "Gündem",
+        copyToMentorIds: ["m2"],
+      }),
     method: "post",
     args: [
-      "/api/meetings",
-      { organizationId: "org-1", mentorId: SIGNED_IN_USER_ID },
+      "/api/meetings/batch",
+      { ...preview, agenda: "Gündem", copyToMentorIds: ["m2"] },
     ],
   },
   {

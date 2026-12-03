@@ -3,9 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import MentorCalendarPage from "@/app/mentor-dashboard/calendar/page";
-import type { CreateMeetingBatch } from "@/components/mentor-dashboard/create-meeting-dialog";
 import { useMentorCalendar } from "@/hooks/use-mentor-calendar";
-import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
+import {
+  MeetingStatus,
+  type CreateMeetingBatch,
+  type MeetingItem,
+} from "@/interfaces/meeting";
 import { Weekday } from "@/interfaces/mentor";
 import { CalendarFilter } from "@/lib/calendar";
 import { weeklyAvailabilityRows } from "@/lib/mentor-profile-overview";
@@ -166,7 +169,7 @@ function mockCalendar(overrides: Partial<MentorCalendar> = {}) {
     previousWeek,
     thisWeek,
     removeMeeting,
-    addMeeting: vi.fn<MentorCalendar["addMeeting"]>(),
+    addMeetings: vi.fn<MentorCalendar["addMeetings"]>(),
     inviteGuest: vi.fn<MentorCalendar["inviteGuest"]>(),
     addRule: vi.fn<MentorCalendar["addRule"]>(),
     removeRule: vi.fn<MentorCalendar["removeRule"]>(),
@@ -482,22 +485,23 @@ describe("MentorCalendarPage", () => {
 
   it("leaves the link to Menton unless the mentor gives one", async () => {
     const user = userEvent.setup();
-    const addMeeting = vi
-      .fn<MentorCalendar["addMeeting"]>()
+    const addMeetings = vi
+      .fn<MentorCalendar["addMeetings"]>()
       .mockRejectedValue(new Error("stop"));
-    mockCalendar({ addMeeting });
+    mockCalendar({ addMeetings });
     render(<MentorCalendarPage />);
 
     await user.click(
       screen.getByRole("button", { name: "Yeni toplantı oluştur" }),
     );
     await user.click(screen.getByRole("button", { name: "Gönder" }));
-    expect(addMeeting.mock.lastCall?.[0]).not.toHaveProperty("meetLink");
+    expect(addMeetings.mock.lastCall?.[0]).not.toHaveProperty("meetLink");
 
     await user.click(
       screen.getByRole("button", { name: "Kendi linkimle gönder" }),
     );
-    expect(addMeeting.mock.lastCall?.[0]).toHaveProperty("meetLink", OWN_LINK);
+    expect(addMeetings.mock.lastCall?.[0]).toHaveProperty("meetLink", OWN_LINK);
+    expect(addMeetings).toHaveBeenCalledTimes(2);
   });
 
   it("opens the create-meeting dialog from a free availability slot", async () => {

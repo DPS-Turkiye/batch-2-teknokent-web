@@ -207,6 +207,29 @@ describe("useMeetingLifecycle", () => {
     expect(navigation.push).not.toHaveBeenCalled();
   });
 
+  it("does not complete a meeting before it starts, and allows it from the start time", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date("2026-09-15T10:59:58Z"));
+    vi.mocked(getMeetings).mockResolvedValue([
+      { ...scheduled, scheduledAt: "2026-09-15T11:00:00Z" },
+    ]);
+    try {
+      const { result } = await renderLoaded();
+
+      expect(result.current.canComplete).toBe(false);
+      await act(() => result.current.completeMeeting());
+      expect(updateMeeting).not.toHaveBeenCalled();
+
+      await act(() => vi.advanceTimersByTimeAsync(3_000));
+
+      expect(result.current.canComplete).toBe(true);
+      await act(() => result.current.completeMeeting());
+      expect(updateMeeting).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("refills the draft when the link moves to another meeting", async () => {
     const { result, rerender } = await renderLoaded();
     act(() => result.current.setNotes("Kaydedilmemiş"));

@@ -300,6 +300,38 @@ describe("DangerZoneSection", () => {
     expect(deleteOwnAccount).not.toHaveBeenCalled();
   });
 
+  it("is shown in a second tab, where deleting still asks for a fresh sign-in", async () => {
+    vi.mocked(currentIdToken).mockResolvedValue(null);
+    vi.mocked(currentSignInTime).mockResolvedValue(null);
+    show(member);
+
+    const dialog = await throughTheExplanation("Hesabımı sil");
+
+    expect(getSelfDeletionOptions).toHaveBeenCalledWith(undefined);
+    expect(within(dialog).queryByRole("textbox")).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Yeniden giriş yap" }),
+    ).toBeInTheDocument();
+    expect(deleteOwnAccount).not.toHaveBeenCalled();
+  });
+
+  it("deletes nothing when the tab's sign-in is gone by the time it is confirmed", async () => {
+    show(member);
+    const dialog = await throughTheExplanation("Hesabımı sil");
+    vi.mocked(currentIdToken).mockResolvedValue(null);
+    await userEvent.type(within(dialog).getByRole("textbox"), "SİL");
+    await userEvent.click(
+      within(dialog).getByRole("button", {
+        name: "Hesabımı kalıcı olarak sil",
+      }),
+    );
+
+    expect(
+      await screen.findByText(/bu işlemden önce yeniden giriş yapman/),
+    ).toBeInTheDocument();
+    expect(deleteOwnAccount).not.toHaveBeenCalled();
+  });
+
   it("switches to the fresh sign-in when the backend finds the sign-in too old", async () => {
     vi.mocked(deleteOwnAccount).mockRejectedValue(
       new ClientApiError("Sign in again", 409, "REAUTH_REQUIRED"),

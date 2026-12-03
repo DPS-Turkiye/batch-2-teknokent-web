@@ -10,16 +10,13 @@ import { ProgramEntryDialog } from "@/components/calendar/program-entry-dialog";
 import { AppShell } from "@/components/hoc/app-shell";
 import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
-import {
-  CreateMeetingDialog,
-  type CreateMeetingBatch,
-} from "@/components/mentor-dashboard/create-meeting-dialog";
+import { CreateMeetingDialog } from "@/components/mentor-dashboard/create-meeting-dialog";
 import { RegularMentorshipWeekChecksPanel } from "@/components/mentor-dashboard/regular-mentorship-week-checks";
 import { useAppSession } from "@/components/providers/session-provider";
 import { RescheduleMeetingButton } from "@/components/reschedule-meeting-button";
 import { CALENDAR_HOURS, useMentorCalendar } from "@/hooks/use-mentor-calendar";
 import type { MemberProgramEvent } from "@/interfaces/coordinator-program";
-import type { MeetingItem } from "@/interfaces/meeting";
+import type { CreateMeetingBatch, MeetingItem } from "@/interfaces/meeting";
 import {
   CalendarFilter,
   hourOf,
@@ -219,17 +216,7 @@ export default function MentorCalendarPage() {
     setCreateError(null);
     setIsCreating(true);
     try {
-      for (const recipient of batch.recipients) {
-        await calendar.addMeeting({
-          ...recipient,
-          scheduledAt: batch.scheduledAt,
-          durationMinutes: batch.durationMinutes,
-          agenda: batch.agenda,
-          ...(batch.meetLink ? { meetLink: batch.meetLink } : {}),
-          transcribeRequested: batch.transcribeRequested,
-          requestedDocuments: batch.requestedDocuments,
-        });
-      }
+      await calendar.addMeetings(batch);
       closeCreateDialog();
     } catch (error) {
       setCreateError(

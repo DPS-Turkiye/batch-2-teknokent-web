@@ -9,7 +9,7 @@ import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import { Weekday } from "@/interfaces/mentor";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { CalendarFilter } from "@/lib/calendar";
-import { getMeetings, postMentorMeeting } from "@/lib/client/meetings";
+import { getMeetings, postMeetingBatch } from "@/lib/client/meetings";
 import {
   getAvailabilityRules,
   getMentorAvailability,
@@ -45,7 +45,7 @@ vi.mock("@/lib/client/mentorships", () => ({
 vi.mock("@/lib/client/programs", () => ({ getMemberProgramEvents: vi.fn() }));
 vi.mock("@/lib/client/meetings", () => ({
   getMeetings: vi.fn(),
-  postMentorMeeting: vi.fn(),
+  postMeetingBatch: vi.fn(),
   postMeetingGuest: vi.fn(),
   deleteMeeting: vi.fn(),
 }));
@@ -246,25 +246,25 @@ describe("useMentorCalendar", () => {
     expect(result.current.meetings.map((m) => m.id)).toEqual(["this-week"]);
   });
 
-  it("creates meetings as scheduled", async () => {
-    vi.mocked(postMentorMeeting).mockResolvedValue(
+  it("sends the whole session in one call and leaves an empty link to Menton", async () => {
+    vi.mocked(postMeetingBatch).mockResolvedValue([
       meeting("created", at(22, 10)),
-    );
+    ]);
     const { result } = await renderCalendar();
-
-    await act(() =>
-      result.current.addMeeting({
-        scheduledAt: at(22, 10),
-        durationMinutes: 30,
-        agenda: "Yol haritası",
-      }),
-    );
-
-    expect(vi.mocked(postMentorMeeting).mock.calls[0]?.[0]).toEqual({
+    const session = {
       scheduledAt: at(22, 10),
       durationMinutes: 30,
       agenda: "Yol haritası",
-      status: "SCHEDULED",
-    });
+      recipients: [
+        { programId: "p1", organizationId: "org-1" },
+        { programId: "p1", organizationId: "org-2" },
+      ],
+      copyToMentorIds: ["mentor-2"],
+    };
+
+    await act(() => result.current.addMeetings({ ...session, meetLink: "" }));
+
+    expect(postMeetingBatch).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(postMeetingBatch).mock.calls[0]?.[0]).toEqual(session);
   });
 });
