@@ -73,6 +73,13 @@ vi.mock("@/components/mentor-dashboard/create-meeting-dialog", () => ({
   ),
 }));
 
+vi.mock("@/components/mentor-dashboard/delete-meeting-confirm", () => ({
+  DeleteMeetingConfirm: ({ onConfirm }: { onConfirm: () => void }) => (
+    <button type="button" onClick={onConfirm}>
+      Evet, sil
+    </button>
+  ),
+}));
 vi.mock("@/components/mentor-dashboard/regular-mentorship-week-checks", () => ({
   RegularMentorshipWeekChecksPanel: () => (
     <div data-testid="regular-week-checks" />
@@ -408,13 +415,15 @@ describe("MentorCalendarPage", () => {
     expect(screen.getByText("Toplantı bağlantısı yok")).toBeInTheDocument();
   });
 
-  it("deletes the opened meeting", async () => {
+  it("deletes the opened meeting only once it is confirmed", async () => {
     const user = userEvent.setup();
     mockCalendar();
     render(<MentorCalendarPage />);
 
     await user.click(within(grid()).getByRole("button", { name: /Döngü/ }));
     await user.click(screen.getByRole("button", { name: "Görüşmeyi sil" }));
+    expect(removeMeeting).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Evet, sil" }));
 
     expect(removeMeeting).toHaveBeenCalledWith("meeting-1");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

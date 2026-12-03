@@ -3100,7 +3100,14 @@
       "delete": "Görüşmeyi sil",
       "join": "Toplantıya katıl",
       "noLink": "Toplantı bağlantısı yok",
-      "linkPending": "Google Meet bağlantısı Menton tarafından oluşturuluyor; hazır olunca burada görünür."
+      "linkPending": "Google Meet bağlantısı Menton tarafından oluşturuluyor; hazır olunca burada görünür.",
+      "removal": {
+        "checking": "Silinecek görüşmeler kontrol ediliyor…",
+        "failed": "Silinecek görüşmeler kontrol edilemedi.",
+        "count": "{meetings, plural, =1 {Bu görüşme silinecek.} other {# kopya silinecek: {teams} takımın ve {mentors} mentorun takviminden çıkacak.}} Yaklaşan görüşmesi silinenlere bildirim gider. Emin misin?",
+        "cancel": "Vazgeç",
+        "confirm": "Evet, sil"
+      }
     },
     "create": {
       "defaultAgenda": "Mentor: {name}",

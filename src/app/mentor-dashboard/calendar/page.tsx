@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, FileText, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { ProgramDayRow } from "@/components/calendar/program-day-row";
 import { ProgramEntryDialog } from "@/components/calendar/program-entry-dialog";
@@ -11,6 +11,7 @@ import { AppShell } from "@/components/hoc/app-shell";
 import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { CreateMeetingDialog } from "@/components/mentor-dashboard/create-meeting-dialog";
+import { DeleteMeetingConfirm } from "@/components/mentor-dashboard/delete-meeting-confirm";
 import { RegularMentorshipWeekChecksPanel } from "@/components/mentor-dashboard/regular-mentorship-week-checks";
 import { useAppSession } from "@/components/providers/session-provider";
 import { RescheduleMeetingButton } from "@/components/reschedule-meeting-button";
@@ -61,6 +62,14 @@ function MeetingModal({
   const t = useTranslations("mentorCalendar");
   const tEvaluation = useTranslations("mentorEvaluation");
   const locale = useLocale();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+
+  function cancelDelete() {
+    setConfirmingDelete(false);
+    // The confirmation's buttons leave with it; focus returns to the delete button that opened it.
+    requestAnimationFrame(() => deleteButton.current?.focus());
+  }
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-[#22262b]/35 px-4"
@@ -138,11 +147,20 @@ function MeetingModal({
             <p className="text-[#858c96]">{t("modal.noNotes")}</p>
           ) : null}
         </div>
+        {confirmingDelete ? (
+          <DeleteMeetingConfirm
+            meetingId={meeting.id}
+            isBusy={isBusy}
+            onCancel={cancelDelete}
+            onConfirm={onDelete}
+          />
+        ) : null}
         <footer className="flex items-center justify-between gap-3 border-t border-[#eef0f3] px-6 py-4">
           <span className="flex flex-wrap gap-2">
             <button
-              onClick={onDelete}
-              disabled={isBusy}
+              ref={deleteButton}
+              onClick={() => setConfirmingDelete(true)}
+              disabled={isBusy || confirmingDelete}
               className="rounded-full border border-[#d4d8dd] px-5 py-2.5 text-[12.5px] disabled:opacity-50"
             >
               {t("modal.delete")}
