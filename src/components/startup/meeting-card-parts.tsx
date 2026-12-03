@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 
 import { Avatar } from "@/components/common/avatar";
+import { MentorPictureLink } from "@/components/people/profile-picture-link";
 import type { MeetingItem } from "@/interfaces/meeting";
 import type { StartupDocument } from "@/interfaces/startup-document";
 import { MeetingTiming } from "@/lib/startup-meetings";
@@ -14,15 +15,23 @@ const VISIBLE_FILES = 2;
 export function MeetingPerson({
   meeting,
   mentorTitle,
+  linkMentor = false,
 }: {
   meeting: MeetingItem;
   mentorTitle: string | null;
+  /** Opens the mentor's page from the picture; off where the line sits inside a button or link. */
+  linkMentor?: boolean;
 }) {
   const t = useTranslations("startupMeetings");
   const name = meeting.mentorName ?? t("mentorFallback");
   return (
     <p className="flex min-w-0 items-center gap-2 text-sm leading-6 text-[#676e78]">
-      <Avatar initials={initials(name) || "?"} tone="orange" size="sm" />
+      <MentorPictureLink
+        userId={linkMentor ? meeting.mentorId : null}
+        name={name}
+      >
+        <Avatar initials={initials(name) || "?"} tone="orange" size="sm" />
+      </MentorPictureLink>
       <span className="truncate">
         {name}
         {mentorTitle ? (

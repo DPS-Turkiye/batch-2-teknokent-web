@@ -902,7 +902,8 @@
     "settings": "Hesap ayarları",
     "notifications": "Bildirim tercihleri",
     "help": "Yardım & destek",
-    "logout": "Çıkış yap"
+    "logout": "Çıkış yap",
+    "switched": "Bu tarayıcıda başka bir hesapla giriş yapıldı. Bu sekme artık {name} hesabını gösteriyor."
   },
   "accountDialogs": {
     "close": "Kapat",
@@ -2454,11 +2455,13 @@
     "expertise": "Uzmanlık alanları",
     "startup": "Startup",
     "startupLink": "Startup profiline git →",
-    "contact": "İletişim",
-    "email": "E-posta",
     "role": "Rol",
     "linkedin": "LinkedIn",
-    "linkedinOpen": "Profili aç →"
+    "linkedinOpen": "Profili aç →",
+    "requests": "Sana gönderdiği talepler",
+    "noRequests": "Bu kişi sana henüz talep göndermedi.",
+    "details": "Bilgiler",
+    "requestsFailed": "Talepler yüklenemedi."
   },
   "profileAnalysis": {
     "title": "Girişim Profili",
@@ -2741,7 +2744,8 @@
       "notesSaved": "Görüşme notları kaydedildi.",
       "notesFailed": "Görüşme notları kaydedilemedi.",
       "completed": "Görüşme tamamlandı.",
-      "completeFailed": "Görüşme tamamlanamadı."
+      "completeFailed": "Görüşme tamamlanamadı.",
+      "completeNotStarted": "Görüşme başladıktan sonra tamamlayabilirsin."
     }
   },
   "applicationStatus": {
@@ -6939,6 +6943,34 @@
       "saveFailed": "Haftanın görünürlüğü kaydedilemedi."
     }
   },
+  "programWeekMaterials": {
+    "title": "Eğitim materyalleri",
+    "add": "Dosya ekle",
+    "saveFirst": "Dosya eklemek için önce planı kaydet.",
+    "addTo": "Dosya ekle: {week}. hafta eğitim materyalleri",
+    "adding": "Yükleniyor… %{percent}",
+    "progressOf": "{week}. hafta dosya yükleme ilerlemesi",
+    "cancel": "İptal",
+    "loading": "Materyaller yükleniyor…",
+    "loadFailed": "Materyaller yüklenemedi.",
+    "empty": "Bu haftaya henüz dosya eklenmedi. PDF, Word, Excel veya PowerPoint dosyası ekleyebilirsin (en fazla 25 MB).",
+    "downloadLabel": "{name} dosyasını indir",
+    "downloadFailed": "Dosya indirilemedi.",
+    "removeLabel": "{name} dosyasını kaldır",
+    "removeTitle": "Dosya kaldırılsın mı?",
+    "removeBody": "“{name}” {week}. haftadan kalıcı olarak silinecek. Katılımcılar dosyayı artık göremez ve indiremez.",
+    "removeKeep": "Vazgeç",
+    "removeConfirm": "Kaldır",
+    "removing": "Kaldırılıyor…",
+    "added": "Dosya eklendi.",
+    "addFailed": "Dosya eklenemedi.",
+    "canceled": "Yükleme iptal edildi.",
+    "removed": "Dosya kaldırıldı.",
+    "removeFailed": "Dosya kaldırılamadı.",
+    "notAllowed": "Yalnızca PDF, Word (DOCX), Excel (XLSX) veya PowerPoint (PPTX) dosyası eklenebilir.",
+    "tooLarge": "Dosya 25 MB'tan büyük olamaz.",
+    "weekFull": "Bir haftaya en fazla {max} dosya eklenebilir."
+  },
   "weeklyProgram": {
     "manualHint": "Bu sistemde haftalık program dosyası otomatik okunmuyor; fazları burada, haftaları Haftalık plan’da elle ekle.",
     "noFile": "Haftalık program dosyası yok",
@@ -7421,5 +7453,8 @@
       "SUPPRESSED": "E-posta almıyor",
       "NOT_ON_ALLOWLIST": "Test modu"
     }
+  },
+  "profilePicture": {
+    "open": "{name} profilini aç"
   }
 }

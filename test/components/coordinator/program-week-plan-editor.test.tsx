@@ -3,11 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramWeekPlanEditor } from "@/components/coordinator/program-week-plan-editor";
+import { useProgramWeekMaterials } from "@/hooks/use-program-week-materials";
 import { useProgramWeekPlan } from "@/hooks/use-program-week-plan";
 import {
   WeekVisibility,
   type ProgramPlanWeek,
 } from "@/interfaces/program-week";
+import { getProgramWeekMaterials } from "@/lib/client/program-week-materials";
 import {
   alignProgramDates,
   getProgramWeekPlan,
@@ -23,6 +25,12 @@ import {
 } from "@test/fixtures/program-week";
 import { renderWithQueryClient } from "@test/test-utils";
 
+vi.mock("@/lib/client/program-week-materials", () => ({
+  deleteProgramWeekMaterial: vi.fn(),
+  downloadProgramWeekMaterial: vi.fn(),
+  getProgramWeekMaterials: vi.fn(),
+  uploadProgramWeekMaterial: vi.fn(),
+}));
 vi.mock("@/lib/client/program-weeks", () => ({
   alignProgramDates: vi.fn(),
   getProgramWeekPlan: vi.fn(),
@@ -34,10 +42,14 @@ vi.mock("@/lib/client/program-weeks", () => ({
 const PROGRAM = { startDate: "2026-10-05", endDate: "2026-10-28" };
 function Harness({ locked = false }: { locked?: boolean }) {
   const plan = useProgramWeekPlan("program-1", PROGRAM);
-  return <ProgramWeekPlanEditor plan={plan} locked={locked} />;
+  const materials = useProgramWeekMaterials("program-1");
+  return (
+    <ProgramWeekPlanEditor plan={plan} materials={materials} locked={locked} />
+  );
 }
 
 beforeEach(() => {
+  vi.mocked(getProgramWeekMaterials).mockReset().mockResolvedValue([]);
   vi.mocked(getProgramWeekPlan)
     .mockReset()
     .mockResolvedValue(
@@ -144,6 +156,26 @@ describe("ProgramWeekPlanEditor mentee visibility", () => {
       screen.getAllByText("Görünürlüğü değiştirmek için önce planı kaydet."),
     ).toHaveLength(1);
     expect(setProgramWeekVisibility).not.toHaveBeenCalled();
+  });
+
+  it("gives each saved week its training materials, and asks to save a changed plan before adding", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<Harness />);
+    await screen.findByDisplayValue("Kullanıcı görüşmeleri");
+    const addFile = () =>
+      screen.getByLabelText("Dosya ekle: 2. hafta eğitim materyalleri");
+
+    expect(
+      screen.getByRole("region", { name: "Eğitim materyalleri" }),
+    ).toBeVisible();
+    expect(addFile()).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: "Hafta ekle" }));
+
+    expect(addFile()).toBeDisabled();
+    expect(addFile()).toHaveAccessibleDescription(
+      "Dosya eklemek için önce planı kaydet.",
+    );
   });
 
   it("is read-only without a hint for an archived program", async () => {

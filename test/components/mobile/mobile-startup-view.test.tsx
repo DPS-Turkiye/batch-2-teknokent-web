@@ -16,6 +16,18 @@ vi.mock("@/hooks/use-mobile-startup", () => ({
   useMobileStartup: () => startup,
 }));
 
+const menteePictureHref = vi.hoisted(() =>
+  vi.fn<
+    (person: {
+      userId: string;
+      organizationId: string | null | undefined;
+    }) => string | null
+  >(() => null),
+);
+vi.mock("@/hooks/use-profile-picture-links", () => ({
+  useMenteePictureHref: () => menteePictureHref,
+}));
+
 vi.mock("next/link", () => import("@test/mocks/next-link"));
 
 function state(overrides: Partial<Startup> = {}): Startup {
@@ -42,7 +54,13 @@ function state(overrides: Partial<Startup> = {}): Startup {
         { label: "Başlangıç", value: "2 Haziran 2026" },
         { label: "Görüşme sıklığı", value: "2 haftada 1" },
       ],
-      lead: { name: "Gamze Kozak", initials: "GK", title: "CEO & Co-founder" },
+      lead: {
+        userId: "gamze",
+        organizationId: "atlas",
+        name: "Gamze Kozak",
+        initials: "GK",
+        title: "CEO & Co-founder",
+      },
       members: {
         initials: ["BA", "CT"],
         count: 2,
@@ -95,6 +113,19 @@ describe("MobileStartupView", () => {
     expect(screen.getByText("Takım yetkilisi")).toBeInTheDocument();
     expect(screen.getByText("3 / 5 tamamlandı")).toBeInTheDocument();
     expect(screen.getByText("4 dosya · son 2 gün önce")).toBeInTheDocument();
+  });
+
+  it("opens the team lead's profile from their picture while the mentor may", () => {
+    menteePictureHref.mockReturnValueOnce("/people/gamze");
+    render(<MobileStartupView organizationId="atlas" />);
+
+    expect(
+      screen.getByRole("link", { name: "Gamze Kozak profilini aç" }),
+    ).toHaveAttribute("href", "/people/gamze");
+    expect(menteePictureHref).toHaveBeenCalledWith({
+      userId: "gamze",
+      organizationId: "atlas",
+    });
   });
 
   it("opens the notes on the web with a full page load, phone links in the app", () => {

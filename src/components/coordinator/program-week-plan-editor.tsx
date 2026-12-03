@@ -5,6 +5,11 @@ import { Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 
+import {
+  WeekMaterialRemoveDialog,
+  WeekMaterials,
+  type WeekMaterialsState,
+} from "@/components/coordinator/week-materials";
 import { WeekVisibilityControl } from "@/components/coordinator/week-visibility-control";
 import { ProgramPlanDays } from "@/components/program-plan-days";
 import type { useProgramWeekPlan } from "@/hooks/use-program-week-plan";
@@ -26,9 +31,11 @@ const LIST_FIELDS = ["topics", "activities", "deliverables"] as const;
  */
 export function ProgramWeekPlanEditor({
   plan,
+  materials,
   locked,
 }: {
   plan: WeekPlan;
+  materials: WeekMaterialsState;
   locked: boolean;
 }) {
   const t = useTranslations("programWeekPlan");
@@ -103,6 +110,7 @@ export function ProgramWeekPlanEditor({
               week={week}
               index={index}
               plan={plan}
+              materials={materials}
               locked={locked || plan.isSaving}
               visibilityHintId={visibilityHintId}
             />
@@ -156,6 +164,7 @@ export function ProgramWeekPlanEditor({
           </button>
         </div>
       ) : null}
+      <WeekMaterialRemoveDialog materials={materials} />
     </section>
   );
 }
@@ -164,12 +173,14 @@ function WeekRow({
   week,
   index,
   plan,
+  materials,
   locked,
   visibilityHintId,
 }: {
   week: WeekDraft;
   index: number;
   plan: WeekPlan;
+  materials: WeekMaterialsState;
   locked: boolean;
   visibilityHintId: string;
 }) {
@@ -288,6 +299,13 @@ function WeekRow({
           </label>
         ))}
       </div>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      <WeekMaterials
+        week={week.week}
+        materials={materials}
+        canEdit={plan.canSetVisibility(week.week)}
+        locked={locked}
+      />
     </li>
   );
 }

@@ -3,8 +3,7 @@ import Link from "next/link";
 
 import { PhotoAvatar } from "@/components/common/avatar";
 import { ProfileCard } from "@/components/profile/profile-card";
-import type { BackendUser } from "@/interfaces/session";
-import type { UserProfile } from "@/interfaces/user-profile";
+import type { PersonPublicProfile } from "@/interfaces/person-public-profile";
 import {
   PROFILE_CHIP_CLASSES,
   PROFILE_LINK_CLASS,
@@ -12,23 +11,29 @@ import {
 } from "@/lib/const/profile";
 import { ProfileChipTone } from "@/lib/personal-profile";
 import { initials } from "@/lib/utils";
+import type { PersonRequestRow } from "@/types/person-page";
 
+/** What a profile picture opens: never an e-mail, phone or document (Trello #90). */
 export function PersonProfileView({
-  user,
-  profile,
+  person,
   startupHref,
+  requests,
+  requestsFailed = false,
 }: {
-  user: BackendUser;
-  profile: UserProfile | null;
+  person: PersonPublicProfile;
   startupHref: string | null;
+  /** The requests this person sent the signed-in mentor; null for anyone else, or until the list arrives. */
+  requests: PersonRequestRow[] | null;
+  requestsFailed?: boolean;
 }) {
   const t = useTranslations("personProfile");
-  const fullName = profile?.fullName || user.fullName;
-  const jobTitle = profile?.jobTitle || user.jobTitle || "";
-  const subtitle = [jobTitle, user.organizationName]
+  const tStatus = useTranslations("requestStatus");
+  const fullName = person.fullName;
+  const jobTitle = person.jobTitle ?? "";
+  const subtitle = [jobTitle, person.organizationName]
     .filter(Boolean)
     .join(" · ");
-  const expertise = profile?.expertise ?? [];
+  const expertise = person.expertise;
 
   return (
     <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-[22px] px-4 pb-[72px] pt-3 sm:px-8 xl:px-[106px]">
@@ -52,7 +57,7 @@ export function PersonProfileView({
             <li
               className={`rounded-full border px-3 py-[5px] text-xs font-medium leading-[19px] ${PROFILE_CHIP_CLASSES[ProfileChipTone.Neutral]}`}
             >
-              {t(`roles.${user.role}`)}
+              {t(`roles.${person.role}`)}
             </li>
           </ul>
         </div>
@@ -62,7 +67,7 @@ export function PersonProfileView({
         <div className="flex flex-col gap-[18px]">
           <ProfileCard title={t("about")}>
             <p className="whitespace-pre-line text-[13px] leading-5 text-[#4a5059]">
-              {profile?.bio?.trim() || t("noBio")}
+              {person.bio?.trim() || t("noBio")}
             </p>
           </ProfileCard>
           {expertise.length > 0 ? (
@@ -79,7 +84,7 @@ export function PersonProfileView({
               </ul>
             </ProfileCard>
           ) : null}
-          {user.organizationName ? (
+          {person.organizationName ? (
             <ProfileCard
               title={t("startup")}
               action={
@@ -95,47 +100,71 @@ export function PersonProfileView({
                   aria-hidden
                   className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#eef7f0] text-[13px] font-semibold text-[#3f7d5a]"
                 >
-                  {initials(user.organizationName)}
+                  {initials(person.organizationName)}
                 </span>
                 <p className="truncate text-[14px] font-medium leading-[22px] text-[#22262b]">
-                  {user.organizationName}
+                  {person.organizationName}
                 </p>
               </div>
             </ProfileCard>
           ) : null}
+          {requests || requestsFailed ? (
+            // TEST UI: placeholder until the design team's screen; replace when it arrives.
+            <ProfileCard title={t("requests")}>
+              {!requests ? (
+                <p role="alert" className="text-[13px] leading-5 text-red-700">
+                  {t("requestsFailed")}
+                </p>
+              ) : requests.length === 0 ? (
+                <p className="text-[13px] leading-5 text-[#676e78]">
+                  {t("noRequests")}
+                </p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-[#f0f2f4]">
+                  {requests.map((request) => (
+                    <li key={request.id}>
+                      <Link
+                        href={request.href}
+                        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 hover:bg-[#f9fafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26a4ff]"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block break-words text-[13.5px] font-medium leading-5 text-[#22262b]">
+                            {request.topic}
+                          </span>
+                          <span className="block text-[12px] leading-[18px] text-[#676e78]">
+                            {request.date}
+                          </span>
+                        </span>
+                        <span
+                          className={`shrink-0 rounded-full border px-3 py-[5px] text-xs font-medium leading-[19px] ${PROFILE_CHIP_CLASSES[ProfileChipTone.Neutral]}`}
+                        >
+                          {tStatus(`badge.${request.status}`)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </ProfileCard>
+          ) : null}
         </div>
         <aside className="flex flex-col gap-[18px]">
-          <ProfileCard title={t("contact")}>
+          <ProfileCard title={t("details")}>
             <dl className="flex flex-col gap-3">
-              <div className={PROFILE_ROW_CLASS}>
-                <dt className="text-[12px] text-[#676e78]">{t("email")}</dt>
-                <dd className="min-w-0 truncate text-right font-medium text-[#4a5059]">
-                  {user.email ? (
-                    <a
-                      href={`mailto:${user.email}`}
-                      className="hover:underline"
-                    >
-                      {user.email}
-                    </a>
-                  ) : (
-                    "—"
-                  )}
-                </dd>
-              </div>
               <div className={PROFILE_ROW_CLASS}>
                 <dt className="text-[12px] text-[#676e78]">{t("role")}</dt>
                 <dd className="text-right font-medium text-[#4a5059]">
                   {jobTitle || "—"}
                 </dd>
               </div>
-              {profile?.linkedinUrl ? (
+              {person.linkedinUrl ? (
                 <div className={PROFILE_ROW_CLASS}>
                   <dt className="text-[12px] text-[#676e78]">
                     {t("linkedin")}
                   </dt>
                   <dd>
                     <a
-                      href={profile.linkedinUrl}
+                      href={person.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={PROFILE_LINK_CLASS}

@@ -187,3 +187,16 @@ export function messageTime(value: string, locale = "tr") {
 }
 
 export const MAX_MESSAGE_LENGTH = 4000;
+
+/** The mentor behind a conversation, whose picture opens their profile; a team's conversation names nobody. */
+export function conversationMentorId(
+  conversation: Pick<
+    CoordinatorConversation,
+    "counterpartType" | "counterpartId"
+  >,
+) {
+  return conversation.counterpartType ===
+    CoordinatorConversationCounterpart.Mentor
+    ? conversation.counterpartId
+    : null;
+}

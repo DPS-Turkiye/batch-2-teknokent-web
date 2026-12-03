@@ -124,7 +124,11 @@ export function MeetingNotesPanel({
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <MeetingPerson meeting={meeting} mentorTitle={mentorTitle} />
+              <MeetingPerson
+                meeting={meeting}
+                mentorTitle={mentorTitle}
+                linkMentor
+              />
               <MeetingWhen meeting={meeting} timing={meetingTiming(meeting)} />
             </div>
             <MeetingFiles files={files} onOpen={onOpenFile} />

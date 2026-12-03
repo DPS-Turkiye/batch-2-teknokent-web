@@ -22,6 +22,7 @@ import { ProgramWeekPlanEditor } from "@/components/coordinator/program-week-pla
 import { WeeklyProgramCard } from "@/components/coordinator/weekly-program-card";
 import { WeeklyProgramReview } from "@/components/coordinator/weekly-program-review";
 import { useProgramCurriculum } from "@/hooks/use-program-curriculum";
+import { useProgramWeekMaterials } from "@/hooks/use-program-week-materials";
 import { useProgramWeekPlan } from "@/hooks/use-program-week-plan";
 import { useWeeklyProgramImport } from "@/hooks/use-weekly-program-import";
 import type { CoordinatorProgramDetail } from "@/interfaces/coordinator-program";
@@ -56,6 +57,7 @@ export function ProgramCurriculumSection({
 }) {
   const t = useTranslations("programCurriculum");
   const weekPlan = useProgramWeekPlan(programId, detail.program);
+  const weekMaterials = useProgramWeekMaterials(programId);
   const curriculum = useProgramCurriculum(programId, detail);
   const weekly = useWeeklyProgramImport(programId, detail);
   const program = detail.program;
@@ -157,7 +159,11 @@ export function ProgramCurriculumSection({
         {t("lockNote", { count: program.teamCount })}
       </p>
 
-      <ProgramWeekPlanEditor plan={weekPlan} locked={archived || importing} />
+      <ProgramWeekPlanEditor
+        plan={weekPlan}
+        materials={weekMaterials}
+        locked={archived || importing}
+      />
 
       {curriculum.editing ? (
         <PhaseDrawer

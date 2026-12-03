@@ -11,11 +11,10 @@ import {
 vi.mock("@/lib/client/backend-http", async () =>
   (await import("@test/mocks/backend-http")).backendHttpMock(),
 );
+// The tab holds a Firebase login, which may be someone other than the session's person: no call may use it.
 vi.mock("@/lib/firebase/auth", () => ({
   currentIdToken: vi.fn().mockResolvedValue("id-token"),
 }));
-
-const AUTH = { headers: { Authorization: "Bearer id-token" } };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -32,8 +31,6 @@ describe("notifications client", () => {
 
     expect(backendHttp.patch).toHaveBeenCalledWith(
       "/api/notifications/read-all",
-      undefined,
-      AUTH,
     );
   });
 
@@ -52,7 +49,6 @@ describe("notifications client", () => {
     expect(backendHttp.put).toHaveBeenCalledWith(
       "/api/notifications/preferences",
       preferences,
-      AUTH,
     );
   });
 
@@ -63,11 +59,10 @@ describe("notifications client", () => {
     expect(backendHttp.post).toHaveBeenCalledWith(
       "/api/notifications/push-tokens",
       { token: "fcm" },
-      AUTH,
     );
     expect(backendHttp.delete).toHaveBeenCalledWith(
       "/api/notifications/push-tokens",
-      { data: { token: "fcm" }, ...AUTH },
+      { data: { token: "fcm" } },
     );
   });
 

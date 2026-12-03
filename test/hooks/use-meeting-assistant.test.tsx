@@ -749,6 +749,22 @@ describe("useMeetingAssistant", () => {
     });
   });
 
+  it("leaves a meeting scheduled when its bot is stopped before the start", async () => {
+    calendar.meetings = [
+      calendarMeeting({ scheduledAt: "2026-09-15T10:03:00Z" }),
+    ];
+    vi.mocked(stopMeetingBot).mockResolvedValue();
+    const { result } = renderAssistant();
+    await flush();
+
+    await act(() => result.current.stopBot());
+
+    expect(stopMeetingBot).toHaveBeenCalledOnce();
+    expect(updateMeeting).not.toHaveBeenCalled();
+    expect(result.current.selected?.status).toBe(MeetingStatus.Scheduled);
+    expect(result.current.botStatus).toBe(BotStatus.Ok);
+  });
+
   it("follows a newly linked meeting", async () => {
     calendar.meetings = [
       calendarMeeting({ id: "cal-1" }),

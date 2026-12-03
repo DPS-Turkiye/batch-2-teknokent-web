@@ -1,6 +1,7 @@
 export type OrganizationMember = {
   id: string;
-  email: string;
+  /** Null for a mentor of the startup, who never gets a member's e-mail. */
+  email: string | null;
   fullName: string;
   role: string;
   organizationId?: string;

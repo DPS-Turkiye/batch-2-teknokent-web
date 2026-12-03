@@ -214,22 +214,25 @@ export function OrganizationStartupDetail({
                   </section>
                 ) : null}
               </div>
-              <aside className={STARTUP_INFO_CARD_CLASS}>
-                <h2 className={STARTUP_INFO_CARD_TITLE_CLASS}>{t("team")}</h2>
-                {members.length === 0 ? (
-                  <p className={STARTUP_INFO_BODY_CLASS}>{t("noTeam")}</p>
-                ) : (
-                  <ul className="space-y-3">
-                    {members.map((member) => (
-                      <MemberRow
-                        key={member.id}
-                        member={member}
-                        linked={canOpenMember(organizationId)}
-                      />
-                    ))}
-                  </ul>
-                )}
-              </aside>
+              {/* Refused once the mentor's request is closed: no team card, rather than an empty one. */}
+              {membersQuery.isError ? null : (
+                <aside className={STARTUP_INFO_CARD_CLASS}>
+                  <h2 className={STARTUP_INFO_CARD_TITLE_CLASS}>{t("team")}</h2>
+                  {members.length === 0 ? (
+                    <p className={STARTUP_INFO_BODY_CLASS}>{t("noTeam")}</p>
+                  ) : (
+                    <ul className="space-y-3">
+                      {members.map((member) => (
+                        <MemberRow
+                          key={member.id}
+                          member={member}
+                          linked={canOpenMember(organizationId)}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </aside>
+              )}
             </div>
           </>
         )}
@@ -258,6 +261,7 @@ function MemberRow({
   return (
     <PersonLink
       userId={member.id}
+      name={member.fullName}
       linked={linked}
       className="flex items-center gap-2.5 rounded-lg"
     >

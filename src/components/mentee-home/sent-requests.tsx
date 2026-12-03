@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/common/avatar";
 import { SectionHeader } from "@/components/mentee-home/section-header";
 import { SectionPlaceholder } from "@/components/mentee-home/section-placeholder";
+import { MentorPictureLink } from "@/components/people/profile-picture-link";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { requestStatusHref } from "@/lib/mentee-home";
 import { initials } from "@/lib/utils";
@@ -40,10 +41,15 @@ export function SentRequests({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <Avatar
-                  initials={initials(request.mentorName) || "MN"}
-                  tone="orange"
-                />
+                <MentorPictureLink
+                  userId={request.mentorId}
+                  name={request.mentorName}
+                >
+                  <Avatar
+                    initials={initials(request.mentorName) || "MN"}
+                    tone="orange"
+                  />
+                </MentorPictureLink>
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-medium leading-[21px] text-[#2b303a]">
                     {needsAction ? (
