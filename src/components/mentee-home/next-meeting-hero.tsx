@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Avatar } from "@/components/common/avatar";
+import { MentorPictureLink } from "@/components/people/profile-picture-link";
 import { RescheduleMeetingButton } from "@/components/reschedule-meeting-button";
 import type { MeetingItem } from "@/interfaces/meeting";
 import { meetingWhenLabel } from "@/lib/mentee-home";
@@ -40,10 +41,15 @@ export function NextMeetingHero({
         {meeting ? (
           <>
             <div className="flex min-w-0 items-center gap-4">
-              <Avatar
-                initials={initials(meeting.mentorName ?? "") || "MN"}
-                tone="orange"
-              />
+              <MentorPictureLink
+                userId={meeting.mentorId}
+                name={meeting.mentorName ?? t("mentorFallback")}
+              >
+                <Avatar
+                  initials={initials(meeting.mentorName ?? "") || "MN"}
+                  tone="orange"
+                />
+              </MentorPictureLink>
               <div className="min-w-0">
                 <p className="truncate text-[13px] leading-[19px] text-white">
                   {meeting.mentorName ?? t("mentorFallback")}

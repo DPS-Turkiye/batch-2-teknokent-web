@@ -46,6 +46,28 @@ describe("SentRequests", () => {
     );
   });
 
+  it("opens the mentor's page from their picture", () => {
+    render(
+      <SentRequests
+        requests={[
+          {
+            request: menteeRequestFixture({
+              id: "r-2",
+              mentorId: "mentor-2",
+              mentorName: "Deniz Aksoy",
+            }),
+            state: SentRequestState.MentorReviewing,
+          },
+        ]}
+        loading={false}
+      />,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Deniz Aksoy profilini aç" }),
+    ).toHaveAttribute("href", "/mentors/mentor-2");
+  });
+
   it("says it is loading, then shows the empty state", () => {
     const { rerender } = render(<SentRequests requests={[]} loading />);
     expect(screen.getByText("Yükleniyor…")).toBeInTheDocument();
