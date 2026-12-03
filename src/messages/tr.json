@@ -2455,11 +2455,13 @@
     "expertise": "Uzmanlık alanları",
     "startup": "Startup",
     "startupLink": "Startup profiline git →",
-    "contact": "İletişim",
-    "email": "E-posta",
     "role": "Rol",
     "linkedin": "LinkedIn",
-    "linkedinOpen": "Profili aç →"
+    "linkedinOpen": "Profili aç →",
+    "requests": "Sana gönderdiği talepler",
+    "noRequests": "Bu kişi sana henüz talep göndermedi.",
+    "details": "Bilgiler",
+    "requestsFailed": "Talepler yüklenemedi."
   },
   "profileAnalysis": {
     "title": "Girişim Profili",
@@ -7416,5 +7418,8 @@
       "SUPPRESSED": "E-posta almıyor",
       "NOT_ON_ALLOWLIST": "Test modu"
     }
+  },
+  "profilePicture": {
+    "open": "{name} profilini aç"
   }
 }

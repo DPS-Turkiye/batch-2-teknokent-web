@@ -16,10 +16,10 @@ import {
 import { hasPermission } from "@/lib/permissions";
 
 /**
- * Whether a startup member's name should link to their profile page for the signed-in user. A mentor's
- * requests and mentorships decide it for them; both lists are already cached by the mentor's own screens.
+ * The startups whose members the signed-in mentor may open; empty for anyone else. Both lists are already
+ * cached by the mentor's own screens.
  */
-export function useMemberProfileLinks() {
+export function useMentorStartupIds() {
   const session = useAppSession();
   const isMentor = hasPermission(session, UserRole.Mentor);
   const requests = useQuery({
@@ -32,10 +32,16 @@ export function useMemberProfileLinks() {
     queryFn: () => getRegularMentorships(UserRole.Mentor),
     enabled: isMentor,
   });
-  const mentorStartupIds = useMemo(
+  return useMemo(
     () => mentorLinkedStartupIds(requests.data ?? [], mentorships.data ?? []),
     [requests.data, mentorships.data],
   );
+}
+
+/** Whether a startup member's name should link to their profile page for the signed-in user. */
+export function useMemberProfileLinks() {
+  const session = useAppSession();
+  const mentorStartupIds = useMentorStartupIds();
 
   return useCallback(
     (organizationId: string) =>
