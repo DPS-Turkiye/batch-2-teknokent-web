@@ -202,7 +202,13 @@ export type StartupDetail = {
   meetingsHref: string;
   upcoming: { when: string; detail: string } | null;
   info: { label: string; value: string }[];
-  lead: { name: string; initials: string; title: string } | null;
+  lead: {
+    userId: string;
+    organizationId: string;
+    name: string;
+    initials: string;
+    title: string;
+  } | null;
   members: { initials: string[]; count: number; names: string[] };
   tasks: string;
   files: string;
@@ -304,6 +310,8 @@ export function startupDetail(input: {
     ],
     lead: lead
       ? {
+          userId: lead.id,
+          organizationId: input.organizationId,
           name: lead.fullName,
           initials: initials(lead.fullName),
           title: lead.jobTitle ?? "",

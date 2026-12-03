@@ -21,6 +21,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { FirstStepsDrawer } from "@/components/coordinator/first-steps-drawer";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
+import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import { MAX_COORDINATOR_NOTE } from "@/hooks/use-coordinator-notes";
 import { useOptionLabel } from "@/hooks/use-option-label";
 import { useProgramMatching } from "@/hooks/use-program-matching";
@@ -351,7 +352,13 @@ function CandidateCard({
       className={`rounded-[24px] border bg-white p-5 ${rank === 1 ? "border-[#26a4ff]" : "border-[#e9ecef]"}`}
     >
       <div className="flex flex-wrap items-center gap-4">
-        <Avatar initials={initials(candidate.fullName)} tone="blue" size="lg" />
+        <StaffPictureLink userId={candidate.mentorId} name={candidate.fullName}>
+          <Avatar
+            initials={initials(candidate.fullName)}
+            tone="blue"
+            size="lg"
+          />
+        </StaffPictureLink>
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-[#22262b]">
             {candidate.fullName}

@@ -900,7 +900,8 @@
     "settings": "Account settings",
     "notifications": "Notification preferences",
     "help": "Help & support",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "switched": "Someone signed in with another account in this browser. This tab now shows {name}'s account."
   },
   "accountDialogs": {
     "close": "Close",
@@ -2452,11 +2453,13 @@
     "expertise": "Areas of expertise",
     "startup": "Startup",
     "startupLink": "Go to the startup profile →",
-    "contact": "Contact",
-    "email": "Email",
     "role": "Role",
     "linkedin": "LinkedIn",
-    "linkedinOpen": "Open profile →"
+    "linkedinOpen": "Open profile →",
+    "requests": "Requests sent to you",
+    "noRequests": "This person has not sent you a request yet.",
+    "details": "Details",
+    "requestsFailed": "Requests could not be loaded."
   },
   "profileAnalysis": {
     "title": "Startup profile",
@@ -2739,7 +2742,8 @@
       "notesSaved": "Meeting notes saved.",
       "notesFailed": "Couldn't save the meeting notes.",
       "completed": "Meeting finished.",
-      "completeFailed": "Couldn't finish the meeting."
+      "completeFailed": "Couldn't finish the meeting.",
+      "completeNotStarted": "You can finish the meeting once it has started."
     }
   },
   "applicationStatus": {
@@ -3110,7 +3114,18 @@
       "meetLinkHint": "Leave it empty and Menton makes the link; it shows in the calendar within a few minutes.",
       "invalidLink": "Paste a valid Google Meet link.",
       "sending": "Sending...",
-      "send": "Send"
+      "send": "Send",
+      "review": {
+        "title": "Check before you send",
+        "reach": "This meeting goes to {teams, plural, one {# team} other {# teams}}. {mentors, plural, =0 {No other mentor is added.} one {It is also added to the calendar of the # mentor you picked.} other {It is also added to the calendars of the # mentors you picked.}}",
+        "mentors": "Mentors to add it to (optional):",
+        "busyMentor": "{name} · has another meeting at this time",
+        "callerBusy": "You have another meeting at this time too.",
+        "checking": "Checking...",
+        "failed": "Could not check who this reaches. Try again.",
+        "back": "Go back",
+        "confirm": "Yes, send"
+      }
     },
     "weekChecks": {
       "title": "Regular mentorships to meet this week",
@@ -7434,5 +7449,8 @@
       "SUPPRESSED": "Gets no e-mails",
       "NOT_ON_ALLOWLIST": "Test mode"
     }
+  },
+  "profilePicture": {
+    "open": "Open {name}'s profile"
   }
 }

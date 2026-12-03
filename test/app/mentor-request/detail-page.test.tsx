@@ -96,6 +96,16 @@ describe("MenteeRequestDetailPage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("opens the mentor's page from their picture", () => {
+    mockRequest(baseRequest);
+
+    renderWithQueryClient(<MenteeRequestDetailPage />);
+
+    expect(
+      screen.getByRole("link", { name: "Leyla Aksoy profilini aç" }),
+    ).toHaveAttribute("href", "/mentors/mentor-1");
+  });
+
   it("leaves out a student's team of one, already named as the requester", () => {
     mockIndividualProgram.mockReturnValue({
       individual: true,

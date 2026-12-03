@@ -20,6 +20,7 @@ import {
   AnnouncementThreadList,
 } from "@/components/announcements";
 import { PillSelect } from "@/components/coordinator/pill-select";
+import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import {
   useConversationTargets,
   useCoordinatorMessages,
@@ -40,6 +41,7 @@ import {
   nextMeetingLabel,
 } from "@/lib/coordinator-mentorships";
 import {
+  conversationMentorId,
   conversationTime,
   isUnread,
   MAX_MESSAGE_LENGTH,
@@ -150,11 +152,16 @@ export function CoordinatorMessagesView({ link }: { link: MessagesDeepLink }) {
           ) : messages.open ? (
             <>
               <header className="flex items-center gap-3 border-b border-[#eef0f2] px-6 py-4">
-                <Avatar
-                  initials={initials(messages.open.counterpartName)}
-                  tone={counterpartTone(messages.open)}
-                  size="lg"
-                />
+                <StaffPictureLink
+                  userId={conversationMentorId(messages.open)}
+                  name={messages.open.counterpartName}
+                >
+                  <Avatar
+                    initials={initials(messages.open.counterpartName)}
+                    tone={counterpartTone(messages.open)}
+                    size="lg"
+                  />
+                </StaffPictureLink>
                 <div className="min-w-0">
                   <h2 className="flex items-center gap-2 text-[15px] font-medium text-[#22262b]">
                     {messages.open.counterpartName}

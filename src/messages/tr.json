@@ -902,7 +902,8 @@
     "settings": "Hesap ayarları",
     "notifications": "Bildirim tercihleri",
     "help": "Yardım & destek",
-    "logout": "Çıkış yap"
+    "logout": "Çıkış yap",
+    "switched": "Bu tarayıcıda başka bir hesapla giriş yapıldı. Bu sekme artık {name} hesabını gösteriyor."
   },
   "accountDialogs": {
     "close": "Kapat",
@@ -2454,11 +2455,13 @@
     "expertise": "Uzmanlık alanları",
     "startup": "Startup",
     "startupLink": "Startup profiline git →",
-    "contact": "İletişim",
-    "email": "E-posta",
     "role": "Rol",
     "linkedin": "LinkedIn",
-    "linkedinOpen": "Profili aç →"
+    "linkedinOpen": "Profili aç →",
+    "requests": "Sana gönderdiği talepler",
+    "noRequests": "Bu kişi sana henüz talep göndermedi.",
+    "details": "Bilgiler",
+    "requestsFailed": "Talepler yüklenemedi."
   },
   "profileAnalysis": {
     "title": "Girişim Profili",
@@ -2741,7 +2744,8 @@
       "notesSaved": "Görüşme notları kaydedildi.",
       "notesFailed": "Görüşme notları kaydedilemedi.",
       "completed": "Görüşme tamamlandı.",
-      "completeFailed": "Görüşme tamamlanamadı."
+      "completeFailed": "Görüşme tamamlanamadı.",
+      "completeNotStarted": "Görüşme başladıktan sonra tamamlayabilirsin."
     }
   },
   "applicationStatus": {
@@ -3112,7 +3116,18 @@
       "meetLinkHint": "Boş bırakırsan Menton bağlantıyı kendisi oluşturur; birkaç dakika içinde takvimde görünür.",
       "invalidLink": "Geçerli bir Google Meet linki yapıştırın.",
       "sending": "Gönderiliyor...",
-      "send": "Gönder"
+      "send": "Gönder",
+      "review": {
+        "title": "Göndermeden önce kontrol et",
+        "reach": "Bu görüşme {teams} takıma gidecek. {mentors, plural, =0 {Başka mentor eklenmeyecek.} other {Seçtiğin # mentorun takvimine de eklenecek.}}",
+        "mentors": "Takvimlerine eklemek istediğin mentorlar (isteğe bağlı):",
+        "busyMentor": "{name} · bu saatte başka görüşmesi var",
+        "callerBusy": "Bu saatte senin de başka bir görüşmen var.",
+        "checking": "Kontrol ediliyor...",
+        "failed": "Kimlere gideceği kontrol edilemedi. Tekrar dene.",
+        "back": "Geri dön",
+        "confirm": "Evet, gönder"
+      }
     },
     "weekChecks": {
       "title": "Bu hafta görüşmen gereken düzenli mentorlükler",
@@ -7436,5 +7451,8 @@
       "SUPPRESSED": "E-posta almıyor",
       "NOT_ON_ALLOWLIST": "Test modu"
     }
+  },
+  "profilePicture": {
+    "open": "{name} profilini aç"
   }
 }

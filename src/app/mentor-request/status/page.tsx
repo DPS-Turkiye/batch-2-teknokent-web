@@ -14,6 +14,7 @@ import { SlotDayTimePicker } from "@/components/mentor-request/slot-day-time-pic
 import { ConversationThread } from "@/components/mentorship/conversation-thread";
 import { DocumentRequestChecklist } from "@/components/mentorships/document-request-checklist";
 import { RequestDetailsPanel } from "@/components/mentorships/request-details-panel";
+import { MentorPictureLink } from "@/components/people/profile-picture-link";
 import { useSession } from "@/components/providers/session-provider";
 import {
   useAcceptProposedSlot,
@@ -199,7 +200,12 @@ function RequestStatusContent() {
           <>
             <section className="mt-4 rounded-lg border border-[#e5e7eb] bg-white p-4">
               <div className="flex items-center gap-3">
-                <Avatar initials={initials(request.mentorName) || "MN"} />
+                <MentorPictureLink
+                  userId={request.mentorId}
+                  name={request.mentorName}
+                >
+                  <Avatar initials={initials(request.mentorName) || "MN"} />
+                </MentorPictureLink>
                 <div className="flex-1">
                   <h2 className="text-sm font-semibold">
                     {request.mentorName}
@@ -459,7 +465,12 @@ function RequestStatusContent() {
                         key={mentor.id}
                         className="flex items-center gap-3 rounded-lg border border-[#e5e7eb] p-4"
                       >
-                        <Avatar initials={mentor.initials} />
+                        <MentorPictureLink
+                          userId={mentor.id}
+                          name={mentor.fullName}
+                        >
+                          <Avatar initials={mentor.initials} />
+                        </MentorPictureLink>
                         <div className="flex-1">
                           <h4 className="text-sm font-semibold">
                             {mentor.fullName}

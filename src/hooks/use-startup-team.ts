@@ -163,7 +163,8 @@ export function useStartupTeam() {
         mode: MemberFormMode.Edit,
         memberId: member.id,
         fullName: member.fullName,
-        email: member.email,
+        // The team always gets its own e-mails; only a mentor's list leaves them out.
+        email: member.email ?? "",
         jobTitle: member.jobTitle ?? "",
       });
     },

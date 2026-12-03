@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MentorDashboardView } from "@/components/mentor-dashboard-view";
 import { useMentorDashboard } from "@/hooks/use-mentor-dashboard";
@@ -28,6 +28,22 @@ vi.mock("@/components/mentor-dashboard/assign-task-button", () => ({
     </button>
   ),
 }));
+
+const menteePictureHref = vi.hoisted(() =>
+  vi.fn<
+    (person: {
+      userId: string;
+      organizationId: string | null | undefined;
+    }) => string | null
+  >(() => null),
+);
+vi.mock("@/hooks/use-profile-picture-links", () => ({
+  useMenteePictureHref: () => menteePictureHref,
+}));
+afterEach(() => {
+  menteePictureHref.mockReset();
+  menteePictureHref.mockReturnValue(null);
+});
 
 vi.mock("@/components/hoc/app-shell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => (
@@ -310,6 +326,22 @@ describe("MentorDashboardView", () => {
     expect(
       screen.getByRole("button", { name: "Tümü (1) →" }),
     ).toBeInTheDocument();
+  });
+
+  it("opens a solo founder's profile from their picture, never a startup's picture", () => {
+    menteePictureHref.mockImplementation(({ userId }) => `/people/${userId}`);
+    mockDashboard({
+      pending: [
+        request({ id: "solo", requesterId: "selin", organizationName: null }),
+        request({ id: "team", requesterId: "emir" }),
+      ],
+    });
+    renderWithQueryClient(<MentorDashboardView />);
+
+    const links = screen.getAllByRole("link", { name: /profilini aç$/ });
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute("href", "/people/selin");
+    expect(links[0]).toHaveAccessibleName("Selin Kaya profilini aç");
   });
 
   it("notes when no mentorship request is pending", () => {

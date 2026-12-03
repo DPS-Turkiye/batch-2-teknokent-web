@@ -200,16 +200,36 @@ describe("a second tab: the API's session cookie, no Firebase sign-in", () => {
   );
 });
 
+const isNotificationCall = ([, , path]: (typeof CALLS)[number]) =>
+  path.startsWith("/api/notifications");
+const NOTIFICATION_CALLS = CALLS.filter(isNotificationCall);
+// The last three are handed their token by the hook that calls them.
+const OWN_TOKEN_CALLS = CALLS.slice(0, -3).filter(
+  (call) => !isNotificationCall(call),
+);
+
 describe("the tab that signed in", () => {
-  // The last three are handed their token by the hook that calls them.
-  it.each(CALLS.slice(0, -3))(
+  beforeEach(() => {
+    tab.user = {
+      uid: "uid-1",
+      getIdToken: () => Promise.resolve("tab-token"),
+    };
+  });
+
+  // The bell asks as soon as a page loads, before a login of someone else's left in the tab is dropped, and the
+  // API trusts a token over its cookie.
+  it.each(NOTIFICATION_CALLS)(
+    "%s goes out on the session cookie, leaving the tab's token out",
+    async (_name, _method, _path, call) => {
+      await call();
+
+      expect(itemAt(sent, 0).headers.has("Authorization")).toBe(false);
+    },
+  );
+
+  it.each(OWN_TOKEN_CALLS)(
     "%s still carries its own token",
     async (_name, _method, _path, call) => {
-      tab.user = {
-        uid: "uid-1",
-        getIdToken: () => Promise.resolve("tab-token"),
-      };
-
       await call();
 
       expect(itemAt(sent, 0).headers.get("Authorization")).toBe(

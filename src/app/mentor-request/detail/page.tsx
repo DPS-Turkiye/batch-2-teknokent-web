@@ -8,6 +8,7 @@ import { Avatar } from "@/components/common/avatar";
 import { SecondaryButton } from "@/components/common/secondary-button";
 import { AppShell } from "@/components/hoc/app-shell";
 import { RequestDetailsPanel } from "@/components/mentorships/request-details-panel";
+import { MentorPictureLink } from "@/components/people/profile-picture-link";
 import { useIndividualProgram } from "@/hooks/use-individual-program";
 import { useMentorshipRequest } from "@/hooks/use-mentorship-requests";
 import {
@@ -144,7 +145,9 @@ function RequestDetailContent() {
   return (
     <Shell>
       <section className="flex flex-wrap items-center gap-3 rounded-lg border border-[#e5e7eb] bg-white p-4">
-        <Avatar initials={initials(request.mentorName) || "MN"} />
+        <MentorPictureLink userId={request.mentorId} name={request.mentorName}>
+          <Avatar initials={initials(request.mentorName) || "MN"} />
+        </MentorPictureLink>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-medium uppercase tracking-wide text-[#858c96]">
             {t("mentor")}

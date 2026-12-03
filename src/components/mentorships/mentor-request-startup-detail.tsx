@@ -529,24 +529,27 @@ export function MentorRequestStartupDetail({
                     canManage
                   />
 
-                  <section className={STARTUP_INFO_CARD_CLASS}>
-                    <h2 className={STARTUP_INFO_CARD_TITLE_CLASS}>
-                      {t("team")}
-                    </h2>
-                    {members.length === 0 ? (
-                      <p className={STARTUP_INFO_BODY_CLASS}>{t("noTeam")}</p>
-                    ) : (
-                      <div className="space-y-3">
-                        {members.map((member) => (
-                          <MemberRow
-                            key={member.id}
-                            member={member}
-                            linked={canOpenMember(request.organizationId)}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </section>
+                  {/* Refused once the request is closed: no team card, rather than an empty one. */}
+                  {membersQuery.isError ? null : (
+                    <section className={STARTUP_INFO_CARD_CLASS}>
+                      <h2 className={STARTUP_INFO_CARD_TITLE_CLASS}>
+                        {t("team")}
+                      </h2>
+                      {members.length === 0 ? (
+                        <p className={STARTUP_INFO_BODY_CLASS}>{t("noTeam")}</p>
+                      ) : (
+                        <div className="space-y-3">
+                          {members.map((member) => (
+                            <MemberRow
+                              key={member.id}
+                              member={member}
+                              linked={canOpenMember(request.organizationId)}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  )}
                 </aside>
               </div>
             </>
@@ -667,6 +670,7 @@ function MemberRow({
   return (
     <PersonLink
       userId={member.id}
+      name={member.fullName}
       linked={linked}
       className="flex items-center justify-between gap-3 rounded-lg"
     >

@@ -58,6 +58,21 @@ describe("ActiveMentorships", () => {
     expect(screen.queryByText(/Mentorluğa git/)).not.toBeInTheDocument();
   });
 
+  it("opens each mentor's page from their picture", () => {
+    render(
+      <ActiveMentorships
+        requests={[request("r-1", "Selin Kaya")]}
+        openActionCountByRequest={{}}
+        nextMeetingByRequest={{}}
+        loading={false}
+      />,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Selin Kaya profilini aç" }),
+    ).toHaveAttribute("href", "/mentors/mentor-1");
+  });
+
   it("says it is loading, then shows the empty state", () => {
     const props = {
       requests: [],

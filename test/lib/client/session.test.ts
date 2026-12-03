@@ -10,6 +10,7 @@ import {
   startBackendSession,
 } from "@/lib/client/backend-http";
 import {
+  dropLoginOfAnotherPerson,
   readSession,
   signIn,
   signOut,
@@ -22,7 +23,11 @@ import {
   REGISTRATION_REQUIRED,
   SESSION_REQUIRED,
 } from "@/lib/const";
-import { signOutOfFirebase } from "@/lib/firebase/auth";
+import {
+  currentFirebaseLogin,
+  currentUserEmail,
+  signOutOfFirebase,
+} from "@/lib/firebase/auth";
 import { Locale } from "@/lib/i18n";
 import { LAST_WORKSPACE_KEY } from "@/lib/last-workspace";
 import { MENTOR_REQUEST_NEED_DRAFT_KEY } from "@/lib/mentor-request-need";
@@ -33,12 +38,14 @@ import {
   markSignedOut,
 } from "@/lib/session-signals";
 import { createMentorResponse } from "@test/fixtures/mentors";
-import { backendUser } from "@test/fixtures/session";
+import { appSession, backendUser } from "@test/fixtures/session";
 
 vi.mock("@/lib/client/backend-http", async () =>
   (await import("@test/mocks/backend-http")).backendHttpMock(),
 );
 vi.mock("@/lib/firebase/auth", () => ({
+  currentFirebaseLogin: vi.fn(() => Promise.resolve(null)),
+  currentUserEmail: vi.fn(() => null),
   signOutOfFirebase: vi.fn(() => Promise.resolve()),
 }));
 
@@ -386,5 +393,106 @@ describe("signOutOfThisTab", () => {
     expect(signOutOfFirebase).toHaveBeenCalled();
     expect(sessionStorage.getItem(CALENDAR_TOKEN_KEY)).toBeNull();
     expect(endBackendSession).not.toHaveBeenCalled();
+  });
+});
+
+describe("dropLoginOfAnotherPerson", () => {
+  const session = appSession({ userId: "user-2", email: "ayse@menton.test" });
+
+  function tabLoginOf(email: string | null) {
+    vi.mocked(currentFirebaseLogin).mockResolvedValue({
+      uid: "uid-1",
+      idToken: "id-token",
+    });
+    vi.mocked(currentUserEmail).mockReturnValue(email);
+  }
+
+  beforeEach(() => {
+    vi.mocked(currentFirebaseLogin).mockReset().mockResolvedValue(null);
+    vi.mocked(currentUserEmail).mockReset().mockReturnValue(null);
+    vi.mocked(signOutOfFirebase).mockClear();
+    vi.mocked(backendHttp.get).mockReset();
+  });
+
+  // Reported (1 Dec): Leyla's tab, reloaded as Ayşe after Ayşe signed in in another tab, still sent the bell, uploads
+  // and self-deletion with Leyla's token, which the API trusts over its cookie.
+  it("signs another person's login out of this tab", async () => {
+    tabLoginOf("leyla@menton.test");
+    answerMe(200, backendUser({ id: "user-1", email: "leyla@menton.test" }));
+
+    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(true);
+
+    expect(signOutOfFirebase).toHaveBeenCalled();
+  });
+
+  it("keeps the session's own login without asking the API, whatever the letter case", async () => {
+    tabLoginOf("Ayse@Menton.test");
+
+    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(false);
+
+    expect(signOutOfFirebase).not.toHaveBeenCalled();
+    expect(backendHttp.get).not.toHaveBeenCalled();
+  });
+
+  it("keeps a login whose address differs when the API says it is the session's person", async () => {
+    tabLoginOf("old-address@menton.test");
+    answerMe(200, backendUser({ id: "user-2" }));
+
+    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(false);
+
+    expect(backendHttp.get).toHaveBeenCalledWith("/api/auth/me", TOKEN);
+    expect(signOutOfFirebase).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["it cannot be reached", () => Promise.reject(new Error("offline"))],
+    ["it fails", () => Promise.resolve({ status: 503, data: {} })],
+  ])(
+    "keeps a login of another address while the API cannot say whose it is (%s), to ask again next time",
+    async (_case, answer) => {
+      tabLoginOf("old-address@menton.test");
+      vi.mocked(backendHttp.get).mockImplementation(answer);
+
+      await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(false);
+
+      expect(signOutOfFirebase).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([401, 403])(
+    "drops a login the API turns away (%s) under someone else's session",
+    async (status) => {
+      tabLoginOf("leyla@menton.test");
+      answerMe(status);
+
+      await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(true);
+
+      expect(signOutOfFirebase).toHaveBeenCalled();
+    },
+  );
+
+  it("drops a login without an address that the API names as someone else", async () => {
+    tabLoginOf(null);
+    answerMe(200, backendUser({ id: "user-1" }));
+
+    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(true);
+  });
+
+  it("never throws, as it runs inside the session read", async () => {
+    vi.mocked(currentFirebaseLogin).mockRejectedValue(new Error("no Firebase"));
+    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(false);
+
+    tabLoginOf("leyla@menton.test");
+    answerMe(401);
+    vi.mocked(signOutOfFirebase).mockRejectedValueOnce(new Error("offline"));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(true);
+  });
+
+  it("does nothing in a tab without a login", async () => {
+    await expect(dropLoginOfAnotherPerson(session)).resolves.toBe(false);
+
+    expect(backendHttp.get).not.toHaveBeenCalled();
+    expect(signOutOfFirebase).not.toHaveBeenCalled();
   });
 });

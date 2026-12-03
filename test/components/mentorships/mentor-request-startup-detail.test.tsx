@@ -10,6 +10,9 @@ import { menteeRequestFixture } from "@test/fixtures/mentee-home";
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
 
 const decide = vi.hoisted(() => vi.fn());
+// Empty by default, so the team's profile, members and files are not fetched.
+const requestOrganization = vi.hoisted(() => ({ id: "" }));
+const members = vi.hoisted(() => ({ refused: false }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/hoc/app-shell", () => ({
@@ -27,14 +30,13 @@ vi.mock("@/hooks/use-startup-documents", () => ({
 vi.mock("@/hooks/use-mentorship-requests", () => ({
   useMentorRequestDecision: () => ({ mutateAsync: decide, isPending: false }),
   useMentorshipRequest: () => ({
-    // No organization, so the team's profile, members and files are not fetched.
     data: menteeRequestFixture({
       programName: "QA Recorded Program",
       id: "req-1",
       mentorId: "mentor-1",
       requesterId: "mentee-1",
       requesterName: "Gülse Buran",
-      organizationId: "",
+      organizationId: requestOrganization.id,
       organizationName: "Döngü",
       supportArea: "Ürün",
       summary: "MVP önceliklerini netleştirmek",
@@ -47,7 +49,48 @@ vi.mock("@/hooks/use-mentorship-requests", () => ({
   }),
 }));
 
+vi.mock("@/lib/client/organization", () => ({
+  getOrganizationById: () => Promise.resolve(null),
+}));
+vi.mock("@/lib/client/organization-members", () => ({
+  getOrganizationMembersById: () =>
+    members.refused
+      ? Promise.reject(new Error("Organization not found"))
+      : Promise.resolve([]),
+}));
+vi.mock("@/lib/client/startup-documents", () => ({
+  getOrganizationDocuments: () => Promise.resolve([]),
+}));
+
 describe("MentorRequestStartupDetail", () => {
+  afterEach(() => {
+    requestOrganization.id = "";
+    members.refused = false;
+  });
+
+  it("leaves the team out, not empty, once the backend refuses the mentor the members", async () => {
+    requestOrganization.id = "org-1";
+    members.refused = true;
+    renderWithQueryClient(<MentorRequestStartupDetail requestId="req-1" />);
+
+    expect(
+      await screen.findByText("MVP önceliklerini netleştirmek"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Ekip üyeleri")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Ekip üyesi bulunamadı."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("still says the team is empty when the list arrives empty", async () => {
+    requestOrganization.id = "org-1";
+    renderWithQueryClient(<MentorRequestStartupDetail requestId="req-1" />);
+
+    expect(
+      await screen.findByText("Ekip üyesi bulunamadı."),
+    ).toBeInTheDocument();
+  });
+
   it("reads in English", () => {
     renderWithQueryClient(
       <InLocale locale="en">

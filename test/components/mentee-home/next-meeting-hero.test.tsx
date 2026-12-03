@@ -34,6 +34,23 @@ describe("NextMeetingHero", () => {
     );
   });
 
+  it("opens the mentor's page from their picture, and nothing without a mentor", () => {
+    const { rerender } = render(
+      <NextMeetingHero
+        meeting={{ ...meeting, mentorId: "mentor-1" }}
+        loading={false}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: "Nihan Öztürk profilini aç" }),
+    ).toHaveAttribute("href", "/mentors/mentor-1");
+
+    rerender(<NextMeetingHero meeting={meeting} loading={false} />);
+    expect(
+      screen.queryByRole("link", { name: /profilini aç/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("reads in English", () => {
     render(
       <InLocale locale="en">

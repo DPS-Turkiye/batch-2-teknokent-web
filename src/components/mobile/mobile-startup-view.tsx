@@ -11,6 +11,7 @@ import {
   MobileListSkeleton,
 } from "@/components/mobile/mobile-states";
 import { MobileTopBar } from "@/components/mobile/mobile-top-bar";
+import { MenteePictureLink } from "@/components/people/profile-picture-link";
 import { useMobileStartup } from "@/hooks/use-mobile-startup";
 
 const CARD_CLASS = "w-full rounded-[24px] bg-white";
@@ -170,9 +171,15 @@ export function MobileStartupView({
               <div className={`${CARD_CLASS} divide-y divide-[#f0f2f4] py-1`}>
                 {detail.lead ? (
                   <div className="flex items-center gap-3 px-[18px] py-3.5">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#fff1ec] text-sm font-semibold text-[#e0522a]">
-                      {detail.lead.initials}
-                    </span>
+                    <MenteePictureLink
+                      userId={detail.lead.userId}
+                      organizationId={detail.lead.organizationId}
+                      name={detail.lead.name}
+                    >
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#fff1ec] text-sm font-semibold text-[#e0522a]">
+                        {detail.lead.initials}
+                      </span>
+                    </MenteePictureLink>
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[1.35]">
                       <p className="truncate text-[15px] font-medium text-[#22262b]">
                         {detail.lead.name}
