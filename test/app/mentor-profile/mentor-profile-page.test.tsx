@@ -55,6 +55,28 @@ vi.mock("@/hooks/use-mentor-profile", () => ({
   useAvailabilitySettingsForm: vi.fn(),
 }));
 
+const weekConfirm = vi.hoisted(() => ({
+  canConfirm: false,
+  rangeLabel: "7–13 Aralık",
+  isConfirming: false,
+  confirm: vi.fn<() => void>(),
+}));
+// The real editor hook reads the app router's search params, which these tests do not mount.
+vi.mock("@/hooks/use-availability-week", async () => {
+  const { useState } = await import("react");
+  return {
+    useAvailabilityEditor: () => {
+      const [isOpen, setIsOpen] = useState(false);
+      return {
+        isOpen,
+        open: () => setIsOpen(true),
+        close: () => setIsOpen(false),
+      };
+    },
+    useAvailabilityWeekConfirm: () => weekConfirm,
+  };
+});
+
 vi.mock("@/hooks/use-mentor-profile-overview", () => ({
   useMentorProfileOverview: vi.fn(),
 }));
@@ -323,6 +345,7 @@ function mockAll(
     error: null,
     exception: { startsOn: "", endsOn: "", reason: "" },
     isAddingException: false,
+    isDirty: false,
     isSaving: false,
     loadError: null,
     numberFields: AVAILABILITY_NUMBER_FIELDS.map((item) => item.field),
@@ -337,7 +360,48 @@ async function openEditor(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("MentorProfilePage", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    weekConfirm.canConfirm = false;
+  });
+
+  it("offers to confirm this week's times in the editor until they are confirmed", async () => {
+    const user = userEvent.setup();
+    mockAll();
+    const { unmount } = render(<MentorProfilePage />);
+
+    expect(
+      within(await openEditor(user)).queryByRole("button", {
+        name: "Saatlerim doğru",
+      }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    weekConfirm.canConfirm = true;
+    render(<MentorProfilePage />);
+    const dialog = within(await openEditor(user));
+    const confirm = dialog.getByRole("button", { name: "Saatlerim doğru" });
+    expect(confirm).toHaveAttribute(
+      "title",
+      "7–13 Aralık haftası için saatlerini değiştirmeden onayla",
+    );
+    await user.click(confirm);
+
+    expect(weekConfirm.confirm).toHaveBeenCalledOnce();
+  });
+
+  it("holds the confirm while the editor has unsaved changes", async () => {
+    const user = userEvent.setup();
+    weekConfirm.canConfirm = true;
+    mockAll({ availabilityForm: { isDirty: true } });
+    render(<MentorProfilePage />);
+
+    expect(
+      within(await openEditor(user)).getByRole("button", {
+        name: "Saatlerim doğru",
+      }),
+    ).toBeDisabled();
+  });
 
   it("moves focus into the section whose Düzenle was pressed", async () => {
     const user = userEvent.setup();

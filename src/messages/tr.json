@@ -3326,6 +3326,19 @@
     "founder": "Kurucu",
     "startupFallback": "Startup"
   },
+  "availabilityWeek": {
+    "title": "Bu haftaki müsait saatlerin doğru mu?",
+    "week": "Bu hafta: {range}",
+    "body": "Startupların sana uygun saatlerde görüşme isteyebilmesi için bu haftaki müsait saatlerini kontrol et. Değişiklik yoksa onaylaman yeterli.",
+    "kept": "Bir şey yapmazsan önceki saatlerin geçerli kalır; alınmış randevular hiçbir durumda silinmez.",
+    "confirm": "Saatlerim doğru",
+    "confirmHint": "{range} haftası için saatlerini değiştirmeden onayla",
+    "update": "Saatlerimi güncelle",
+    "later": "Daha sonra",
+    "confirmed": "Bu haftaki saatlerin onaylandı.",
+    "confirmFailed": "Saatlerin onaylanamadı. Lütfen tekrar dene.",
+    "dismissFailed": "Hatırlatma kapatılamadı. Lütfen tekrar dene."
+  },
   "mentorProfile": {
     "loading": "Yükleniyor...",
     "loadFailed": "Mentor profili yüklenemedi.",

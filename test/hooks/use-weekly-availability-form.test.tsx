@@ -55,7 +55,9 @@ describe("useWeeklyAvailabilityForm", () => {
       { wrapper: Wrapper },
     );
 
+    expect(result.current.isDirty).toBe(false);
     act(() => result.current.toggleDay(Weekday.Friday));
+    expect(result.current.isDirty).toBe(true);
     await act(async () => {
       await result.current.save();
     });

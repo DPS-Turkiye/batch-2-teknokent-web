@@ -2,6 +2,7 @@ import type {
   MentorAvailabilityRule,
   MentorAvailabilitySettings,
   MentorAvailabilitySlot,
+  MentorAvailabilityWeek,
   MentorProfile,
   UpdateMentorAvailabilitySettingsPayload,
   UpdateMentorProfilePayload,
@@ -63,6 +64,32 @@ export async function updateAvailabilitySettings(
       await ownMentorPath("/availability-settings", idToken),
       payload,
       withToken(idToken),
+    ),
+  );
+}
+
+export async function getAvailabilityWeek() {
+  return requireSuccess(
+    await backendHttp.get<MentorAvailabilityWeek>(
+      await ownMentorPath("/availability-week"),
+    ),
+  );
+}
+
+/** "My times are still right": counts as this week's update, like a change. */
+export async function confirmAvailabilityWeek() {
+  return requireSuccess(
+    await backendHttp.post<MentorAvailabilityWeek>(
+      await ownMentorPath("/availability-week/confirm"),
+    ),
+  );
+}
+
+/** Puts this week's prompt away; the times stay as they are. */
+export async function dismissAvailabilityWeek() {
+  return requireSuccess(
+    await backendHttp.post<MentorAvailabilityWeek>(
+      await ownMentorPath("/availability-week/dismiss"),
     ),
   );
 }
