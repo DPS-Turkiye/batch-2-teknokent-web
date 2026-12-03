@@ -3,6 +3,7 @@ import {
   MentorshipRequestStatus,
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
+import { isHeldMeeting } from "@/lib/meeting-status";
 import {
   meetingsForRequest,
   requestHasOpenMeeting,
@@ -47,9 +48,7 @@ export function activeMentorships(
         id: request.id,
         mentorName: request.mentorName,
         supportArea: request.supportArea,
-        heldSessions: own.filter(
-          (meeting) => meeting.status === MeetingStatus.Completed,
-        ).length,
+        heldSessions: own.filter(isHeldMeeting).length,
         plannedSessions: request.plannedSessionCount ?? null,
         nextMeetingAt: upcoming[0] ?? null,
       };
