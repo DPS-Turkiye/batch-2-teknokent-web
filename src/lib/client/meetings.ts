@@ -1,6 +1,12 @@
-import type { MeetingItem, MeetingStatus } from "@/interfaces/meeting";
+import type {
+  CreateMeetingBatch,
+  CreateMeetingRecipient,
+  MeetingItem,
+  MeetingPreview,
+  MeetingStatus,
+} from "@/interfaces/meeting";
 import { requireSuccess } from "@/lib/client/api";
-import { backendHttp, signedInUserId } from "@/lib/client/backend-http";
+import { backendHttp } from "@/lib/client/backend-http";
 
 /**
  * The caller's meetings on their primary side: their own as a mentor, or their team's. The backend takes both
@@ -17,17 +23,24 @@ export async function postMeeting(payload: Record<string, unknown>) {
   );
 }
 
-/**
- * A mentor's own meeting, with the startup named by `mentorshipRequestId`, `programId` + `organizationId` or
- * `organizationId`; the backend checks the mentor may plan with it and copies a program meeting to its other
- * mentors.
- */
-export async function postMentorMeeting(payload: Record<string, unknown>) {
+/** Counts who a session would reach and tells which mentors are booked then; saves nothing. */
+export async function postMeetingPreview(payload: {
+  scheduledAt: string;
+  durationMinutes: number;
+  recipients: CreateMeetingRecipient[];
+}) {
   return requireSuccess(
-    await backendHttp.post<MeetingItem>("/api/meetings", {
-      ...payload,
-      mentorId: await signedInUserId(),
-    }),
+    await backendHttp.post<MeetingPreview>("/api/meetings/preview", payload),
+  );
+}
+
+/**
+ * The signed-in mentor's session with every team in it, in one call: the backend saves all of it or none, and copies
+ * it only to the mentors named in `copyToMentorIds`.
+ */
+export async function postMeetingBatch(batch: CreateMeetingBatch) {
+  return requireSuccess(
+    await backendHttp.post<MeetingItem[]>("/api/meetings/batch", batch),
   );
 }
 

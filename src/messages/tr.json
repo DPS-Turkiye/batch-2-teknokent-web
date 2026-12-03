@@ -3113,7 +3113,18 @@
       "meetLinkHint": "Boş bırakırsan Menton bağlantıyı kendisi oluşturur; birkaç dakika içinde takvimde görünür.",
       "invalidLink": "Geçerli bir Google Meet linki yapıştırın.",
       "sending": "Gönderiliyor...",
-      "send": "Gönder"
+      "send": "Gönder",
+      "review": {
+        "title": "Göndermeden önce kontrol et",
+        "reach": "Bu görüşme {teams} takıma gidecek. {mentors, plural, =0 {Başka mentor eklenmeyecek.} other {Seçtiğin # mentorun takvimine de eklenecek.}}",
+        "mentors": "Takvimlerine eklemek istediğin mentorlar (isteğe bağlı):",
+        "busyMentor": "{name} · bu saatte başka görüşmesi var",
+        "callerBusy": "Bu saatte senin de başka bir görüşmen var.",
+        "checking": "Kontrol ediliyor...",
+        "failed": "Kimlere gideceği kontrol edilemedi. Tekrar dene.",
+        "back": "Geri dön",
+        "confirm": "Evet, gönder"
+      }
     },
     "weekChecks": {
       "title": "Bu hafta görüşmen gereken düzenli mentorlükler",
