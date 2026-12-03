@@ -2741,7 +2741,8 @@
       "notesSaved": "Görüşme notları kaydedildi.",
       "notesFailed": "Görüşme notları kaydedilemedi.",
       "completed": "Görüşme tamamlandı.",
-      "completeFailed": "Görüşme tamamlanamadı."
+      "completeFailed": "Görüşme tamamlanamadı.",
+      "completeNotStarted": "Görüşme başladıktan sonra tamamlayabilirsin."
     }
   },
   "applicationStatus": {

@@ -2739,7 +2739,8 @@
       "notesSaved": "Meeting notes saved.",
       "notesFailed": "Couldn't save the meeting notes.",
       "completed": "Meeting finished.",
-      "completeFailed": "Couldn't finish the meeting."
+      "completeFailed": "Couldn't finish the meeting.",
+      "completeNotStarted": "You can finish the meeting once it has started."
     }
   },
   "applicationStatus": {

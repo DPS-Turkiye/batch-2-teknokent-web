@@ -589,13 +589,15 @@ describe("AssistantPage integration", () => {
     const segments = [
       { id: "s1", speaker: "Ayşe", text: "Merhaba", at: "00:10" },
     ];
+    // Under way: a bot stopped before the start leaves the meeting scheduled and its transcript read-only.
+    const startedAt = new Date(Date.now() - 5 * 60_000).toISOString();
 
     vi.mocked(useMeetings).mockReturnValue(
       meetingsQuery([
         {
           id: "meeting-1",
           organizationId: "org-1",
-          scheduledAt: "2099-09-01T10:00:00Z",
+          scheduledAt: startedAt,
           durationMinutes: 45,
           agenda: "Sprint review",
           meetLink: "https://meet.google.com/abc-defg-hij",

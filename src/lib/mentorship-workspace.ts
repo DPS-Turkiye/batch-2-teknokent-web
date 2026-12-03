@@ -38,12 +38,18 @@ export function meetingsForRequest(
   );
 }
 
-export function isMeetingEnded(meeting: MeetingItem, now = new Date()) {
-  if (meeting.status === MeetingStatus.Completed) {
-    return true;
-  }
+/** Whether the meeting's start time has come; an unreadable start counts as not started. */
+export function hasMeetingStarted(meeting: MeetingItem, now = new Date()) {
   const startMs = new Date(meeting.scheduledAt).getTime();
-  if (Number.isNaN(startMs)) return false;
+  return !Number.isNaN(startMs) && startMs <= now.getTime();
+}
+
+export function isMeetingEnded(meeting: MeetingItem, now = new Date()) {
+  const startMs = new Date(meeting.scheduledAt).getTime();
+  if (Number.isNaN(startMs)) return meeting.status === MeetingStatus.Completed;
+  // A meeting marked completed before its start has not been held, so it asks for no feedback yet.
+  if (startMs > now.getTime()) return false;
+  if (meeting.status === MeetingStatus.Completed) return true;
   const durationMs = Math.max(1, meeting.durationMinutes || 60) * 60_000;
   return now.getTime() > startMs + durationMs;
 }
