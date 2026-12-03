@@ -11,6 +11,7 @@ import {
   AnnouncementThreadList,
 } from "@/components/announcements";
 import { AppShell } from "@/components/hoc/app-shell";
+import { MenteePictureLink } from "@/components/people/profile-picture-link";
 import {
   ProgramThreadList,
   ProgramThreadPane,
@@ -205,9 +206,15 @@ function ActiveConversation({
     <section className="overflow-hidden rounded-[12px] border border-[#e4e7ea] bg-white">
       <header className="flex h-[75px] items-center justify-between px-5">
         <div className="flex items-center gap-3">
-          <span className="grid size-[38px] place-items-center rounded-full bg-[#e7f5ff] text-[10px] font-medium text-[#26a4ff]">
-            {initials(participant) || "MN"}
-          </span>
+          <MenteePictureLink
+            userId={request.requesterName ? request.requesterId : null}
+            organizationId={request.organizationId}
+            name={participant}
+          >
+            <span className="grid size-[38px] place-items-center rounded-full bg-[#e7f5ff] text-[10px] font-medium text-[#26a4ff]">
+              {initials(participant) || "MN"}
+            </span>
+          </MenteePictureLink>
           <div>
             <h2 className="text-[15px] font-semibold">{participant}</h2>
             <p className="mt-0.5 text-[11px] text-[#676e78]">

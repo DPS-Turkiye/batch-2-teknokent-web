@@ -172,6 +172,7 @@ export function ProgramDetailView() {
                               <li key={member.id}>
                                 <PersonLink
                                   userId={member.id}
+                                  name={member.fullName}
                                   linked={canOpenMember(startup.id)}
                                   className="flex items-center gap-2.5 rounded-lg px-1 py-1"
                                 >

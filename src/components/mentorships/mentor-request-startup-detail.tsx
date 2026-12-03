@@ -670,6 +670,7 @@ function MemberRow({
   return (
     <PersonLink
       userId={member.id}
+      name={member.fullName}
       linked={linked}
       className="flex items-center justify-between gap-3 rounded-lg"
     >

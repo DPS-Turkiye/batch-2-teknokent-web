@@ -33,6 +33,13 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+vi.mock("@/hooks/use-profile-picture-links", () => ({
+  useMenteePictureHref:
+    () =>
+    ({ userId, organizationId }: { userId: string; organizationId: string }) =>
+      organizationId === "org-r1" ? `/people/${userId}` : null,
+}));
+
 const VIEWER = "mentor-1";
 
 function conversation(
@@ -208,6 +215,22 @@ describe("MentorMessagesPage", () => {
 
     expect(within(list()).getByText("Emir Kaplan")).toBeInTheDocument();
     expect(within(list()).queryByText("Gülse Buran")).not.toBeInTheDocument();
+  });
+
+  it("opens a mentee's profile from the thread's picture, and not one the mentor may not open", () => {
+    mockMessages();
+    const { rerender } = render(<MentorMessagesPage />);
+
+    const picture = () => screen.queryByRole("link", { name: /profilini aç$/ });
+    expect(picture()).toHaveAccessibleName("Gülse Buran profilini aç");
+    expect(picture()).toHaveAttribute("href", "/people/mentee-r1");
+
+    mockMessages({
+      active: conversation("r2", "Atlas AI", "Emir Kaplan"),
+      activeId: "r2",
+    });
+    rerender(<MentorMessagesPage />);
+    expect(picture()).not.toBeInTheDocument();
   });
 
   it("says when the search matches nothing", async () => {

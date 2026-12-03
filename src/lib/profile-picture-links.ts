@@ -1,3 +1,4 @@
+import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { programPersonHref } from "@/lib/program-links";
 
 /** A mentor's picture, for a mentee: the mentor page, which every mentee may open (it is how they pick one). */
@@ -17,5 +18,24 @@ export function menteePictureHref(
   if (person.userId === viewerId || !person.organizationId) return null;
   return mentorStartupIds.has(person.organizationId)
     ? programPersonHref({ userId: person.userId })
+    : null;
+}
+
+/**
+ * The requester whose initials stand for a request on the mentor's screens: a personal team's request shows the
+ * person, not a startup. Null when the picture is the startup's.
+ */
+export function soloRequester(
+  request: Pick<
+    MentorshipRequest,
+    "organizationId" | "organizationName" | "requesterId" | "requesterName"
+  >,
+) {
+  return !request.organizationName && request.requesterName
+    ? {
+        userId: request.requesterId,
+        organizationId: request.organizationId,
+        name: request.requesterName,
+      }
     : null;
 }
