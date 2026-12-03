@@ -1,77 +1,63 @@
-import axios from "axios";
-
-import { clientText } from "@/i18n/client-texts";
 import type { NotificationPreferences } from "@/interfaces/notification";
-import { bearerHeader } from "@/lib/client/bearer";
-import { getPublicBackendUrl } from "@/lib/const";
+import { requireSuccess } from "@/lib/client/api";
+import { backendHttp } from "@/lib/client/backend-http";
 import type { DashboardNotification } from "@/types/landing";
 
-function authorization() {
-  return bearerHeader(clientText("notificationsSignIn"));
-}
+// On the session cookie alone, never the tab's Firebase token: the API trusts a token over its cookie, and the
+// bell asks as soon as a page loads, before a login of someone else's left in the tab can be dropped.
+const NOTIFICATIONS_PATH = "/api/notifications";
+const PREFERENCES_PATH = `${NOTIFICATIONS_PATH}/preferences`;
+const PUSH_TOKENS_PATH = `${NOTIFICATIONS_PATH}/push-tokens`;
 
 export async function getNotifications() {
-  const response = await axios.get<DashboardNotification[]>(
-    `${getPublicBackendUrl()}/api/notifications`,
-    { headers: await authorization() },
+  return requireSuccess(
+    await backendHttp.get<DashboardNotification[]>(NOTIFICATIONS_PATH),
   );
-  return response.data;
 }
 
 export async function markNotificationRead(id: string) {
-  const response = await axios.patch<DashboardNotification>(
-    `${getPublicBackendUrl()}/api/notifications/${encodeURIComponent(id)}/read`,
-    undefined,
-    { headers: await authorization() },
+  return requireSuccess(
+    await backendHttp.patch<DashboardNotification>(
+      `${NOTIFICATIONS_PATH}/${encodeURIComponent(id)}/read`,
+    ),
   );
-  return response.data;
 }
 
 export async function deleteNotification(id: string) {
-  await axios.delete(
-    `${getPublicBackendUrl()}/api/notifications/${encodeURIComponent(id)}`,
-    { headers: await authorization() },
+  requireSuccess(
+    await backendHttp.delete(`${NOTIFICATIONS_PATH}/${encodeURIComponent(id)}`),
   );
 }
 
 export async function markAllNotificationsRead() {
-  await axios.patch(
-    `${getPublicBackendUrl()}/api/notifications/read-all`,
-    undefined,
-    { headers: await authorization() },
-  );
+  requireSuccess(await backendHttp.patch(`${NOTIFICATIONS_PATH}/read-all`));
 }
 
 export async function getNotificationPreferences() {
-  const response = await axios.get<NotificationPreferences>(
-    `${getPublicBackendUrl()}/api/notifications/preferences`,
-    { headers: await authorization() },
+  return requireSuccess(
+    await backendHttp.get<NotificationPreferences>(PREFERENCES_PATH),
   );
-  return response.data;
 }
 
 export async function saveNotificationPreferences(
   preferences: NotificationPreferences,
 ) {
-  const response = await axios.put<NotificationPreferences>(
-    `${getPublicBackendUrl()}/api/notifications/preferences`,
-    preferences,
-    { headers: await authorization() },
+  return requireSuccess(
+    await backendHttp.put<NotificationPreferences>(
+      PREFERENCES_PATH,
+      preferences,
+    ),
   );
-  return response.data;
 }
 
 export async function registerPushToken(token: string) {
-  await axios.post(
-    `${getPublicBackendUrl()}/api/notifications/push-tokens`,
-    { token },
-    { headers: await authorization() },
-  );
+  requireSuccess(await backendHttp.post(PUSH_TOKENS_PATH, { token }));
 }
 
 export async function unregisterPushToken(token: string) {
-  await axios.delete(`${getPublicBackendUrl()}/api/notifications/push-tokens`, {
-    data: { token },
-    headers: await authorization(),
-  });
+  requireSuccess(
+    await backendHttp.delete(PUSH_TOKENS_PATH, {
+      data: { token },
+    }),
+  );
 }

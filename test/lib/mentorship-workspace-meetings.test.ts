@@ -8,6 +8,7 @@ import {
 import {
   endedMeetingsForRequest,
   formatRequestSentAt,
+  hasMeetingStarted,
   isMeetingEnded,
   pickRequestMeeting,
 } from "@/lib/mentorship-workspace";
@@ -89,6 +90,25 @@ describe("endedMeetingsForRequest", () => {
 });
 
 describe("isMeetingEnded", () => {
+  it("does not count a meeting marked completed before its start as held", () => {
+    const early = meeting("x", {
+      scheduledAt: "2026-09-10T14:00:00Z",
+      status: MeetingStatus.Completed,
+    });
+
+    expect(isMeetingEnded(early, now)).toBe(false);
+    expect(isMeetingEnded(early, new Date("2026-09-10T14:00:00Z"))).toBe(true);
+  });
+
+  it("still counts a completed meeting whose start cannot be read as held", () => {
+    expect(
+      isMeetingEnded(
+        meeting("x", { scheduledAt: "soon", status: MeetingStatus.Completed }),
+        now,
+      ),
+    ).toBe(true);
+  });
+
   it("never ends a meeting with an unreadable start time", () => {
     expect(isMeetingEnded(meeting("x", { scheduledAt: "soon" }), now)).toBe(
       false,
@@ -104,6 +124,18 @@ describe("isMeetingEnded", () => {
     expect(isMeetingEnded(started, now)).toBe(false);
     expect(isMeetingEnded(started, new Date("2026-09-10T12:31:00Z"))).toBe(
       true,
+    );
+  });
+});
+
+describe("hasMeetingStarted", () => {
+  it("starts at the scheduled minute and never for an unreadable time", () => {
+    const at = meeting("x", { scheduledAt: "2026-09-10T14:00:00Z" });
+
+    expect(hasMeetingStarted(at, new Date("2026-09-10T13:59:59Z"))).toBe(false);
+    expect(hasMeetingStarted(at, new Date("2026-09-10T14:00:00Z"))).toBe(true);
+    expect(hasMeetingStarted(meeting("x", { scheduledAt: "soon" }), now)).toBe(
+      false,
     );
   });
 });

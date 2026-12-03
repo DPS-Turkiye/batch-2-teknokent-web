@@ -95,6 +95,7 @@ beforeEach(() => {
   ]);
   getAssistantShare.mockReturnValue(null);
   vi.mocked(useMeetingLifecycle).mockReturnValue({
+    canComplete: true,
     completeMeeting: vi.fn(),
     error: null,
     isLoading: false,

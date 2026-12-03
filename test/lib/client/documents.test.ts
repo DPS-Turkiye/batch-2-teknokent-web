@@ -11,11 +11,9 @@ import {
   uploadDocumentWithProgress,
 } from "@/lib/client/documents";
 import { currentIdToken } from "@/lib/firebase/auth";
-import { httpClient } from "@/lib/http-client";
 import { itemAt } from "@test/fixtures/list-assertions";
 
 vi.mock("@/lib/http-client", () => ({
-  httpClient: { post: vi.fn() },
   UPLOAD_TIMEOUT_MS: 120000,
   UPLOAD_STALL_MS: 20000,
   UPLOAD_CONNECT_MS: 30000,
@@ -34,12 +32,12 @@ const file = new File(["cv"], "cv.pdf", { type: "application/pdf" });
 
 describe("uploadDocument", () => {
   beforeEach(() => {
-    vi.mocked(httpClient.post).mockReset();
+    vi.mocked(backendHttp.post).mockReset();
     vi.mocked(currentIdToken).mockReset();
   });
 
-  it("uploads directly to the backend", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({
+  it("uploads directly to the backend, on the token it is given without asking Firebase", async () => {
+    vi.mocked(backendHttp.post).mockResolvedValue({
       status: 201,
       data: {
         id: "doc-1",
@@ -51,15 +49,16 @@ describe("uploadDocument", () => {
 
     await uploadDocument(file, DocumentKind.Cv, "id-token");
 
-    const [url, , config] = itemAt(vi.mocked(httpClient.post).mock.calls, 0);
-    expect(url).toMatch(/^http:\/\/localhost:8080\/api\/documents$/);
+    const [url, , config] = itemAt(vi.mocked(backendHttp.post).mock.calls, 0);
+    expect(url).toBe("/api/documents");
     expect(config).toMatchObject({
       headers: { Authorization: "Bearer id-token" },
     });
+    expect(currentIdToken).not.toHaveBeenCalled();
   });
 
   it("says why the backend refused the file, in Turkish", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({
+    vi.mocked(backendHttp.post).mockResolvedValue({
       status: 400,
       data: { status: 400, message: "The file is too large." },
     });
@@ -71,7 +70,7 @@ describe("uploadDocument", () => {
 
   // The app's own upload route is gone, so an unreachable backend is the answer, not a reason to try it.
   it("asks the user to check the connection when the backend cannot be reached, trying nothing else", async () => {
-    vi.mocked(httpClient.post).mockRejectedValue(
+    vi.mocked(backendHttp.post).mockRejectedValue(
       new ClientApiError("Sunucuya ulaşılamadı.", 0, "NETWORK"),
     );
 
@@ -80,12 +79,12 @@ describe("uploadDocument", () => {
     ).rejects.toThrow(
       "Dosya sunucusuna ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
     );
-    expect(httpClient.post).toHaveBeenCalledTimes(1);
+    expect(backendHttp.post).toHaveBeenCalledTimes(1);
   });
 
   it("resolves a fresh Firebase token when the caller doesn't pass one", async () => {
     vi.mocked(currentIdToken).mockResolvedValue("fresh-token");
-    vi.mocked(httpClient.post).mockResolvedValue({
+    vi.mocked(backendHttp.post).mockResolvedValue({
       status: 201,
       data: {
         id: "doc-1",
@@ -98,14 +97,14 @@ describe("uploadDocument", () => {
     await uploadDocument(file, DocumentKind.Cv);
 
     expect(currentIdToken).toHaveBeenCalled();
-    const [, , config] = itemAt(vi.mocked(httpClient.post).mock.calls, 0);
+    const [, , config] = itemAt(vi.mocked(backendHttp.post).mock.calls, 0);
     expect(config).toMatchObject({
       headers: { Authorization: "Bearer fresh-token" },
     });
   });
 
   it("attaches the upload to a meeting when given one", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({
+    vi.mocked(backendHttp.post).mockResolvedValue({
       status: 201,
       data: {
         id: "doc-2",
@@ -122,7 +121,7 @@ describe("uploadDocument", () => {
       "meeting-1",
     );
 
-    const [, body] = itemAt(vi.mocked(httpClient.post).mock.calls, 0);
+    const [, body] = itemAt(vi.mocked(backendHttp.post).mock.calls, 0);
     if (!(body instanceof FormData)) {
       throw new Error("Expected the upload to post FormData");
     }
@@ -130,13 +129,13 @@ describe("uploadDocument", () => {
     expect(body.get("kind")).toBe("meeting-file");
   });
 
-  it("fails clearly instead of uploading unauthenticated", async () => {
+  it("says the sign-in is needed when there is neither a token nor a session", async () => {
     vi.mocked(currentIdToken).mockResolvedValue(null);
+    vi.mocked(backendHttp.post).mockResolvedValue({ status: 401, data: "" });
 
-    await expect(uploadDocument(file, DocumentKind.Cv)).rejects.toThrow(
-      "Oturumunuz sona erdi. Lütfen tekrar giriş yapın.",
-    );
-    expect(httpClient.post).not.toHaveBeenCalled();
+    await expect(uploadDocument(file, DocumentKind.Cv)).rejects.toMatchObject({
+      status: 401,
+    });
   });
 });
 
@@ -154,7 +153,7 @@ type UploadConfig = {
 function pendingPost() {
   let settle: (response: { status: number; data: unknown }) => void = () =>
     undefined;
-  vi.mocked(httpClient.post).mockImplementation(
+  vi.mocked(backendHttp.post).mockImplementation(
     (_url, _data, config) =>
       new Promise((resolve, reject) => {
         settle = resolve;
@@ -165,7 +164,7 @@ function pendingPost() {
       }),
   );
   const config = () =>
-    itemAt(vi.mocked(httpClient.post).mock.calls, 0)[2] as UploadConfig;
+    itemAt(vi.mocked(backendHttp.post).mock.calls, 0)[2] as UploadConfig;
   return {
     config,
     settle: (response: { status: number; data: unknown }) => settle(response),
@@ -184,7 +183,7 @@ const STORED = {
 
 describe("upload stall and progress", () => {
   beforeEach(() => {
-    vi.mocked(httpClient.post).mockReset();
+    vi.mocked(backendHttp.post).mockReset();
     vi.useFakeTimers();
   });
 
@@ -207,7 +206,7 @@ describe("upload stall and progress", () => {
       message:
         "Yükleme ilerlemiyor; bağlantın yavaş ya da kesilmiş olabilir. Tekrar dene.",
     });
-    expect(httpClient.post).toHaveBeenCalledTimes(1);
+    expect(backendHttp.post).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -263,7 +262,7 @@ describe("upload stall and progress", () => {
 
     const error = await failure;
     expect(isUploadCanceled(error)).toBe(true);
-    expect(httpClient.post).toHaveBeenCalledTimes(1);
+    expect(backendHttp.post).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -281,7 +280,7 @@ describe("upload stall and progress", () => {
     ).catch((caught: unknown) => caught);
 
     expect(isUploadCanceled(stopped)).toBe(true);
-    expect(httpClient.post).not.toHaveBeenCalled();
+    expect(backendHttp.post).not.toHaveBeenCalled();
   });
 
   it("waits up to a minute for the answer once the whole file is out", async () => {
@@ -293,7 +292,7 @@ describe("upload stall and progress", () => {
     post.config().onUploadProgress({ loaded: 4, total: 4 });
 
     await vi.advanceTimersByTimeAsync(59_000);
-    expect(httpClient.post).toHaveBeenCalledTimes(1);
+    expect(backendHttp.post).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1_000);
 
     expect(await failure).toMatchObject({

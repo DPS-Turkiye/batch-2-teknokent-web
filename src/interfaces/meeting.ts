@@ -5,6 +5,34 @@ export enum MeetingStatus {
   Scheduled = "SCHEDULED",
 }
 
+/** One team of a mentor's session: one of their requests, or a startup, of a program of theirs when given. */
+export type CreateMeetingRecipient = {
+  mentorshipRequestId?: string;
+  programId?: string | undefined;
+  organizationId?: string;
+};
+
+/** A mentor's session with one or more teams, sent at once. */
+export type CreateMeetingBatch = {
+  scheduledAt: string;
+  durationMinutes: number;
+  agenda: string;
+  meetLink?: string | undefined;
+  transcribeRequested?: boolean;
+  requestedDocuments?: string[];
+  recipients: CreateMeetingRecipient[];
+  /** Other mentors of the programs who get a copy; none unless the mentor picks them. */
+  copyToMentorIds?: string[];
+};
+
+/** Who a mentor's session would reach, before it is sent. */
+export type MeetingPreview = {
+  teamCount: number;
+  callerBusy: boolean;
+  /** The programs' other mentors, whom the mentor may choose to copy the session to. */
+  otherMentors: { id: string; fullName: string; busy: boolean }[];
+};
+
 export type MeetingItem = {
   id: string;
   organizationId: string;

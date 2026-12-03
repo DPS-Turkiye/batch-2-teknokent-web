@@ -7,8 +7,8 @@ import { listDocuments } from "@/lib/client/documents";
 import { currentIdToken } from "@/lib/firebase/auth";
 
 /**
- * What the wizard has already persisted for this Firebase user, keyed by
- * document kind. A brand-new signup has none yet; a resumed one (after a
+ * What the person has already stored, keyed by document kind: the tab's Firebase user, or the session's person in
+ * a second tab, which has none. A brand-new signup has none yet; a resumed one (after a
  * reload dropped the in-memory File objects) may already have some.
  */
 export const STORED_DOCUMENTS_QUERY_KEY = ["signup-stored-documents"] as const;
@@ -18,7 +18,7 @@ export function useStoredDocuments() {
     queryKey: STORED_DOCUMENTS_QUERY_KEY,
     queryFn: async () => {
       const idToken = await currentIdToken();
-      return idToken ? listDocuments(idToken) : [];
+      return listDocuments(idToken ?? undefined);
     },
   });
 
