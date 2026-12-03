@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Avatar, StatusChip } from "@/components/admin/admin-ui";
+import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import { ProposeMeetingDialog } from "@/components/propose-meeting-dialog";
 import { useMentorshipMeetingProposals } from "@/hooks/use-meeting-proposals";
 import { coordinatorMessageHref } from "@/lib/coordinator-mentorships";
@@ -50,11 +51,13 @@ export function FirstStepsDrawer({
       >
         <header className="flex items-start gap-3 px-7 pt-7">
           <span className="flex -space-x-1.5">
-            <Avatar
-              initials={initials(steps.mentorName)}
-              tone="blue"
-              size="lg"
-            />
+            <StaffPictureLink userId={steps.mentorId} name={steps.mentorName}>
+              <Avatar
+                initials={initials(steps.mentorName)}
+                tone="blue"
+                size="lg"
+              />
+            </StaffPictureLink>
             <Avatar initials={initials(steps.teamName)} size="lg" />
           </span>
           <div className="min-w-0 flex-1">

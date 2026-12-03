@@ -117,6 +117,9 @@ describe("CoordinatorMentorshipsView", () => {
     expect(
       screen.getByRole("button", { name: "Ayşe Demir ↔ Kavun incele" }),
     ).toHaveTextContent("İncele");
+    expect(
+      screen.getAllByRole("link", { name: "Ayşe Demir profilini aç" })[0],
+    ).toHaveAttribute("href", "/coordinator/people/mentor-1");
   });
 
   it("lists a team working through an accepted request without a drawer to open", async () => {

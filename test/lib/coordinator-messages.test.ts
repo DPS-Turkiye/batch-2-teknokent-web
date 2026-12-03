@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CoordinatorConversationCounterpart } from "@/interfaces/coordinator-conversation";
 import { CoordinatorMentorshipHealth } from "@/interfaces/coordinator-mentorship";
 import {
+  conversationMentorId,
   conversationTime,
   counterpartSubtitle,
   filterConversations,
@@ -134,5 +135,26 @@ describe("coordinator messages", () => {
     expect(
       messageDayLabel(new Date(2026, 8, 24, 9).toISOString(), now, "en"),
     ).toBe("Today");
+  });
+});
+
+describe("conversationMentorId", () => {
+  it("names the mentor of a mentor conversation and nobody for a team", () => {
+    expect(
+      conversationMentorId(
+        coordinatorConversation({
+          counterpartType: CoordinatorConversationCounterpart.Mentor,
+          counterpartId: "mentor-1",
+        }),
+      ),
+    ).toBe("mentor-1");
+    expect(
+      conversationMentorId(
+        coordinatorConversation({
+          counterpartType: CoordinatorConversationCounterpart.Team,
+          counterpartId: "org-1",
+        }),
+      ),
+    ).toBeNull();
   });
 });

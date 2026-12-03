@@ -170,6 +170,9 @@ describe("ProgramMentorsView", () => {
       ),
     ).toHaveAttribute("href", "/coordinator/people/mentor-1");
     expect(
+      screen.getByRole("link", { name: "Nihan Öztürk profilini aç" }),
+    ).toHaveAttribute("href", "/coordinator/people/mentor-1");
+    expect(
       within(screen.getByRole("row", { name: /Zeynep Arslan/ })).getByRole(
         "link",
         { name: "Profili gör: Zeynep Arslan" },
@@ -179,6 +182,11 @@ describe("ProgramMentorsView", () => {
       within(
         screen.getByRole("row", { name: /cagri@yilmazfinans\.com/ }),
       ).queryByRole("link", { name: /^Profili gör/ }),
+    ).toBeNull();
+    expect(
+      within(
+        screen.getByRole("row", { name: /cagri@yilmazfinans\.com/ }),
+      ).queryByRole("link", { name: /profilini aç$/ }),
     ).toBeNull();
   });
 

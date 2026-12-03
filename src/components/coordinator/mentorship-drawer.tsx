@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { CoordinatorNotesSection } from "@/components/coordinator/coordinator-notes";
 import { MeetingProposalPanel } from "@/components/coordinator/meeting-proposal-panel";
+import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import { ProposeMeetingDialog } from "@/components/propose-meeting-dialog";
 import { useCoordinatorMentorshipDrawer } from "@/hooks/use-coordinator-mentorships";
 import type { CoordinatorNotes } from "@/hooks/use-coordinator-notes";
@@ -71,11 +72,16 @@ export function MentorshipDrawer({
           <div className="flex items-start gap-3">
             {detail ? (
               <span className="flex -space-x-1.5">
-                <Avatar
-                  initials={initials(detail.mentorship.mentorName)}
-                  tone="blue"
-                  size="lg"
-                />
+                <StaffPictureLink
+                  userId={detail.mentorship.mentorId}
+                  name={detail.mentorship.mentorName}
+                >
+                  <Avatar
+                    initials={initials(detail.mentorship.mentorName)}
+                    tone="blue"
+                    size="lg"
+                  />
+                </StaffPictureLink>
                 <Avatar
                   initials={initials(detail.mentorship.organizationName)}
                   size="lg"

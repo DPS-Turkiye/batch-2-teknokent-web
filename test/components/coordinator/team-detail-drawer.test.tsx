@@ -89,6 +89,9 @@ describe("TeamDetailDrawer member moves", () => {
     expect(
       screen.getAllByRole("button", { name: "Başka takıma taşı" }),
     ).toHaveLength(2);
+    expect(
+      screen.getByRole("link", { name: "Mert Kaya profilini aç" }),
+    ).toHaveAttribute("href", "/coordinator/people/member-1");
   });
 
   it("offers no move in the ODTÜ edition", async () => {
