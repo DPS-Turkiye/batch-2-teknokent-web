@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 
 import { REGULAR_MENTORSHIPS_QUERY_KEY } from "@/components/mentorships/regular-mentorships-tab";
 import { useSession } from "@/components/providers/session-provider";
+import { MEETINGS_QUERY_KEY, useMeetings } from "@/hooks/use-meetings";
 import { useMemberProgramEvents } from "@/hooks/use-member-program-events";
 import { useMentorAvailabilitySettings } from "@/hooks/use-mentor-profile";
 import {
@@ -33,7 +34,6 @@ import {
 } from "@/lib/calendar";
 import {
   deleteMeeting,
-  getMeetings,
   postMeetingBatch,
   postMeetingGuest,
 } from "@/lib/client/meetings";
@@ -44,6 +44,8 @@ import {
   getMentorAvailability,
 } from "@/lib/client/mentor-profile";
 import { getRegularMentorships } from "@/lib/client/mentorships";
+import { latestMeeting } from "@/lib/meet-link";
+import { newMeetingDurationMinutes } from "@/lib/meeting-duration";
 import { programsMentorHasJoined } from "@/lib/meeting-targets";
 import { exceptionLabel, exceptionsInRange } from "@/lib/mentor-availability";
 import { weeklyAvailabilityRows } from "@/lib/mentor-profile-overview";
@@ -74,10 +76,7 @@ export function useMentorCalendar() {
   const programRange = useMemo(() => programEventRange(days), [days]);
   const programEventsQuery = useMemberProgramEvents(programRange);
 
-  const meetingsQuery = useQuery({
-    queryKey: ["meetings"],
-    queryFn: () => getMeetings(),
-  });
+  const meetingsQuery = useMeetings({ pollPendingLinks: true });
   const rulesQuery = useQuery({
     queryKey: AVAILABILITY_RULES_KEY,
     queryFn: getAvailabilityRules,
@@ -118,7 +117,7 @@ export function useMentorCalendar() {
   const createMeeting = useMutation({
     mutationFn: postMeetingBatch,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["meetings"] });
+      void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: ["meeting-room"] });
       void queryClient.invalidateQueries({
         queryKey: mentorshipRequestsQueryKey(UserRole.Mentor),
@@ -138,7 +137,7 @@ export function useMentorCalendar() {
       };
     }) => postMeetingGuest(meetingId, payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["meetings"] });
+      void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: ["meeting-room"] });
       void queryClient.invalidateQueries({
         queryKey: mentorshipRequestsQueryKey(UserRole.Mentor),
@@ -148,7 +147,7 @@ export function useMentorCalendar() {
   const removeMeeting = useMutation({
     mutationFn: deleteMeeting,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["meetings"] });
+      void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: ["meeting-room"] });
       void queryClient.invalidateQueries({
         queryKey: mentorshipRequestsQueryKey(UserRole.Mentor),
@@ -253,6 +252,15 @@ export function useMentorCalendar() {
       },
     ) => inviteGuest.mutateAsync({ meetingId, payload }),
     removeMeeting: (meetingId: string) => removeMeeting.mutateAsync(meetingId),
+    /** The open meeting as last fetched, so its Meet link appears once the backend adds it. */
+    latestMeeting: (meeting: MeetingItem) =>
+      latestMeeting(meeting, meetingsQuery.data ?? []),
+    /** A clicked free slot's own length; otherwise the mentor's default meeting length. */
+    newMeetingDuration: (slotMinutes?: number | null) =>
+      newMeetingDurationMinutes(
+        slotMinutes,
+        settingsQuery.data?.defaultMeetingDurationMinutes,
+      ),
     isSavingMeeting:
       createMeeting.isPending ||
       inviteGuest.isPending ||

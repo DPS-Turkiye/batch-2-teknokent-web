@@ -22,6 +22,7 @@ import {
 import { ClientApiError } from "@/lib/client/api";
 import { getStartupProcess } from "@/lib/client/startup-process";
 import { formatDateRange } from "@/lib/format";
+import { latestMeeting } from "@/lib/meet-link";
 import {
   allDayProgramEvents,
   CalendarEntryKind,
@@ -49,7 +50,7 @@ const NOW_REFRESH_MS = 60_000;
 export function useMenteeCalendar(importedMeetings: MeetingItem[] = []) {
   const texts = { t: useTranslations("calendar"), locale: useLocale() };
   const tProgram = useTranslations("programCalendar");
-  const meetingsQuery = useMeetings();
+  const meetingsQuery = useMeetings({ pollPendingLinks: true });
   const requestsQuery = useMentorshipRequests(UserRole.Mentee);
   // A mentee outside a startup has no process; the calendar just shows no Süreç deliverables.
   const processQuery = useQuery({
@@ -146,6 +147,9 @@ export function useMenteeCalendar(importedMeetings: MeetingItem[] = []) {
     );
 
   return {
+    /** The open meeting as last fetched, so its Meet link appears once the backend adds it. */
+    latestMeeting: (meeting: MeetingItem) =>
+      latestMeeting(meeting, meetingsQuery.data ?? []),
     filter,
     setFilter,
     days,

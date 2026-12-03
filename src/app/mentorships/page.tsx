@@ -25,6 +25,7 @@ import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import { MENTORSHIPS_TABS } from "@/lib/const";
 import { formatMeetingShort } from "@/lib/format";
+import { isMeetLinkPending } from "@/lib/meet-link";
 import {
   meetingAboutHref,
   meetingCallHref,
@@ -319,6 +320,7 @@ function ActiveTab({ meetings }: { meetings: MeetingItem[] }) {
                     </p>
                     <MeetLinkDisplay
                       meetLink={meeting?.meetLink}
+                      pending={isMeetLinkPending(meeting)}
                       className="mt-1"
                     />
                   </div>

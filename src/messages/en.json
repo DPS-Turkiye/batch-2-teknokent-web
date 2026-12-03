@@ -1185,7 +1185,8 @@
       "today": "Today",
       "tomorrow": "Tomorrow",
       "minutes": "{count} min",
-      "online": "Online"
+      "online": "Online",
+      "linkPending": "Meet link on its way"
     },
     "hero": {
       "label": "Next meeting",
@@ -1723,7 +1724,8 @@
     "next": "Next"
   },
   "meetLink": {
-    "missing": "No Meet link yet"
+    "missing": "No Meet link yet",
+    "pending": "Menton is creating the Meet link; it shows here when it's ready."
   },
   "feedbackLink": {
     "checking": "Checking…",
@@ -1897,7 +1899,8 @@
       "mentor": "Mentor:",
       "noLink": "There's no meeting link for this meeting yet.",
       "prepare": "Prepare for the meeting",
-      "close": "Close"
+      "close": "Close",
+      "linkPending": "Menton is creating the Google Meet link; it shows here when it's ready."
     },
     "sync": {
       "icalDescription": "Teknokent Mentoring Meeting. Link: {link}",
@@ -3094,7 +3097,8 @@
       "noNotes": "No notes for this meeting yet.",
       "delete": "Delete meeting",
       "join": "Join meeting",
-      "noLink": "No meeting link"
+      "noLink": "No meeting link",
+      "linkPending": "Menton is creating the Google Meet link; it shows here when it's ready."
     },
     "create": {
       "defaultAgenda": "Mentor: {name}",
@@ -3124,8 +3128,11 @@
         "checking": "Checking...",
         "failed": "Could not check who this reaches. Try again.",
         "back": "Go back",
-        "confirm": "Yes, send"
-      }
+        "confirm": "Yes, send",
+        "duration": "Length: {count} minutes"
+      },
+      "duration": "Length",
+      "durationOption": "{count} minutes"
     },
     "weekChecks": {
       "title": "Regular mentorships to meet this week",

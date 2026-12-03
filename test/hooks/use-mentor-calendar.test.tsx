@@ -15,6 +15,7 @@ import {
   getMentorAvailability,
 } from "@/lib/client/mentor-profile";
 import { getMemberProgramEvents } from "@/lib/client/programs";
+import { CALENDAR_MEETING_DURATION_MINUTES } from "@/lib/const";
 import { mentorshipRequest } from "@test/fixtures/mentorship-requests";
 import {
   lessonSession,
@@ -33,8 +34,16 @@ vi.mock("@/hooks/use-mentorship-requests", () => ({
 vi.mock("@/hooks/use-programs", () => ({
   usePrograms: () => ({ data: [] }),
 }));
+const settings = vi.hoisted(() => ({
+  defaultMeetingDurationMinutes: undefined as number | undefined,
+}));
 vi.mock("@/hooks/use-mentor-profile", () => ({
-  useMentorAvailabilitySettings: () => ({ data: { exceptions: [] } }),
+  useMentorAvailabilitySettings: () => ({
+    data: {
+      exceptions: [],
+      defaultMeetingDurationMinutes: settings.defaultMeetingDurationMinutes,
+    },
+  }),
 }));
 vi.mock("@/components/mentorships/regular-mentorships-tab", () => ({
   REGULAR_MENTORSHIPS_QUERY_KEY: ["regular-mentorships"],
@@ -147,6 +156,7 @@ describe("useMentorCalendar", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    settings.defaultMeetingDurationMinutes = undefined;
   });
 
   it("shows only the browsed week's meetings and free slots", async () => {
@@ -244,6 +254,37 @@ describe("useMentorCalendar", () => {
 
     act(() => result.current.thisWeek());
     expect(result.current.meetings.map((m) => m.id)).toEqual(["this-week"]);
+  });
+
+  it("makes a new meeting as long as the clicked slot, else the mentor's default", async () => {
+    settings.defaultMeetingDurationMinutes = 30;
+    const { result } = await renderCalendar();
+
+    expect(result.current.newMeetingDuration(20)).toBe(20);
+    expect(result.current.newMeetingDuration(null)).toBe(30);
+    expect(result.current.newMeetingDuration()).toBe(30);
+  });
+
+  it("falls back to the fixed length before the mentor's default is known", async () => {
+    const { result } = await renderCalendar();
+
+    expect(result.current.newMeetingDuration(null)).toBe(
+      CALENDAR_MEETING_DURATION_MINUTES,
+    );
+  });
+
+  it("hands back the newest copy of an opened meeting", async () => {
+    const linked = {
+      ...meeting("this-week", at(20, 14)),
+      meetLink: "https://meet.google.com/abc-defg-hij",
+    };
+    vi.mocked(getMeetings).mockResolvedValue([linked]);
+    const { result } = await renderCalendar();
+    await waitFor(() => expect(result.current.meetings).toHaveLength(1));
+
+    expect(
+      result.current.latestMeeting(meeting("this-week", at(20, 14))),
+    ).toEqual(linked);
   });
 
   it("sends the whole session in one call and leaves an empty link to Menton", async () => {

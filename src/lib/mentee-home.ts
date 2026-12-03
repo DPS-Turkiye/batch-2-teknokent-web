@@ -11,6 +11,7 @@ import type {
   ProcessPhase,
 } from "@/interfaces/startup-process";
 import { HOME_TASK_DISMISS_STORAGE_KEY } from "@/lib/const/mentee-home";
+import { isMeetLinkPending } from "@/lib/meet-link";
 import { isOpenActionItem } from "@/lib/mentor-dashboard";
 import {
   meetingFeedbackHref,
@@ -108,6 +109,7 @@ export function meetingWhenLabel(
     t("when.minutes", { count: meeting.durationMinutes }),
   ];
   if (meeting.meetLink) parts.push(t("when.online"));
+  else if (isMeetLinkPending(meeting, now)) parts.push(t("when.linkPending"));
   return parts.join(" · ");
 }
 
