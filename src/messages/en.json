@@ -3094,7 +3094,14 @@
       "noNotes": "No notes for this meeting yet.",
       "delete": "Delete meeting",
       "join": "Join meeting",
-      "noLink": "No meeting link"
+      "noLink": "No meeting link",
+      "removal": {
+        "checking": "Checking what will be deleted…",
+        "failed": "Could not check what will be deleted.",
+        "count": "{meetings, plural, =1 {This meeting will be deleted.} other {# copies of this meeting will be deleted, from the calendars of {teams, plural, one {# team} other {# teams}} and {mentors, plural, one {# mentor} other {# mentors}}.}} Everyone who loses an upcoming meeting is told. Are you sure?",
+        "cancel": "Cancel",
+        "confirm": "Yes, delete"
+      }
     },
     "create": {
       "defaultAgenda": "Mentor: {name}",
