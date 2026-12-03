@@ -900,7 +900,8 @@
     "settings": "Account settings",
     "notifications": "Notification preferences",
     "help": "Help & support",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "switched": "Someone signed in with another account in this browser. This tab now shows {name}'s account."
   },
   "accountDialogs": {
     "close": "Close",
@@ -974,7 +975,6 @@
     "httpOther": "The action could not be completed (HTTP {status}).",
     "rateLimit": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "sessionExpired": "Your session has ended. Please sign in again.",
-    "notificationsSignIn": "You need to sign in to see notifications.",
     "notebookUnreadable": "The transcript or report in the notebook could not be read.",
     "verifySignIn": "Sign in first to get the verification e-mail.",
     "authFailed": "Authentication could not be completed.",
@@ -2742,7 +2742,8 @@
       "notesSaved": "Meeting notes saved.",
       "notesFailed": "Couldn't save the meeting notes.",
       "completed": "Meeting finished.",
-      "completeFailed": "Couldn't finish the meeting."
+      "completeFailed": "Couldn't finish the meeting.",
+      "completeNotStarted": "You can finish the meeting once it has started."
     }
   },
   "applicationStatus": {
@@ -3113,7 +3114,18 @@
       "meetLinkHint": "Leave it empty and Menton makes the link; it shows in the calendar within a few minutes.",
       "invalidLink": "Paste a valid Google Meet link.",
       "sending": "Sending...",
-      "send": "Send"
+      "send": "Send",
+      "review": {
+        "title": "Check before you send",
+        "reach": "This meeting goes to {teams, plural, one {# team} other {# teams}}. {mentors, plural, =0 {No other mentor is added.} one {It is also added to the calendar of the # mentor you picked.} other {It is also added to the calendars of the # mentors you picked.}}",
+        "mentors": "Mentors to add it to (optional):",
+        "busyMentor": "{name} · has another meeting at this time",
+        "callerBusy": "You have another meeting at this time too.",
+        "checking": "Checking...",
+        "failed": "Could not check who this reaches. Try again.",
+        "back": "Go back",
+        "confirm": "Yes, send"
+      }
     },
     "weekChecks": {
       "title": "Regular mentorships to meet this week",
@@ -5195,8 +5207,7 @@
       "cancel": "Cancel",
       "done": "User deleted.",
       "donePending": "User deleted; removing the login and files will finish in the background.",
-      "failed": "Couldn't delete the user.",
-      "signInAgain": "You need to sign in again for this action."
+      "failed": "Couldn't delete the user."
     },
     "moveProgram": {
       "action": "Change program",

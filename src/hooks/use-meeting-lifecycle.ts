@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useMeetings, useUpdateMeeting } from "@/hooks/use-meetings";
 import { RATED_MEETINGS_QUERY_KEY } from "@/hooks/use-meetings-awaiting-feedback";
@@ -14,6 +14,7 @@ import {
   MEETING_FEEDBACK_BENEFITS,
   MEETING_FEEDBACK_QUESTIONS,
 } from "@/lib/const";
+import { hasMeetingStarted } from "@/lib/mentorship-workspace";
 import { useToast } from "@/stores/toast-store";
 
 function chooseMeeting(meetings: MeetingItem[], requestedId: string | null) {
@@ -40,6 +41,32 @@ function splitFeedbackBenefits(benefits: string[]) {
   return { nextMeetingNote, selected };
 }
 
+// setTimeout fires at once for a delay beyond this (about 24.8 days); a longer wait is taken in steps.
+const MAX_TIMEOUT_MS = 2_147_483_647;
+
+/** Whether the meeting has started, rechecked once at its start time so the page needs no reload. */
+function useHasStarted(meeting: MeetingItem | null) {
+  const [now, setNow] = useState(() => new Date());
+  const waitMs = meeting
+    ? new Date(meeting.scheduledAt).getTime() - now.getTime()
+    : Number.NaN;
+
+  useEffect(() => {
+    if (!(waitMs > 0)) return;
+    const timer = setTimeout(
+      () => {
+        setNow(new Date());
+      },
+      Math.min(waitMs, MAX_TIMEOUT_MS),
+    );
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [waitMs]);
+
+  return meeting !== null && hasMeetingStarted(meeting, now);
+}
+
 export function useMeetingLifecycle() {
   const t = useTranslations("meetingPages.summary");
   const { showToast } = useToast();
@@ -51,6 +78,8 @@ export function useMeetingLifecycle() {
     [meetingsQuery.data, params],
   );
   const updateMutation = useUpdateMeeting(meeting?.id);
+  // Ticks only until the start, so the complete button turns on at the start time without a reload.
+  const canComplete = useHasStarted(meeting);
   const [draft, setDraft] = useState(() => ({
     meetingId: meeting?.id ?? "",
     notes: meeting?.notes ?? "",
@@ -84,7 +113,7 @@ export function useMeetingLifecycle() {
   }
 
   async function completeMeeting() {
-    if (!meeting) return;
+    if (!meeting || !canComplete) return;
     try {
       await updateMutation.mutateAsync({
         notes: draft.notes,
@@ -99,6 +128,7 @@ export function useMeetingLifecycle() {
   }
 
   return {
+    canComplete,
     completeMeeting,
     error: meetingsQuery.error ?? updateMutation.error,
     isLoading: meetingsQuery.isLoading,

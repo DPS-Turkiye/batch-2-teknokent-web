@@ -53,8 +53,7 @@ export function useUserDeletion(
       confirmEmail: string;
     }) => {
       const idToken = await currentIdToken();
-      if (!idToken) throw new Error(t("signInAgain"));
-      return deleteUserAccount(userId, confirmEmail, idToken);
+      return deleteUserAccount(userId, confirmEmail, idToken ?? undefined);
     },
   });
 

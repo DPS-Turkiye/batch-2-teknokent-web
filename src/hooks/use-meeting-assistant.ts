@@ -42,6 +42,7 @@ import {
   TRANSCRIPT_BOT_MAX_TIMER_MS,
   TRANSCRIPT_POLL_MS,
 } from "@/lib/const";
+import { hasMeetingStarted } from "@/lib/mentorship-workspace";
 import { whenVisible } from "@/lib/poll";
 import {
   isTranscriptBotDue,
@@ -634,9 +635,13 @@ export function useMeetingAssistant(
       } catch (error) {
         console.error("Failed to fetch transcript after stop", error);
       }
-      markCompleted(meeting.id);
+      const calendarItem = calendarItems.find((item) => item.id === meeting.id);
+      // A bot stopped before the start (it joins a few minutes early) leaves the meeting scheduled.
+      const closesMeeting =
+        !calendarItem || hasMeetingStarted(calendarItem, new Date());
+      if (closesMeeting) markCompleted(meeting.id);
       let storedAsCompleted = true;
-      if (canPersist(meeting.id)) {
+      if (calendarItem && closesMeeting) {
         try {
           await updateMeeting(meeting.id, {
             status: CalendarMeetingStatus.Completed,

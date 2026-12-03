@@ -1,17 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ACCOUNT_SWITCHED_KEY,
   isMarkedSignedOut,
   markSignedIn,
   markSignedOut,
+  noteAccountSwitch,
   SIGNED_IN_KEY,
   SIGNED_OUT_KEY,
   subscribeToSessionSignals,
+  takeAccountSwitchNote,
 } from "@/lib/session-signals";
 
 afterEach(() => {
   markSignedIn();
   localStorage.clear();
+  sessionStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -72,5 +76,48 @@ describe("subscribeToSessionSignals", () => {
     stop();
     fromAnotherTab(SIGNED_OUT_KEY, "3");
     expect(onSignedOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the account-switch note", () => {
+  /** A reload: the next page load has its own start time. */
+  function nextPageLoad() {
+    vi.spyOn(performance, "timeOrigin", "get").mockReturnValue(
+      performance.timeOrigin + 1_000,
+    );
+  }
+
+  it("left for the next page is not taken by the page that is going away", () => {
+    noteAccountSwitch({ afterReload: true });
+
+    expect(takeAccountSwitchNote()).toBe(false);
+    nextPageLoad();
+    expect(takeAccountSwitchNote()).toBe(true);
+    expect(takeAccountSwitchNote()).toBe(false);
+  });
+
+  it("for this page is taken here, once", () => {
+    noteAccountSwitch({ afterReload: false });
+
+    expect(takeAccountSwitchNote()).toBe(true);
+    expect(takeAccountSwitchNote()).toBe(false);
+  });
+
+  it("stays with this tab, not the browser", () => {
+    noteAccountSwitch({ afterReload: false });
+
+    expect(sessionStorage.getItem(ACCOUNT_SWITCHED_KEY)).not.toBeNull();
+    expect(localStorage.getItem(ACCOUNT_SWITCHED_KEY)).toBeNull();
+  });
+
+  it("is simply not shown when storage is blocked", () => {
+    for (const method of ["setItem", "getItem", "removeItem"] as const) {
+      vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+        throw new Error("blocked");
+      });
+    }
+
+    expect(() => noteAccountSwitch({ afterReload: false })).not.toThrow();
+    expect(takeAccountSwitchNote()).toBe(false);
   });
 });

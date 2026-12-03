@@ -21,11 +21,9 @@ import {
   STARTUP_IMPORT_CONSENT_TEXT_VERSION,
 } from "@/lib/const";
 import { currentIdToken } from "@/lib/firebase/auth";
-import { httpClient } from "@/lib/http-client";
 import { itemAt } from "@test/fixtures/list-assertions";
 
 vi.mock("@/lib/http-client", () => ({
-  httpClient: { post: vi.fn() },
   UPLOAD_TIMEOUT_MS: 120000,
   UPLOAD_STALL_MS: 20000,
   UPLOAD_RESPONSE_TIMEOUT_MS: 60000,
@@ -46,21 +44,21 @@ const file = new File(["cv"], "cv.pdf", { type: "application/pdf" });
 
 describe("profile analysis uploads", () => {
   beforeEach(() => {
-    vi.mocked(httpClient.post).mockReset();
+    vi.mocked(backendHttp.post).mockReset();
     vi.mocked(currentIdToken).mockReset();
     vi.mocked(currentIdToken).mockResolvedValue("fresh-token");
   });
 
-  it("parseCv posts to the backend, not the Next.js proxy", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({
+  it("parseCv posts the file to the backend", async () => {
+    vi.mocked(backendHttp.post).mockResolvedValue({
       status: 200,
       data: { current_role: "Ürün Yöneticisi" },
     });
 
     await parseCv(file, true);
 
-    const [url, , config] = itemAt(vi.mocked(httpClient.post).mock.calls, 0);
-    expect(url).toContain("http://localhost:8080/api/profile-analyses/preview");
+    const [url, , config] = itemAt(vi.mocked(backendHttp.post).mock.calls, 0);
+    expect(url).toContain("/api/profile-analyses/preview");
     expect(config).toMatchObject({
       headers: { Authorization: "Bearer fresh-token" },
       timeout: 120000,
@@ -68,7 +66,7 @@ describe("profile analysis uploads", () => {
   });
 
   it("parseStoredCv asks the backend to read the stored CV, sending no file", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({
+    vi.mocked(backendHttp.post).mockResolvedValue({
       status: 200,
       data: { current_role: "Ürün Yöneticisi" },
     });
@@ -76,12 +74,10 @@ describe("profile analysis uploads", () => {
     await parseStoredCv("cv-1", true);
 
     const [url, body, config] = itemAt(
-      vi.mocked(httpClient.post).mock.calls,
+      vi.mocked(backendHttp.post).mock.calls,
       0,
     );
-    expect(url).toContain(
-      "http://localhost:8080/api/profile-analyses/preview/documents/cv-1?",
-    );
+    expect(url).toContain("/api/profile-analyses/preview/documents/cv-1?");
     expect(new URLSearchParams(url.split("?")[1]).get("consentAccepted")).toBe(
       "true",
     );
@@ -92,7 +88,7 @@ describe("profile analysis uploads", () => {
   });
 
   it("readCv reads a mentor's CV as one, whether new or stored", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({
+    vi.mocked(backendHttp.post).mockResolvedValue({
       status: 200,
       data: {},
     });
@@ -100,8 +96,8 @@ describe("profile analysis uploads", () => {
     await readCv(file, true, ProfileAnalysisType.Mentor);
     await readCv({ documentId: "cv-1" }, true, ProfileAnalysisType.Mentor);
 
-    const [newUrl, newBody] = itemAt(vi.mocked(httpClient.post).mock.calls, 0);
-    const [storedUrl] = itemAt(vi.mocked(httpClient.post).mock.calls, 1);
+    const [newUrl, newBody] = itemAt(vi.mocked(backendHttp.post).mock.calls, 0);
+    const [storedUrl] = itemAt(vi.mocked(backendHttp.post).mock.calls, 1);
     expect(newUrl).toContain("/api/profile-analyses/preview?");
     expect(newBody).toBeInstanceOf(FormData);
     expect(storedUrl).toContain(
@@ -115,7 +111,7 @@ describe("profile analysis uploads", () => {
   });
 
   it("uploadProfileAnalysis posts to the backend with its params in the query", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({
+    vi.mocked(backendHttp.post).mockResolvedValue({
       status: 201,
       data: { id: "analysis-1" },
     });
@@ -128,8 +124,8 @@ describe("profile analysis uploads", () => {
       appUserId: "user-1",
     });
 
-    const [url, , config] = itemAt(vi.mocked(httpClient.post).mock.calls, 0);
-    expect(url).toContain("http://localhost:8080/api/profile-analyses?");
+    const [url, , config] = itemAt(vi.mocked(backendHttp.post).mock.calls, 0);
+    expect(url).toContain("/api/profile-analyses?");
     const query = new URLSearchParams(url.split("?")[1]);
     expect(query.get("profileType")).toBe("individual_mentee");
     expect(query.get("ocrMode")).toBe("force");
@@ -141,7 +137,7 @@ describe("profile analysis uploads", () => {
   });
 
   it("never sends an organizationId", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({
+    vi.mocked(backendHttp.post).mockResolvedValue({
       status: 201,
       data: { id: "analysis-1" },
     });
@@ -153,12 +149,12 @@ describe("profile analysis uploads", () => {
       consentAccepted: true,
     });
 
-    const [url] = itemAt(vi.mocked(httpClient.post).mock.calls, 0);
+    const [url] = itemAt(vi.mocked(backendHttp.post).mock.calls, 0);
     expect(url).not.toContain("organizationId");
   });
 
   it("sends the person's own answer, so a refused consent reaches the backend as false", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({ status: 200, data: {} });
+    vi.mocked(backendHttp.post).mockResolvedValue({ status: 200, data: {} });
 
     await parseCv(file, false);
     await parseStoredCv("cv-1", false);
@@ -170,7 +166,7 @@ describe("profile analysis uploads", () => {
       consentAccepted: false,
     });
 
-    const urls = vi.mocked(httpClient.post).mock.calls.map(([url]) => url);
+    const urls = vi.mocked(backendHttp.post).mock.calls.map(([url]) => url);
     expect(urls).toHaveLength(4);
     for (const url of urls) {
       expect(
@@ -180,7 +176,7 @@ describe("profile analysis uploads", () => {
   });
 
   it("names the consent text the person was shown on every read", async () => {
-    vi.mocked(httpClient.post).mockResolvedValue({ status: 200, data: {} });
+    vi.mocked(backendHttp.post).mockResolvedValue({ status: 200, data: {} });
 
     await parseCv(file, true);
     await parseStoredCv("cv-1", true);
@@ -193,7 +189,7 @@ describe("profile analysis uploads", () => {
     });
 
     const versions = vi
-      .mocked(httpClient.post)
+      .mocked(backendHttp.post)
       .mock.calls.map(([url]) =>
         new URLSearchParams(url.split("?")[1]).get("consentTextVersion"),
       );
@@ -212,11 +208,11 @@ describe("profile analysis uploads", () => {
     }
   });
 
-  it("fails with a clear message when there is no token", async () => {
+  it("fails when there is neither a token nor a session", async () => {
     vi.mocked(currentIdToken).mockResolvedValue(null);
+    vi.mocked(backendHttp.post).mockResolvedValue({ status: 401, data: "" });
 
-    await expect(parseCv(file, true)).rejects.toThrow(/Oturumunuz sona erdi/);
-    expect(httpClient.post).not.toHaveBeenCalled();
+    await expect(parseCv(file, true)).rejects.toMatchObject({ status: 401 });
   });
 });
 

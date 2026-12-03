@@ -13,7 +13,7 @@ import {
   useMentorshipRequests,
 } from "@/hooks/use-mentorship-requests";
 import { usePrograms } from "@/hooks/use-programs";
-import type { MeetingItem } from "@/interfaces/meeting";
+import type { CreateMeetingBatch, MeetingItem } from "@/interfaces/meeting";
 import {
   WEEKDAY_ORDER,
   type MentorAvailabilityRule,
@@ -34,8 +34,8 @@ import {
 import {
   deleteMeeting,
   getMeetings,
+  postMeetingBatch,
   postMeetingGuest,
-  postMentorMeeting,
 } from "@/lib/client/meetings";
 import {
   createAvailabilityRule,
@@ -116,7 +116,7 @@ export function useMentorCalendar() {
   const regularMentorships = regularMentorshipsQuery.data ?? [];
 
   const createMeeting = useMutation({
-    mutationFn: postMentorMeeting,
+    mutationFn: postMeetingBatch,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["meetings"] });
       void queryClient.invalidateQueries({ queryKey: ["meeting-room"] });
@@ -241,17 +241,9 @@ export function useMentorCalendar() {
       closed: tSchedule("closed"),
     }),
     weekExceptionLabels,
-    addMeeting: (input: {
-      mentorshipRequestId?: string;
-      programId?: string | undefined;
-      organizationId?: string;
-      scheduledAt: string;
-      durationMinutes: number;
-      agenda: string;
-      meetLink?: string;
-      transcribeRequested?: boolean | undefined;
-      requestedDocuments?: string[] | undefined;
-    }) => createMeeting.mutateAsync({ ...input, status: "SCHEDULED" }),
+    /** One call for the whole session; an empty link is left out so Menton makes one. */
+    addMeetings: ({ meetLink, ...batch }: CreateMeetingBatch) =>
+      createMeeting.mutateAsync(meetLink ? { ...batch, meetLink } : batch),
     inviteGuest: (
       meetingId: string,
       payload: {

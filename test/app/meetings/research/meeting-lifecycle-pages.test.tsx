@@ -108,9 +108,12 @@ function feedbackForm(
   };
 }
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  vi.mocked(useMeetingLifecycle).mockReturnValue({
+/** The summary and detail pages' hook with a scheduled, already started meeting. */
+function lifecycle(
+  overrides: Partial<ReturnType<typeof useMeetingLifecycle>> = {},
+): ReturnType<typeof useMeetingLifecycle> {
+  return {
+    canComplete: true,
     completeMeeting,
     error: null,
     isLoading: false,
@@ -135,7 +138,13 @@ beforeEach(() => {
     saveNotes,
     setNotes: vi.fn(),
     setOutcomes: vi.fn(),
-  });
+    ...overrides,
+  };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(useMeetingLifecycle).mockReturnValue(lifecycle());
   vi.mocked(useMeetingFeedback).mockReturnValue(feedbackForm());
 });
 
@@ -194,6 +203,7 @@ describe("meeting lifecycle pages", () => {
 
   it("shows meet link placeholder when missing", () => {
     vi.mocked(useMeetingLifecycle).mockReturnValue({
+      canComplete: true,
       completeMeeting,
       error: null,
       isLoading: false,
@@ -232,8 +242,25 @@ describe("meeting lifecycle pages", () => {
     expect(completeMeeting).toHaveBeenCalledOnce();
   });
 
+  it("keeps the complete button off with a hint until the meeting starts", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useMeetingLifecycle).mockReturnValue(
+      lifecycle({ canComplete: false }),
+    );
+    render(<MeetingSummaryPage />);
+
+    const button = screen.getByRole("button", { name: /Görüşmeyi tamamla/ });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(
+      "Görüşme başladıktan sonra tamamlayabilirsin.",
+    );
+    await user.click(button);
+    expect(completeMeeting).not.toHaveBeenCalled();
+  });
+
   it("shows an empty state instead of demo data when no meeting exists", () => {
     vi.mocked(useMeetingLifecycle).mockReturnValue({
+      canComplete: true,
       completeMeeting,
       error: null,
       isLoading: false,

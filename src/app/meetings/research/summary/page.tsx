@@ -14,6 +14,7 @@ function MeetingSummaryContent() {
   const t = useTranslations("meetingPages.summary");
   const tStatus = useTranslations("meetingPages.status");
   const {
+    canComplete,
     completeMeeting,
     error,
     isLoading,
@@ -89,13 +90,19 @@ function MeetingSummaryContent() {
             </section>
             <button
               type="button"
-              disabled={isSaving}
+              disabled={isSaving || !canComplete}
+              aria-describedby={canComplete ? undefined : "complete-hint"}
               onClick={() => void completeMeeting()}
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#e86f22] px-5 text-sm font-semibold text-white hover:bg-[#ce5e19] disabled:opacity-60"
             >
               {isSaving ? t("saving") : t("complete")}{" "}
               <ArrowRight className="size-4" />
             </button>
+            {!canComplete && (
+              <p id="complete-hint" className="text-xs text-[#676e78]">
+                {t("completeNotStarted")}
+              </p>
+            )}
           </aside>
         </div>
       </div>
