@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,7 +8,6 @@ import type { MeetingPreview } from "@/interfaces/meeting";
 import type { Program } from "@/interfaces/program";
 import type { RegularMentorship } from "@/interfaces/regular-mentorship";
 import { postMeetingPreview } from "@/lib/client/meetings";
-import { CALENDAR_MEETING_DURATION_MINUTES } from "@/lib/const";
 import { program } from "@test/fixtures/program";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
@@ -36,8 +35,10 @@ function dialog(
     onSubmit = vi.fn(),
     error = null,
     programs = [],
+    durationMinutes = 30,
   }: {
     startAt?: Date | null;
+    durationMinutes?: number;
     onSubmit?: ComponentProps<typeof CreateMeetingDialog>["onSubmit"];
     error?: Error | null;
     programs?: Program[];
@@ -54,6 +55,7 @@ function dialog(
       error={error}
       onClose={vi.fn()}
       onSubmit={onSubmit}
+      durationMinutes={durationMinutes}
     />
   );
 }
@@ -129,7 +131,7 @@ describe("CreateMeetingDialog", () => {
     ).toBeInTheDocument();
     expect(postMeetingPreview).toHaveBeenCalledWith({
       scheduledAt: startAt.toISOString(),
-      durationMinutes: CALENDAR_MEETING_DURATION_MINUTES,
+      durationMinutes: 30,
       recipients: [{ programId: undefined, organizationId: "org-9" }],
     });
 
@@ -299,6 +301,60 @@ describe("CreateMeetingDialog", () => {
       expect.objectContaining({
         meetLink: "https://meet.google.com/abc-defg-hij",
       }),
+    );
+  });
+
+  it("books the length it was opened with and shows it before sending", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderWithQueryClient(dialog([regular], { startAt, onSubmit }));
+
+    expect(screen.getByRole("combobox", { name: "Süre" })).toHaveValue("30");
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+
+    expect(await screen.findByText("Süre: 30 dakika")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Evet, gönder" }));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ durationMinutes: 30 }),
+    );
+  });
+
+  it("lets the mentor change the length before sending", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderWithQueryClient(
+      dialog([regular], { startAt, onSubmit, durationMinutes: 20 }),
+    );
+    const length = screen.getByRole("combobox", { name: "Süre" });
+
+    expect(
+      within(length)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual([
+      "20 dakika",
+      "30 dakika",
+      "45 dakika",
+      "60 dakika",
+      "90 dakika",
+    ]);
+    await user.selectOptions(length, "45");
+    expect(
+      within(length).getByRole("option", { name: "20 dakika" }),
+    ).toBeInTheDocument();
+    await user.selectOptions(length, "20");
+    await user.selectOptions(length, "45");
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+
+    expect(await screen.findByText("Süre: 45 dakika")).toBeInTheDocument();
+    expect(postMeetingPreview).toHaveBeenCalledWith(
+      expect.objectContaining({ durationMinutes: 45 }),
+    );
+    await user.click(screen.getByRole("button", { name: "Evet, gönder" }));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ durationMinutes: 45 }),
     );
   });
 

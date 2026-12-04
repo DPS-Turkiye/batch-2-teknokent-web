@@ -11,6 +11,7 @@ function focusOnMount(node: HTMLElement | null) {
 
 export function CreateMeetingReview({
   preview,
+  durationMinutes,
   copyTo,
   onToggleMentor,
   isSaving,
@@ -19,6 +20,7 @@ export function CreateMeetingReview({
   onConfirm,
 }: {
   preview: MeetingPreview;
+  durationMinutes: number;
   copyTo: string[];
   onToggleMentor: (mentorId: string) => void;
   isSaving: boolean;
@@ -42,6 +44,7 @@ export function CreateMeetingReview({
           mentors: copyTo.length,
         })}
       </p>
+      <p className="mt-2">{t("review.duration", { count: durationMinutes })}</p>
       {preview.callerBusy ? (
         <p className="mt-3 rounded-lg bg-[#fff4ec] px-3 py-2 text-[#9e4400]">
           {t("review.callerBusy")}

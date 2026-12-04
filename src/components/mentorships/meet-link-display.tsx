@@ -7,16 +7,22 @@ import { meetLinkHref } from "@/lib/meet-link";
 
 export function MeetLinkDisplay({
   meetLink,
+  pending = false,
   className = "",
 }: {
   meetLink?: string | null | undefined;
+  /** The backend is still making the link, so it is on its way rather than missing. */
+  pending?: boolean;
   className?: string;
 }) {
   const t = useTranslations("meetLink");
   if (!meetLink) {
     return (
-      <p className={`text-[13px] text-[#858c96] ${className}`}>
-        {t("missing")}
+      <p
+        role={pending ? "status" : undefined}
+        className={`text-[13px] text-[#858c96] ${className}`}
+      >
+        {pending ? t("pending") : t("missing")}
       </p>
     );
   }

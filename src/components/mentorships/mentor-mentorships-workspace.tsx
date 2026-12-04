@@ -38,7 +38,7 @@ import {
   MENTOR_ACCEPT_MESSAGE,
 } from "@/lib/const/mentorships";
 import { formatMeetingShort } from "@/lib/format";
-import { normalizeMeetLink } from "@/lib/meet-link";
+import { isMeetLinkPending, normalizeMeetLink } from "@/lib/meet-link";
 import { requestExpectedOutcome } from "@/lib/meeting-context";
 import {
   chosenSlotDecisionMessage,
@@ -561,6 +561,7 @@ function ActiveTab({
                     </p>
                     <MeetLinkDisplay
                       meetLink={meeting?.meetLink}
+                      pending={isMeetLinkPending(meeting)}
                       className="mt-1"
                     />
                     <button

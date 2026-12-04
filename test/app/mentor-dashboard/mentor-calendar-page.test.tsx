@@ -46,10 +46,13 @@ vi.mock("@/components/providers/session-provider", () => ({
 vi.mock("@/components/mentor-dashboard/create-meeting-dialog", () => ({
   CreateMeetingDialog: ({
     onSubmit,
+    durationMinutes,
   }: {
     onSubmit: (batch: CreateMeetingBatch) => void;
+    durationMinutes: number;
   }) => (
     <div data-testid="create-meeting-dialog">
+      <p>{`Süre ${durationMinutes}`}</p>
       <button
         type="button"
         onClick={() => {
@@ -126,6 +129,9 @@ const thisWeek = vi.fn<MentorCalendar["thisWeek"]>();
 const removeMeeting = vi
   .fn<MentorCalendar["removeMeeting"]>()
   .mockResolvedValue(undefined);
+const newMeetingDuration = vi.fn<MentorCalendar["newMeetingDuration"]>(
+  (slotMinutes) => slotMinutes ?? 30,
+);
 
 /** The week of 14–18 September as useMentorCalendar shows it; availability rows follow the rules. */
 function mockCalendar(overrides: Partial<MentorCalendar> = {}) {
@@ -176,6 +182,8 @@ function mockCalendar(overrides: Partial<MentorCalendar> = {}) {
     previousWeek,
     thisWeek,
     removeMeeting,
+    latestMeeting: (item) => item,
+    newMeetingDuration,
     addMeetings: vi.fn<MentorCalendar["addMeetings"]>(),
     inviteGuest: vi.fn<MentorCalendar["inviteGuest"]>(),
     addRule: vi.fn<MentorCalendar["addRule"]>(),
@@ -525,5 +533,86 @@ describe("MentorCalendarPage", () => {
     );
 
     expect(screen.getByTestId("create-meeting-dialog")).toBeInTheDocument();
+  });
+
+  it("books a clicked slot for that slot's length", async () => {
+    const user = userEvent.setup();
+    mockCalendar({
+      slots: [
+        {
+          id: "slot-1",
+          startsAt: "2026-09-15T11:00:00",
+          durationMinutes: 20,
+          booked: false,
+        },
+      ],
+    });
+    render(<MentorCalendarPage />);
+
+    await user.click(
+      screen.getByRole("button", { name: /15 11:00 için toplantı oluştur/ }),
+    );
+
+    expect(newMeetingDuration).toHaveBeenLastCalledWith(20);
+    expect(screen.getByText("Süre 20")).toBeInTheDocument();
+  });
+
+  it("books the mentor's own length when no slot was clicked", async () => {
+    const user = userEvent.setup();
+    mockCalendar();
+    render(<MentorCalendarPage />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Yeni toplantı oluştur" }),
+    );
+
+    expect(newMeetingDuration).toHaveBeenLastCalledWith(null);
+    expect(screen.getByText("Süre 30")).toBeInTheDocument();
+  });
+
+  it("says an upcoming meeting's link is on its way instead of missing", async () => {
+    const user = userEvent.setup();
+    mockCalendar({
+      meetings: [
+        meeting({
+          mentorId: "mentor-1",
+          scheduledAt: "2099-09-14T14:00:00",
+          meetLink: null,
+        }),
+      ],
+    });
+    render(<MentorCalendarPage />);
+
+    await user.click(
+      screen.getByRole("button", { name: /UX Research Review/ }),
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Google Meet bağlantısı Menton tarafından oluşturuluyor; hazır olunca burada görünür.",
+    );
+    expect(
+      screen.queryByRole("link", { name: "Toplantıya katıl" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the link in the open meeting as soon as it arrives", async () => {
+    const user = userEvent.setup();
+    const waiting = meeting({ meetLink: null });
+    const calendar = mockCalendar({ meetings: [waiting] });
+    const { rerender } = render(<MentorCalendarPage />);
+    await user.click(within(grid()).getByRole("button", { name: /Döngü/ }));
+    expect(
+      screen.queryByRole("link", { name: "Toplantıya katıl" }),
+    ).not.toBeInTheDocument();
+
+    vi.mocked(useMentorCalendar).mockReturnValue({
+      ...calendar,
+      latestMeeting: (item) => ({ ...item, meetLink: OWN_LINK }),
+    });
+    rerender(<MentorCalendarPage />);
+
+    expect(
+      screen.getByRole("link", { name: "Toplantıya katıl" }),
+    ).toHaveAttribute("href", OWN_LINK);
   });
 });
