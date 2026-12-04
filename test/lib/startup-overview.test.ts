@@ -58,6 +58,16 @@ describe("activeMentorships", () => {
         meeting("m3", "r1", "2026-09-02T09:00:00Z", MeetingStatus.Scheduled),
         meeting("m4", "r1", "2026-08-30T09:00:00Z", MeetingStatus.Scheduled),
         meeting("m5", "r1", "2026-08-25T09:00:00Z", MeetingStatus.Cancelled),
+        // "Görüşme yapıldı" leaves the status SCHEDULED and only sets heldConfirmedAt.
+        {
+          ...meeting(
+            "m6",
+            "r1",
+            "2026-08-15T09:00:00Z",
+            MeetingStatus.Scheduled,
+          ),
+          heldConfirmedAt: "2026-08-15T09:50:00Z",
+        },
       ],
       NOW,
     );
@@ -67,7 +77,7 @@ describe("activeMentorships", () => {
         id: "r1",
         mentorName: "Nihan Öztürk",
         supportArea: "Ürün konumlandırma",
-        heldSessions: 2,
+        heldSessions: 3,
         plannedSessions: 6,
         nextMeetingAt: "2026-08-30T09:00:00Z",
       },

@@ -32,6 +32,44 @@ describe("the mentee's Meet links", () => {
     expect(openMeetingWindow).toHaveBeenCalledWith(LINK);
   });
 
+  it("says the link is on its way while the backend makes it, and missing otherwise", () => {
+    const { rerender } = render(
+      <InLocale locale="tr">
+        <MeetLinkDisplay meetLink={null} pending />
+      </InLocale>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Meet linki Menton tarafından oluşturuluyor; hazır olunca burada görünür.",
+    );
+
+    rerender(
+      <InLocale locale="tr">
+        <MeetLinkDisplay meetLink={null} />
+      </InLocale>,
+    );
+    expect(screen.getByText("Meet linki henüz koyulmadı")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("tells the mentee in the calendar that the link is being created", () => {
+    render(
+      <InLocale locale="en">
+        <MeetingDetailModal
+          meeting={menteeMeetingFixture({
+            mentorId: "mentor-1",
+            scheduledAt: "2099-09-15T14:00:00Z",
+            meetLink: null,
+          })}
+          onClose={() => undefined}
+        />
+      </InLocale>,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Menton is creating the Google Meet link; it shows here when it's ready.",
+    );
+  });
+
   it("opens the link of the calendar's meeting beside Menton", async () => {
     render(
       <InLocale locale="tr">

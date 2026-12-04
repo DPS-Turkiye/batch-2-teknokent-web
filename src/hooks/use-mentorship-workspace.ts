@@ -24,7 +24,7 @@ export const mentorshipRequestsPageQueryKey = (
 export function useMentorshipWorkspace(
   initialTab: MentorshipWorkspaceTab = MentorshipWorkspaceTab.Active,
 ) {
-  const meetingsQuery = useMeetings();
+  const meetingsQuery = useMeetings({ pollPendingLinks: true });
   const [tab, setTab] = useState(initialTab);
 
   const meetings = useMemo(

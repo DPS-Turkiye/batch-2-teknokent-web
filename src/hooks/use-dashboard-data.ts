@@ -49,7 +49,7 @@ export function useDashboardData() {
   const { dismissedTaskIds, dismissHomeTask } = useDismissedHomeTasks(
     session?.userId,
   );
-  const meetingsQuery = useMeetings();
+  const meetingsQuery = useMeetings({ pollPendingLinks: true });
   const requestsQuery = useMentorshipRequests(UserRole.Mentee);
   const proposalsQuery = useMyMeetingProposalsQuery();
 

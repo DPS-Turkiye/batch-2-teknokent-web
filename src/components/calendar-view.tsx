@@ -193,7 +193,7 @@ export function CalendarView() {
 
       {selectedMeeting ? (
         <MeetingDetailModal
-          meeting={selectedMeeting}
+          meeting={calendar.latestMeeting(selectedMeeting)}
           onClose={() => setSelectedMeeting(null)}
         />
       ) : null}

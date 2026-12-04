@@ -1,7 +1,7 @@
 import type { useTranslations } from "next-intl";
 
 import type { useOptionLabel } from "@/hooks/use-option-label";
-import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
+import type { MeetingItem } from "@/interfaces/meeting";
 import {
   WEEKDAY_ORDER,
   type MentorAvailabilityRule,
@@ -13,6 +13,7 @@ import {
 } from "@/interfaces/mentor";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { formatDateRange } from "@/lib/format";
+import { isHeldMeeting } from "@/lib/meeting-status";
 import { toTimeInput } from "@/lib/mentor-availability";
 
 /** The profile page's translators and language, for the labels built here. */
@@ -54,14 +55,12 @@ export function profileSubtitle(profile: MentorProfile) {
     .join(" · ");
 }
 
-function completedMeetings(meetings: MeetingItem[]) {
-  return meetings.filter(
-    (meeting) => meeting.status === MeetingStatus.Completed,
-  );
+function heldMeetings(meetings: MeetingItem[]) {
+  return meetings.filter(isHeldMeeting);
 }
 
 export function completedSessionCount(meetings: MeetingItem[]) {
-  return completedMeetings(meetings).length;
+  return heldMeetings(meetings).length;
 }
 
 /** "8 ay", "2 yıl", counted from the first accepted mentorship; null without one. */
@@ -94,16 +93,16 @@ function periodLabel(start: Date, end: Date, locale: string) {
   );
 }
 
-/** Accepted mentorships, each with its period and completed sessions. */
+/** Accepted mentorships, current and finished, each with its period and held sessions. */
 export function mentorshipHistory(
   accepted: MentorshipRequest[],
   meetings: MeetingItem[],
   { t, locale }: Pick<MentorProfileTexts, "t" | "locale">,
   ratingByRequest: Record<string, number> = {},
 ): MentorshipHistoryRow[] {
-  const completed = completedMeetings(meetings);
+  const held = heldMeetings(meetings);
   return accepted.map((request) => {
-    const sessions = completed.filter(
+    const sessions = held.filter(
       (meeting) => meeting.mentorshipRequestId === request.id,
     );
     const start = Date.parse(request.createdAt);
