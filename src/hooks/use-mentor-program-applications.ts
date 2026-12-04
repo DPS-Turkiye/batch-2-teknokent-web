@@ -15,7 +15,8 @@ export function useMentorProgramApplications() {
     queryKey: MENTOR_PROGRAM_APPLICATIONS_QUERY_KEY,
     queryFn: async () => {
       const idToken = await currentIdToken();
-      if (!idToken) return [];
+      // An empty list would read as "no applications"; without a token the read failed.
+      if (!idToken) throw new Error("No Firebase sign-in");
       return getMentorProgramApplications(idToken);
     },
     staleTime: 0,
@@ -24,6 +25,7 @@ export function useMentorProgramApplications() {
   return {
     applications: query.data ?? [],
     isLoading: query.isLoading,
-    isError: query.isError,
+    // A failed refetch keeps the list already shown.
+    isError: query.isError && query.data === undefined,
   };
 }
