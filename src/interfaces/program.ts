@@ -4,6 +4,15 @@ export enum ProgramMentorStatus {
   Rejected = "REJECTED",
 }
 
+/** A program the mentor asked to join or belongs to, with that program coordinator's decision so far. */
+export interface MentorProgramApplication {
+  programId: string;
+  programName: string;
+  status: ProgramMentorStatus;
+  appliedAt: string;
+  decidedAt: string | null;
+}
+
 export enum ProgramMentorInvitedBy {
   Coordinator = "COORDINATOR",
   Mentor = "MENTOR",

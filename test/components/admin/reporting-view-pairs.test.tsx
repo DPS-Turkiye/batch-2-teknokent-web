@@ -85,6 +85,7 @@ function meetingMark(overrides: Partial<AdminMeetingMark>): AdminMeetingMark {
     organizationId: "org-1",
     scheduledAt: "2026-11-10T10:00:00+03:00",
     status: MeetingStatus.Completed,
+    heldConfirmedAt: null,
     ...overrides,
   };
 }
@@ -222,6 +223,25 @@ describe("ProgramReporting pairs and KPIs", () => {
     expect(rate.getByText("tamamlanan 1 · planlanan 2")).toBeInTheDocument();
     expect(kpi("Görev tamamlama").getByText("%25")).toBeInTheDocument();
     expect(kpi("Görev tamamlama").getByText("1/4 hedef")).toBeInTheDocument();
+  });
+
+  it("counts a meeting the mentor marked held as held in the rate and the heatmap", () => {
+    const marked = meetings.map((item) =>
+      item.scheduledAt === "2026-11-03T10:00:00+03:00"
+        ? { ...item, heldConfirmedAt: "2026-11-03T11:00:00+03:00" }
+        : item,
+    );
+    renderWithQueryClient(
+      <ProgramReporting data={overview({ meetings: marked })} />,
+    );
+
+    const rate = kpi("Görüşme gerçekleşme");
+    expect(rate.getByText("%100")).toBeInTheDocument();
+    expect(rate.getByText("tamamlanan 2 · planlanan 2")).toBeInTheDocument();
+    expect(cellTexts(heatmapRow("Ayşe Demir ↔ Lumen")).slice(-2)).toEqual([
+      "1",
+      "1",
+    ]);
   });
 
   it("counts a stale pair red and a pair with a bottleneck or low goals amber, noting this week's bottleneck", () => {

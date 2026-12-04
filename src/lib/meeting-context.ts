@@ -7,6 +7,7 @@ import {
 } from "@/interfaces/mentorship-request";
 import type { Program } from "@/interfaces/program";
 import { CALENDAR_SUPPORT_AREA } from "@/lib/const";
+import { isHeldMeeting } from "@/lib/meeting-status";
 import { requestOutcomeFromMessage } from "@/lib/mentor-availability-days";
 
 /** The meeting pages' translator and language, for the labels built here. */
@@ -147,7 +148,7 @@ export function isFirstMeetingWithMentor(
       item.id !== meeting.id &&
       item.mentorId === mentorId &&
       item.organizationId === organizationId &&
-      item.status === MeetingStatus.Completed,
+      isHeldMeeting(item),
   );
 }
 

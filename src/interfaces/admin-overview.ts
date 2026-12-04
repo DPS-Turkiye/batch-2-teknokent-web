@@ -117,8 +117,10 @@ export type AdminMeetingMark = {
   mentorId: string;
   organizationId: string;
   scheduledAt: string;
-  /** Never GOOGLE_CALENDAR: the overview lists only meetings the app recorded. */
+  /** Never GOOGLE_CALENDAR: the overview lists only meetings the app recorded. A missed one arrives as CANCELLED. */
   status: MeetingStatus;
+  /** Set once the mentor confirmed the meeting was held, which leaves it SCHEDULED; null otherwise. */
+  heldConfirmedAt: string | null;
 };
 
 export type AdminRequest = {
