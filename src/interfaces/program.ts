@@ -45,7 +45,7 @@ export type ProgramStartupRoster = {
 export type ProgramMentor = {
   mentorId: string;
   fullName: string;
-  /** Null unless the caller runs the program or this is the caller's own row. */
+  /** Null unless the caller runs the program, or on the caller's own row in their programs list; always null on the program page for its mentors and startups. */
   email: string | null;
   status: ProgramMentorStatus;
   invitedBy: ProgramMentorInvitedBy;
