@@ -6,6 +6,7 @@ import {
 import { MENTORSHIPS_TABS } from "@/lib/const";
 import { isOneOf } from "@/lib/enum";
 import { meetingCallHref as callHref } from "@/lib/meeting-context";
+import { isHeldMeeting } from "@/lib/meeting-status";
 import { pickUpcomingMeetings } from "@/lib/upcoming-meetings";
 import {
   MentorReviewMode,
@@ -212,9 +213,7 @@ export function requestProgressPercent(
   request: MentorshipRequest,
 ) {
   const related = meetingsForRequest(meetings, request);
-  const completed = related.filter(
-    (meeting) => meeting.status === MeetingStatus.Completed,
-  ).length;
+  const completed = related.filter(isHeldMeeting).length;
   return Math.min(90, 8 + completed * 18);
 }
 

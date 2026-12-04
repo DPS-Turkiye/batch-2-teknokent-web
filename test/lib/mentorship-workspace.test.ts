@@ -126,6 +126,23 @@ describe("mentorship workspace helpers", () => {
         request,
       ),
     ).toBe(26);
+    expect(
+      requestProgressPercent(
+        [
+          {
+            id: "confirmed",
+            organizationId: "org-1",
+            mentorId: "mentor-1",
+            mentorshipRequestId: "req-1",
+            scheduledAt: "2026-08-01T10:00:00.000Z",
+            durationMinutes: 45,
+            status: MeetingStatus.Scheduled,
+            heldConfirmedAt: "2026-08-01T10:50:00.000Z",
+          },
+        ],
+        request,
+      ),
+    ).toBe(26);
   });
 
   it("labels a request sent today with the local time", () => {
