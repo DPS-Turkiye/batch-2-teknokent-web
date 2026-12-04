@@ -74,7 +74,8 @@ export type MentorProgramRoleInput = { programId: string; role: string };
 export interface MentorProfile {
   id: string;
   fullName: string;
-  email: string;
+  /** Only for the mentor, admins and the coordinators of the mentor's programs; null for everyone else. */
+  email: string | null;
   initials: string;
   professionalTitle: string;
   company: string;
