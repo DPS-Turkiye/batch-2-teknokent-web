@@ -3324,6 +3324,19 @@
     "founder": "Founder",
     "startupFallback": "Startup"
   },
+  "availabilityWeek": {
+    "title": "Are your available times right for this week?",
+    "week": "This week: {range}",
+    "body": "Check your available times for this week so startups can ask for meetings at times that suit you. If nothing changed, just confirm.",
+    "kept": "If you do nothing, your previous times stay; booked meetings are never removed.",
+    "confirm": "My times are still right",
+    "confirmHint": "Confirm your times for the week of {range} without changing them",
+    "update": "Update my times",
+    "later": "Later",
+    "confirmed": "Your times for this week are confirmed.",
+    "confirmFailed": "Your times could not be confirmed. Please try again.",
+    "dismissFailed": "The reminder could not be closed. Please try again."
+  },
   "mentorProfile": {
     "loading": "Loading...",
     "loadFailed": "Couldn't load the mentor profile.",

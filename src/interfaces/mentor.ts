@@ -196,6 +196,18 @@ export interface MentorAvailabilitySettings {
   meetingBufferMinutes: number;
 }
 
+/**
+ * This week's availability check for the signed-in mentor (Monday to Sunday, Istanbul time): when they last changed
+ * or confirmed their times in it, when they put the prompt away, and whether the backend wants them asked now.
+ */
+export interface MentorAvailabilityWeek {
+  weekStart: string;
+  weekEnd: string;
+  confirmedAt: string | null;
+  dismissedAt: string | null;
+  promptDue: boolean;
+}
+
 export type UpdateMentorAvailabilitySettingsPayload = Omit<
   MentorAvailabilitySettings,
   "rules"
