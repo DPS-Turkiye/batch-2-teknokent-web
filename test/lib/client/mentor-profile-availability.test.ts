@@ -3,10 +3,13 @@ import { beforeEach, describe, vi } from "vitest";
 import { Weekday } from "@/interfaces/mentor";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
+  confirmAvailabilityWeek,
   createAvailabilityRule,
   deleteAvailabilityRule,
+  dismissAvailabilityWeek,
   getAvailabilityRules,
   getAvailabilitySettings,
+  getAvailabilityWeek,
   updateAvailabilitySettings,
 } from "@/lib/client/mentor-profile";
 import {
@@ -20,6 +23,7 @@ vi.mock("@/lib/client/backend-http", async () =>
 
 const RULES = "/api/mentors/user%2F1/availability-rules";
 const SETTINGS = "/api/mentors/user%2F1/availability-settings";
+const WEEK = "/api/mentors/user%2F1/availability-week";
 const rule = {
   dayOfWeek: Weekday.Monday,
   startTime: "09:00",
@@ -62,6 +66,24 @@ const calls: ClientCall[] = [
       settings,
       { headers: { Authorization: "Bearer id-token" } },
     ],
+  },
+  {
+    title: "getAvailabilityWeek reads this week's check",
+    call: () => getAvailabilityWeek(),
+    method: "get",
+    args: [WEEK],
+  },
+  {
+    title: "confirmAvailabilityWeek confirms this week's times",
+    call: () => confirmAvailabilityWeek(),
+    method: "post",
+    args: [`${WEEK}/confirm`],
+  },
+  {
+    title: "dismissAvailabilityWeek puts this week's prompt away",
+    call: () => dismissAvailabilityWeek(),
+    method: "post",
+    args: [`${WEEK}/dismiss`],
   },
   {
     title: "createAvailabilityRule posts the rule",

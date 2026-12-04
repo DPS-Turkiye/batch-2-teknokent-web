@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ApplicationStatusPage from "@/app/application-status/page";
 import { buildApplicationTimeline } from "@/components/auth/application-status-timeline";
 import { useAccountStatus } from "@/hooks/use-account-status";
+import { useMentorProgramApplications } from "@/hooks/use-mentor-program-applications";
 import { useSubmittedProfile } from "@/hooks/use-submitted-profile";
+import { ProgramMentorStatus } from "@/interfaces/program";
 import { UserAccountStatus, UserRole } from "@/interfaces/session";
 import { ContactPreference } from "@/interfaces/signup";
 import { DocumentKind } from "@/interfaces/startup-document";
@@ -15,6 +17,10 @@ vi.mock("@/hooks/use-account-status", () => ({
 
 vi.mock("@/hooks/use-submitted-profile", () => ({
   useSubmittedProfile: vi.fn(),
+}));
+
+vi.mock("@/hooks/use-mentor-program-applications", () => ({
+  useMentorProgramApplications: vi.fn(),
 }));
 
 function mockSubmitted(
@@ -187,6 +193,53 @@ describe("ApplicationStatusPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Pitch Deck/)).toBeInTheDocument();
     expect(screen.getByText(/deck\.pdf/)).toBeInTheDocument();
+  });
+
+  it("shows a mentor each program's decision, one taken while another still decides", () => {
+    vi.mocked(useMentorProgramApplications).mockReturnValue({
+      applications: [
+        {
+          programId: "p1",
+          programName: "Build",
+          status: ProgramMentorStatus.Accepted,
+          appliedAt: "2026-12-01T09:00:00Z",
+          decidedAt: "2026-12-02T09:00:00Z",
+        },
+        {
+          programId: "p2",
+          programName: "Growth",
+          status: ProgramMentorStatus.Pending,
+          appliedAt: "2026-12-01T09:00:00Z",
+          decidedAt: null,
+        },
+      ],
+      isLoading: false,
+      isError: false,
+    });
+    mockStatus({
+      account: { ...account, role: UserRole.Mentor, organizationName: null },
+    });
+    render(<ApplicationStatusPage />);
+
+    expect(
+      screen.getByRole("region", { name: "Program başvuruların" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Build")).toBeInTheDocument();
+    expect(screen.getByText("Kabul edildi")).toBeInTheDocument();
+    expect(screen.getByText("Growth")).toBeInTheDocument();
+    expect(
+      screen.getByText("Koordinatör onayı bekleniyor"),
+    ).toBeInTheDocument();
+  });
+
+  it("lists no program applications for a founder", () => {
+    mockStatus({ account });
+    render(<ApplicationStatusPage />);
+
+    expect(
+      screen.queryByRole("region", { name: "Program başvuruların" }),
+    ).not.toBeInTheDocument();
+    expect(useMentorProgramApplications).not.toHaveBeenCalled();
   });
 
   it("says so when the submitted profile cannot be read", () => {

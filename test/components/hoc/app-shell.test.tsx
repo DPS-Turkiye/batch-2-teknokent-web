@@ -59,6 +59,11 @@ vi.mock("@/hooks/use-profile-photo", () => ({
   }),
 }));
 
+// The prompt fetches the mentor's week; it has its own tests.
+vi.mock("@/components/mentor-profile/availability-week-prompt", () => ({
+  AvailabilityWeekPrompt: () => <p>weekly availability prompt</p>,
+}));
+
 vi.mock("@/components/providers/session-provider", () => ({
   useAppSession: () => mockuseAppSession(),
   useSession: () => ({
@@ -102,6 +107,28 @@ function adminSession(): AppSession {
 }
 
 describe("AppShell navigation", () => {
+  it("asks only mentors about this week's availability", () => {
+    mockuseAppSession.mockReturnValue(mentorSession());
+    const { rerender } = render(
+      <AppShell active={AppArea.MentorDashboard}>
+        <p>Mentor home</p>
+      </AppShell>,
+    );
+    expect(screen.getByText("weekly availability prompt")).toBeInTheDocument();
+
+    for (const session of [menteeSession(), adminSession()]) {
+      mockuseAppSession.mockReturnValue(session);
+      rerender(
+        <AppShell active={AppArea.Home}>
+          <p>Home</p>
+        </AppShell>,
+      );
+      expect(
+        screen.queryByText("weekly availability prompt"),
+      ).not.toBeInTheDocument();
+    }
+  });
+
   it("shows feedback on the dashboard and keeps other pages clear", () => {
     mockuseAppSession.mockReturnValue(menteeSession());
     const { rerender } = render(

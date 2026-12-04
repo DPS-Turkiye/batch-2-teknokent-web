@@ -6,9 +6,10 @@ import Link from "next/link";
 
 import { ApplicationStatusTimeline } from "@/components/auth/application-status-timeline";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { MentorProgramApplications } from "@/components/auth/mentor-program-applications";
 import { SubmittedProfileSummary } from "@/components/auth/submitted-profile-summary";
 import { useAccountStatus } from "@/hooks/use-account-status";
-import { UserAccountStatus } from "@/interfaces/session";
+import { UserAccountStatus, UserRole } from "@/interfaces/session";
 
 export default function ApplicationStatusPage() {
   const t = useTranslations("applicationStatus");
@@ -45,6 +46,7 @@ export default function ApplicationStatusPage() {
 
   const status = account.status ?? UserAccountStatus.Pending;
   const student = account.individualMentee ?? false;
+  const mentor = account.role === UserRole.Mentor;
   const displayName = account.organizationName || account.fullName;
 
   return (
@@ -73,6 +75,9 @@ export default function ApplicationStatusPage() {
           </h2>
           <ApplicationStatusTimeline status={status} student={student} />
         </section>
+
+        {/* Each program's coordinator decides on a mentor's request on their own. */}
+        {mentor ? <MentorProgramApplications /> : null}
 
         {/* A student's team of one is named after them, so it is not shown as a startup. */}
         <SubmittedProfileSummary

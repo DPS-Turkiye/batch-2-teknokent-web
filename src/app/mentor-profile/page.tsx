@@ -2,7 +2,14 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  Suspense,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { PhotoAvatar } from "@/components/common/avatar";
 import { ListPagination } from "@/components/common/list-pagination";
@@ -15,6 +22,7 @@ import { MentorStudentProfile } from "@/components/mentors/mentor-student-profil
 import { MentorAccent } from "@/components/mentorships/mentor-accent";
 import { CvFileSection } from "@/components/profile/cv-file-section";
 import { DangerZoneSection } from "@/components/profile/danger-zone-section";
+import { useAvailabilityEditor } from "@/hooks/use-availability-week";
 import { useClientPagination } from "@/hooks/use-client-pagination";
 import { useMentorCv } from "@/hooks/use-mentor-cv";
 import {
@@ -360,7 +368,7 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
   const tOptions = useTranslations("options");
   const tEducation = useTranslations("mentorEducation");
   const optionLabel = useOptionLabel();
-  const [availabilityOpen, setAvailabilityOpen] = useState(false);
+  const availabilityEditor = useAvailabilityEditor();
   const form = useMentorProfileForm(profile);
   const overview = useMentorProfileOverview(profile);
   const photo = useProfilePhoto();
@@ -415,7 +423,7 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
           <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
-              onClick={() => setAvailabilityOpen(true)}
+              onClick={availabilityEditor.open}
               className={outlineButtonClass}
             >
               {t("editAvailability")}
@@ -734,7 +742,7 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
           <aside className="flex flex-col gap-[18px]">
             <Card
               title={t("availability.title")}
-              onEdit={() => setAvailabilityOpen(true)}
+              onEdit={availabilityEditor.open}
             >
               <p className="text-xs leading-[19px] text-[#676e78]">
                 {t("availability.weekly")}
@@ -841,8 +849,8 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
         {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
         <DangerZoneSection />
       </main>
-      {availabilityOpen ? (
-        <AvailabilityDialog onClose={() => setAvailabilityOpen(false)} />
+      {availabilityEditor.isOpen ? (
+        <AvailabilityDialog onClose={availabilityEditor.close} />
       ) : null}
     </>
   );
@@ -863,7 +871,10 @@ export default function MentorProfilePage() {
           {t("loadFailed")}
         </p>
       ) : (
-        <ProfileBody profile={profileQuery.data} />
+        // The body reads the e-mail link's `?availability=edit`, which needs a Suspense boundary.
+        <Suspense fallback={null}>
+          <ProfileBody profile={profileQuery.data} />
+        </Suspense>
       )}
     </AppShell>
   );
