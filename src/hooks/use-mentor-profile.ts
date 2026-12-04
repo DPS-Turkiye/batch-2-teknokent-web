@@ -1,9 +1,15 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { MENTOR_AVAILABILITY_WEEK_QUERY_KEY } from "@/hooks/use-availability-week";
 import { useWeeklyAvailabilityForm } from "@/hooks/use-weekly-availability-form";
 import { clientText } from "@/i18n/client-texts";
 import {
@@ -120,10 +126,7 @@ export function useCreateAvailabilitySlot() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createAvailabilitySlot,
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: MENTOR_AVAILABILITY_QUERY_KEY,
-      }),
+    onSuccess: () => invalidateSlots(queryClient),
   });
 }
 
@@ -131,11 +134,18 @@ export function useDeleteAvailabilitySlot() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteAvailabilitySlot,
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: MENTOR_AVAILABILITY_QUERY_KEY,
-      }),
+    onSuccess: () => invalidateSlots(queryClient),
   });
+}
+
+/** A slot added or removed also counts as this week's availability update. */
+function invalidateSlots(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: MENTOR_AVAILABILITY_QUERY_KEY }),
+    queryClient.invalidateQueries({
+      queryKey: MENTOR_AVAILABILITY_WEEK_QUERY_KEY,
+    }),
+  ]);
 }
 
 // A student mentor's studies are edited beside the form, so mentors who are not students never send them.

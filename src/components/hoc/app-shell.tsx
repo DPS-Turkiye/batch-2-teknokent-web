@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useTranslations, type Messages } from "next-intl";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 
 import { Avatar } from "@/components/common/avatar";
 import { MentonWordmark } from "@/components/common/menton-wordmark";
@@ -32,6 +32,7 @@ import {
 } from "@/components/hoc/account-dialogs";
 import { AccountMenu } from "@/components/hoc/account-menu";
 import { WorkspaceSwitcher } from "@/components/hoc/workspace-switcher";
+import { AvailabilityWeekPrompt } from "@/components/mentor-profile/availability-week-prompt";
 import {
   useAppSession,
   useSession,
@@ -459,6 +460,12 @@ export function AppShell({
       </main>
       {active === AppArea.Home || active === AppArea.MentorDashboard ? (
         <FeedbackButton />
+      ) : null}
+      {session?.role === UserRole.Mentor ? (
+        // The prompt reads the URL's search params, which need a Suspense boundary on prerendered pages.
+        <Suspense fallback={null}>
+          <AvailabilityWeekPrompt />
+        </Suspense>
       ) : null}
     </div>
   );

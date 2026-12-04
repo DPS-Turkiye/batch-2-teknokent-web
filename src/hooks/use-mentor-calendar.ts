@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 
 import { REGULAR_MENTORSHIPS_QUERY_KEY } from "@/components/mentorships/regular-mentorships-tab";
 import { useSession } from "@/components/providers/session-provider";
+import { MENTOR_AVAILABILITY_WEEK_QUERY_KEY } from "@/hooks/use-availability-week";
 import { MEETINGS_QUERY_KEY, useMeetings } from "@/hooks/use-meetings";
 import { useMemberProgramEvents } from "@/hooks/use-member-program-events";
 import { useMentorAvailabilitySettings } from "@/hooks/use-mentor-profile";
@@ -90,6 +91,9 @@ export function useMentorCalendar() {
   function invalidateAvailability() {
     void queryClient.invalidateQueries({ queryKey: AVAILABILITY_RULES_KEY });
     void queryClient.invalidateQueries({ queryKey: AVAILABILITY_SLOTS_KEY });
+    void queryClient.invalidateQueries({
+      queryKey: MENTOR_AVAILABILITY_WEEK_QUERY_KEY,
+    });
   }
 
   const requestsQuery = useMentorshipRequests(UserRole.Mentor);

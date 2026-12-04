@@ -230,6 +230,8 @@ export function useWeeklyAvailabilityForm(
     error,
     exception,
     isAddingException,
+    /** Edits not saved yet. */
+    isDirty: edits !== null,
     isSaving: source.isSaving,
     loadError: source.loadFailed ? t("loadFailed") : null,
     numberFields,

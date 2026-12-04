@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { MENTOR_AVAILABILITY_WEEK_QUERY_KEY } from "@/hooks/use-availability-week";
 import {
   MENTOR_AVAILABILITY_QUERY_KEY,
   MENTOR_PROFILE_QUERY_KEY,
@@ -85,7 +86,7 @@ describe("mentor profile mutations", () => {
     );
   });
 
-  it("invalidates the availability query after creating a slot", async () => {
+  it("invalidates the availability and this week's check after creating a slot", async () => {
     vi.mocked(createAvailabilitySlot).mockResolvedValue({
       id: "slot-1",
       startsAt: "2026-09-15T11:00:00Z",
@@ -109,9 +110,12 @@ describe("mentor profile mutations", () => {
         queryKey: MENTOR_AVAILABILITY_QUERY_KEY,
       }),
     );
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: MENTOR_AVAILABILITY_WEEK_QUERY_KEY,
+    });
   });
 
-  it("invalidates the availability query after deleting a slot", async () => {
+  it("invalidates the availability and this week's check after deleting a slot", async () => {
     vi.mocked(deleteAvailabilitySlot).mockResolvedValue(undefined);
     const queryClient = createTestQueryClient();
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
@@ -127,6 +131,9 @@ describe("mentor profile mutations", () => {
         queryKey: MENTOR_AVAILABILITY_QUERY_KEY,
       }),
     );
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: MENTOR_AVAILABILITY_WEEK_QUERY_KEY,
+    });
   });
 });
 
