@@ -33,7 +33,6 @@ import type {
   AdminOverview,
   AdminProgram,
 } from "@/interfaces/admin-overview";
-import { MeetingStatus } from "@/interfaces/meeting";
 import type { ProgramMeetingRatings } from "@/interfaces/program-report";
 import { coordinatorUsersHref } from "@/lib/admin-model";
 import {
@@ -47,7 +46,7 @@ import {
   formatPercent,
   gapTop,
   goalRate,
-  meetingCount,
+  heldMeetingCount,
   meetingRate,
   meetingSummaryRows,
   pairsWithMeeting,
@@ -469,12 +468,7 @@ function Heatmap({
                       meetings,
                       meetingsKnown,
                     );
-                    const count = meetingCount(
-                      pair,
-                      week,
-                      meetings,
-                      MeetingStatus.Completed,
-                    );
+                    const count = heldMeetingCount(pair, week, meetings);
                     const body = t("tip", {
                       pair: `${pair.mentorName} ↔ ${pair.organizationName}`,
                       week: weekLabel(week, locale),
