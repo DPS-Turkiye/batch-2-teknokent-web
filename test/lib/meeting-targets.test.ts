@@ -54,6 +54,20 @@ describe("programsMentorHasJoined", () => {
       ),
     ).toEqual(["prog-1"]);
   });
+
+  it("works from a mentor's list, which holds only their own row without other mentors", () => {
+    const ownRow: Program = {
+      ...program,
+      mentors: [{ ...itemAt(program.mentors, 0), email: null }],
+    };
+    const notJoined: Program = { ...program, id: "prog-2", mentors: [] };
+
+    expect(
+      programsMentorHasJoined([ownRow, notJoined], "mentor-1").map(
+        (item) => item.id,
+      ),
+    ).toEqual(["prog-1"]);
+  });
 });
 
 describe("groupMeetingTargets", () => {

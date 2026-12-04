@@ -69,4 +69,24 @@ describe("programsAwaitingReview", () => {
     ]);
     expect(programsAwaitingReview(programs, undefined)).toEqual([]);
   });
+
+  it("works from a mentor's list, which holds only their own row without other mentors", () => {
+    const mine = program(
+      "mine",
+      "m1",
+      ProgramMentorStatus.Pending,
+      ProgramMentorInvitedBy.Mentor,
+    );
+    const programs: Program[] = [
+      {
+        ...mine,
+        mentors: mine.mentors.map((row) => ({ ...row, email: null })),
+      },
+      { ...mine, id: "not-joined", mentors: [] },
+    ];
+
+    expect(programsAwaitingReview(programs, "m1").map((p) => p.id)).toEqual([
+      "mine",
+    ]);
+  });
 });
