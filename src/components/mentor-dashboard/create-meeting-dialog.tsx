@@ -21,8 +21,8 @@ import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import type { Program } from "@/interfaces/program";
 import type { RegularMentorship } from "@/interfaces/regular-mentorship";
 import { shortWeekday, timeLabel, upcomingHourColumns } from "@/lib/calendar";
-import { CALENDAR_MEETING_DURATION_MINUTES } from "@/lib/const";
 import { parseGoogleMeetLink } from "@/lib/google-calendar";
+import { meetingDurationOptions } from "@/lib/meeting-duration";
 import {
   groupMeetingTargets,
   meetingRecipient,
@@ -82,6 +82,7 @@ export function CreateMeetingDialog({
   isSaving,
   error,
   startAt,
+  durationMinutes,
 }: {
   mentorName: string;
   mentorships: MentorshipRequest[];
@@ -92,6 +93,8 @@ export function CreateMeetingDialog({
   isSaving: boolean;
   error?: Error | null;
   startAt: Date | null;
+  /** The clicked slot's length, or the mentor's default; the mentor can change it here. */
+  durationMinutes: number;
 }) {
   const t = useTranslations("mentorCalendar.create");
   const locale = useLocale();
@@ -131,6 +134,9 @@ export function CreateMeetingDialog({
   const [linkError, setLinkError] = useState("");
   const [transcribeRequested, setTranscribeRequested] = useState(false);
   const [documentTitles, setDocumentTitles] = useState<DocumentTitleRow[]>([]);
+  // Unset until the mentor picks one, so a default that loads late still applies.
+  const [chosenDuration, setChosenDuration] = useState<number | null>(null);
+  const duration = chosenDuration ?? durationMinutes;
 
   const columns = useMemo(() => upcomingHourColumns(), []);
   const scheduledAt = startAt ?? (slotIso ? new Date(slotIso) : null);
@@ -171,7 +177,7 @@ export function CreateMeetingDialog({
     }
     review.start({
       scheduledAt: scheduledAt.toISOString(),
-      durationMinutes: CALENDAR_MEETING_DURATION_MINUTES,
+      durationMinutes: duration,
       agenda,
       meetLink,
       transcribeRequested,
@@ -222,6 +228,7 @@ export function CreateMeetingDialog({
         ) : review.preview ? (
           <CreateMeetingReview
             preview={review.preview}
+            durationMinutes={duration}
             copyTo={review.copyTo}
             onToggleMentor={review.toggleMentor}
             isSaving={isSaving}
@@ -359,6 +366,26 @@ export function CreateMeetingDialog({
                 </div>
               </>
             )}
+
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-[#22262b]">
+                {t("duration")}
+                <select
+                  value={duration}
+                  onChange={(event) =>
+                    setChosenDuration(Number(event.target.value))
+                  }
+                  className="mt-1 block w-full rounded-lg border border-[#e4e7ea] bg-white px-2 py-1.5 text-sm font-normal text-[#22262b] outline-none focus:border-[#e86f22]"
+                >
+                  {meetingDurationOptions(durationMinutes).map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {t("durationOption", { count: minutes })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
             <div className="mt-4 rounded-xl border border-[#e4e7ea] p-3">
               <label className="block text-sm font-semibold text-[#22262b]">

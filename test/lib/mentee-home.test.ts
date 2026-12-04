@@ -84,6 +84,16 @@ describe("meetingWhenLabel", () => {
     ).toBe("Yarın · 14:00 · 45 dk · Online");
   });
 
+  it("says a new meeting's Meet link is on its way", () => {
+    expect(
+      meetingWhenLabel(
+        meeting({ mentorId: "mentor-1", meetLink: null }),
+        texts,
+        now,
+      ),
+    ).toBe("Yarın · 14:00 · 45 dk · Meet linki hazırlanıyor");
+  });
+
   it("names today and leaves out Online without a link", () => {
     expect(
       meetingWhenLabel(

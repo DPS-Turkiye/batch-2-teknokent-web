@@ -27,6 +27,7 @@ import {
   timeLabel,
   weekRangeLabel,
 } from "@/lib/calendar";
+import { isMeetLinkPending } from "@/lib/meet-link";
 import { mentorMeetingEvaluationHref } from "@/lib/mentor-evaluation";
 import { AppArea } from "@/types/app-area";
 
@@ -186,8 +187,10 @@ function MeetingModal({
               </MeetingJoinLink>
             </span>
           ) : (
-            <span className="text-[11px] text-[#858c96]">
-              {t("modal.noLink")}
+            <span role="status" className="text-[11px] text-[#858c96]">
+              {isMeetLinkPending(meeting)
+                ? t("modal.linkPending")
+                : t("modal.noLink")}
             </span>
           )}
         </footer>
@@ -207,6 +210,9 @@ export default function MentorCalendarPage() {
     useState<MemberProgramEvent | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [createStartAt, setCreateStartAt] = useState<Date | null>(null);
+  const [createSlotMinutes, setCreateSlotMinutes] = useState<number | null>(
+    null,
+  );
   const [createError, setCreateError] = useState<Error | null>(null);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -218,15 +224,20 @@ export default function MentorCalendarPage() {
   const programCount =
     calendar.filter === CalendarFilter.Program ? calendar.programs.length : 0;
 
-  function openCreateDialog(startAt: Date | null = null) {
+  function openCreateDialog(
+    startAt: Date | null = null,
+    slotMinutes: number | null = null,
+  ) {
     setCreateError(null);
     setCreateStartAt(startAt);
+    setCreateSlotMinutes(slotMinutes);
     setCreateOpen(true);
   }
 
   function closeCreateDialog() {
     setCreateOpen(false);
     setCreateStartAt(null);
+    setCreateSlotMinutes(null);
     setCreateError(null);
   }
 
@@ -378,7 +389,12 @@ export default function MentorCalendarPage() {
                           ) : slot ? (
                             <button
                               type="button"
-                              onClick={() => openCreateDialog(slotStart)}
+                              onClick={() =>
+                                openCreateDialog(
+                                  slotStart,
+                                  slot.durationMinutes,
+                                )
+                              }
                               aria-label={createLabel}
                               className="absolute inset-x-1 top-px z-10 block h-10 overflow-hidden rounded-md bg-[#e9f2fa] px-2 py-1.5 text-left leading-[15px] text-[#26a4ff] hover:bg-[#dceefb]"
                             >
@@ -533,7 +549,7 @@ export default function MentorCalendarPage() {
       </main>
       {openMeeting ? (
         <MeetingModal
-          meeting={openMeeting}
+          meeting={calendar.latestMeeting(openMeeting)}
           isBusy={calendar.isSavingMeeting}
           onClose={() => setOpenMeeting(null)}
           onDelete={async () => {
@@ -549,6 +565,7 @@ export default function MentorCalendarPage() {
           programs={calendar.programs}
           regularMentorships={calendar.regularMentorships}
           startAt={createStartAt}
+          durationMinutes={calendar.newMeetingDuration(createSlotMinutes)}
           isSaving={isCreating || calendar.isSavingMeeting}
           error={createError ?? calendar.meetingError}
           onClose={closeCreateDialog}

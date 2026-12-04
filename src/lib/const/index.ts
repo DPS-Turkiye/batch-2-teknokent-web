@@ -66,6 +66,9 @@ export const TRANSCRIPT_BOT_MAX_TIMER_MS = 86_400_000;
 export const TRANSCRIPT_POLL_MS = 5_000;
 export const CALENDAR_MEETING_DURATION_MINUTES = 60;
 export const MENTORSHIP_MEETING_DURATION_MINUTES = 45;
+/** The backend's Meet-link job runs every 30 s and waits a minute after a save, so links land within about two minutes. */
+export const MEET_LINK_POLL_MS = 15_000;
+export const MEET_LINK_POLL_LIMIT_MS = 5 * 60_000;
 
 /** The backend's meeting assistant: it checks the signed-in caller against the meeting. */
 export const BOT_API_PATH = "/api/assistant/bots";

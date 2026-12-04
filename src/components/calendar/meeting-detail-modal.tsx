@@ -8,6 +8,7 @@ import { SyncMeetingActions } from "@/components/calendar/sync-meeting-actions";
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
 import type { MeetingItem } from "@/interfaces/meeting";
+import { isMeetLinkPending } from "@/lib/meet-link";
 import { meetingNotebookHref } from "@/lib/startup-meetings";
 
 export function MeetingDetailModal({
@@ -71,7 +72,9 @@ export function MeetingDetailModal({
           {meetLink}
         </MeetingJoinLink>
       ) : (
-        <p className="text-xs text-[#676e78]">{t("noLink")}</p>
+        <p role="status" className="text-xs text-[#676e78]">
+          {isMeetLinkPending(meeting) ? t("linkPending") : t("noLink")}
+        </p>
       )}
 
       <SyncMeetingActions meeting={meeting} />
