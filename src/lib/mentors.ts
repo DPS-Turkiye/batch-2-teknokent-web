@@ -37,7 +37,6 @@ export function isMentorProfile(value: unknown): value is MentorProfile {
   const stringFields = [
     "id",
     "fullName",
-    "email",
     "initials",
     "professionalTitle",
     "company",
@@ -54,6 +53,8 @@ export function isMentorProfile(value: unknown): value is MentorProfile {
 
   return (
     stringFields.every((field) => typeof mentor[field] === "string") &&
+    // Only the mentor, admins and their coordinators get the e-mail; everyone else gets null.
+    (mentor.email === null || typeof mentor.email === "string") &&
     isStringArray(mentor.specialties) &&
     isStringArray(mentor.recommendationReasons) &&
     Array.isArray(mentor.recommendationEvidence) &&

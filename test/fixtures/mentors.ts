@@ -6,7 +6,7 @@ import { createAxiosResponse } from "@test/fixtures/axios-response";
 export const mentorProfile: MentorProfile = {
   id: "00000000-0000-0000-0000-000000000002",
   fullName: "Dr. Kemal Arslan",
-  email: "kemal.arslan@teknokent.demo",
+  email: null,
   initials: "DK",
   professionalTitle: "Ürün & Araştırma Direktörü",
   company: "Trendyol",
