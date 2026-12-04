@@ -311,6 +311,22 @@ describe("isFirstMeetingWithMentor", () => {
     ).toBe(false);
   });
 
+  it("is not the first once the mentor marked an earlier meeting held", () => {
+    expect(
+      isFirstMeetingWithMentor(
+        [
+          current,
+          meeting({
+            id: "before",
+            status: MeetingStatus.Scheduled,
+            heldConfirmedAt: "2026-09-07T16:00:00+03:00",
+          }),
+        ],
+        current,
+      ),
+    ).toBe(false);
+  });
+
   it.each([
     [
       "the meeting itself",
@@ -319,6 +335,14 @@ describe("isFirstMeetingWithMentor", () => {
     [
       "a cancelled meeting",
       meeting({ id: "before", status: MeetingStatus.Cancelled }),
+    ],
+    [
+      "a missed meeting",
+      meeting({
+        id: "before",
+        status: MeetingStatus.Completed,
+        noShowAt: "2026-09-07T16:00:00+03:00",
+      }),
     ],
     [
       "another startup's meeting",

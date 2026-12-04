@@ -13,6 +13,7 @@ import { ProgramStatus } from "@/interfaces/program";
 import { belongsToProgram, needsAttention } from "@/lib/admin-model";
 import { addDays, isoDay, startOfWeek } from "@/lib/coordinator-calendar";
 import { formatDateRange } from "@/lib/format";
+import { isHeldMeeting } from "@/lib/meeting-status";
 import {
   matchesProgramType,
   type ProgramTypeFilter,
@@ -158,7 +159,7 @@ export function meetingRate(
     const at = new Date(meeting.scheduledAt);
     if (at < from || at >= until || meeting.status === MeetingStatus.Cancelled)
       continue;
-    if (meeting.status === MeetingStatus.Completed) {
+    if (isHeldMeeting(meeting)) {
       completed += 1;
       planned += 1;
     } else if (at <= now) {
@@ -225,16 +226,15 @@ export function bottlenecksOpenedThisWeek(
   ).length;
 }
 
-/** The pair's meetings with this status in the week starting on `week`. */
-export function meetingCount(
+/** The pair's held meetings in the week starting on `week`. */
+export function heldMeetingCount(
   pair: ReportPair,
   week: Date,
   meetings: AdminMeetingMark[],
-  status: MeetingStatus,
 ) {
   const end = addDays(week, 7);
   return meetings.filter((meeting) => {
-    if (!isPairMeeting(pair, meeting) || meeting.status !== status) {
+    if (!isPairMeeting(pair, meeting) || !isHeldMeeting(meeting)) {
       return false;
     }
     const at = new Date(meeting.scheduledAt);
@@ -254,7 +254,7 @@ export function cellState(
   if (week > now) return HeatCell.Unknown;
   const started = new Date(`${pair.startDate}T00:00:00`);
   if (end <= started) return HeatCell.Unknown;
-  if (meetingCount(pair, week, meetings, MeetingStatus.Completed) > 0) {
+  if (heldMeetingCount(pair, week, meetings) > 0) {
     return HeatCell.Held;
   }
   return HeatCell.Missed;
@@ -291,7 +291,7 @@ export function gapAtWeekEnd(
     .filter(
       (meeting) =>
         isPairMeeting(pair, meeting) &&
-        meeting.status === MeetingStatus.Completed &&
+        isHeldMeeting(meeting) &&
         new Date(meeting.scheduledAt).getTime() <= asOf.getTime(),
     )
     .map((meeting) => new Date(meeting.scheduledAt).getTime());
@@ -316,7 +316,7 @@ export function plannedInWeek(
     }
     const at = new Date(meeting.scheduledAt).getTime();
     if (at < week.getTime() || at >= end.getTime()) return false;
-    return meeting.status === MeetingStatus.Completed || at <= now.getTime();
+    return isHeldMeeting(meeting) || at <= now.getTime();
   }).length;
 }
 
@@ -332,7 +332,7 @@ export function pairWeekPoints(
   let completed = 0;
   return weeks.map((week, index) => {
     planned += plannedInWeek(pair, week, meetings, now);
-    completed += meetingCount(pair, week, meetings, MeetingStatus.Completed);
+    completed += heldMeetingCount(pair, week, meetings);
     return {
       week: weekName(index),
       gap: gapAtWeekEnd(pair, week, meetings, now),
@@ -365,9 +365,7 @@ export function activityCounts(
   });
   return {
     meetings: meetings.length,
-    completed: meetings.filter(
-      (item) => item.status === MeetingStatus.Completed,
-    ).length,
+    completed: meetings.filter(isHeldMeeting).length,
     bottlenecks: data.bottlenecks.filter(
       (item) =>
         ids.has(item.organizationId) && new Date(item.createdAt) >= from,

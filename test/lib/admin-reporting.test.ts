@@ -28,7 +28,7 @@ import {
   gapTop,
   goalRate,
   hasLowGoals,
-  meetingCount,
+  heldMeetingCount,
   meetingRate,
   meetingSummaryRows,
   pairsIn,
@@ -86,8 +86,20 @@ function mark(
     organizationId: "org-1",
     scheduledAt: at.toISOString(),
     status,
+    heldConfirmedAt: null,
     ...overrides,
   };
+}
+
+/** A meeting the mentor marked "Görüşme yapıldı": it stays SCHEDULED. */
+function confirmedHeld(
+  at: Date,
+  overrides: Partial<AdminMeetingMark> = {},
+): AdminMeetingMark {
+  return mark(at, MeetingStatus.Scheduled, {
+    heldConfirmedAt: at.toISOString(),
+    ...overrides,
+  });
 }
 
 function bottleneck(overrides: Partial<AdminBottleneck> = {}): AdminBottleneck {
@@ -337,6 +349,19 @@ describe("meetingRate", () => {
       percent: 50,
     });
   });
+
+  it("counts a meeting the mentor marked held as held, though it is still scheduled", () => {
+    const meetings = [
+      mark(day(11, 10), MeetingStatus.Completed),
+      confirmedHeld(day(11, 3)),
+      mark(day(11, 4), MeetingStatus.Scheduled),
+    ];
+    expect(meetingRate([pair()], meetings, weeks, NOW)).toEqual({
+      completed: 2,
+      planned: 3,
+      percent: 67,
+    });
+  });
 });
 
 describe("goals and flags", () => {
@@ -396,16 +421,21 @@ describe("heatmap", () => {
     mark(day(11, 3), MeetingStatus.Completed, { organizationId: "org-2" }),
   ];
 
-  it("counts the pair's meetings with a status in a week", () => {
-    expect(
-      meetingCount(pair(), MONDAY, meetings, MeetingStatus.Completed),
-    ).toBe(2);
-    expect(
-      meetingCount(pair(), MONDAY, meetings, MeetingStatus.Scheduled),
-    ).toBe(1);
-    expect(
-      meetingCount(pair(), LAST_MONDAY, meetings, MeetingStatus.Completed),
-    ).toBe(0);
+  it("counts the pair's held meetings in a week", () => {
+    expect(heldMeetingCount(pair(), MONDAY, meetings)).toBe(2);
+    expect(heldMeetingCount(pair(), LAST_MONDAY, meetings)).toBe(0);
+  });
+
+  it("counts a meeting marked held, but never a cancelled one, even if it was marked held", () => {
+    const marked = [
+      confirmedHeld(day(11, 3)),
+      confirmedHeld(day(11, 4), { status: MeetingStatus.Cancelled }),
+      mark(day(11, 5), MeetingStatus.Scheduled),
+    ];
+    expect(heldMeetingCount(pair(), LAST_MONDAY, marked)).toBe(1);
+    expect(cellState(pair(), LAST_MONDAY, marked, true, NOW)).toBe(
+      HeatCell.Held,
+    );
   });
 
   it("marks a week held, missed or unknown", () => {
@@ -462,6 +492,12 @@ describe("pair charts", () => {
     ).toBe(8);
   });
 
+  it("measures the gap from the last meeting the mentor marked held", () => {
+    expect(gapAtWeekEnd(pair(), MONDAY, [confirmedHeld(day(11, 9))], NOW)).toBe(
+      2,
+    );
+  });
+
   it("counts held meetings and past scheduled ones as planned", () => {
     const meetings = [
       mark(day(11, 9), MeetingStatus.Completed),
@@ -487,6 +523,25 @@ describe("pair charts", () => {
     ).toEqual([
       { week: "H1", gap: 5, planned: 1, completed: 1 },
       { week: "H2", gap: 2, planned: 3, completed: 2 },
+    ]);
+  });
+
+  it("adds a meeting marked held to the held running total", () => {
+    const meetings = [
+      confirmedHeld(day(11, 3)),
+      mark(day(11, 9), MeetingStatus.Scheduled),
+    ];
+    expect(
+      pairWeekPoints(
+        pair(),
+        [LAST_MONDAY, MONDAY],
+        meetings,
+        (index) => `H${index + 1}`,
+        NOW,
+      ),
+    ).toEqual([
+      { week: "H1", gap: 5, planned: 1, completed: 1 },
+      { week: "H2", gap: 8, planned: 2, completed: 1 },
     ]);
   });
 
@@ -531,6 +586,19 @@ describe("activityCounts", () => {
     expect(
       activityCounts(overview({ users: data.users }), [], LAST_MONDAY),
     ).toEqual({ meetings: 0, completed: 0, bottlenecks: 0, accounts: 1 });
+  });
+
+  it("counts a meeting marked held among the completed ones", () => {
+    const data = overview({
+      meetings: [
+        confirmedHeld(day(11, 10)),
+        mark(day(11, 9), MeetingStatus.Scheduled),
+      ],
+    });
+    expect(activityCounts(data, [pair()], LAST_MONDAY)).toMatchObject({
+      meetings: 2,
+      completed: 1,
+    });
   });
 });
 
