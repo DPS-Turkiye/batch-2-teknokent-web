@@ -57,7 +57,7 @@ const detail: ProgramDetail = {
     {
       mentorId: "mentor-1",
       fullName: "Nihan Öztürk",
-      email: "nihan@ozturk.design",
+      email: null,
       status: ProgramMentorStatus.Accepted,
       invitedBy: ProgramMentorInvitedBy.Coordinator,
       createdAt: "2026-09-02T09:00:00Z",

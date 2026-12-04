@@ -2763,6 +2763,18 @@
     "process": "Process",
     "home": "Back to the home page"
   },
+  "mentorProgramApplications": {
+    "title": "Your program applications",
+    "subtitle": "The coordinator of each program you chose decides on your application separately. Once a program accepts you, you can start working in it; the others stay pending until they decide.",
+    "loading": "Loading...",
+    "failed": "Your program applications could not be loaded.",
+    "empty": "You have not applied to a program yet.",
+    "status": {
+      "PENDING": "Waiting for the coordinator",
+      "ACCEPTED": "Accepted",
+      "REJECTED": "Not accepted"
+    }
+  },
   "workspace": {
     "opening": "Opening your workspace…"
   },
