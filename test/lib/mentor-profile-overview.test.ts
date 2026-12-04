@@ -87,6 +87,7 @@ function meeting(
   scheduledAt: string,
   status: MeetingStatus,
   mentorshipRequestId = "r1",
+  overrides: Partial<MeetingItem> = {},
 ): MeetingItem {
   return {
     id,
@@ -95,6 +96,7 @@ function meeting(
     scheduledAt,
     durationMinutes: 45,
     status,
+    ...overrides,
   };
 }
 
@@ -206,6 +208,29 @@ describe("mentorshipHistory", () => {
       detail: expect.stringMatching(/^Mar\s?–\s?Jun 2026 · 2 sessions$/),
       rating: "4.3",
     });
+  });
+
+  it("counts a session the mentor marked as held, which stays scheduled, but not a missed one", () => {
+    // Channel Wise in prod: "Görüşme yapıldı" set heldConfirmedAt and left the status SCHEDULED.
+    const meetings = [
+      meeting("held", "2026-11-25T08:00:00Z", MeetingStatus.Scheduled, "r1", {
+        heldConfirmedAt: "2026-11-25T08:48:00Z",
+      }),
+      meeting("missed", "2026-11-18T08:00:00Z", MeetingStatus.Completed, "r1", {
+        noShowAt: "2026-11-18T09:00:00Z",
+      }),
+      meeting("cancelled", "2026-11-11T08:00:00Z", MeetingStatus.Cancelled),
+      meeting("upcoming", "2026-12-03T14:00:00Z", MeetingStatus.Scheduled),
+    ];
+
+    expect(completedSessionCount(meetings)).toBe(1);
+    expect(
+      mentorshipHistory(
+        [request("r1", "2026-11-20T09:00:00Z")],
+        meetings,
+        texts,
+      )[0]?.detail,
+    ).toBe("Kas 2026 · 1 seans");
   });
 
   it("names both years across a new year, and one month when it has just begun", () => {
