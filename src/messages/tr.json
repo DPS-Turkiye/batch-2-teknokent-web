@@ -2765,6 +2765,18 @@
     "process": "Süreç",
     "home": "Ana sayfaya dön"
   },
+  "mentorProgramApplications": {
+    "title": "Program başvuruların",
+    "subtitle": "Seçtiğin her programın koordinatörü başvurunu ayrı onaylar. Bir program seni kabul ettiğinde o programda çalışmaya başlarsın; diğerleri kendi kararını verene kadar beklemede kalır.",
+    "loading": "Yükleniyor...",
+    "failed": "Program başvuruların yüklenemedi.",
+    "empty": "Henüz bir programa başvurmadın.",
+    "status": {
+      "PENDING": "Koordinatör onayı bekleniyor",
+      "ACCEPTED": "Kabul edildi",
+      "REJECTED": "Kabul edilmedi"
+    }
+  },
   "workspace": {
     "opening": "Çalışma alanınız açılıyor…"
   },

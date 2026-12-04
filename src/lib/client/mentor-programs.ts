@@ -1,3 +1,4 @@
+import type { MentorProgramApplication } from "@/interfaces/program";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp, withToken } from "@/lib/client/backend-http";
 
@@ -17,5 +18,15 @@ export async function chooseMentorPrograms(
 ) {
   return requireSuccess(
     await backendHttp.put<string[]>(PATH, { programIds }, withToken(idToken)),
+  );
+}
+
+/** Each program's own decision, so a mentor taken by one program sees another still deciding. */
+export async function getMentorProgramApplications(idToken: string) {
+  return requireSuccess(
+    await backendHttp.get<MentorProgramApplication[]>(
+      `${PATH}/applications`,
+      withToken(idToken),
+    ),
   );
 }
