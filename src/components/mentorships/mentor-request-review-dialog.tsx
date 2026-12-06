@@ -14,15 +14,11 @@ import {
   type DocumentTitleRow,
 } from "@/components/mentorships/document-request-title-editor";
 import { RequestDetailsPanel } from "@/components/mentorships/request-details-panel";
+import { useProposedSlots } from "@/hooks/use-proposed-slots";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { MENTORSHIP_MEETING_DURATION_MINUTES } from "@/lib/const";
 import {
   decisionSlotOptions,
-  emptyPreferredSlot,
-  hasProposedSlots,
-  isHalfOrFullHour,
-  isValidPreferredSlot,
-  MAX_PROPOSED_SLOT_COUNT,
   upcomingPreferenceDays,
   type PreferredSlot,
 } from "@/lib/mentor-availability-days";
@@ -63,6 +59,7 @@ export function MentorRequestReviewDialog({
 }) {
   const t = useTranslations("mentorMentorships.review");
   const tName = useTranslations("mentorMentorships");
+  const tSlots = useTranslations("mentorRequestDialog.slotsIssue");
   const locale = useLocale();
   const slots = decisionSlotOptions(
     request.requesterMessage,
@@ -80,9 +77,7 @@ export function MentorRequestReviewDialog({
   >([]);
   const documentTitles = titlesOf(documentTitleRows);
   const [question, setQuestion] = useState("");
-  const [proposedSlots, setProposedSlots] = useState<PreferredSlot[]>([
-    emptyPreferredSlot(),
-  ]);
+  const proposed = useProposedSlots();
   const selected = slots.find(
     (slot) => slot.available && slot.key === selectedKey,
   );
@@ -90,18 +85,9 @@ export function MentorRequestReviewDialog({
   const anySlotOpen = slots.some((slot) => slot.available);
   // Same rule as the mentor home: a time that can still be booked must be picked, never assumed.
   const canAccept = !anySlotOpen || Boolean(selected);
-  const canPropose = hasProposedSlots(proposedSlots);
   const canAskInfo =
     question.trim() !== "" ||
     normalizeDocumentTitles(documentTitles).length > 0;
-
-  function updateProposedSlot(index: number, patch: Partial<PreferredSlot>) {
-    setProposedSlots((current) =>
-      current.map((slot, slotIndex) =>
-        slotIndex === index ? { ...slot, ...patch } : slot,
-      ),
-    );
-  }
 
   return (
     <div
@@ -209,7 +195,7 @@ export function MentorRequestReviewDialog({
 
           {mode === MentorReviewMode.Propose ? (
             <div className="mt-4 grid gap-2">
-              {proposedSlots.map((slot, index) => (
+              {proposed.rows.map(({ slot, tooSoon, invalidTime }, index) => (
                 <div
                   // eslint-disable-next-line react/no-array-index-key -- proposed slots are only ever appended, so a slot's position is its identity
                   key={index}
@@ -221,10 +207,16 @@ export function MentorRequestReviewDialog({
                   <select
                     value={slot.date}
                     aria-label={t("slotDay", { number: index + 1 })}
-                    onChange={(event) =>
-                      updateProposedSlot(index, { date: event.target.value })
+                    aria-invalid={tooSoon || undefined}
+                    aria-describedby={
+                      tooSoon ? "mentor-propose-slots-hint" : undefined
                     }
-                    className="min-h-9 min-w-[132px] flex-1 rounded-lg border border-[#d4d8dd] px-2.5 text-sm text-[#22262b] outline-none"
+                    onChange={(event) =>
+                      proposed.update(index, { date: event.target.value })
+                    }
+                    className={`min-h-9 min-w-[132px] flex-1 rounded-lg border px-2.5 text-sm text-[#22262b] outline-none ${
+                      tooSoon ? "border-red-400" : "border-[#d4d8dd]"
+                    }`}
                   >
                     <option value="">{t("pickDay")}</option>
                     {dayOptions.map((day) => (
@@ -238,26 +230,32 @@ export function MentorRequestReviewDialog({
                     step={1800}
                     value={slot.time}
                     aria-label={t("slotTime", { number: index + 1 })}
+                    aria-invalid={invalidTime || undefined}
+                    aria-describedby={
+                      tooSoon ? "mentor-propose-slots-hint" : undefined
+                    }
                     onChange={(event) =>
-                      updateProposedSlot(index, { time: event.target.value })
+                      proposed.update(index, { time: event.target.value })
                     }
                     className={`min-h-9 min-w-[110px] flex-1 rounded-lg border px-2.5 text-sm text-[#22262b] outline-none ${
-                      slot.time && !isHalfOrFullHour(slot.time)
-                        ? "border-red-400"
-                        : "border-[#d4d8dd]"
+                      invalidTime ? "border-red-400" : "border-[#d4d8dd]"
                     }`}
                   />
                 </div>
               ))}
-              {proposedSlots.length < MAX_PROPOSED_SLOT_COUNT ? (
+              {proposed.issue ? (
+                <p
+                  id="mentor-propose-slots-hint"
+                  aria-live="polite"
+                  className="text-xs text-[#9e4400]"
+                >
+                  {tSlots(proposed.issue)}
+                </p>
+              ) : null}
+              {proposed.canAdd ? (
                 <button
                   type="button"
-                  onClick={() =>
-                    setProposedSlots((current) => [
-                      ...current,
-                      emptyPreferredSlot(),
-                    ])
-                  }
+                  onClick={proposed.add}
                   className="mt-1 text-left text-[13px] font-medium text-[var(--ms-accent,#e86f22)]"
                 >
                   {t("addSlot")}
@@ -347,13 +345,11 @@ export function MentorRequestReviewDialog({
             </PrimaryButton>
           ) : mode === MentorReviewMode.Propose ? (
             <PrimaryButton
-              disabled={isPending || !canPropose}
-              onClick={() =>
-                onPropose(
-                  proposedSlots.filter(isValidPreferredSlot),
-                  documentTitles,
-                )
+              disabled={isPending || !proposed.canPropose}
+              describedBy={
+                proposed.issue ? "mentor-propose-slots-hint" : undefined
               }
+              onClick={() => onPropose(proposed.validSlots(), documentTitles)}
             >
               {isPending ? t("sending") : t("sendProposals")}
             </PrimaryButton>

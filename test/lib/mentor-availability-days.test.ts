@@ -12,6 +12,7 @@ import {
   hasProposedSlots,
   isBookableSlot,
   isHalfOrFullHour,
+  isTooSoonSlot,
   isValidPreferredSlot,
   parsePreferredSlotsFromMessage,
   parseProposedSlotsFromMessage,
@@ -19,6 +20,7 @@ import {
   PreferredSlotsIssue,
   preferredSlotsIssue,
   preferredSlotsMessageLines,
+  proposedSlotsIssue,
   proposedSlotsMessageLines,
   requestOutcomeFromMessage,
   slotDayLabel,
@@ -189,6 +191,46 @@ describe("preferred day and time slots", () => {
         empty,
       ]),
     ).toBeNull();
+  });
+
+  it("marks only a complete time that starts within the booking lead as too soon", () => {
+    expect(isTooSoonSlot({ date: "2026-09-08", time: "08:30" })).toBe(true);
+    expect(isTooSoonSlot({ date: "2026-09-08", time: "09:00" })).toBe(false);
+    expect(isTooSoonSlot({ date: "2026-09-08", time: "" })).toBe(false);
+    expect(isTooSoonSlot({ date: "2026-09-08", time: "07:15" })).toBe(false);
+  });
+
+  it("names why the mentor's proposed times cannot be sent yet", () => {
+    const empty = { date: "", time: "" };
+    expect(proposedSlotsIssue([empty])).toBe(PreferredSlotsIssue.Missing);
+    expect(proposedSlotsIssue([{ date: "2026-09-10", time: "" }])).toBe(
+      PreferredSlotsIssue.Incomplete,
+    );
+    expect(
+      proposedSlotsIssue([
+        { date: "2026-09-10", time: "10:00" },
+        { date: "2026-09-08", time: "08:00" },
+      ]),
+    ).toBe(PreferredSlotsIssue.TooSoon);
+    expect(
+      proposedSlotsIssue([
+        { date: "2026-09-10", time: "10:00" },
+        { date: "2026-09-10", time: "10:00" },
+      ]),
+    ).toBe(PreferredSlotsIssue.Duplicate);
+    expect(
+      proposedSlotsIssue([{ date: "2026-09-10", time: "10:00" }, empty]),
+    ).toBeNull();
+  });
+
+  it("lets the mentor propose more times than a mentee may prefer", () => {
+    const four = ["10:00", "11:00", "12:00", "13:00"].map((time) => ({
+      date: "2026-09-10",
+      time,
+    }));
+
+    expect(preferredSlotsIssue(four)).toBe(PreferredSlotsIssue.Duplicate);
+    expect(proposedSlotsIssue(four)).toBeNull();
   });
 
   it("fills empty preferred slots and toggles an existing day and time", () => {

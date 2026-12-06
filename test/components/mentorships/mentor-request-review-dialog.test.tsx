@@ -1,0 +1,111 @@
+import { fireEvent, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
+import { MentorReviewMode } from "@/types/mentorship";
+import { mentorshipRequest } from "@test/fixtures/mentorship-requests";
+import { freezeDate, renderWithQueryClient } from "@test/test-utils";
+
+const onPropose = vi.fn();
+
+function renderProposeForm() {
+  renderWithQueryClient(
+    <MentorRequestReviewDialog
+      request={mentorshipRequest({ id: "req-1" })}
+      initialMode={MentorReviewMode.Propose}
+      isPending={false}
+      error=""
+      onClose={vi.fn()}
+      onAccept={vi.fn()}
+      onPropose={onPropose}
+      onAskInfo={vi.fn()}
+    />,
+  );
+}
+
+async function fillRow(number: number, date: string, time: string) {
+  await userEvent.selectOptions(
+    screen.getByRole("combobox", { name: `${number}. öneri günü` }),
+    date,
+  );
+  fireEvent.change(screen.getByLabelText(`${number}. öneri saati`), {
+    target: { value: time },
+  });
+}
+
+describe("MentorRequestReviewDialog proposing the mentor's own times", () => {
+  beforeEach(() => {
+    freezeDate("2026-11-18T09:00:00");
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    onPropose.mockReset();
+  });
+
+  it("marks a row that starts within four hours, says why and keeps Gönder off", async () => {
+    renderProposeForm();
+
+    await fillRow(1, "2026-11-20", "14:00");
+    await userEvent.click(
+      screen.getByRole("button", { name: "+ Bir tane daha ekle" }),
+    );
+    await fillRow(2, "2026-11-18", "11:00");
+
+    const hint = screen.getByText(
+      "Tercih saatlerin en erken 4 saat sonrası olmalı.",
+    );
+    const tooSoonTime = screen.getByLabelText("2. öneri saati");
+    expect(tooSoonTime).toHaveAttribute("aria-invalid", "true");
+    expect(tooSoonTime).toHaveClass("border-red-400");
+    expect(
+      screen.getByRole("combobox", { name: "2. öneri günü" }),
+    ).toHaveAttribute("aria-describedby", hint.id);
+    expect(screen.getByLabelText("1. öneri saati")).not.toHaveAttribute(
+      "aria-invalid",
+    );
+    const send = screen.getByRole("button", { name: "Önerileri gönder" });
+    expect(send).toBeDisabled();
+    expect(send).toHaveAttribute("aria-describedby", hint.id);
+  });
+
+  it("sends every entered time once the too-soon row is moved later", async () => {
+    renderProposeForm();
+
+    await fillRow(1, "2026-11-20", "14:00");
+    await userEvent.click(
+      screen.getByRole("button", { name: "+ Bir tane daha ekle" }),
+    );
+    await fillRow(2, "2026-11-18", "11:00");
+    fireEvent.change(screen.getByLabelText("2. öneri saati"), {
+      target: { value: "13:00" },
+    });
+
+    expect(
+      screen.queryByText("Tercih saatlerin en erken 4 saat sonrası olmalı."),
+    ).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Önerileri gönder" }),
+    );
+
+    expect(onPropose).toHaveBeenCalledWith(
+      [
+        { date: "2026-11-20", time: "14:00" },
+        { date: "2026-11-18", time: "13:00" },
+      ],
+      [],
+    );
+  });
+
+  it("asks for a day and time before anything is entered", () => {
+    renderProposeForm();
+
+    expect(
+      screen.getByText("Göndermek için en az bir tercih günü ve saati gir."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Önerileri gönder" }),
+    ).toBeDisabled();
+  });
+});
