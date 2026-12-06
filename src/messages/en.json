@@ -3257,7 +3257,13 @@
       "accept": "Accept",
       "pickSlotFirst": "Pick a time first",
       "confirmSlot": "I confirm this time: {slot}",
-      "pickSlotHint": "Pick the meeting time or propose your own."
+      "pickSlotHint": "Pick the meeting time or propose your own.",
+      "slotsIssue": {
+        "missing": "To send, enter at least one proposed day and time.",
+        "incomplete": "For your proposal, enter both a day and a time on the hour (10:00) or half hour (10:30).",
+        "too-soon": "Your proposed times must be at least 4 hours from now.",
+        "duplicate": "You proposed the same day and time more than once."
+      }
     },
     "meetLinkDialog": {
       "eyebrow": "Active mentorship",

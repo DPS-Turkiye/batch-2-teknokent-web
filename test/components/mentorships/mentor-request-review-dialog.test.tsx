@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
 import { MentorReviewMode } from "@/types/mentorship";
 import { mentorshipRequest } from "@test/fixtures/mentorship-requests";
-import { freezeDate, renderWithQueryClient } from "@test/test-utils";
+import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
 
 const onPropose = vi.fn();
 
@@ -54,7 +54,7 @@ describe("MentorRequestReviewDialog proposing the mentor's own times", () => {
     await fillRow(2, "2026-11-18", "11:00");
 
     const hint = screen.getByText(
-      "Tercih saatlerin en erken 4 saat sonrası olmalı.",
+      "Öneri saatlerin en erken 4 saat sonrası olmalı.",
     );
     const tooSoonTime = screen.getByLabelText("2. öneri saati");
     expect(tooSoonTime).toHaveAttribute("aria-invalid", "true");
@@ -83,7 +83,7 @@ describe("MentorRequestReviewDialog proposing the mentor's own times", () => {
     });
 
     expect(
-      screen.queryByText("Tercih saatlerin en erken 4 saat sonrası olmalı."),
+      screen.queryByText("Öneri saatlerin en erken 4 saat sonrası olmalı."),
     ).not.toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: "Önerileri gönder" }),
@@ -102,10 +102,31 @@ describe("MentorRequestReviewDialog proposing the mentor's own times", () => {
     renderProposeForm();
 
     expect(
-      screen.getByText("Göndermek için en az bir tercih günü ve saati gir."),
+      screen.getByText("Göndermek için en az bir öneri günü ve saati gir."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Önerileri gönder" }),
     ).toBeDisabled();
+  });
+
+  it("words the reason as the mentor's proposal in English too", () => {
+    renderWithQueryClient(
+      <InLocale locale="en">
+        <MentorRequestReviewDialog
+          request={mentorshipRequest({ id: "req-1" })}
+          initialMode={MentorReviewMode.Propose}
+          isPending={false}
+          error=""
+          onClose={vi.fn()}
+          onAccept={vi.fn()}
+          onPropose={onPropose}
+          onAskInfo={vi.fn()}
+        />
+      </InLocale>,
+    );
+
+    expect(
+      screen.getByText("To send, enter at least one proposed day and time."),
+    ).toBeInTheDocument();
   });
 });

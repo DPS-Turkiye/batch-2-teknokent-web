@@ -59,7 +59,6 @@ export function MentorRequestReviewDialog({
 }) {
   const t = useTranslations("mentorMentorships.review");
   const tName = useTranslations("mentorMentorships");
-  const tSlots = useTranslations("mentorRequestDialog.slotsIssue");
   const locale = useLocale();
   const slots = decisionSlotOptions(
     request.requesterMessage,
@@ -249,7 +248,7 @@ export function MentorRequestReviewDialog({
                   aria-live="polite"
                   className="text-xs text-[#9e4400]"
                 >
-                  {tSlots(proposed.issue)}
+                  {t(`slotsIssue.${proposed.issue}`)}
                 </p>
               ) : null}
               {proposed.canAdd ? (
