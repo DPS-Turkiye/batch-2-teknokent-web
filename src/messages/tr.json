@@ -3259,7 +3259,13 @@
       "accept": "Kabul et",
       "pickSlotFirst": "Önce bir saat seç",
       "confirmSlot": "Bu saati onaylıyorum: {slot}",
-      "pickSlotHint": "Görüşme saatini seç ya da kendi saatini öner."
+      "pickSlotHint": "Görüşme saatini seç ya da kendi saatini öner.",
+      "slotsIssue": {
+        "missing": "Göndermek için en az bir öneri günü ve saati gir.",
+        "incomplete": "Önerin için hem günü hem de tam (10:00) ya da buçuk (10:30) bir saati gir.",
+        "too-soon": "Öneri saatlerin en erken 4 saat sonrası olmalı.",
+        "duplicate": "Aynı gün ve saati birden fazla kez önerdin."
+      }
     },
     "meetLinkDialog": {
       "eyebrow": "Aktif mentorluk",

@@ -181,6 +181,11 @@ export function isBookableSlot(slot: PreferredSlot) {
   );
 }
 
+/** A complete time that starts sooner than the booking lead: the row to mark in the form. */
+export function isTooSoonSlot(slot: PreferredSlot) {
+  return isValidPreferredSlot(slot) && !isBookableSlot(slot);
+}
+
 /** The entered times, or none at all while any of them is too soon. */
 function enteredSlots(slots: readonly PreferredSlot[]) {
   const valid = slots.filter(isValidPreferredSlot);
@@ -221,11 +226,23 @@ export enum PreferredSlotsIssue {
 export function preferredSlotsIssue(
   slots: readonly PreferredSlot[],
 ): PreferredSlotsIssue | null {
-  if (hasPreferredSlots(slots)) return null;
+  return slotsIssue(slots, hasPreferredSlots(slots));
+}
+
+/** Null when the mentor's proposed times can be sent; the same rule as `hasProposedSlots`. */
+export function proposedSlotsIssue(
+  slots: readonly PreferredSlot[],
+): PreferredSlotsIssue | null {
+  return slotsIssue(slots, hasProposedSlots(slots));
+}
+
+function slotsIssue(
+  slots: readonly PreferredSlot[],
+  sendable: boolean,
+): PreferredSlotsIssue | null {
+  if (sendable) return null;
+  if (slots.some(isTooSoonSlot)) return PreferredSlotsIssue.TooSoon;
   const valid = slots.filter(isValidPreferredSlot);
-  if (valid.some((slot) => !isBookableSlot(slot))) {
-    return PreferredSlotsIssue.TooSoon;
-  }
   if (valid.length > 0) return PreferredSlotsIssue.Duplicate;
   if (slots.some((slot) => slot.date || slot.time)) {
     return PreferredSlotsIssue.Incomplete;
