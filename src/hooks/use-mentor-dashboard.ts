@@ -31,7 +31,7 @@ export function useMentorDashboard() {
   const t = useTranslations("mentorHome");
   const session = useAppSession();
   const requestsQuery = useMentorshipRequests(UserRole.Mentor);
-  const meetingsQuery = useMeetings();
+  const meetingsQuery = useMeetings({ pollPendingLinks: true });
   const proposalsQuery = useMyMeetingProposalsQuery();
   const decision = useDecision();
   const requests = useMemo(

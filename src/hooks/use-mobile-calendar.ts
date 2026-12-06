@@ -61,7 +61,7 @@ export function useMobileCalendar() {
   const texts = useMobileTexts();
   const isMentor = session?.role === UserRole.Mentor;
   const range = useMemo(() => eventRangeFor(month), [month]);
-  const meetings = useMeetings();
+  const meetings = useMeetings({ pollPendingLinks: true });
   const events = useMemberProgramEvents(range);
   // Mentors see meetings by startup and topic; without the requests they fall back to the agenda.
   const requests = useQuery({

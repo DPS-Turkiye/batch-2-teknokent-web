@@ -18,8 +18,17 @@ export function useMentorNextMeeting(meeting: MeetingItem | undefined) {
   const t = useTranslations("mentorHome.banner");
   const { showToast } = useToast();
   const updateMeeting = useUpdateMeeting(meeting?.id);
-  const [link, setLink] = useState(meeting?.meetLink ?? "");
-  const [savedLink, setSavedLink] = useState(meeting?.meetLink ?? "");
+  const incomingLink = meeting?.meetLink ?? "";
+  const [link, setLink] = useState(incomingLink);
+  const [savedLink, setSavedLink] = useState(incomingLink);
+  const [shownLink, setShownLink] = useState(incomingLink);
+  // The backend job adds the Meet link a minute or two after the meeting is saved: fill the field then,
+  // unless the mentor is typing a link of their own.
+  if (incomingLink !== shownLink) {
+    setShownLink(incomingLink);
+    setSavedLink(incomingLink);
+    if (link === savedLink) setLink(incomingLink);
+  }
 
   const save = async (payload: {
     meetLink?: string;
