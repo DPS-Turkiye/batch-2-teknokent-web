@@ -9,7 +9,7 @@ import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { UserRole, type AppSession } from "@/interfaces/session";
 import { getActionItemsForRequests } from "@/lib/client/action-items";
 import { getMyMeetingProposals } from "@/lib/client/meeting-proposals";
-import { getMeetings } from "@/lib/client/meetings";
+import { getMeetings, getRatedMeetingIds } from "@/lib/client/meetings";
 import { getMentorRequests } from "@/lib/client/mentor-requests";
 import {
   menteeActionItemFixture,
@@ -25,7 +25,10 @@ vi.mock("@/hooks/use-decision", () => ({
   useDecision: () => ({ decisionFor: "mentor" }),
 }));
 vi.mock("@/lib/client/mentor-requests", () => ({ getMentorRequests: vi.fn() }));
-vi.mock("@/lib/client/meetings", () => ({ getMeetings: vi.fn() }));
+vi.mock("@/lib/client/meetings", () => ({
+  getMeetings: vi.fn(),
+  getRatedMeetingIds: vi.fn(),
+}));
 vi.mock("@/lib/client/meeting-proposals", () => ({
   getMyMeetingProposals: vi.fn(),
 }));
@@ -102,7 +105,8 @@ async function renderDashboard() {
   const view = renderHook(() => useMentorDashboard(), queryWrapper());
   await waitFor(() => {
     expect(view.result.current.isLoadingTop).toBe(false);
-    expect(view.result.current.isLoadingActionItems).toBe(false);
+    expect(view.result.current.isLoadingToday).toBe(false);
+    expect(view.result.current.isLoadingReviews).toBe(false);
   });
   return view;
 }
@@ -121,6 +125,7 @@ describe("useMentorDashboard", () => {
     ]);
     vi.mocked(getMeetings).mockResolvedValue([upcoming, unreviewed]);
     vi.mocked(getMyMeetingProposals).mockResolvedValue([]);
+    vi.mocked(getRatedMeetingIds).mockResolvedValue([]);
     vi.mocked(getActionItemsForRequests).mockResolvedValue([
       soonTask,
       doneTask,
@@ -204,6 +209,55 @@ describe("useMentorDashboard", () => {
     expect(result.current.nextMeeting?.id).toBe("upcoming");
     expect(result.current.weekMeetingCount).toBe(2);
     expect(result.current.todayActions.length).toBeGreaterThan(0);
+  });
+
+  it("takes a meeting off both review lists once the mentor has sent its evaluation", async () => {
+    vi.mocked(getRatedMeetingIds).mockResolvedValue(["past"]);
+
+    const { result } = await renderDashboard();
+
+    expect(getRatedMeetingIds).toHaveBeenCalledWith(["past"]);
+    expect(result.current.awaitingReview).toEqual([]);
+    expect(
+      result.current.todayActions.some((action) => action.id === "past"),
+    ).toBe(false);
+  });
+
+  it("keeps the review prompts when the sent evaluations cannot be read", async () => {
+    vi.mocked(getRatedMeetingIds).mockRejectedValue(new Error("500"));
+
+    const { result } = await renderDashboard();
+
+    expect(result.current.awaitingReview.map(({ id }) => id)).toEqual(["past"]);
+  });
+
+  it("checks at most the newest twenty unwritten meetings for an evaluation", async () => {
+    const pastMeetings = Array.from({ length: 25 }, (_, index) =>
+      menteeMeetingFixture({
+        id: `past-${String(index).padStart(2, "0")}`,
+        scheduledAt: `2026-08-${String(index + 1).padStart(2, "0")}T09:00:00Z`,
+        status: MeetingStatus.Scheduled,
+      }),
+    );
+    vi.mocked(getMeetings).mockResolvedValue(pastMeetings);
+
+    const { result } = await renderDashboard();
+
+    const checked = vi.mocked(getRatedMeetingIds).mock.calls[0]?.[0];
+    expect(checked).toHaveLength(20);
+    expect(checked?.[0]).toBe("past-24");
+    expect(result.current.awaitingReview).toHaveLength(20);
+  });
+
+  it("keeps the review lists loading until the sent evaluations are known", async () => {
+    vi.mocked(getRatedMeetingIds).mockReturnValue(new Promise(() => {}));
+
+    const { result } = renderHook(() => useMentorDashboard(), queryWrapper());
+
+    await waitFor(() => expect(result.current.isLoadingTop).toBe(false));
+    expect(result.current.isLoadingReviews).toBe(true);
+    expect(result.current.isLoadingToday).toBe(true);
+    expect(result.current.awaitingReview).toEqual([]);
   });
 
   it("asks for no tasks and shows an empty board for a mentor with no mentorships", async () => {

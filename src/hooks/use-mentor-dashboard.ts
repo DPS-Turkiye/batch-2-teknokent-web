@@ -8,10 +8,12 @@ import { useActionItemsForRequests } from "@/hooks/use-action-items";
 import { useDecision } from "@/hooks/use-decision";
 import { useMyMeetingProposalsQuery } from "@/hooks/use-meeting-proposals";
 import { useMeetings } from "@/hooks/use-meetings";
+import { useMeetingsAwaitingFeedback } from "@/hooks/use-meetings-awaiting-feedback";
 import { useMentorshipRequests } from "@/hooks/use-mentorship-requests";
 import type { ActionItem } from "@/interfaces/action-item";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
+import { MENTOR_HOME_REVIEW_MEETING_LIMIT } from "@/lib/const/mentor-evaluation";
 import {
   isOpenActionItem,
   isOverdueActionItem,
@@ -86,7 +88,14 @@ export function useMentorDashboard() {
     [accepted, actionItemsByRequest],
   );
 
-  const awaitingReview = meetingsAwaitingReview(meetings);
+  // A meeting leaves both home lists once the mentor sends its evaluation, even before the notes are written.
+  // If the sent evaluations cannot be read, the prompts stay rather than vanish.
+  const { candidates, feedbackMeetings, isFeedbackError, isLoadingFeedback } =
+    useMeetingsAwaitingFeedback(
+      meetingsAwaitingReview(meetings),
+      MENTOR_HOME_REVIEW_MEETING_LIMIT,
+    );
+  const awaitingReview = isFeedbackError ? candidates : feedbackMeetings;
   const upcomingMeetings = pickUpcomingMeetings(meetings).upcomingMeetings;
 
   return {
@@ -103,6 +112,8 @@ export function useMentorDashboard() {
     openActionItems,
     awaitingReview,
     isLoadingActionItems,
+    isLoadingToday: isLoadingActionItems || isLoadingFeedback,
+    isLoadingReviews: meetingsQuery.isLoading || isLoadingFeedback,
     // The blocks above the quick actions appear only once these load; until then nothing sits
     // below them to be pushed down (layout shift).
     isLoadingTop: meetingsQuery.isLoading || proposalsQuery.isLoading,

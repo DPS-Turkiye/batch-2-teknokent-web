@@ -871,7 +871,8 @@ export function MentorDashboardView() {
     nextMeeting,
     todayActions,
     awaitingReview,
-    isLoadingActionItems,
+    isLoadingReviews,
+    isLoadingToday,
     isLoadingTop,
     upcomingMeetings,
     requestsQuery,
@@ -962,7 +963,7 @@ export function MentorDashboardView() {
                   >
                     {t("today.title")}
                   </SectionHeading>
-                  {isLoadingActionItems ? (
+                  {isLoadingToday ? (
                     <ListNote>{t("loading")}</ListNote>
                   ) : todayActions.length === 0 ? (
                     <ListNote>{t("today.empty")}</ListNote>
@@ -1111,7 +1112,7 @@ export function MentorDashboardView() {
                 <section>
                   <SectionHeading>{t("reviews.title")}</SectionHeading>
                   <div className="space-y-[10px]">
-                    {meetingsQuery.isLoading ? (
+                    {isLoadingReviews ? (
                       <ListNote>{t("loading")}</ListNote>
                     ) : awaitingReview.length === 0 ? (
                       <ListNote>{t("reviews.empty")}</ListNote>

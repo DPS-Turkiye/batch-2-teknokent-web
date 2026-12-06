@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { RATED_MEETINGS_QUERY_KEY } from "@/hooks/use-meetings-awaiting-feedback";
 import { useMentorMeetingEvaluation } from "@/hooks/use-mentor-meeting-evaluation";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
@@ -17,6 +18,7 @@ import {
 import { getMentorRequests } from "@/lib/client/mentor-requests";
 import { OutcomeClarity } from "@/types/mentor-evaluation";
 import { mentorshipRequest } from "@test/fixtures/mentorship-requests";
+import { queryWrapper } from "@test/fixtures/query-wrapper";
 import { createTestQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/meetings", () => ({
@@ -131,6 +133,49 @@ describe("useMentorMeetingEvaluation", () => {
       ratings: [5, 5],
       benefits: ["Saygılı", "Metrikleri getirsinler."],
     });
+  });
+
+  it("refreshes the home's list of meetings awaiting evaluation once it is sent", async () => {
+    vi.mocked(postMeetingFeedback).mockResolvedValue(sentFeedback());
+    const { queryClient, wrapper: cacheWrapper } = queryWrapper();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+    const { result } = renderHook(() => useMentorMeetingEvaluation("m1"), {
+      wrapper: cacheWrapper,
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.setPreparedness(4);
+      result.current.toggleQuality("Odaklı");
+      result.current.setClarity(OutcomeClarity.Partly);
+    });
+    act(() => result.current.submit());
+
+    await waitFor(() => expect(result.current.isSent).toBe(true));
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: RATED_MEETINGS_QUERY_KEY,
+    });
+  });
+
+  it("marks the meeting rated in the home's cached list right away", async () => {
+    vi.mocked(postMeetingFeedback).mockResolvedValue(sentFeedback());
+    const { queryClient, wrapper: cacheWrapper } = queryWrapper();
+    const homeKey = [...RATED_MEETINGS_QUERY_KEY, ["m0", "m1"]];
+    queryClient.setQueryData(homeKey, ["m0"]);
+    const { result } = renderHook(() => useMentorMeetingEvaluation("m1"), {
+      wrapper: cacheWrapper,
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.setPreparedness(4);
+      result.current.toggleQuality("Odaklı");
+      result.current.setClarity(OutcomeClarity.Yes);
+    });
+    act(() => result.current.submit());
+
+    await waitFor(() => expect(result.current.isSent).toBe(true));
+    expect(queryClient.getQueryData(homeKey)).toEqual(["m0", "m1"]);
   });
 
   it("opens straight on the sent state when the mentor already evaluated it", async () => {

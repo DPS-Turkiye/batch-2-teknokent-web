@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { MEETINGS_QUERY_KEY, useMeetings } from "@/hooks/use-meetings";
+import { RATED_MEETINGS_QUERY_KEY } from "@/hooks/use-meetings-awaiting-feedback";
 import { useMentorshipRequests } from "@/hooks/use-mentorship-requests";
 import { UserRole } from "@/interfaces/session";
 import {
@@ -49,10 +50,21 @@ export function useMentorMeetingEvaluation(meetingId: string) {
   const submit = useMutation({
     mutationFn: () =>
       postMeetingFeedback(meetingId, evaluationPayload(answers)),
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: meetingFeedbackQueryKey(meetingId),
-      }),
+    onSuccess: () => {
+      // The mentor home lists the meetings still waiting for an evaluation; mark this one rated in the cached
+      // answers now, so going back home does not show it again while the list is re-read.
+      queryClient.setQueriesData<string[]>(
+        { queryKey: RATED_MEETINGS_QUERY_KEY },
+        (rated) =>
+          rated && !rated.includes(meetingId) ? [...rated, meetingId] : rated,
+      );
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: meetingFeedbackQueryKey(meetingId),
+        }),
+        queryClient.invalidateQueries({ queryKey: RATED_MEETINGS_QUERY_KEY }),
+      ]);
+    },
   });
 
   const heldMutation = useMutation({
