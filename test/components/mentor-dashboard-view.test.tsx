@@ -248,6 +248,8 @@ function mockDashboard(overrides: Partial<Dashboard> = {}) {
       }),
     ],
     isLoadingActionItems: false,
+    isLoadingReviews: false,
+    isLoadingToday: false,
     isLoadingTop: false,
     requestsQuery: successQuery([...pending, ...accepted]),
     meetingsQuery: successQuery([meeting()]),
@@ -375,10 +377,24 @@ describe("MentorDashboardView", () => {
     mockDashboard({
       requestsQuery: loadingQuery(),
       meetingsQuery: loadingQuery(),
+      isLoadingReviews: true,
     });
     renderWithQueryClient(<MentorDashboardView />);
 
     expect(screen.getAllByText("Yükleniyor...")).toHaveLength(4);
+  });
+
+  it("holds both review lists on a loading note until the sent evaluations are known", () => {
+    mockDashboard({ isLoadingReviews: true, isLoadingToday: true });
+    renderWithQueryClient(<MentorDashboardView />);
+
+    expect(screen.getAllByText("Yükleniyor...")).toHaveLength(2);
+    expect(
+      screen.queryByRole("link", { name: "Değerlendir" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Değerlendirmeyi tamamla" }),
+    ).not.toBeInTheDocument();
   });
 
   it("holds everything below the top blocks until those know their size", () => {

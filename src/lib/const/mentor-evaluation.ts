@@ -51,3 +51,6 @@ export const OUTCOME_CLARITY_RATINGS: Record<OutcomeClarity, number> = {
 
 export const MENTOR_EVALUATION_NOTE_MAX_LENGTH = 255;
 export const MENTOR_NO_SHOW_NOTE_MAX_LENGTH = 255;
+
+/** The newest unwritten meetings the mentor home checks for a sent evaluation, all in one request. */
+export const MENTOR_HOME_REVIEW_MEETING_LIMIT = 20;
