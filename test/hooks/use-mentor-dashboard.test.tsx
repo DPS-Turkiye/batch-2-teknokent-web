@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAppSession } from "@/components/providers/session-provider";
@@ -11,6 +11,7 @@ import { getActionItemsForRequests } from "@/lib/client/action-items";
 import { getMyMeetingProposals } from "@/lib/client/meeting-proposals";
 import { getMeetings } from "@/lib/client/meetings";
 import { getMentorRequests } from "@/lib/client/mentor-requests";
+import { MEET_LINK_POLL_MS } from "@/lib/const";
 import {
   menteeActionItemFixture,
   menteeMeetingFixture,
@@ -225,5 +226,32 @@ describe("useMentorDashboard", () => {
     const { result } = renderHook(() => useMentorDashboard(), queryWrapper());
 
     expect(result.current.isLoadingTop).toBe(true);
+  });
+
+  it("shows a just-created meeting's Meet link once the backend adds it, without a reload", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-09-15T10:00:00+03:00"));
+    const waiting = menteeMeetingFixture({
+      id: "new",
+      mentorId: "mentor-1",
+      scheduledAt: "2026-09-17T09:00:00Z",
+      meetLink: null,
+      status: MeetingStatus.Scheduled,
+    });
+    vi.mocked(getMeetings)
+      .mockResolvedValueOnce([waiting])
+      .mockResolvedValue([
+        { ...waiting, meetLink: "https://meet.google.com/abc-defg-hij" },
+      ]);
+
+    const { result } = renderHook(() => useMentorDashboard(), queryWrapper());
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(result.current.nextMeeting?.meetLink).toBeNull();
+
+    await act(() => vi.advanceTimersByTimeAsync(MEET_LINK_POLL_MS * 2));
+
+    expect(result.current.nextMeeting?.meetLink).toBe(
+      "https://meet.google.com/abc-defg-hij",
+    );
   });
 });

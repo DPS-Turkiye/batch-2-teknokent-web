@@ -47,6 +47,36 @@ describe("useMentorNextMeeting", () => {
     expect(result.current.joinHref).toBe("https://meet/abc");
   });
 
+  it("fills the field when the backend adds the Meet link after the meeting was saved", () => {
+    const { result, rerender } = renderHook(
+      ({ current }) => useMentorNextMeeting(current),
+      { wrapper, initialProps: { current: meeting({ meetLink: null }) } },
+    );
+    expect(result.current.link).toBe("");
+
+    rerender({ current: meeting({ meetLink: "https://meet/auto" }) });
+
+    expect(result.current.link).toBe("https://meet/auto");
+    expect(result.current.joinHref).toBe("https://meet/auto");
+  });
+
+  it("keeps a link the mentor is typing when the backend's link arrives", async () => {
+    vi.mocked(updateMeeting).mockResolvedValue(meeting());
+    const { result, rerender } = renderHook(
+      ({ current }) => useMentorNextMeeting(current),
+      { wrapper, initialProps: { current: meeting({ meetLink: null }) } },
+    );
+
+    act(() => result.current.setLink("https://meet/mine"));
+    rerender({ current: meeting({ meetLink: "https://meet/auto" }) });
+
+    expect(result.current.link).toBe("https://meet/mine");
+    await act(() => result.current.saveLink());
+    expect(updateMeeting).toHaveBeenCalledWith("meeting-1", {
+      meetLink: "https://meet/mine",
+    });
+  });
+
   it("saves a trimmed link when the field is left", async () => {
     vi.mocked(updateMeeting).mockResolvedValue(meeting());
     const { result } = renderHook(() => useMentorNextMeeting(meeting()), {

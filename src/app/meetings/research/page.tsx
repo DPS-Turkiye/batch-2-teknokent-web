@@ -65,7 +65,7 @@ function MeetingDetailContent() {
   const session = useAppSession();
   const isMentor = session?.role === UserRole.Mentor;
   const { error, isLoading, meeting } = useMeetingLifecycle();
-  const meetingsQuery = useMeetings();
+  const meetingsQuery = useMeetings({ pollPendingLinks: true });
   const requestQuery = useMentorshipRequest(
     meeting?.mentorshipRequestId ?? null,
   );
