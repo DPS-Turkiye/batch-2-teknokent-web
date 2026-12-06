@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useMobileMentorHome } from "@/hooks/use-mobile-mentor-home";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
@@ -9,6 +9,7 @@ import { UserRole } from "@/interfaces/session";
 import { getMeetings } from "@/lib/client/meetings";
 import { getMentorRequests } from "@/lib/client/mentor-requests";
 import { getPrograms } from "@/lib/client/programs";
+import { MEET_LINK_POLL_MS } from "@/lib/const";
 import {
   menteeMeetingFixture,
   menteeRequestFixture,
@@ -53,6 +54,10 @@ beforeEach(() => {
   ]);
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("useMobileMentorHome", () => {
   it("builds the next meeting and startups from the mentor's own requests", async () => {
     vi.mocked(getPrograms).mockResolvedValue([]);
@@ -74,5 +79,34 @@ describe("useMobileMentorHome", () => {
     await waitFor(() => expect(result.current.startups).toHaveLength(1));
     expect(result.current.startups[0]?.program).toBeNull();
     expect(result.current.isError).toBe(false);
+  });
+
+  it("checks again for a just-created meeting's Meet link", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2030, 0, 8, 10, 0));
+    vi.mocked(getPrograms).mockResolvedValue([]);
+    const waiting = menteeMeetingFixture({
+      organizationId: "atlas",
+      organizationName: "Atlas AI",
+      mentorId: "mentor-1",
+      meetLink: null,
+      scheduledAt: new Date(2030, 0, 10, 14, 0).toISOString(),
+    });
+    vi.mocked(getMeetings)
+      .mockResolvedValueOnce([waiting])
+      .mockResolvedValue([
+        { ...waiting, meetLink: "https://meet.google.com/abc-defg-hij" },
+      ]);
+
+    const { result } = renderHook(() => useMobileMentorHome(), { wrapper });
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(getMeetings).toHaveBeenCalledTimes(1);
+    const before = result.current.nextMeeting;
+
+    await act(() => vi.advanceTimersByTimeAsync(MEET_LINK_POLL_MS * 4));
+
+    // One poll brings the link; with nothing left waiting, polling stops.
+    expect(getMeetings).toHaveBeenCalledTimes(2);
+    expect(result.current.nextMeeting).not.toEqual(before);
   });
 });

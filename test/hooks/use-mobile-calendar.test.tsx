@@ -25,13 +25,17 @@ let meetings = [menteeMeetingFixture()];
 let role = UserRole.Mentee;
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => search }));
+let meetingsOptions: unknown;
 vi.mock("@/hooks/use-meetings", () => ({
-  useMeetings: () => ({
-    data: meetings,
-    error: null,
-    isLoading: false,
-    refetch: vi.fn(),
-  }),
+  useMeetings: (options: unknown) => {
+    meetingsOptions = options;
+    return {
+      data: meetings,
+      error: null,
+      isLoading: false,
+      refetch: vi.fn(),
+    };
+  },
 }));
 vi.mock("@/lib/client/programs", () => ({ getMemberProgramEvents: vi.fn() }));
 vi.mock("@/lib/client/mentor-requests", () => ({ getMentorRequests: vi.fn() }));
@@ -61,6 +65,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   search = new URLSearchParams();
   role = UserRole.Mentee;
+  meetingsOptions = undefined;
   meetings = [
     menteeMeetingFixture({
       id: "m1",
@@ -93,6 +98,12 @@ afterEach(() => {
 });
 
 describe("useMobileCalendar", () => {
+  it("polls for the Meet link of a meeting that is still waiting for one", () => {
+    renderHook(() => useMobileCalendar(), { wrapper });
+
+    expect(meetingsOptions).toEqual({ pollPendingLinks: true });
+  });
+
   it("shows this week from today and flags the next meeting", async () => {
     const { result } = renderHook(() => useMobileCalendar(), { wrapper });
 

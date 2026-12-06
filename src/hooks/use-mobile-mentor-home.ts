@@ -23,7 +23,7 @@ export function useMobileMentorHome() {
   const queryClient = useQueryClient();
   const { session } = useSession();
   const requests = useMentorshipRequests(UserRole.Mentor);
-  const meetings = useMeetings();
+  const meetings = useMeetings({ pollPendingLinks: true });
   // Only names the program on each startup row; a failure just leaves it blank.
   const programs = useQuery({
     queryKey: PROGRAMS_QUERY_KEY,

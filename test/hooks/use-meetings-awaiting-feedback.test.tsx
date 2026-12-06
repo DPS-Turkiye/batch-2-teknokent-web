@@ -42,6 +42,24 @@ describe("useMeetingsAwaitingFeedback", () => {
     expect(getRatedMeetingIds).toHaveBeenCalledWith(["rated", "unrated"]);
   });
 
+  it("checks only the newest meetings up to the given limit", async () => {
+    vi.mocked(getRatedMeetingIds).mockResolvedValue([]);
+    const meetings = ["newest", "middle", "oldest"].map((id) =>
+      menteeMeetingFixture({ id }),
+    );
+
+    const { result } = renderHook(
+      () => useMeetingsAwaitingFeedback(meetings, 2),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.isLoadingFeedback).toBe(false));
+    expect(getRatedMeetingIds).toHaveBeenCalledWith(["newest", "middle"]);
+    expect(
+      result.current.feedbackMeetings.map((meeting) => meeting.id),
+    ).toEqual(["newest", "middle"]);
+  });
+
   it("asks nothing when no meeting has been held", () => {
     const { result } = renderHook(() => useMeetingsAwaitingFeedback([]), {
       wrapper,
