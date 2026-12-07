@@ -20,6 +20,7 @@ import {
 } from "@/lib/program-assignments";
 import { coordinatorProgramDetail } from "@test/fixtures/coordinator-programs";
 import {
+  gradedTeam,
   programAssignment,
   programAssignmentTeam,
 } from "@test/fixtures/program-assignments";
@@ -45,6 +46,25 @@ vi.mock("@/hooks/use-program-assignment-edit", () => ({
     start: startEdit,
     cancel: vi.fn(),
     setField: vi.fn(),
+    problem: null,
+    canSave: false,
+    save: vi.fn(),
+    saving: false,
+  }),
+}));
+
+const startGrade = vi.fn();
+vi.mock("@/hooks/use-program-assignment-grade", () => ({
+  useProgramAssignmentGrade: () => ({
+    assignmentTitle: null,
+    teamName: null,
+    regrade: false,
+    draft: null,
+    start: startGrade,
+    cancel: vi.fn(),
+    setScore: vi.fn(),
+    setNote: vi.fn(),
+    noteLength: 0,
     problem: null,
     canSave: false,
     save: vi.fn(),
@@ -166,6 +186,70 @@ describe("ProgramAssignmentsView", () => {
       }),
     );
     expect(openSubmission).toHaveBeenCalledWith("doc-1");
+  });
+
+  it("shows each team's grade under its name and opens grading from the team's row", async () => {
+    const user = userEvent.setup();
+    const graded = gradedTeam();
+    const waiting = programAssignmentTeam({
+      organizationId: "org-2",
+      organizationName: "Küme",
+      assignmentId: "copy-2",
+    });
+    const assignment = programAssignment({ teams: [graded, waiting] });
+    vi.mocked(useProgramAssignments).mockReturnValue(
+      state({ expandedId: "odev-1", assignments: [assignment] }),
+    );
+    renderWithQueryClient(<ProgramAssignmentsView programId="program-1" />);
+
+    expect(screen.getByText("85/100")).toBeInTheDocument();
+    expect(
+      screen.getByText("Hedef pazar net, rakipler eksik."),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^Elif Demir · /)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Döngü takımının değerlendirmesini düzenle",
+      }),
+    );
+    expect(startGrade).toHaveBeenCalledWith(assignment, graded);
+    await user.click(
+      screen.getByRole("button", {
+        name: "Küme takımının ödevini değerlendir",
+      }),
+    );
+    expect(startGrade).toHaveBeenCalledWith(assignment, waiting);
+  });
+
+  it("marks a grade given only as a note and keeps grading open on an archived program", () => {
+    detail = coordinatorProgramDetail();
+    detail.program.lifecycle = ProgramLifecycle.Completed;
+    vi.mocked(useProgramAssignments).mockReturnValue(
+      state({
+        expandedId: "odev-1",
+        assignments: [
+          programAssignment({
+            teams: [
+              gradedTeam({
+                gradeScore: null,
+                gradeNote: "Kaynak ekleyin.",
+                gradedByName: null,
+              }),
+            ],
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<ProgramAssignmentsView programId="program-1" />);
+
+    expect(screen.getByText("Not verildi")).toBeInTheDocument();
+    expect(screen.getByText(/^Koordinatör · /)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Döngü takımının değerlendirmesini düzenle",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("opens the edit dialog on an Ödev from its Düzenle button", async () => {

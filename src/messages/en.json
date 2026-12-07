@@ -6517,6 +6517,32 @@
       "LATE": "Late",
       "OVERDUE": "Missed",
       "OPEN": "Waiting"
+    },
+    "grade": {
+      "action": "Grade",
+      "actionLabel": "Grade {team}'s assignment",
+      "edit": "Edit grade",
+      "editLabel": "Edit {team}'s grade",
+      "title": "Grade the assignment",
+      "editTitle": "Edit the grade",
+      "subject": "{team} · {assignment}",
+      "hint": "Enter a score, a note, or both. The team sees it as soon as you save and gets a notification; if you change it later, they are told again.",
+      "score": "Score (0–{max})",
+      "note": "Note",
+      "noteCount": "{count}/{max}",
+      "scoreOutOf": "{score}/100",
+      "noteOnly": "Note given",
+      "gradedBy": "{name} · {date}",
+      "unknownGrader": "Coordinator",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Grade saved; the team was told.",
+      "saveFailed": "The grade could not be saved.",
+      "problems": {
+        "empty": "Enter a score or a note.",
+        "scoreRange": "The score must be a whole number from 0 to 100."
+      }
     }
   },
   "programContext": {
