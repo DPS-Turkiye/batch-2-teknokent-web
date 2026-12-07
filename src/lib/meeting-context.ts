@@ -52,6 +52,37 @@ export function splitContextLines(value: string | null | undefined) {
     .filter(Boolean);
 }
 
+/** The word a meeting's time line ends with. */
+export type MeetingScheduleState =
+  "noShow" | "cancelled" | "completed" | "started" | "planned" | "unconfirmed";
+
+/**
+ * Where a meeting stands, in the order the coordinators' meetings list decides it: the mentor's no-show mark
+ * first, then a cancel, then a held meeting (completed, or confirmed while still SCHEDULED). A past meeting with
+ * none of these is unconfirmed: nobody has said yet whether it happened.
+ */
+export function meetingScheduleState(
+  meeting: Pick<
+    MeetingItem,
+    | "scheduledAt"
+    | "durationMinutes"
+    | "status"
+    | "noShowAt"
+    | "heldConfirmedAt"
+  >,
+  now = new Date(),
+): MeetingScheduleState {
+  if (meeting.noShowAt) return "noShow";
+  if (meeting.status === MeetingStatus.Cancelled) return "cancelled";
+  if (isHeldMeeting(meeting)) return "completed";
+  const start = new Date(meeting.scheduledAt).getTime();
+  const end = start + Math.max(1, meeting.durationMinutes || 60) * 60_000;
+  if (now.getTime() < start) return "planned";
+  if (now.getTime() <= end) return "started";
+  // TEST UI: placeholder until the design team's screen; replace when it arrives.
+  return "unconfirmed";
+}
+
 export function meetingScheduleLabel(
   meeting: MeetingItem,
   { t, locale }: MeetingContextTexts,
@@ -75,17 +106,7 @@ export function meetingScheduleLabel(
     minute: "2-digit",
   });
   const range = `${time.format(start)}–${time.format(end)}`;
-  const status = meeting.status;
-  const statusLabel =
-    status === MeetingStatus.Completed
-      ? t("completed")
-      : status === MeetingStatus.Cancelled
-        ? t("cancelled")
-        : now.getTime() >= start.getTime() && now.getTime() <= end.getTime()
-          ? t("started")
-          : now.getTime() < start.getTime()
-            ? t("planned")
-            : t("expired");
+  const statusLabel = t(meetingScheduleState(meeting, now));
   return `${dayLabel} · ${range} · ${statusLabel}`;
 }
 
