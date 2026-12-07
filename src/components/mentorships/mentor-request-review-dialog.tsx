@@ -15,9 +15,9 @@ import {
 } from "@/components/mentorships/document-request-title-editor";
 import { RequestDetailsPanel } from "@/components/mentorships/request-details-panel";
 import { RequestFormatBadge } from "@/components/mentorships/request-format-badge";
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import { useProposedSlots } from "@/hooks/use-proposed-slots";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
-import { MENTORSHIP_MEETING_DURATION_MINUTES } from "@/lib/const";
 import {
   decisionSlotOptions,
   upcomingPreferenceDays,
@@ -61,9 +61,10 @@ export function MentorRequestReviewDialog({
   const t = useTranslations("mentorMentorships.review");
   const tName = useTranslations("mentorMentorships");
   const locale = useLocale();
+  const meetingDuration = useMentorMeetingDuration();
   const slots = decisionSlotOptions(
     request.requesterMessage,
-    MENTORSHIP_MEETING_DURATION_MINUTES,
+    meetingDuration.minutes,
     new Date(),
     locale,
   );
@@ -84,7 +85,9 @@ export function MentorRequestReviewDialog({
   const person = mentorWorkspacePerson(request);
   const anySlotOpen = slots.some((slot) => slot.available);
   // Same rule as the mentor home: a time that can still be booked must be picked, never assumed.
-  const canAccept = !anySlotOpen || Boolean(selected);
+  // The meeting is booked at the mentor's own length, so the accept waits until that length is known.
+  const canAccept =
+    meetingDuration.ready && (!anySlotOpen || Boolean(selected));
   const canAskInfo =
     question.trim() !== "" ||
     normalizeDocumentTitles(documentTitles).length > 0;
