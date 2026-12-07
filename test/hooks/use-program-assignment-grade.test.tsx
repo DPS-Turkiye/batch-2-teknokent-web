@@ -109,6 +109,22 @@ describe("useProgramAssignmentGrade", () => {
     expect(result.current.noteLength).toBe(MAX_GRADE_NOTE);
   });
 
+  it("takes whole scores only: a decimal is reported and never sent", () => {
+    const { result } = renderGrade();
+    act(() =>
+      result.current.start(programAssignment(), programAssignmentTeam()),
+    );
+    act(() => result.current.setScore("87.9"));
+    expect(result.current.problem).toBe(GradeDraftProblem.ScoreRange);
+    expect(result.current.canSave).toBe(false);
+    act(() => result.current.save());
+    expect(gradeProgramAssignment).not.toHaveBeenCalled();
+
+    act(() => result.current.setScore("87"));
+    expect(result.current.problem).toBeNull();
+    expect(result.current.canSave).toBe(true);
+  });
+
   it("keeps the dialog open and shows the backend's reason when the save fails", async () => {
     vi.mocked(gradeProgramAssignment).mockRejectedValue(
       new Error("Bir puan ya da bir not girin."),

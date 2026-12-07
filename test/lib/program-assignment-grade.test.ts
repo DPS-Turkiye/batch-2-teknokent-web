@@ -46,7 +46,18 @@ describe("gradeDraftProblem", () => {
     );
   });
 
-  it.each(["101", "-1", "-", "7.5", "1e2", "abc", "9".repeat(400)])(
+  it.each([
+    "101",
+    "-1",
+    "-",
+    "7.5",
+    "87.9",
+    "87,9",
+    "87.0",
+    "1e2",
+    "abc",
+    "9".repeat(400),
+  ])(
     "refuses the score %s, which is not a whole number from 0 to 100",
     (score) => {
       expect(gradeDraftProblem({ score, note: "Not." })).toBe(
