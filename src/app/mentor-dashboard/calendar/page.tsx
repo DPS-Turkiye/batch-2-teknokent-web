@@ -555,7 +555,7 @@ export default function MentorCalendarPage() {
           meeting={calendar.latestMeeting(openMeeting)}
           isBusy={calendar.isSavingMeeting}
           onClose={() => setOpenMeeting(null)}
-          canCancel={calendar.canCancel(openMeeting)}
+          canCancel={calendar.canCancel(calendar.latestMeeting(openMeeting))}
           onCancelled={() => setOpenMeeting(null)}
         />
       ) : null}

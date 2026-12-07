@@ -107,6 +107,23 @@ describe("useCancelMeeting", () => {
     expect(cancelMeeting).toHaveBeenCalledTimes(1);
   });
 
+  it("cannot be sent while the caller is not ready", async () => {
+    const client = createTestQueryClient();
+    const { result } = renderHook(
+      () => useCancelMeeting("meeting-1", undefined, false),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      },
+    );
+    act(() => result.current.setCategory(MeetingCancelCategory.Other));
+
+    expect(result.current.canSubmit).toBe(false);
+    await act(() => result.current.submit());
+    expect(cancelMeeting).not.toHaveBeenCalled();
+  });
+
   it("shows the backend's refusal and calls nothing back", async () => {
     vi.mocked(cancelMeeting).mockRejectedValue(
       new Error("Başlamış bir görüşme iptal edilemez."),
@@ -122,5 +139,8 @@ describe("useCancelMeeting", () => {
       ),
     );
     expect(onCancelled).not.toHaveBeenCalled();
+
+    act(() => result.current.setNote("Başka bir neden"));
+    await waitFor(() => expect(result.current.error).toBeNull());
   });
 });

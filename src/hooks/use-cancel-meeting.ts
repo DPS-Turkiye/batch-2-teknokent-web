@@ -18,6 +18,7 @@ import {
 export function useCancelMeeting(
   meetingId: string,
   onCancelled?: (meeting: MeetingItem) => void,
+  ready = true,
 ) {
   const queryClient = useQueryClient();
   const [category, setCategory] = useState<MeetingCancelCategory | null>(null);
@@ -39,17 +40,23 @@ export function useCancelMeeting(
 
   return {
     category,
-    setCategory,
+    // A changed reason or note clears the last refusal, which no longer describes the form.
+    setCategory: (value: MeetingCancelCategory) => {
+      mutation.reset();
+      setCategory(value);
+    },
     note,
-    setNote: (value: string) =>
-      setNote(value.slice(0, MEETING_CANCEL_NOTE_MAX)),
+    setNote: (value: string) => {
+      mutation.reset();
+      setNote(value.slice(0, MEETING_CANCEL_NOTE_MAX));
+    },
     noteMax: MEETING_CANCEL_NOTE_MAX,
-    canSubmit: payload !== null && !mutation.isPending,
+    canSubmit: ready && payload !== null && !mutation.isPending,
     isSubmitting: mutation.isPending,
     error: mutation.error,
     // A second click while the first call runs is ignored; the backend also answers a repeat with no change.
     submit: async () => {
-      if (!payload || mutation.isPending) return;
+      if (!ready || !payload || mutation.isPending) return;
       await mutation.mutateAsync().catch(() => undefined);
     },
   };

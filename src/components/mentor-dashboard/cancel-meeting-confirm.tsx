@@ -23,11 +23,16 @@ export function CancelMeetingConfirm({
       meetingId={meetingId}
       onBack={onBack}
       onCancelled={onCancelled}
+      // As with the delete it replaces, the mentor sees what the cancel reaches before it can be sent.
+      ready={removal !== undefined}
       summary={
         <>
           {isChecking ? <p>{t("checking")}</p> : null}
           {error ? (
-            <p className="rounded-lg bg-[#fdeaea] px-3 py-2 text-[#b42318]">
+            <p
+              role="alert"
+              className="rounded-lg bg-[#fdeaea] px-3 py-2 text-[#b42318]"
+            >
               {error.message || t("failed")}
             </p>
           ) : null}

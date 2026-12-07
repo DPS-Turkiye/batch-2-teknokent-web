@@ -3121,7 +3121,7 @@
       "removal": {
         "checking": "Checking which meetings will be cancelled…",
         "failed": "Could not check which meetings will be cancelled.",
-        "count": "{meetings, plural, =1 {This meeting will be cancelled.} other {# copies will be cancelled: they leave the calendars of {teams} teams and {mentors} mentors.}} The meeting stays on record and the other side is notified."
+        "count": "{meetings, plural, =1 {This meeting will be cancelled.} other {# copies will be cancelled: they leave the calendars of {teams, plural, one {# team} other {# teams}} and {mentors, plural, one {# mentor} other {# mentors}}.}} The meeting stays on record and the other side is notified."
       }
     },
     "create": {

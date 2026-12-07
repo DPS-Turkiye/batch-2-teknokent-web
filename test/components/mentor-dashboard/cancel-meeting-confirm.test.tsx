@@ -63,8 +63,12 @@ describe("CancelMeetingConfirm", () => {
     ).toBeInTheDocument();
   });
 
-  it("still lets the mentor cancel when the count cannot be checked", async () => {
-    vi.mocked(getMeetingRemoval).mockRejectedValue(new Error(""));
+  it("cancels once the count is known", async () => {
+    vi.mocked(getMeetingRemoval).mockResolvedValue({
+      meetingCount: 1,
+      teamCount: 1,
+      mentorCount: 1,
+    });
     vi.mocked(cancelMeeting).mockResolvedValue({
       id: "meeting-1",
       organizationId: "org-1",
@@ -75,9 +79,7 @@ describe("CancelMeetingConfirm", () => {
     const user = userEvent.setup();
     const { onCancelled } = confirm();
 
-    expect(
-      await screen.findByText("İptal edilecek görüşmeler kontrol edilemedi."),
-    ).toBeInTheDocument();
+    await screen.findByText(/^Bu görüşme iptal edilecek\./);
     await user.click(screen.getByRole("radio", { name: "Takvim çakışması" }));
     await user.click(
       screen.getByRole("button", { name: "Görüşmeyi iptal et" }),
@@ -87,6 +89,22 @@ describe("CancelMeetingConfirm", () => {
       category: MeetingCancelCategory.ScheduleConflict,
     });
     expect(onCancelled).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels nothing while the count cannot be checked", async () => {
+    vi.mocked(getMeetingRemoval).mockRejectedValue(new Error(""));
+    const user = userEvent.setup();
+    confirm();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "İptal edilecek görüşmeler kontrol edilemedi.",
+    );
+    await user.click(screen.getByRole("radio", { name: "Takvim çakışması" }));
+
+    expect(
+      screen.getByRole("button", { name: "Görüşmeyi iptal et" }),
+    ).toBeDisabled();
+    expect(cancelMeeting).not.toHaveBeenCalled();
   });
 
   it("goes back without cancelling", async () => {

@@ -9,20 +9,25 @@ import type { MeetingItem } from "@/interfaces/meeting";
 import { MEETING_CANCEL_CATEGORIES } from "@/lib/meeting-cancel";
 import { errorMessage } from "@/lib/utils";
 
-/** Cancels one meeting: a category is required, a note optional. `summary` says what the cancel will reach. */
+/**
+ * Cancels one meeting: a category is required, a note optional. `summary` says what the cancel will reach; while
+ * `ready` is false (that summary is not known yet) the cancel cannot be sent.
+ */
 export function CancelMeetingForm({
   meetingId,
   summary,
+  ready = true,
   onBack,
   onCancelled,
 }: {
   meetingId: string;
   summary?: ReactNode;
+  ready?: boolean;
   onBack: () => void;
   onCancelled?: (meeting: MeetingItem) => void;
 }) {
   const t = useTranslations("meetingCancel");
-  const form = useCancelMeeting(meetingId, onCancelled);
+  const form = useCancelMeeting(meetingId, onCancelled, ready);
   const legendId = useId();
   const noteId = useId();
   const noteHintId = useId();
@@ -32,7 +37,7 @@ export function CancelMeetingForm({
 
   return (
     <form
-      aria-labelledby={legendId}
+      aria-label={t("title")}
       className="border-t border-[#eef0f3] px-6 py-4 text-sm text-[#22262b]"
       onSubmit={(event) => {
         event.preventDefault();
