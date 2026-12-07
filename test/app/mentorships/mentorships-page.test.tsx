@@ -57,6 +57,7 @@ vi.mock("@/hooks/use-meetings", () => ({
 }));
 
 vi.mock("@/lib/client/meetings", () => ({
+  cancelMeeting: vi.fn(),
   getMeetingFeedback: vi.fn().mockResolvedValue(null),
 }));
 
@@ -276,6 +277,21 @@ describe("MentorshipsPage", () => {
       "href",
       "/meetings/research?id=meeting-9",
     );
+  });
+
+  it("lets the team cancel the planned meeting with a reason", async () => {
+    const user = userEvent.setup();
+    mockPage("active", [request({ id: "req-42" })]);
+    mockMeetings([openMeeting("req-42", { id: "meeting-9" })]);
+
+    renderWithQueryClient(<MentorshipsPage />);
+    await user.click(
+      await screen.findByRole("button", { name: "Görüşmeyi iptal et" }),
+    );
+
+    expect(
+      screen.getByRole("group", { name: "İptal nedeni" }),
+    ).toBeInTheDocument();
   });
 
   it("shows an empty state when there are no active mentorships", async () => {

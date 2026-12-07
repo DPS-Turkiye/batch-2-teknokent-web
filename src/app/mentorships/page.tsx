@@ -9,6 +9,7 @@ import { Suspense, useState } from "react";
 import { EmptyState } from "@/components/common/empty-state";
 import { ListPagination } from "@/components/common/list-pagination";
 import { AppShell } from "@/components/hoc/app-shell";
+import { CancelMeetingAction } from "@/components/meetings/cancel-meeting-action";
 import { MenteeProgramSelector } from "@/components/mentors/mentee-program-selector";
 import { MentorsDirectory } from "@/components/mentors/mentors-directory";
 import { MeetLinkDisplay } from "@/components/mentorships/meet-link-display";
@@ -324,6 +325,7 @@ function ActiveTab({ meetings }: { meetings: MeetingItem[] }) {
                       className="mt-1"
                     />
                   </div>
+                  {meeting ? <CancelMeetingAction meeting={meeting} /> : null}
                 </article>
               );
             })}
