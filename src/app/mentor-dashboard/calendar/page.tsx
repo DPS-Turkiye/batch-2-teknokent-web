@@ -10,8 +10,8 @@ import { ProgramEntryDialog } from "@/components/calendar/program-entry-dialog";
 import { AppShell } from "@/components/hoc/app-shell";
 import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
+import { CancelMeetingConfirm } from "@/components/mentor-dashboard/cancel-meeting-confirm";
 import { CreateMeetingDialog } from "@/components/mentor-dashboard/create-meeting-dialog";
-import { DeleteMeetingConfirm } from "@/components/mentor-dashboard/delete-meeting-confirm";
 import { RegularMentorshipWeekChecksPanel } from "@/components/mentor-dashboard/regular-mentorship-week-checks";
 import { useAppSession } from "@/components/providers/session-provider";
 import { RescheduleMeetingButton } from "@/components/reschedule-meeting-button";
@@ -51,24 +51,26 @@ function counterpartOf(meeting: MeetingItem, fallback: string) {
 function MeetingModal({
   meeting,
   onClose,
-  onDelete,
+  onCancelled,
+  canCancel,
   isBusy,
 }: {
   meeting: MeetingItem;
   onClose: () => void;
-  onDelete: () => void;
+  onCancelled: () => void;
+  canCancel: boolean;
   isBusy: boolean;
 }) {
   const t = useTranslations("mentorCalendar");
   const tEvaluation = useTranslations("mentorEvaluation");
   const locale = useLocale();
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const deleteButton = useRef<HTMLButtonElement>(null);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const cancelButton = useRef<HTMLButtonElement>(null);
 
-  function cancelDelete() {
-    setConfirmingDelete(false);
+  function closeCancel() {
+    setConfirmingCancel(false);
     // The confirmation's buttons leave with it; focus returns to the delete button that opened it.
-    requestAnimationFrame(() => deleteButton.current?.focus());
+    requestAnimationFrame(() => cancelButton.current?.focus());
   }
   return (
     <div
@@ -147,24 +149,25 @@ function MeetingModal({
             <p className="text-[#858c96]">{t("modal.noNotes")}</p>
           ) : null}
         </div>
-        {confirmingDelete ? (
-          <DeleteMeetingConfirm
+        {confirmingCancel ? (
+          <CancelMeetingConfirm
             meetingId={meeting.id}
-            isBusy={isBusy}
-            onCancel={cancelDelete}
-            onConfirm={onDelete}
+            onBack={closeCancel}
+            onCancelled={onCancelled}
           />
         ) : null}
         <footer className="flex items-center justify-between gap-3 border-t border-[#eef0f3] px-6 py-4">
           <span className="flex flex-wrap gap-2">
-            <button
-              ref={deleteButton}
-              onClick={() => setConfirmingDelete(true)}
-              disabled={isBusy || confirmingDelete}
-              className="rounded-full border border-[#d4d8dd] px-5 py-2.5 text-[12.5px] disabled:opacity-50"
-            >
-              {t("modal.delete")}
-            </button>
+            {canCancel ? (
+              <button
+                ref={cancelButton}
+                onClick={() => setConfirmingCancel(true)}
+                disabled={isBusy || confirmingCancel}
+                className="rounded-full border border-[#d4d8dd] px-5 py-2.5 text-[12.5px] disabled:opacity-50"
+              >
+                {t("modal.delete")}
+              </button>
+            ) : null}
             <RescheduleMeetingButton
               meeting={meeting}
               pairLabel={meeting.organizationName ?? t("fallback.team")}
@@ -552,10 +555,8 @@ export default function MentorCalendarPage() {
           meeting={calendar.latestMeeting(openMeeting)}
           isBusy={calendar.isSavingMeeting}
           onClose={() => setOpenMeeting(null)}
-          onDelete={async () => {
-            await calendar.removeMeeting(openMeeting.id);
-            setOpenMeeting(null);
-          }}
+          canCancel={calendar.canCancel(calendar.latestMeeting(openMeeting))}
+          onCancelled={() => setOpenMeeting(null)}
         />
       ) : null}
       {createOpen ? (

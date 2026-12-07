@@ -27,11 +27,15 @@ export function meetingsForRequest(
   meetings: MeetingItem[],
   request: MentorshipRequest,
 ) {
-  const linked = meetings.filter(
+  // A cancelled meeting stays on record but is no meeting of the request: it can be planned again.
+  const live = meetings.filter(
+    (meeting) => meeting.status !== MeetingStatus.Cancelled,
+  );
+  const linked = live.filter(
     (meeting) => meeting.mentorshipRequestId === request.id,
   );
   if (linked.length > 0) return linked;
-  return meetings.filter(
+  return live.filter(
     (meeting) =>
       !meeting.mentorshipRequestId &&
       meeting.mentorId === request.mentorId &&

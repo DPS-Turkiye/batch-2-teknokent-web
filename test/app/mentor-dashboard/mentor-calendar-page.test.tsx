@@ -73,10 +73,10 @@ vi.mock("@/components/mentor-dashboard/create-meeting-dialog", () => ({
   ),
 }));
 
-vi.mock("@/components/mentor-dashboard/delete-meeting-confirm", () => ({
-  DeleteMeetingConfirm: ({ onConfirm }: { onConfirm: () => void }) => (
-    <button type="button" onClick={onConfirm}>
-      Evet, sil
+vi.mock("@/components/mentor-dashboard/cancel-meeting-confirm", () => ({
+  CancelMeetingConfirm: ({ onCancelled }: { onCancelled: () => void }) => (
+    <button type="button" onClick={onCancelled}>
+      İptal onayla
     </button>
   ),
 }));
@@ -126,9 +126,7 @@ const setFilter = vi.fn<MentorCalendar["setFilter"]>();
 const nextWeek = vi.fn<MentorCalendar["nextWeek"]>();
 const previousWeek = vi.fn<MentorCalendar["previousWeek"]>();
 const thisWeek = vi.fn<MentorCalendar["thisWeek"]>();
-const removeMeeting = vi
-  .fn<MentorCalendar["removeMeeting"]>()
-  .mockResolvedValue(undefined);
+const canCancel = vi.fn<MentorCalendar["canCancel"]>(() => true);
 const newMeetingDuration = vi.fn<MentorCalendar["newMeetingDuration"]>(
   (slotMinutes) => slotMinutes ?? 30,
 );
@@ -181,7 +179,7 @@ function mockCalendar(overrides: Partial<MentorCalendar> = {}) {
     nextWeek,
     previousWeek,
     thisWeek,
-    removeMeeting,
+    canCancel,
     latestMeeting: (item) => item,
     newMeetingDuration,
     addMeetings: vi.fn<MentorCalendar["addMeetings"]>(),
@@ -415,18 +413,36 @@ describe("MentorCalendarPage", () => {
     expect(screen.getByText("Toplantı bağlantısı yok")).toBeInTheDocument();
   });
 
-  it("deletes the opened meeting only once it is confirmed", async () => {
+  it("opens the cancel form for the opened meeting and closes once it is cancelled", async () => {
     const user = userEvent.setup();
     mockCalendar();
     render(<MentorCalendarPage />);
 
     await user.click(within(grid()).getByRole("button", { name: /Döngü/ }));
-    await user.click(screen.getByRole("button", { name: "Görüşmeyi sil" }));
-    expect(removeMeeting).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Evet, sil" }));
+    expect(
+      screen.queryByRole("button", { name: "İptal onayla" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Görüşmeyi iptal et" }),
+    );
+    await user.click(screen.getByRole("button", { name: "İptal onayla" }));
 
-    expect(removeMeeting).toHaveBeenCalledWith("meeting-1");
+    expect(canCancel).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "meeting-1" }),
+    );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("offers no cancel for a meeting that has started or is no longer planned", async () => {
+    const user = userEvent.setup();
+    mockCalendar({ canCancel: () => false });
+    render(<MentorCalendarPage />);
+
+    await user.click(within(grid()).getByRole("button", { name: /Döngü/ }));
+
+    expect(
+      screen.queryByRole("button", { name: "Görüşmeyi iptal et" }),
+    ).not.toBeInTheDocument();
   });
 
   it("closes the meeting detail", async () => {

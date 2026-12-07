@@ -15,7 +15,11 @@ import {
   useMentorshipRequests,
 } from "@/hooks/use-mentorship-requests";
 import { usePrograms } from "@/hooks/use-programs";
-import type { CreateMeetingBatch, MeetingItem } from "@/interfaces/meeting";
+import {
+  MeetingStatus,
+  type CreateMeetingBatch,
+  type MeetingItem,
+} from "@/interfaces/meeting";
 import {
   WEEKDAY_ORDER,
   type MentorAvailabilityRule,
@@ -33,11 +37,7 @@ import {
   WEEK_DAY_COUNT,
   weekDays,
 } from "@/lib/calendar";
-import {
-  deleteMeeting,
-  postMeetingBatch,
-  postMeetingGuest,
-} from "@/lib/client/meetings";
+import { postMeetingBatch, postMeetingGuest } from "@/lib/client/meetings";
 import {
   createAvailabilityRule,
   deleteAvailabilityRule,
@@ -46,6 +46,7 @@ import {
 } from "@/lib/client/mentor-profile";
 import { getRegularMentorships } from "@/lib/client/mentorships";
 import { latestMeeting } from "@/lib/meet-link";
+import { isCancellableMeeting } from "@/lib/meeting-cancel";
 import { newMeetingDurationMinutes } from "@/lib/meeting-duration";
 import { programsMentorHasJoined } from "@/lib/meeting-targets";
 import { exceptionLabel, exceptionsInRange } from "@/lib/mentor-availability";
@@ -148,17 +149,6 @@ export function useMentorCalendar() {
       });
     },
   });
-  const removeMeeting = useMutation({
-    mutationFn: deleteMeeting,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: ["meeting-room"] });
-      void queryClient.invalidateQueries({
-        queryKey: mentorshipRequestsQueryKey(UserRole.Mentor),
-      });
-    },
-  });
-
   const createRule = useMutation({
     mutationFn: createAvailabilityRule,
     onSuccess: invalidateAvailability,
@@ -178,7 +168,9 @@ export function useMentorCalendar() {
   const meetings = useMemo<MeetingItem[]>(() => {
     if (filter === CalendarFilter.Program) return [];
     if (filter === CalendarFilter.Availability) return [];
+    // A cancelled meeting stays on record but is off the calendar: its time is free again.
     return (meetingsQuery.data ?? []).filter((meeting) => {
+      if (meeting.status === MeetingStatus.Cancelled) return false;
       const at = new Date(meeting.scheduledAt);
       return at >= weekStart && at < weekEnd;
     });
@@ -255,7 +247,8 @@ export function useMentorCalendar() {
         programId?: string;
       },
     ) => inviteGuest.mutateAsync({ meetingId, payload }),
-    removeMeeting: (meetingId: string) => removeMeeting.mutateAsync(meetingId),
+    /** Whether the open meeting can still be cancelled; the backend also decides who may. */
+    canCancel: (meeting: MeetingItem) => isCancellableMeeting(meeting),
     /** The open meeting as last fetched, so its Meet link appears once the backend adds it. */
     latestMeeting: (meeting: MeetingItem) =>
       latestMeeting(meeting, meetingsQuery.data ?? []),
@@ -265,12 +258,8 @@ export function useMentorCalendar() {
         slotMinutes,
         settingsQuery.data?.defaultMeetingDurationMinutes,
       ),
-    isSavingMeeting:
-      createMeeting.isPending ||
-      inviteGuest.isPending ||
-      removeMeeting.isPending,
-    meetingError:
-      createMeeting.error ?? inviteGuest.error ?? removeMeeting.error,
+    isSavingMeeting: createMeeting.isPending || inviteGuest.isPending,
+    meetingError: createMeeting.error ?? inviteGuest.error,
     mentorships,
     regularMentorships,
     addRule: (input: {
