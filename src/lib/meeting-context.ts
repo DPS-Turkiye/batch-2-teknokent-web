@@ -79,7 +79,6 @@ export function meetingScheduleState(
   const end = start + Math.max(1, meeting.durationMinutes || 60) * 60_000;
   if (now.getTime() < start) return "planned";
   if (now.getTime() <= end) return "started";
-  // TEST UI: placeholder until the design team's screen; replace when it arrives.
   return "unconfirmed";
 }
 
