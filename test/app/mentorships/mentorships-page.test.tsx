@@ -12,6 +12,7 @@ import {
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
 import { getMentorRequestsPage } from "@/lib/client/mentor-requests";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { mentorProfile } from "@test/fixtures/mentors";
 import { loadingQuery, successQuery } from "@test/mocks/query-results";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
@@ -87,6 +88,7 @@ function request(
     organizationId: "org-1",
     mentorId: "mentor-1",
     mentorName: "Leyla Aksoy",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "İş modeli ve strateji",
     status: MentorshipRequestStatus.Accepted,
     mentorMessage: null,
@@ -326,6 +328,25 @@ describe("MentorshipsPage", () => {
       "href",
       "/mentor-request/detail?id=pending-1",
     );
+  });
+
+  it("tells the team the mentor plans the time of an accepted request with no meeting", async () => {
+    const user = userEvent.setup();
+    mockPage("active", []);
+    mockPage("requests", [
+      request({
+        id: "accepted-1",
+        mentorName: "Ece Demir",
+        status: MentorshipRequestStatus.Accepted,
+      }),
+    ]);
+
+    renderWithQueryClient(<MentorshipsPage />);
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+
+    expect(
+      await screen.findByText("Onaylandı — görüşme saatini mentor planlayacak"),
+    ).toBeInTheDocument();
   });
 
   it("lists backend mentors on the Mentor Havuzu tab", async () => {

@@ -15,6 +15,7 @@ import {
   splitContextLines,
   type MeetingContextTexts,
 } from "@/lib/meeting-context";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { translatorIn } from "@test/translators";
 
 function contextTexts(locale: "tr" | "en"): MeetingContextTexts {
@@ -45,6 +46,7 @@ function request(
     organizationId: "org-1",
     mentorId: "mentor-1",
     mentorName: "Deniz Kaya",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "İş modeli ve strateji",
     summary: "Finansal modeli netleştiremiyoruz.",
     requesterMessage: "İlk varsayımları çıkarmak.\nTercih edilen saatler: ...",

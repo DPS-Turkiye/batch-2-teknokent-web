@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
 import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { MentorReviewMode } from "@/types/mentorship";
 import { mentorshipRequest } from "@test/fixtures/mentorship-requests";
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
@@ -208,5 +209,28 @@ describe("MentorRequestReviewDialog accepting one of the mentee's times", () => 
         name: "Bu saati onaylıyorum: 24 Kas 10:00–10:45",
       }),
     ).toBeDisabled();
+  });
+});
+
+describe("MentorRequestReviewDialog format", () => {
+  it("names the format the request was sent with, with its hint", () => {
+    renderWithQueryClient(
+      <MentorRequestReviewDialog
+        request={mentorshipRequest({
+          mentorshipFormat: MentorshipFormat.ShortTerm,
+        })}
+        isPending={false}
+        error=""
+        onClose={vi.fn()}
+        onAccept={vi.fn()}
+        onPropose={vi.fn()}
+        onAskInfo={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Kısa mentorluk süreci")).toBeInTheDocument();
+    expect(
+      screen.getByText("Bu talep kısa bir mentorluk süreci içindir."),
+    ).toBeInTheDocument();
   });
 });

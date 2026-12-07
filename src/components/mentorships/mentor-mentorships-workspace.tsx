@@ -13,8 +13,10 @@ import { AppShell } from "@/components/hoc/app-shell";
 import { normalizeDocumentTitles } from "@/components/mentorships/document-request-title-editor";
 import { MeetLinkDisplay } from "@/components/mentorships/meet-link-display";
 import { MentorMeetLinkDialog } from "@/components/mentorships/mentor-meet-link-dialog";
+import { MentorPlanMeetingDialog } from "@/components/mentorships/mentor-plan-meeting-dialog";
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
 import { RegularMentorshipsTab } from "@/components/mentorships/regular-mentorships-tab";
+import { RequestFormatBadge } from "@/components/mentorships/request-format-badge";
 import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
 import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import { useMentorRequestDecision } from "@/hooks/use-mentorship-requests";
@@ -22,6 +24,7 @@ import {
   useMentorshipRequestsPage,
   useMentorshipWorkspace,
 } from "@/hooks/use-mentorship-workspace";
+import { usePlanRequestMeeting } from "@/hooks/use-plan-request-meeting";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
   MentorshipRequestStatus,
@@ -71,6 +74,9 @@ export function MentorMentorshipsWorkspace() {
   const queryClient = useQueryClient();
   const decisionMutation = useMentorRequestDecision();
   const { minutes: meetingMinutes } = useMentorMeetingDuration();
+  const plan = usePlanRequestMeeting(() =>
+    setTab(MentorshipWorkspaceTab.Active),
+  );
   const [reviewing, setReviewing] = useState<MentorshipRequest | null>(null);
   const [editingLink, setEditingLink] = useState<MentorshipRequest | null>(
     null,
@@ -262,6 +268,7 @@ export function MentorMentorshipsWorkspace() {
                 setActionError("");
                 setReviewing(request);
               }}
+              onPlan={plan.open}
             />
           )}
         </div>
@@ -298,6 +305,10 @@ export function MentorMentorshipsWorkspace() {
           />
         ) : null}
 
+        {plan.request ? (
+          <MentorPlanMeetingDialog request={plan.request} plan={plan} />
+        ) : null}
+
         {editingLink ? (
           <MentorMeetLinkDialog
             request={editingLink}
@@ -321,8 +332,10 @@ export function MentorMentorshipsWorkspace() {
 
 function RequestsTab({
   onReview,
+  onPlan,
 }: {
   onReview: (request: MentorshipRequest) => void;
+  onPlan: (request: MentorshipRequest) => void;
 }) {
   const t = useTranslations("mentorMentorships");
   const [page, setPage] = useState(1);
@@ -355,12 +368,17 @@ function RequestsTab({
       <h2 className="text-lg font-semibold text-[#22262b]">
         {t("requests.title")}
       </h2>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      <p className="mt-1 text-[13px] text-[#676e78]">
+        {t("requests.formatHint")}
+      </p>
       <div className="mt-[22px] grid gap-[22px]">
         {requests.map((request) => (
           <IncomingRequestCard
             key={request.id}
             request={request}
             onReview={() => onReview(request)}
+            onPlan={() => onPlan(request)}
           />
         ))}
       </div>
@@ -377,9 +395,11 @@ function RequestsTab({
 function IncomingRequestCard({
   request,
   onReview,
+  onPlan,
 }: {
   request: MentorshipRequest;
   onReview: () => void;
+  onPlan: () => void;
 }) {
   const t = useTranslations("mentorMentorships");
   const locale = useLocale();
@@ -401,6 +421,10 @@ function IncomingRequestCard({
           {person ? (
             <p className="mt-1 text-[13px] text-[#676e78]">{person}</p>
           ) : null}
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <div className="mt-2">
+            <RequestFormatBadge request={request} />
+          </div>
           <p className="mt-auto pt-6 text-xs text-[#676e78]">
             {t("requests.sentAt", {
               when: formatRequestSentAt(request.createdAt, new Date(), locale),
@@ -434,9 +458,17 @@ function IncomingRequestCard({
               {t("requests.menteeReply")}
             </span>
           ) : request.status === MentorshipRequestStatus.Accepted ? (
-            <span className="inline-flex min-h-[38px] min-w-[110px] items-center justify-center rounded-lg border border-[#e4e7ea] px-4 text-[13px] font-medium text-[#676e78]">
-              {t("requests.meetingRecord")}
-            </span>
+            // TEST UI: placeholder until the design team's screen; replace when it arrives.
+            <button
+              type="button"
+              onClick={onPlan}
+              aria-label={t("requests.planMeetingLabel", {
+                name: mentorWorkspaceName(request, t("startupFallback")),
+              })}
+              className="inline-flex min-h-[38px] min-w-[110px] items-center justify-center rounded-lg bg-[#26a4ff] px-4 text-[13px] font-medium text-white hover:bg-[#1598ef]"
+            >
+              {t("requests.planMeeting")}
+            </button>
           ) : (
             <button
               type="button"

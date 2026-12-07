@@ -16,6 +16,7 @@ import { DocumentRequestChecklist } from "@/components/mentorships/document-requ
 import { normalizeDocumentTitles } from "@/components/mentorships/document-request-title-editor";
 import { MentorAccent } from "@/components/mentorships/mentor-accent";
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
+import { RequestFormatBadge } from "@/components/mentorships/request-format-badge";
 import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
 import { useMemberProfileLinks } from "@/hooks/use-member-profile-links";
 import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
@@ -361,6 +362,8 @@ export function MentorRequestStartupDetail({
                       <span className="rounded-full border border-[var(--ms-accent-soft,#fdebdd)] bg-[var(--ms-accent-faint,#fff4ec)] px-2.5 py-1 text-[11.5px] font-medium leading-[18px] text-[var(--ms-accent,#e86f22)]">
                         {t(`status.${request.status}`)}
                       </span>
+                      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+                      <RequestFormatBadge request={request} />
                     </div>
                   </div>
                 </div>
