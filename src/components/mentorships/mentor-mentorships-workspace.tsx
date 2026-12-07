@@ -12,11 +12,13 @@ import { ProgramContext } from "@/components/common/program-context";
 import { AppShell } from "@/components/hoc/app-shell";
 import { normalizeDocumentTitles } from "@/components/mentorships/document-request-title-editor";
 import { MeetLinkDisplay } from "@/components/mentorships/meet-link-display";
+import { MentorCloseRequestDialog } from "@/components/mentorships/mentor-close-request-dialog";
 import { MentorMeetLinkDialog } from "@/components/mentorships/mentor-meet-link-dialog";
 import { MentorPlanMeetingDialog } from "@/components/mentorships/mentor-plan-meeting-dialog";
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
 import { RegularMentorshipsTab } from "@/components/mentorships/regular-mentorships-tab";
 import { RequestFormatBadge } from "@/components/mentorships/request-format-badge";
+import { useCloseRequest } from "@/hooks/use-close-request";
 import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
 import { useMentorRequestDecision } from "@/hooks/use-mentorship-requests";
 import {
@@ -78,6 +80,7 @@ export function MentorMentorshipsWorkspace() {
   const plan = usePlanRequestMeeting(() =>
     setTab(MentorshipWorkspaceTab.Active),
   );
+  const closing = useCloseRequest();
   const [reviewing, setReviewing] = useState<MentorshipRequest | null>(null);
   const [editingLink, setEditingLink] = useState<MentorshipRequest | null>(
     null,
@@ -270,6 +273,7 @@ export function MentorMentorshipsWorkspace() {
                 setReviewing(request);
               }}
               onPlan={plan.open}
+              onClose={closing.open}
             />
           )}
         </div>
@@ -310,6 +314,10 @@ export function MentorMentorshipsWorkspace() {
           <MentorPlanMeetingDialog request={plan.request} plan={plan} />
         ) : null}
 
+        {closing.request ? (
+          <MentorCloseRequestDialog request={closing.request} close={closing} />
+        ) : null}
+
         {editingLink ? (
           <MentorMeetLinkDialog
             request={editingLink}
@@ -334,9 +342,11 @@ export function MentorMentorshipsWorkspace() {
 function RequestsTab({
   onReview,
   onPlan,
+  onClose,
 }: {
   onReview: (request: MentorshipRequest) => void;
   onPlan: (request: MentorshipRequest) => void;
+  onClose: (request: MentorshipRequest) => void;
 }) {
   const t = useTranslations("mentorMentorships");
   const [page, setPage] = useState(1);
@@ -380,6 +390,7 @@ function RequestsTab({
             request={request}
             onReview={() => onReview(request)}
             onPlan={() => onPlan(request)}
+            onClose={() => onClose(request)}
           />
         ))}
       </div>
@@ -397,10 +408,12 @@ function IncomingRequestCard({
   request,
   onReview,
   onPlan,
+  onClose,
 }: {
   request: MentorshipRequest;
   onReview: () => void;
   onPlan: () => void;
+  onClose: () => void;
 }) {
   const t = useTranslations("mentorMentorships");
   const locale = useLocale();
@@ -460,16 +473,28 @@ function IncomingRequestCard({
             </span>
           ) : request.status === MentorshipRequestStatus.Accepted ? (
             // TEST UI: placeholder until the design team's screen; replace when it arrives.
-            <button
-              type="button"
-              onClick={onPlan}
-              aria-label={t("requests.planMeetingLabel", {
-                name: mentorWorkspaceName(request, t("startupFallback")),
-              })}
-              className="inline-flex min-h-[38px] min-w-[110px] items-center justify-center rounded-lg bg-[#26a4ff] px-4 text-[13px] font-medium text-white hover:bg-[#1598ef]"
-            >
-              {t("requests.planMeeting")}
-            </button>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t("requests.closeRequestLabel", {
+                  name: mentorWorkspaceName(request, t("startupFallback")),
+                })}
+                className="inline-flex min-h-[38px] min-w-[110px] items-center justify-center rounded-lg border border-[#e4e7ea] bg-white px-4 text-[13px] font-medium text-[#22262b] hover:border-[#c7cdd4]"
+              >
+                {t("requests.closeRequest")}
+              </button>
+              <button
+                type="button"
+                onClick={onPlan}
+                aria-label={t("requests.planMeetingLabel", {
+                  name: mentorWorkspaceName(request, t("startupFallback")),
+                })}
+                className="inline-flex min-h-[38px] min-w-[110px] items-center justify-center rounded-lg bg-[#26a4ff] px-4 text-[13px] font-medium text-white hover:bg-[#1598ef]"
+              >
+                {t("requests.planMeeting")}
+              </button>
+            </div>
           ) : (
             <button
               type="button"

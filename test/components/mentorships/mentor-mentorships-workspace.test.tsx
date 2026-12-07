@@ -66,6 +66,8 @@ vi.mock("@/lib/client/mentorships", () => ({
 const mutateAsync = vi.fn();
 
 vi.mock("@/hooks/use-mentorship-requests", () => ({
+  mentorshipRequestsQueryKey: (role: string) =>
+    ["mentorship-requests", role] as const,
   useMentorRequestDecision: () => ({
     mutateAsync,
     isPending: false,
@@ -532,6 +534,71 @@ describe("MentorMentorshipsWorkspace", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(logMentorshipMeeting).not.toHaveBeenCalled();
+  });
+
+  it("lets the mentor close an accepted request that has no meeting, with a reason", async () => {
+    const user = userEvent.setup();
+    mockRequests([]);
+    mockPage("requests", [
+      request({ id: "req-stuck", status: MentorshipRequestStatus.Accepted }),
+    ]);
+    mutateAsync.mockResolvedValue({});
+
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+    await user.click(
+      await screen.findByRole("button", { name: /Talebi kapat:/ }),
+    );
+
+    const dialog = screen.getByRole("dialog");
+    const save = within(dialog).getByRole("button", { name: "Talebi kapat" });
+    expect(save).toBeDisabled();
+    await user.type(
+      within(dialog).getByLabelText("Ekibe nedenini yaz"),
+      "Düzenli mentorluğa geçtik",
+    );
+    await user.click(save);
+
+    expect(mutateAsync).toHaveBeenCalledWith({
+      id: "req-stuck",
+      status: MentorshipRequestStatus.Declined,
+      message: "Düzenli mentorluğa geçtik",
+      requestedDocuments: [],
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(logMentorshipMeeting).not.toHaveBeenCalled();
+  });
+
+  it("keeps the close dialog open with the backend's reason when it is refused", async () => {
+    const user = userEvent.setup();
+    mockRequests([]);
+    mockPage("requests", [
+      request({ id: "req-stuck", status: MentorshipRequestStatus.Accepted }),
+    ]);
+    mutateAsync.mockRejectedValue(new Error("Bu talebin bir görüşmesi var."));
+
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+    await user.click(
+      await screen.findByRole("button", { name: /Talebi kapat:/ }),
+    );
+    const dialog = screen.getByRole("dialog", {
+      name: "Talebi kapat Döngü",
+    });
+    const reason = within(dialog).getByLabelText("Ekibe nedenini yaz");
+    expect(reason).toHaveFocus();
+    await user.type(reason, "Kapatıyorum");
+    await user.click(
+      within(dialog).getByRole("button", { name: "Talebi kapat" }),
+    );
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "Bu talebin bir görüşmesi var.",
+    );
+    expect(reason).toHaveAttribute("aria-invalid", "true");
+
+    await user.click(within(dialog).getByRole("button", { name: "Vazgeç" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("links an active mentorship without a meeting to its request", async () => {
