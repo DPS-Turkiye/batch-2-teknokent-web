@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { MeetingCancelCategory } from "@/interfaces/meeting";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
+  cancelMeeting,
   deleteMeeting,
   getMeetingFeedback,
   getMeetingRemoval,
@@ -101,6 +103,19 @@ const calls: ClientCall[] = [
     call: () => getMeetingRemoval("m/1"),
     method: "get",
     args: ["/api/meetings/m%2F1/removal"],
+  },
+  {
+    title: "cancelMeeting cancels the encoded meeting with its reason",
+    call: () =>
+      cancelMeeting("m/1", {
+        category: MeetingCancelCategory.Illness,
+        note: "Ateşim var",
+      }),
+    method: "post",
+    args: [
+      "/api/meetings/m%2F1/cancel",
+      { category: MeetingCancelCategory.Illness, note: "Ateşim var" },
+    ],
   },
   {
     title: "deleteMeeting deletes the encoded meeting",

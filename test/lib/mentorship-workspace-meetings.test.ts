@@ -53,14 +53,42 @@ describe("pickRequestMeeting", () => {
   it("falls back to the earliest open meeting when none of them is upcoming", () => {
     const later = meeting("later", {
       scheduledAt: "2026-09-20T10:00:00Z",
-      status: MeetingStatus.Cancelled,
+      status: MeetingStatus.Completed,
     });
     const sooner = meeting("sooner", {
       scheduledAt: "2026-09-15T10:00:00Z",
-      status: MeetingStatus.Cancelled,
+      status: MeetingStatus.Completed,
     });
 
     expect(pickRequestMeeting([later, sooner], request, now)).toBe(sooner);
+  });
+
+  it("leaves a cancelled meeting out, so the request can be planned again", () => {
+    const cancelled = meeting("cancelled", {
+      scheduledAt: "2026-09-12T10:00:00Z",
+      status: MeetingStatus.Cancelled,
+    });
+    const unlinkedCancelled = meeting("unlinked", {
+      mentorshipRequestId: null,
+      status: MeetingStatus.Cancelled,
+    });
+
+    expect(pickRequestMeeting([cancelled], request, now)).toBeNull();
+    expect(pickRequestMeeting([unlinkedCancelled], request, now)).toBeNull();
+  });
+
+  it("picks the live meeting over a cancelled one of the same request", () => {
+    const cancelled = meeting("cancelled", {
+      scheduledAt: "2026-09-11T10:00:00Z",
+      status: MeetingStatus.Cancelled,
+    });
+    const replanned = meeting("replanned", {
+      scheduledAt: "2026-09-14T10:00:00Z",
+    });
+
+    expect(pickRequestMeeting([cancelled, replanned], request, now)).toBe(
+      replanned,
+    );
   });
 
   it("picks the most recent meeting once all of them have ended", () => {

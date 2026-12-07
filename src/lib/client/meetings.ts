@@ -1,4 +1,5 @@
 import type {
+  CancelMeetingPayload,
   CreateMeetingBatch,
   CreateMeetingRecipient,
   MeetingItem,
@@ -152,7 +153,17 @@ export async function postMeetingGuest(
   );
 }
 
-/** What deleting this meeting would remove for the caller; deletes nothing. */
+/** Cancels a meeting that has not started; it stays on record, and the other side is told. */
+export async function cancelMeeting(id: string, payload: CancelMeetingPayload) {
+  return requireSuccess(
+    await backendHttp.post<MeetingItem>(
+      `/api/meetings/${encodeURIComponent(id)}/cancel`,
+      payload,
+    ),
+  );
+}
+
+/** What cancelling this meeting would take off the calendars for the caller; changes nothing. */
 export async function getMeetingRemoval(id: string) {
   return requireSuccess(
     await backendHttp.get<MeetingRemoval>(

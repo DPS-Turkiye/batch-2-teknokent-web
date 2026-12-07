@@ -3116,16 +3116,14 @@
       "notes": "Notlar",
       "outcomes": "Çıktılar",
       "noNotes": "Bu görüşme için henüz not eklenmedi.",
-      "delete": "Görüşmeyi sil",
+      "delete": "Görüşmeyi iptal et",
       "join": "Toplantıya katıl",
       "noLink": "Toplantı bağlantısı yok",
       "linkPending": "Google Meet bağlantısı Menton tarafından oluşturuluyor; hazır olunca burada görünür.",
       "removal": {
-        "checking": "Silinecek görüşmeler kontrol ediliyor…",
-        "failed": "Silinecek görüşmeler kontrol edilemedi.",
-        "count": "{meetings, plural, =1 {Bu görüşme silinecek.} other {# kopya silinecek: {teams} takımın ve {mentors} mentorun takviminden çıkacak.}} Yaklaşan görüşmesi silinenlere bildirim gider. Emin misin?",
-        "cancel": "Vazgeç",
-        "confirm": "Evet, sil"
+        "checking": "İptal edilecek görüşmeler kontrol ediliyor…",
+        "failed": "İptal edilecek görüşmeler kontrol edilemedi.",
+        "count": "{meetings, plural, =1 {Bu görüşme iptal edilecek.} other {# kopya iptal edilecek: {teams} takımın ve {mentors} mentorun takviminden çıkacak.}} Görüşme kayıtlarda kalır, karşı tarafa bildirim gider."
       }
     },
     "create": {
@@ -7580,5 +7578,23 @@
   },
   "profilePicture": {
     "open": "{name} profilini aç"
+  },
+  "meetingCancel": {
+    "title": "Görüşmeyi iptal et",
+    "category": "İptal nedeni",
+    "categories": {
+      "SCHEDULE_CONFLICT": "Takvim çakışması",
+      "ILLNESS": "Hastalık",
+      "EMERGENCY": "Acil durum",
+      "NO_LONGER_NEEDED": "Artık gerek yok",
+      "OTHER": "Diğer"
+    },
+    "note": "Açıklama (isteğe bağlı)",
+    "noteHint": "Açıklama karşı tarafa ve ekibe bildirimle gider.",
+    "noteCount": "{count}/{max}",
+    "back": "Vazgeç",
+    "confirm": "Görüşmeyi iptal et",
+    "submitting": "İptal ediliyor…",
+    "failed": "Görüşme iptal edilemedi."
   }
 }

@@ -5,6 +5,21 @@ export enum MeetingStatus {
   Scheduled = "SCHEDULED",
 }
 
+/** Why a meeting was cancelled; one is required when cancelling. */
+export enum MeetingCancelCategory {
+  ScheduleConflict = "SCHEDULE_CONFLICT",
+  Illness = "ILLNESS",
+  Emergency = "EMERGENCY",
+  NoLongerNeeded = "NO_LONGER_NEEDED",
+  Other = "OTHER",
+}
+
+/** What the cancel action sends: the category, and a note only when one was written. */
+export type CancelMeetingPayload = {
+  category: MeetingCancelCategory;
+  note?: string;
+};
+
 /** One team of a mentor's session: one of their requests, or a startup, of a program of theirs when given. */
 export type CreateMeetingRecipient = {
   mentorshipRequestId?: string;
@@ -25,7 +40,7 @@ export type CreateMeetingBatch = {
   copyToMentorIds?: string[];
 };
 
-/** What deleting a meeting would take off the calendars, for the caller who asks. */
+/** What cancelling a meeting would take off the calendars, for the caller who asks. */
 export type MeetingRemoval = {
   meetingCount: number;
   teamCount: number;
@@ -61,4 +76,13 @@ export type MeetingItem = {
   /** Set once the mentor marks that the startup did not come; the meeting then counts nowhere. */
   noShowAt?: string | null;
   status: MeetingStatus;
+  /** Set together when someone cancelled the meeting before it started; the meeting stays on record. */
+  cancelledAt?: string | null;
+  cancelledById?: string | null;
+  /** Null on another mentor's copy of a session: who cancelled it and why is for that copy's people. */
+  cancelledByName?: string | null;
+  cancelCategory?: MeetingCancelCategory | null;
+  cancelNote?: string | null;
+  /** Cancelled less than 24 hours before the start. */
+  cancelledLate?: boolean;
 };

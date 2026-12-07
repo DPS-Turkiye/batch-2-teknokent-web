@@ -56,7 +56,6 @@ vi.mock("@/lib/client/meetings", () => ({
   getMeetings: vi.fn(),
   postMeetingBatch: vi.fn(),
   postMeetingGuest: vi.fn(),
-  deleteMeeting: vi.fn(),
 }));
 vi.mock("@/lib/client/mentor-profile", () => ({
   getAvailabilityRules: vi.fn(),
@@ -271,6 +270,33 @@ describe("useMentorCalendar", () => {
     expect(result.current.newMeetingDuration(null)).toBe(
       CALENDAR_MEETING_DURATION_MINUTES,
     );
+  });
+
+  it("keeps a cancelled meeting off the calendar, so its time shows free", async () => {
+    vi.mocked(getMeetings).mockResolvedValue([
+      meeting("this-week", at(20, 14)),
+      { ...meeting("cancelled", at(21, 14)), status: MeetingStatus.Cancelled },
+    ]);
+    const { result } = await renderCalendar();
+
+    await waitFor(() =>
+      expect(result.current.meetings.map((m) => m.id)).toEqual(["this-week"]),
+    );
+  });
+
+  it("offers a cancel only before a planned meeting starts", async () => {
+    const { result } = await renderCalendar();
+
+    expect(result.current.canCancel(meeting("ahead", at(21, 11)))).toBe(true);
+    expect(result.current.canCancel(meeting("started", at(21, 10)))).toBe(
+      false,
+    );
+    expect(
+      result.current.canCancel({
+        ...meeting("done", at(22, 10)),
+        status: MeetingStatus.Completed,
+      }),
+    ).toBe(false);
   });
 
   it("hands back the newest copy of an opened meeting", async () => {

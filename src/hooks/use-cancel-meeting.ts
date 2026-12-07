@@ -1,0 +1,56 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
+import type { MeetingCancelCategory, MeetingItem } from "@/interfaces/meeting";
+import { cancelMeeting } from "@/lib/client/meetings";
+import {
+  cancelMeetingPayload,
+  MEETING_CANCEL_NOTE_MAX,
+} from "@/lib/meeting-cancel";
+
+/**
+ * The cancel form for one meeting: the required category, the optional note, and the call. Every view that shows
+ * the meeting is refreshed afterwards, since the slot is free again and the request may need a new meeting.
+ */
+export function useCancelMeeting(
+  meetingId: string,
+  onCancelled?: (meeting: MeetingItem) => void,
+) {
+  const queryClient = useQueryClient();
+  const [category, setCategory] = useState<MeetingCancelCategory | null>(null);
+  const [note, setNote] = useState("");
+  const payload = cancelMeetingPayload(category, note);
+
+  const mutation = useMutation({
+    mutationFn: () => {
+      if (!payload) throw new Error("A cancel category is required.");
+      return cancelMeeting(meetingId, payload);
+    },
+    onSuccess: (meeting) => {
+      void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ["meeting-room"] });
+      void queryClient.invalidateQueries({ queryKey: ["mentorship-requests"] });
+      onCancelled?.(meeting);
+    },
+  });
+
+  return {
+    category,
+    setCategory,
+    note,
+    setNote: (value: string) =>
+      setNote(value.slice(0, MEETING_CANCEL_NOTE_MAX)),
+    noteMax: MEETING_CANCEL_NOTE_MAX,
+    canSubmit: payload !== null && !mutation.isPending,
+    isSubmitting: mutation.isPending,
+    error: mutation.error,
+    // A second click while the first call runs is ignored; the backend also answers a repeat with no change.
+    submit: async () => {
+      if (!payload || mutation.isPending) return;
+      await mutation.mutateAsync().catch(() => undefined);
+    },
+  };
+}

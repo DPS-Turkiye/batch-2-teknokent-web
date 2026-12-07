@@ -3114,16 +3114,14 @@
       "notes": "Notes",
       "outcomes": "Outcomes",
       "noNotes": "No notes for this meeting yet.",
-      "delete": "Delete meeting",
+      "delete": "Cancel meeting",
       "join": "Join meeting",
       "noLink": "No meeting link",
       "linkPending": "Menton is creating the Google Meet link; it shows here when it's ready.",
       "removal": {
-        "checking": "Checking what will be deleted…",
-        "failed": "Could not check what will be deleted.",
-        "count": "{meetings, plural, =1 {This meeting will be deleted.} other {# copies of this meeting will be deleted, from the calendars of {teams, plural, one {# team} other {# teams}} and {mentors, plural, one {# mentor} other {# mentors}}.}} Everyone who loses an upcoming meeting is told. Are you sure?",
-        "cancel": "Cancel",
-        "confirm": "Yes, delete"
+        "checking": "Checking which meetings will be cancelled…",
+        "failed": "Could not check which meetings will be cancelled.",
+        "count": "{meetings, plural, =1 {This meeting will be cancelled.} other {# copies will be cancelled: they leave the calendars of {teams} teams and {mentors} mentors.}} The meeting stays on record and the other side is notified."
       }
     },
     "create": {
@@ -7578,5 +7576,23 @@
   },
   "profilePicture": {
     "open": "Open {name}'s profile"
+  },
+  "meetingCancel": {
+    "title": "Cancel meeting",
+    "category": "Reason",
+    "categories": {
+      "SCHEDULE_CONFLICT": "Schedule conflict",
+      "ILLNESS": "Illness",
+      "EMERGENCY": "Emergency",
+      "NO_LONGER_NEEDED": "No longer needed",
+      "OTHER": "Other"
+    },
+    "note": "Note (optional)",
+    "noteHint": "The note goes to the other side and the team with the notification.",
+    "noteCount": "{count}/{max}",
+    "back": "Keep meeting",
+    "confirm": "Cancel meeting",
+    "submitting": "Cancelling…",
+    "failed": "The meeting could not be cancelled."
   }
 }
