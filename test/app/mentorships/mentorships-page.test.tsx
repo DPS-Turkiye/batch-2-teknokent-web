@@ -12,6 +12,7 @@ import {
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
 import { getMentorRequestsPage } from "@/lib/client/mentor-requests";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { mentorProfile } from "@test/fixtures/mentors";
 import { loadingQuery, successQuery } from "@test/mocks/query-results";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
@@ -87,6 +88,7 @@ function request(
     organizationId: "org-1",
     mentorId: "mentor-1",
     mentorName: "Leyla Aksoy",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "İş modeli ve strateji",
     status: MentorshipRequestStatus.Accepted,
     mentorMessage: null,

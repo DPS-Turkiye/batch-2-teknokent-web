@@ -7,6 +7,7 @@ import {
   MentorshipRequestStatus,
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { idleQuery, successQuery } from "@test/mocks/query-results";
 import { renderWithQueryClient } from "@test/test-utils";
 
@@ -49,6 +50,7 @@ const baseRequest: MentorshipRequest = {
   organizationName: "GreenLoop",
   mentorId: "mentor-1",
   mentorName: "Leyla Aksoy",
+  mentorshipFormat: MentorshipFormat.SingleMeeting,
   supportArea: "Database Management",
   summary: "Veri modelinde takıldık",
   requesterMessage: "Şema taslağıyla ayrılmak istiyoruz",

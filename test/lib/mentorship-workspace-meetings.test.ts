@@ -12,6 +12,7 @@ import {
   isMeetingEnded,
   pickRequestMeeting,
 } from "@/lib/mentorship-workspace";
+import { MentorshipFormat } from "@/types/mentor-request";
 
 const request: MentorshipRequest = {
   id: "req-1",
@@ -19,6 +20,7 @@ const request: MentorshipRequest = {
   organizationId: "org-1",
   mentorId: "mentor-1",
   mentorName: "Nihan Öztürk",
+  mentorshipFormat: MentorshipFormat.SingleMeeting,
   supportArea: "UX/UI",
   status: MentorshipRequestStatus.Accepted,
   mentorMessage: null,

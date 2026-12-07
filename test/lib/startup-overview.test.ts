@@ -6,6 +6,7 @@ import {
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
 import { activeMentorships } from "@/lib/startup-overview";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { expectLength } from "@test/fixtures/list-assertions";
 
 const NOW = new Date("2026-08-28T09:00:00Z");
@@ -21,6 +22,7 @@ function request(
     organizationId: "org-1",
     mentorId: `mentor-${id}`,
     mentorName: "Nihan Öztürk",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "Ürün konumlandırma",
     status,
     mentorMessage: null,
