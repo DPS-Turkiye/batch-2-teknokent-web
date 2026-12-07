@@ -35,7 +35,7 @@ import {
   STAGE_STATE_TONES,
   type PhaseCard,
 } from "@/lib/startup-process";
-import { calendarDay, formatDayMonth } from "@/lib/utils";
+import { calendarDay, formatDateTime, formatDayMonth } from "@/lib/utils";
 
 const cardClass =
   "space-y-3.5 rounded-xl border border-[#e4e7ea] bg-white px-[22px] py-5";
@@ -323,6 +323,13 @@ function AssignmentRow({
         ) : null}
       </div>
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {assignment.gradedAt ? (
+        <AssignmentGrade
+          assignment={assignment}
+          gradedAt={assignment.gradedAt}
+        />
+      ) : null}
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       {isUploading && uploadPercent !== null ? (
         <div className="flex basis-full items-center gap-3">
           <progress
@@ -342,6 +349,42 @@ function AssignmentRow({
         </div>
       ) : null}
     </li>
+  );
+}
+
+/** The coordinator's grade on a program Ödev: the score, the note and who gave it when. */
+function AssignmentGrade({
+  assignment,
+  gradedAt,
+}: {
+  assignment: ProcessAssignment;
+  gradedAt: string;
+}) {
+  const t = useTranslations("startupProcess.grade");
+  const locale = useLocale();
+  return (
+    <div
+      role="group"
+      aria-label={t("label", { title: assignment.title })}
+      className="basis-full space-y-1 rounded-[8px] bg-[#f6f7f8] px-3 py-2.5 text-[12.5px] leading-[18px] text-[#22262b]"
+    >
+      <p className="font-medium">
+        {assignment.gradeScore === null
+          ? t("title")
+          : t("titleWithScore", { score: assignment.gradeScore })}
+      </p>
+      {assignment.gradeNote ? (
+        <p className="whitespace-pre-line text-[#4a5058]">
+          {assignment.gradeNote}
+        </p>
+      ) : null}
+      <p className="text-[11.5px] text-[#858c96]">
+        {t("gradedBy", {
+          name: assignment.gradedByName ?? t("unknownGrader"),
+          date: formatDateTime(gradedAt, locale),
+        })}
+      </p>
+    </div>
   );
 }
 

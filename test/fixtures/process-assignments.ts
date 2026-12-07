@@ -21,6 +21,10 @@ export function processAssignment(
     programAssignmentId: null,
     fileRequired: true,
     replaceable: false,
+    gradeScore: null,
+    gradeNote: null,
+    gradedByName: null,
+    gradedAt: null,
     ...overrides,
   };
 }
