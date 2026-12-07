@@ -61,6 +61,10 @@ describe("CoordinatorFrame", () => {
       "href",
       "/coordinator/calendar",
     );
+    expect(screen.getByRole("link", { name: "Görüşmeler" })).toHaveAttribute(
+      "href",
+      "/coordinator/meetings",
+    );
     expect(screen.getByRole("link", { name: "Mesajlar" })).toHaveAttribute(
       "href",
       "/coordinator/messages",

@@ -59,6 +59,7 @@ describe("AdminFrame", () => {
       "/admin/programs",
       "/admin/users",
       "/admin/mentorships",
+      "/admin/meetings",
       "/admin/feedback",
       "/admin/reporting",
     ]);
@@ -81,6 +82,7 @@ describe("AdminFrame", () => {
     ["/admin/programs/new", "Programlar"],
     ["/admin/users/mentors", "Kullanıcılar"],
     ["/admin/mentorships/interventions", "Mentorluklar"],
+    ["/admin/meetings", "Görüşmeler"],
     ["/admin/feedback", "Geri bildirim"],
     ["/admin/reporting", "Raporlama"],
   ])("marks the section of %s active", (pathname, label) => {

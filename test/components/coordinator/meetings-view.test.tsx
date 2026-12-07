@@ -1,0 +1,208 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { CoordinatorMeetingsView } from "@/components/coordinator/meetings-view";
+import {
+  MeetingCadence,
+  MeetingListStatus,
+} from "@/interfaces/coordinator-meetings";
+import { MeetingFeedbackSide } from "@/interfaces/program-report";
+import {
+  getCoordinatorMeeting,
+  getCoordinatorMeetings,
+} from "@/lib/client/coordinator-meetings";
+import { EMPTY_MEETING_FILTERS } from "@/lib/coordinator-meetings";
+import { MentorMeetingMode } from "@/types/mentor-request";
+import {
+  meetingDetail,
+  meetingList,
+  meetingRow,
+} from "@test/fixtures/coordinator-meetings";
+import { renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/coordinator-meetings", () => ({
+  getCoordinatorMeetings: vi.fn(),
+  getCoordinatorMeeting: vi.fn(),
+}));
+
+describe("CoordinatorMeetingsView", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(getCoordinatorMeetings).mockResolvedValue(
+      meetingList({
+        meetings: {
+          content: [
+            meetingRow(),
+            meetingRow({
+              id: "meeting-2",
+              scheduledAt: "2026-11-20T11:00:00Z",
+              durationMinutes: 60,
+              programName: "GC 2026",
+              mentorId: null,
+              mentorName: null,
+              organizationName: "Vega",
+              topic: null,
+              mode: MentorMeetingMode.InPerson,
+              cadence: MeetingCadence.Regular,
+              status: MeetingListStatus.Cancelled,
+            }),
+          ],
+          page: 0,
+          size: 25,
+          totalElements: 2,
+          totalPages: 1,
+        },
+      }),
+    );
+    vi.mocked(getCoordinatorMeeting).mockResolvedValue(meetingDetail());
+  });
+
+  it("lists every meeting with its program, people, topic, type, length and status", async () => {
+    renderWithQueryClient(<CoordinatorMeetingsView />);
+
+    const nova = (await screen.findByText("Nova Robotics")).closest("tr");
+    const vega = screen.getByText("Vega").closest("tr");
+    expect(nova).not.toBeNull();
+    expect(vega).not.toBeNull();
+    const novaRow = within(nova as HTMLElement);
+    expect(novaRow.getByText("Build 2026")).toBeInTheDocument();
+    expect(novaRow.getByText("Ayşe Demir")).toBeInTheDocument();
+    expect(novaRow.getByText("Finansal model")).toBeInTheDocument();
+    expect(novaRow.getByText("Online · Tek görüşme")).toBeInTheDocument();
+    expect(novaRow.getByText("45 dk")).toBeInTheDocument();
+    expect(novaRow.getByText("Gerçekleşti")).toBeInTheDocument();
+    const vegaRow = within(vega as HTMLElement);
+    expect(vegaRow.getByText("Atanmadı")).toBeInTheDocument();
+    expect(vegaRow.getByText("Belirtilmedi")).toBeInTheDocument();
+    expect(vegaRow.getByText("Yüz yüze · Düzenli")).toBeInTheDocument();
+    expect(vegaRow.getByText("İptal edildi")).toBeInTheDocument();
+    expect(screen.getByText("2 görüşme")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Görüşmeler" })).toBeVisible();
+  });
+
+  it("offers the programs, mentors and statuses with their counts as filters and sends the choice", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorMeetingsView />);
+    await screen.findByText("Nova Robotics");
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Durum" }),
+      "Planlandı (3)",
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Mentör" }),
+      "Onur Kaya",
+    );
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Program" }),
+      "GC 2026",
+    );
+
+    expect(getCoordinatorMeetings).toHaveBeenLastCalledWith({
+      ...EMPTY_MEETING_FILTERS,
+      programId: "program-2",
+      status: MeetingListStatus.Planned,
+    });
+  });
+
+  it("warns and stops asking when the range ends before it starts", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorMeetingsView />);
+    await screen.findByText("Nova Robotics");
+    vi.mocked(getCoordinatorMeetings).mockClear();
+
+    const to = screen.getByLabelText("Bitiş");
+    await user.clear(to);
+    await user.type(to, "2026-10-01");
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Bitiş tarihi başlangıçtan önce olamaz.",
+    );
+    expect(getCoordinatorMeetings).not.toHaveBeenCalledWith(
+      expect.objectContaining({ to: "2026-10-01" }),
+    );
+  });
+
+  it("says so when nothing matches", async () => {
+    vi.mocked(getCoordinatorMeetings).mockResolvedValue(
+      meetingList({
+        meetings: {
+          content: [],
+          page: 0,
+          size: 25,
+          totalElements: 0,
+          totalPages: 0,
+        },
+      }),
+    );
+    renderWithQueryClient(<CoordinatorMeetingsView />);
+
+    expect(
+      await screen.findByText("Bu filtrelere uyan görüşme yok."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Görüşme yok")).toBeInTheDocument();
+  });
+
+  it("opens a meeting's facts, goal and scores, and nothing private", async () => {
+    vi.mocked(getCoordinatorMeeting).mockResolvedValue(
+      meetingDetail({
+        ratings: [
+          {
+            side: MeetingFeedbackSide.Mentee,
+            scores: [5],
+            submittedAt: "2026-11-10T09:00:00Z",
+          },
+        ],
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorMeetingsView />);
+    await screen.findByText("Nova Robotics");
+
+    await user.click(
+      screen.getByRole("button", { name: /Nova Robotics ile .* detayı/ }),
+    );
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Görüşme detayı",
+    });
+    expect(getCoordinatorMeeting).toHaveBeenCalledWith("meeting-1");
+    expect(
+      await within(dialog).findByText("Yatırımcı sunumu hazır olsun"),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText("Zeynep Kaya")).toBeInTheDocument();
+    expect(within(dialog).getAllByText("Takım")).toHaveLength(2);
+    expect(within(dialog).getByText("5/5")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        "Notlar, transkript ve AI özetleri bu ekranda gösterilmez.",
+      ),
+    ).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Kapat" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("says when a meeting has no scores yet", async () => {
+    vi.mocked(getCoordinatorMeeting).mockResolvedValue(
+      meetingDetail({ ratings: [], goal: null, requesterName: null }),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<CoordinatorMeetingsView />);
+    await screen.findByText("Nova Robotics");
+
+    await user.click(
+      screen.getByRole("button", { name: /Nova Robotics ile .* detayı/ }),
+    );
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Görüşme detayı",
+    });
+    expect(
+      await within(dialog).findByText("Henüz değerlendirme yok."),
+    ).toBeInTheDocument();
+    expect(within(dialog).getAllByText("Belirtilmedi")).toHaveLength(2);
+  });
+});
