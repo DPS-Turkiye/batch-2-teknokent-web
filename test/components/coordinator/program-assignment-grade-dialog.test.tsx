@@ -68,10 +68,14 @@ describe("ProgramAssignmentGradeDialog", () => {
       dialog.getByText(/Takım kaydettiğiniz anda görür ve bildirim alır/),
     ).toBeInTheDocument();
     const score = dialog.getByLabelText("Puan (0–100)");
-    expect(score).toHaveAttribute("min", "0");
-    expect(score).toHaveAttribute("max", "100");
+    expect(score).toHaveAttribute("inputmode", "numeric");
+    expect(score).toHaveAccessibleDescription(
+      /Puan, not ya da ikisini birden girin/,
+    );
     await user.type(score, "5");
     expect(setScore).toHaveBeenCalledWith("85");
+    await user.type(score, "-");
+    expect(setScore).toHaveBeenLastCalledWith("8-");
     await user.type(dialog.getByLabelText("Not"), ".");
     expect(setNote).toHaveBeenCalledWith("İyi.");
     expect(dialog.getByText("3/2000")).toBeInTheDocument();

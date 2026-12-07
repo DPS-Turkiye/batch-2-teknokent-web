@@ -53,7 +53,9 @@ export function ProgramAssignmentGradeDialog({
                 assignment: grade.assignmentTitle,
               })}
             </p>
-            <p className="text-[13px] text-[#676e78]">{t("hint")}</p>
+            <p id={`${id}-hint`} className="text-[13px] text-[#676e78]">
+              {t("hint")}
+            </p>
           </div>
           <label className="block space-y-1.5" htmlFor={`${id}-score`}>
             <span className="text-[13px] font-medium text-[#22262b]">
@@ -61,13 +63,14 @@ export function ProgramAssignmentGradeDialog({
             </span>
             <input
               id={`${id}-score`}
-              type="number"
+              // A number input reports "" for half-typed text ("-", "8e"), which would read as a cleared score.
+              type="text"
               inputMode="numeric"
-              min={0}
-              max={MAX_GRADE_SCORE}
-              step={1}
+              autoComplete="off"
               autoFocus
-              aria-describedby={describedBy}
+              aria-describedby={[`${id}-hint`, describedBy]
+                .filter(Boolean)
+                .join(" ")}
               aria-invalid={grade.problem ? true : undefined}
               className="h-10 w-32 rounded-xl border border-[#e9ecef] px-3 text-[13.5px] text-[#22262b] outline-none focus:border-[#22262b]"
               value={draft.score}

@@ -46,7 +46,7 @@ describe("gradeDraftProblem", () => {
     );
   });
 
-  it.each(["101", "-1", "7.5", "1e2", "abc"])(
+  it.each(["101", "-1", "-", "7.5", "1e2", "abc", "9".repeat(400)])(
     "refuses the score %s, which is not a whole number from 0 to 100",
     (score) => {
       expect(gradeDraftProblem({ score, note: "Not." })).toBe(
@@ -84,6 +84,12 @@ describe("gradeDraftUnchanged", () => {
       ),
     ).toBe(true);
     expect(gradeDraftUnchanged({ score: "86", note: "" }, team)).toBe(false);
+    expect(
+      gradeDraftUnchanged(
+        { score: "007", note: "" },
+        gradedTeam({ gradeScore: 7, gradeNote: null }),
+      ),
+    ).toBe(true);
     expect(
       gradeDraftUnchanged({ score: "", note: "" }, programAssignmentTeam()),
     ).toBe(true);

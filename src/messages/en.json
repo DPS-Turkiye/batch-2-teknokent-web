@@ -6522,7 +6522,7 @@
       "action": "Grade",
       "actionLabel": "Grade {team}'s assignment",
       "edit": "Edit grade",
-      "editLabel": "Edit {team}'s grade",
+      "editLabel": "Edit grade for {team}",
       "title": "Grade the assignment",
       "editTitle": "Edit the grade",
       "subject": "{team} · {assignment}",

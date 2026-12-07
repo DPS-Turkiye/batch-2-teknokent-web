@@ -210,7 +210,7 @@ describe("ProgramAssignmentsView", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Döngü takımının değerlendirmesini düzenle",
+        name: "Döngü takımı için değerlendirmeyi düzenle",
       }),
     );
     expect(startGrade).toHaveBeenCalledWith(assignment, graded);
@@ -247,7 +247,7 @@ describe("ProgramAssignmentsView", () => {
     expect(screen.getByText(/^Koordinatör · /)).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: "Döngü takımının değerlendirmesini düzenle",
+        name: "Döngü takımı için değerlendirmeyi düzenle",
       }),
     ).toBeInTheDocument();
   });
