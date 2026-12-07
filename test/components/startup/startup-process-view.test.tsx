@@ -76,6 +76,10 @@ function assignment(
     programAssignmentId: null,
     fileRequired: true,
     replaceable: false,
+    gradeScore: null,
+    gradeNote: null,
+    gradedByName: null,
+    gradedAt: null,
     ...overrides,
   };
 }
@@ -359,6 +363,67 @@ describe("StartupProcessView", () => {
 
     expect(replaceSubmission).toHaveBeenCalledWith("finance", file);
     expect(uploadAssignment).not.toHaveBeenCalled();
+  });
+
+  it("shows the coordinator's grade on a graded Ödev, and nothing on one not graded yet", () => {
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({
+        assignments: [
+          assignment("finance", "Finansal model taslağı", {
+            status: ActionItemStatus.Completed,
+            programAssignmentId: "odev-1",
+            gradeScore: 85,
+            gradeNote: "Gelir varsayımları net.\nMaliyetleri ayrıntılandırın.",
+            gradedByName: "Elif Demir",
+            gradedAt: "2026-11-22T09:30:00Z",
+          }),
+          assignment("model", "B2B2C hipotezi", {
+            programAssignmentId: "odev-2",
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<StartupProcessView />);
+
+    const grade = within(
+      screen.getByRole("group", {
+        name: "Finansal model taslağı için koordinatör değerlendirmesi",
+      }),
+    );
+    expect(
+      grade.getByText("Koordinatör değerlendirmesi: 85/100"),
+    ).toBeInTheDocument();
+    expect(grade.getByText(/Gelir varsayımları net\./)).toBeInTheDocument();
+    expect(grade.getByText(/^Elif Demir · 22/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("group", {
+        name: "B2B2C hipotezi için koordinatör değerlendirmesi",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows a grade given only as a note without a score", () => {
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({
+        assignments: [
+          assignment("finance", "Finansal model taslağı", {
+            programAssignmentId: "odev-1",
+            gradeNote: "Kaynak ekleyin.",
+            gradedAt: "2026-11-22T09:30:00Z",
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<StartupProcessView />);
+
+    const grade = within(
+      screen.getByRole("group", {
+        name: "Finansal model taslağı için koordinatör değerlendirmesi",
+      }),
+    );
+    expect(grade.getByText("Koordinatör değerlendirmesi")).toBeInTheDocument();
+    expect(grade.getByText("Kaynak ekleyin.")).toBeInTheDocument();
+    expect(grade.getByText(/^Koordinatör · /)).toBeInTheDocument();
   });
 
   it("shows how much of the Ödev's file has gone out", () => {

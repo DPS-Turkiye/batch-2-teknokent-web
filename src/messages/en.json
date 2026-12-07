@@ -2363,7 +2363,14 @@
     "uploadingPercent": "Uploading {percent}%",
     "uploadProgressLabel": "Uploading {title}",
     "cancelUpload": "Cancel",
-    "cancelUploadLabel": "Cancel the upload for {title}"
+    "cancelUploadLabel": "Cancel the upload for {title}",
+    "grade": {
+      "label": "Coordinator's grade for {title}",
+      "title": "Coordinator's grade",
+      "titleWithScore": "Coordinator's grade: {score}/100",
+      "gradedBy": "{name} · {date}",
+      "unknownGrader": "Coordinator"
+    }
   },
   "personalProfile": {
     "comingSoon": "This section is coming soon.",

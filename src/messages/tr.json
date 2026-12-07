@@ -2365,7 +2365,14 @@
     "uploadingPercent": "Yükleniyor %{percent}",
     "uploadProgressLabel": "{title} yükleniyor",
     "cancelUpload": "İptal",
-    "cancelUploadLabel": "{title} yüklemesini iptal et"
+    "cancelUploadLabel": "{title} yüklemesini iptal et",
+    "grade": {
+      "label": "{title} için koordinatör değerlendirmesi",
+      "title": "Koordinatör değerlendirmesi",
+      "titleWithScore": "Koordinatör değerlendirmesi: {score}/100",
+      "gradedBy": "{name} · {date}",
+      "unknownGrader": "Koordinatör"
+    }
   },
   "personalProfile": {
     "comingSoon": "Bu bölüm yakında eklenecek.",
