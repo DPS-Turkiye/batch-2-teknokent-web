@@ -2619,7 +2619,8 @@
       "cancelled": "İptal edildi",
       "started": "Görüşme başladı",
       "planned": "Planlandı",
-      "expired": "Süre doldu",
+      "unconfirmed": "Onay bekliyor",
+      "noShow": "Katılım olmadı",
       "organization": "Girişim",
       "mentor": "Mentor",
       "startup": "Startup",
@@ -3714,7 +3715,8 @@
       "myProfile": "Profilim",
       "appointmentRequests": "Randevu Talepleri",
       "advisees": "Danışan Öğrencilerim",
-      "emails": "E-postalar"
+      "emails": "E-postalar",
+      "meetings": "Görüşmeler"
     },
     "workspace": {
       "student": "Öğrenci",
@@ -4184,6 +4186,72 @@
       "missingNotes": "Notu eksik görüşme",
       "rules": "Program kuralları",
       "rulesBody": "Hedef: {frequency} günde bir görüşme · {stale} gün görüşme olmazsa riskli sayılır."
+    }
+  },
+  "coordinatorMeetings": {
+    "title": "Görüşmeler",
+    "subtitle": "Seçili tarih aralığındaki geçmiş ve planlanan mentörlük görüşmeleri.",
+    "filters": {
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "program": "Program",
+      "mentor": "Mentör",
+      "status": "Durum",
+      "allPrograms": "Tüm programlar",
+      "allMentors": "Tüm mentörler",
+      "allStatuses": "Tüm durumlar",
+      "statusOption": "{label} ({count})",
+      "reset": "Filtreleri temizle",
+      "rangeInvalid": "Geçerli bir tarih aralığı seçin: bitiş başlangıçtan önce olamaz, yıllar 2000 ile 2100 arasında olmalı."
+    },
+    "count": "{count, plural, =0 {Görüşme yok} one {# görüşme} other {# görüşme}}",
+    "empty": "Bu filtrelere uyan görüşme yok.",
+    "tableLabel": "Görüşme listesi",
+    "columns": {
+      "date": "Tarih ve saat",
+      "duration": "Süre",
+      "program": "Program",
+      "mentor": "Mentör",
+      "team": "Takım",
+      "topic": "Konu",
+      "type": "Tür",
+      "status": "Durum"
+    },
+    "minutes": "{count} dk",
+    "noMentor": "Atanmadı",
+    "noTopic": "Belirtilmedi",
+    "unknownType": "Belirtilmedi",
+    "types": {
+      "online": "Online",
+      "inPerson": "Yüz yüze",
+      "single": "Tek görüşme",
+      "regular": "Düzenli"
+    },
+    "statuses": {
+      "PLANNED": "Planlandı",
+      "HELD": "Gerçekleşti",
+      "UNCONFIRMED": "Onay bekliyor",
+      "NO_SHOW": "Katılım olmadı",
+      "CANCELLED": "İptal edildi"
+    },
+    "open": "Detay",
+    "openLabel": "{team} ile {date} görüşmesinin detayı",
+    "pager": "Görüşme sayfaları",
+    "detail": {
+      "title": "Görüşme detayı",
+      "close": "Kapat",
+      "goal": "Amaç",
+      "requester": "Talep eden",
+      "heldConfirmedAt": "Gerçekleşme onayı",
+      "noShowAt": "Katılım olmadı işareti",
+      "ratings": "Değerlendirme puanları",
+      "noRatings": "Henüz değerlendirme yok.",
+      "sides": {
+        "MENTOR": "Mentör",
+        "MENTEE": "Takım"
+      },
+      "privacy": "Notlar, transkript ve AI özetleri bu ekranda gösterilmez.",
+      "notGiven": "Belirtilmedi"
     }
   },
   "coordinatorMessages": {

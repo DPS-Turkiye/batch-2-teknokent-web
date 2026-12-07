@@ -32,6 +32,12 @@ const NAV: RoleNavItem[] = [
     match: (path) => path.startsWith("/coordinator/calendar"),
   },
   {
+    href: "/coordinator/meetings",
+    label: "meetings",
+    icon: "/admin/nav-calendar.svg",
+    match: (path) => path.startsWith("/coordinator/meetings"),
+  },
+  {
     href: "/coordinator/messages",
     label: "messages",
     icon: "/admin/nav-mail.svg",
