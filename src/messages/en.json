@@ -3715,7 +3715,8 @@
       "myProfile": "My profile",
       "appointmentRequests": "Appointment requests",
       "advisees": "My advisees",
-      "emails": "E-mails"
+      "emails": "E-mails",
+      "meetings": "Meetings"
     },
     "workspace": {
       "student": "Student",
@@ -4185,6 +4186,72 @@
       "missingNotes": "Meetings without notes",
       "rules": "Program rules",
       "rulesBody": "Goal: a meeting every {frequency, plural, one {day} other {# days}} · counted as at risk after {stale, plural, one {# day} other {# days}} without a meeting."
+    }
+  },
+  "coordinatorMeetings": {
+    "title": "Meetings",
+    "subtitle": "Past and planned mentoring meetings in the chosen date range.",
+    "filters": {
+      "from": "From",
+      "to": "To",
+      "program": "Program",
+      "mentor": "Mentor",
+      "status": "Status",
+      "allPrograms": "All programs",
+      "allMentors": "All mentors",
+      "allStatuses": "All statuses",
+      "statusOption": "{label} ({count})",
+      "reset": "Clear filters",
+      "rangeInvalid": "Choose a valid date range: the end cannot be before the start, and years must be between 2000 and 2100."
+    },
+    "count": "{count, plural, =0 {No meetings} one {# meeting} other {# meetings}}",
+    "empty": "No meetings match these filters.",
+    "tableLabel": "Meeting list",
+    "columns": {
+      "date": "Date and time",
+      "duration": "Length",
+      "program": "Program",
+      "mentor": "Mentor",
+      "team": "Team",
+      "topic": "Topic",
+      "type": "Type",
+      "status": "Status"
+    },
+    "minutes": "{count} min",
+    "noMentor": "Not assigned",
+    "noTopic": "Not given",
+    "unknownType": "Not given",
+    "types": {
+      "online": "Online",
+      "inPerson": "In person",
+      "single": "One-off",
+      "regular": "Regular"
+    },
+    "statuses": {
+      "PLANNED": "Planned",
+      "HELD": "Held",
+      "UNCONFIRMED": "Awaiting confirmation",
+      "NO_SHOW": "No-show",
+      "CANCELLED": "Cancelled"
+    },
+    "open": "Details",
+    "openLabel": "Details of the meeting with {team} on {date}",
+    "pager": "Meeting pages",
+    "detail": {
+      "title": "Meeting details",
+      "close": "Close",
+      "goal": "Goal",
+      "requester": "Requested by",
+      "heldConfirmedAt": "Confirmed held",
+      "noShowAt": "Marked as no-show",
+      "ratings": "Feedback scores",
+      "noRatings": "No feedback yet.",
+      "sides": {
+        "MENTOR": "Mentor",
+        "MENTEE": "Team"
+      },
+      "privacy": "Notes, transcripts and AI summaries are not shown here.",
+      "notGiven": "Not given"
     }
   },
   "coordinatorMessages": {
