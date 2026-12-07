@@ -7593,6 +7593,7 @@
     "back": "Keep meeting",
     "confirm": "Cancel meeting",
     "submitting": "Cancelling…",
-    "failed": "The meeting could not be cancelled."
+    "failed": "The meeting could not be cancelled.",
+    "done": "Meeting cancelled."
   }
 }

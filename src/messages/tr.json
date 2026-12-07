@@ -7595,6 +7595,7 @@
     "back": "Vazgeç",
     "confirm": "Görüşmeyi iptal et",
     "submitting": "İptal ediliyor…",
-    "failed": "Görüşme iptal edilemedi."
+    "failed": "Görüşme iptal edilemedi.",
+    "done": "Görüşme iptal edildi."
   }
 }

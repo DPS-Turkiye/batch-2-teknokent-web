@@ -42,6 +42,7 @@ describe("CancelMeetingAction", () => {
     await user.click(screen.getByRole("button", { name: "Vazgeç" }));
 
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(toggle).toHaveFocus();
   });
 
   it("closes once the meeting is cancelled", async () => {

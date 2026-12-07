@@ -1,15 +1,18 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
 import type { MeetingCancelCategory, MeetingItem } from "@/interfaces/meeting";
+import { ToastTone } from "@/interfaces/toast";
 import { cancelMeeting } from "@/lib/client/meetings";
 import {
   cancelMeetingPayload,
   MEETING_CANCEL_NOTE_MAX,
 } from "@/lib/meeting-cancel";
+import { useToast } from "@/stores/toast-store";
 
 /**
  * The cancel form for one meeting: the required category, the optional note, and the call. Every view that shows
@@ -21,6 +24,8 @@ export function useCancelMeeting(
   ready = true,
 ) {
   const queryClient = useQueryClient();
+  const t = useTranslations("meetingCancel");
+  const { showToast } = useToast();
   const [category, setCategory] = useState<MeetingCancelCategory | null>(null);
   const [note, setNote] = useState("");
   const payload = cancelMeetingPayload(category, note);
@@ -34,6 +39,8 @@ export function useCancelMeeting(
       void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: ["meeting-room"] });
       void queryClient.invalidateQueries({ queryKey: ["mentorship-requests"] });
+      // The form closes with the cancel, so the toast is what says it went through.
+      showToast({ message: t("done"), tone: ToastTone.Success });
       onCancelled?.(meeting);
     },
   });

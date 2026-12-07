@@ -12,6 +12,7 @@ import {
 } from "@/interfaces/meeting";
 import { cancelMeeting } from "@/lib/client/meetings";
 import { MEETING_CANCEL_NOTE_MAX } from "@/lib/meeting-cancel";
+import { useToastStore } from "@/stores/toast-store";
 import { createTestQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/meetings", () => ({ cancelMeeting: vi.fn() }));
@@ -67,6 +68,9 @@ describe("useCancelMeeting", () => {
       note: "Ateşim var",
     });
     expect(onCancelled).toHaveBeenCalledWith(cancelled);
+    expect(useToastStore.getState().toasts.at(-1)?.message).toBe(
+      "Görüşme iptal edildi.",
+    );
     expect(invalidate).toHaveBeenCalledWith({ queryKey: MEETINGS_QUERY_KEY });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["meeting-room"] });
     expect(invalidate).toHaveBeenCalledWith({

@@ -2,7 +2,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { CancelMeetingForm } from "@/components/meetings/cancel-meeting-form";
 import type { MeetingItem } from "@/interfaces/meeting";
@@ -13,11 +13,13 @@ export function CancelMeetingAction({ meeting }: { meeting: MeetingItem }) {
   const t = useTranslations("meetingCancel");
   const [open, setOpen] = useState(false);
   const formId = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
   if (!isCancellableMeeting(meeting)) return null;
 
   return (
     <div className="mt-3">
       <button
+        ref={toggle}
         type="button"
         aria-expanded={open}
         aria-controls={open ? formId : undefined}
@@ -30,7 +32,10 @@ export function CancelMeetingAction({ meeting }: { meeting: MeetingItem }) {
         <div id={formId} className="-mx-[18px] mt-3">
           <CancelMeetingForm
             meetingId={meeting.id}
-            onBack={() => setOpen(false)}
+            onBack={() => {
+              setOpen(false);
+              toggle.current?.focus();
+            }}
             onCancelled={() => setOpen(false)}
           />
         </div>
