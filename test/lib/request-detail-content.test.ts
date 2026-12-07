@@ -11,6 +11,7 @@ import {
   needTopicTitleForSupportArea,
   RequestDetailFieldKey,
 } from "@/lib/request-detail-content";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { translatorIn } from "@test/translators";
 
 function request(
@@ -22,6 +23,7 @@ function request(
     organizationId: "org-1",
     mentorId: "mentor-1",
     mentorName: "Leyla Aksoy",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "Finans ve yatırım",
     status: MentorshipRequestStatus.Pending,
     mentorMessage: null,

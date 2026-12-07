@@ -4,6 +4,7 @@ import {
   MentorshipRequestStatus,
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
+import { MentorshipFormat } from "@/types/mentor-request";
 
 export function menteeRequestFixture(
   overrides: Partial<MentorshipRequest> = {},
@@ -14,6 +15,7 @@ export function menteeRequestFixture(
     organizationId: "org-1",
     mentorId: "mentor-1",
     mentorName: "Barış Öztürk",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "Teknik ekip kurulumu",
     status: MentorshipRequestStatus.Pending,
     mentorMessage: null,

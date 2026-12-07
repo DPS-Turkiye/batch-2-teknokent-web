@@ -10,6 +10,7 @@ import {
   type MentorshipRequest,
   type RequestMessage,
 } from "@/interfaces/mentorship-request";
+import { MentorshipFormat } from "@/types/mentor-request";
 
 function request(
   overrides: Partial<MentorshipRequest> = {},
@@ -21,6 +22,7 @@ function request(
     organizationName: "GreenLoop",
     mentorId: "mentor-1",
     mentorName: "Leyla Aksoy",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "İş modeli ve strateji",
     status: MentorshipRequestStatus.Pending,
     mentorMessage: null,
