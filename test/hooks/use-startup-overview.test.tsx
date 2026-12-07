@@ -21,6 +21,7 @@ import { getOrganizationMembers } from "@/lib/client/organization-members";
 import { getOrganizationPrograms } from "@/lib/client/programs";
 import { getStartupDocuments } from "@/lib/client/startup-documents";
 import { getStartupProcess } from "@/lib/client/startup-process";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { organizationProgram } from "@test/fixtures/organization-programs";
 import { documentFixture } from "@test/fixtures/startup-files";
 import { processPhase, startupProcess } from "@test/fixtures/startup-process";
@@ -131,6 +132,7 @@ describe("useStartupOverview", () => {
         organizationId: "org-1",
         mentorId: "mentor-1",
         mentorName: "Nihan Öztürk",
+        mentorshipFormat: MentorshipFormat.SingleMeeting,
         supportArea: "Ürün konumlandırma",
         status: MentorshipRequestStatus.Accepted,
         mentorMessage: null,

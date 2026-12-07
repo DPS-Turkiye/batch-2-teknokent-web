@@ -10,6 +10,7 @@ import {
   MentorshipRequestStatus,
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
+import { MentorshipFormat } from "@/types/mentor-request";
 import {
   coordinatorConversation,
   coordinatorMessage,
@@ -56,6 +57,7 @@ function conversation(
     organizationName,
     mentorId: VIEWER,
     mentorName: "Nihan Öztürk",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "Product & UX Design",
     summary: "Onboarding akışı",
     status: MentorshipRequestStatus.Accepted,

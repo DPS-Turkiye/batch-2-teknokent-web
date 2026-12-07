@@ -12,6 +12,7 @@ import {
   describeMeetingParticipants,
   meetingCalendarTitle,
 } from "@/lib/meeting-participants";
+import { MentorshipFormat } from "@/types/mentor-request";
 
 const meeting: MeetingItem = {
   id: "m1",
@@ -71,6 +72,7 @@ describe("describeMeetingParticipants", () => {
           organizationName: "Döngü",
           mentorId: "mentor-1",
           mentorName: "mentör yılmaz",
+          mentorshipFormat: MentorshipFormat.SingleMeeting,
           supportArea: "UX",
           status: MentorshipRequestStatus.Accepted,
           mentorMessage: null,

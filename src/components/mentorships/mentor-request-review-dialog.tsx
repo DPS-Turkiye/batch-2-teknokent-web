@@ -14,6 +14,7 @@ import {
   type DocumentTitleRow,
 } from "@/components/mentorships/document-request-title-editor";
 import { RequestDetailsPanel } from "@/components/mentorships/request-details-panel";
+import { RequestFormatBadge } from "@/components/mentorships/request-format-badge";
 import { useProposedSlots } from "@/hooks/use-proposed-slots";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { MENTORSHIP_MEETING_DURATION_MINUTES } from "@/lib/const";
@@ -114,6 +115,10 @@ export function MentorRequestReviewDialog({
             {person ? (
               <p className="mt-1 text-sm text-[#676e78]">{person}</p>
             ) : null}
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            <div className="mt-2">
+              <RequestFormatBadge request={request} withHint />
+            </div>
           </div>
           <button
             type="button"

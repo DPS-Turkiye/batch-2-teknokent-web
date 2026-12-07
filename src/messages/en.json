@@ -3008,7 +3008,7 @@
       "files": "ATTACHED FILES",
       "decline": "Decline",
       "sendMessage": "Send a message",
-      "accept": "Accept mentorship",
+      "accept": "Accept meeting",
       "pickSlotHint": "Pick the meeting time. When you accept, the meeting is planned for this time.",
       "noSlotLeft": "None of these times can be picked any more. If you accept, you'll plan the meeting later; or propose another time.",
       "slotPassed": "Passed",
@@ -3198,6 +3198,7 @@
     "requests": {
       "empty": "You have no pending requests right now.",
       "title": "New requests",
+      "formatHint": "Incoming requests are for a single meeting. To work with a startup over a longer period, start a regular mentorship from the Regular tab.",
       "pages": "Request pages",
       "sentAt": "Request sent: {when}",
       "outcome": "Expected outcome: {outcome}",
@@ -3301,7 +3302,7 @@
       "startupFallback": "Startup",
       "decline": "Decline",
       "message": "Send a message",
-      "accept": "Accept mentorship",
+      "accept": "Accept meeting",
       "stage": "Stage",
       "sector": "Sector",
       "program": "Program",
@@ -3338,6 +3339,20 @@
         "MORE_INFO_REQUESTED": "More info requested",
         "WITHDRAWN": "Withdrawn"
       }
+    }
+  },
+  "mentorshipRequestFormat": {
+    "label": {
+      "SINGLE_MEETING": "Single meeting",
+      "SHORT_TERM": "Short mentoring",
+      "REGULAR": "Regular mentorship",
+      "EXPERT_REFERRAL": "Expert referral"
+    },
+    "hint": {
+      "SINGLE_MEETING": "This request is for one meeting. Accepting it does not start a long-term mentorship; you start a regular mentorship yourself from My mentorships › Regular.",
+      "SHORT_TERM": "This request is for a short mentoring process.",
+      "REGULAR": "This request is for a regular mentorship.",
+      "EXPERT_REFERRAL": "This request is for a referral to an expert."
     }
   },
   "organizationStartup": {

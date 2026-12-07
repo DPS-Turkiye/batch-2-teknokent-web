@@ -12,6 +12,7 @@ import {
 import { updateMeeting } from "@/lib/client/meetings";
 import { logMentorshipMeeting } from "@/lib/client/mentor-requests";
 import { upcomingPreferenceDays } from "@/lib/mentor-availability-days";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { successQuery } from "@test/mocks/query-results";
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
 
@@ -88,6 +89,7 @@ function request(
     organizationName: "Döngü",
     mentorId: "mentor-1",
     mentorName: "Leyla Aksoy",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "İş modeli ve strateji",
     summary:
       "Matching ve gönüllülük değerini onboarding deneyiminde daha net göstermek istiyoruz.",
@@ -274,14 +276,23 @@ describe("MentorMentorshipsWorkspace", () => {
     await user.click(screen.getByRole("tab", { name: "Talepler" }));
     expect(await screen.findByText("Yeni talepler")).toBeInTheDocument();
     expect(
+      screen.getByText(/Gelen talepler tek görüşme içindir/),
+    ).toBeInTheDocument();
+    expect(
       screen.queryByRole("button", { name: "Kabul et" }),
     ).not.toBeInTheDocument();
     expect(
       await screen.findByRole("button", { name: "Talebi incele" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Tek görüşme")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Talebi incele" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("dialog")).getByText(
+        /Kabul etmek uzun dönemli mentorluk başlatmaz/,
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Mentee’nin tercih ettiği saatler"),
     ).toBeInTheDocument();
