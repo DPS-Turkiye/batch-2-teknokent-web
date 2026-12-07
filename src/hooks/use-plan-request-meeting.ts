@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useRef, useState } from "react";
 
 import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { ToastTone } from "@/interfaces/toast";
 import {
@@ -35,6 +36,7 @@ export function usePlanRequestMeeting(onPlanned: () => void) {
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const meetingDuration = useMentorMeetingDuration();
   const [request, setRequest] = useState<MentorshipRequest | null>(null);
   const [slot, setSlot] = useState<PreferredSlot>(emptyPreferredSlot);
   const [meetLink, setMeetLink] = useState("");
@@ -88,6 +90,7 @@ export function usePlanRequestMeeting(onPlanned: () => void) {
       meetLink,
       transcribeRequested,
       now,
+      meetingDuration.minutes,
     );
     if (!payload) return;
     mutation.mutate({ id: request.id, payload });
@@ -114,7 +117,8 @@ export function usePlanRequestMeeting(onPlanned: () => void) {
     setTranscribeRequested,
     /** The issue to show, once the mentor has started entering a time. */
     visibleIssue: slot.date || slot.time ? issue : null,
-    canSave: issue === null && !mutation.isPending,
+    // The meeting is booked at the mentor's own length, so saving waits until that length is known.
+    canSave: issue === null && meetingDuration.ready && !mutation.isPending,
     isSaving: mutation.isPending,
     error: mutation.error ? errorMessage(mutation.error, t("failed")) : "",
     save,

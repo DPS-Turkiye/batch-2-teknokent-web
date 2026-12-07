@@ -48,17 +48,18 @@ describe("planMeetingIssue", () => {
 });
 
 describe("planMeetingPayload", () => {
-  it("builds a scheduled 45-minute meeting with the trimmed Meet link", () => {
+  it("builds a scheduled meeting at the mentor's length with the trimmed Meet link", () => {
     expect(
       planMeetingPayload(
         { date: "2026-09-10", time: "10:00" },
         "  https://meet.google.com/abc-defg-hij ",
         true,
         now,
+        30,
       ),
     ).toEqual({
       scheduledAt: "2026-09-10T07:00:00.000Z",
-      durationMinutes: 45,
+      durationMinutes: 30,
       status: MeetingStatus.Scheduled,
       meetLink: "https://meet.google.com/abc-defg-hij",
       transcribeRequested: true,
@@ -72,6 +73,7 @@ describe("planMeetingPayload", () => {
         " ",
         false,
         now,
+        45,
       ),
     ).toEqual({
       scheduledAt: "2026-09-10T07:00:00.000Z",
@@ -83,7 +85,13 @@ describe("planMeetingPayload", () => {
 
   it("returns nothing while the time cannot be booked", () => {
     expect(
-      planMeetingPayload({ date: "2026-09-08", time: "08:00" }, "", false, now),
+      planMeetingPayload(
+        { date: "2026-09-08", time: "08:00" },
+        "",
+        false,
+        now,
+        45,
+      ),
     ).toBeNull();
   });
 });
