@@ -328,6 +328,25 @@ describe("MentorshipsPage", () => {
     );
   });
 
+  it("tells the team the mentor plans the time of an accepted request with no meeting", async () => {
+    const user = userEvent.setup();
+    mockPage("active", []);
+    mockPage("requests", [
+      request({
+        id: "accepted-1",
+        mentorName: "Ece Demir",
+        status: MentorshipRequestStatus.Accepted,
+      }),
+    ]);
+
+    renderWithQueryClient(<MentorshipsPage />);
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+
+    expect(
+      await screen.findByText("Onaylandı — görüşme saatini mentor planlayacak"),
+    ).toBeInTheDocument();
+  });
+
   it("lists backend mentors on the Mentor Havuzu tab", async () => {
     mockMentors([mentorProfile]);
     const user = userEvent.setup();

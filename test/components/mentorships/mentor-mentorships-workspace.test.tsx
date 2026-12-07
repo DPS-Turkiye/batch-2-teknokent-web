@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -433,6 +433,94 @@ describe("MentorMentorshipsWorkspace", () => {
     expect(
       screen.queryByRole("button", { name: "Talebi incele" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("lets the mentor plan the meeting of an accepted request that has none", async () => {
+    freezeDate("2026-09-08T09:00:00");
+    const user = userEvent.setup();
+    // The backend lists an accepted request with no meeting under Talepler.
+    mockRequests([]);
+    mockPage("requests", [
+      request({ id: "req-stuck", status: MentorshipRequestStatus.Accepted }),
+    ]);
+    vi.mocked(logMentorshipMeeting).mockResolvedValue({
+      id: "meeting-9",
+      organizationId: "org-1",
+      mentorshipRequestId: "req-stuck",
+      scheduledAt: "2026-09-10T07:00:00.000Z",
+      durationMinutes: 45,
+      status: MeetingStatus.Scheduled,
+    });
+
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+    expect(
+      await screen.findByText(/görüşme saati henüz planlanmadı/),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Görüşme planla:/ }));
+
+    const dialog = screen.getByRole("dialog");
+    const save = within(dialog).getByRole("button", {
+      name: "Görüşmeyi planla",
+    });
+    expect(save).toBeDisabled();
+
+    const day = upcomingPreferenceDays(new Date("2026-09-08T09:00:00")).at(2);
+    expect(day).toBeDefined();
+    await user.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Gün" }),
+      day?.value ?? "",
+    );
+    fireEvent.change(within(dialog).getByLabelText("Saat"), {
+      target: { value: "10:00" },
+    });
+    await user.type(
+      within(dialog).getByPlaceholderText("https://meet.google.com/..."),
+      " https://meet.google.com/abc-defg-hij ",
+    );
+    await user.click(save);
+
+    expect(logMentorshipMeeting).toHaveBeenCalledWith("req-stuck", {
+      scheduledAt: "2026-09-10T07:00:00.000Z",
+      durationMinutes: 45,
+      status: MeetingStatus.Scheduled,
+      meetLink: "https://meet.google.com/abc-defg-hij",
+      transcribeRequested: false,
+    });
+    expect(
+      await screen.findByRole("tab", { name: "Aktif", selected: true }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("closes the plan dialog with Vazgeç or Escape without booking", async () => {
+    const user = userEvent.setup();
+    mockRequests([]);
+    mockPage("requests", [
+      request({ id: "req-stuck", status: MentorshipRequestStatus.Accepted }),
+    ]);
+
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+
+    await user.click(
+      await screen.findByRole("button", { name: /Görüşme planla:/ }),
+    );
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Vazgeç",
+      }),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Görüşme planla:/ }));
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("combobox", { name: "Gün" }),
+    );
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(logMentorshipMeeting).not.toHaveBeenCalled();
   });
 
   it("links an active mentorship without a meeting to its request", async () => {

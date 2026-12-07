@@ -1745,7 +1745,7 @@
       "history": "History"
     },
     "counterProposed": "The mentor proposed times — pick one",
-    "acceptedWaiting": "Accepted — waiting for the meeting time to be set",
+    "acceptedWaiting": "Accepted — the mentor will plan the meeting time",
     "viewRequest": "View the request",
     "requestPages": "Request pages",
     "activeTitle": "Active mentorships",
@@ -3202,9 +3202,10 @@
       "sentAt": "Request sent: {when}",
       "outcome": "Expected outcome: {outcome}",
       "waitingForMentee": "Waiting for the mentee to pick one of the alternative times.",
-      "acceptedWaiting": "Accepted — waiting for the meeting time to be recorded",
+      "acceptedWaiting": "Accepted — no meeting time yet. Plan the time you agree with the startup here.",
       "menteeReply": "Waiting for the mentee",
-      "meetingRecord": "Waiting for the meeting record",
+      "planMeeting": "Plan meeting",
+      "planMeetingLabel": "Plan meeting: {name}",
       "review": "Review request"
     },
     "active": {
@@ -3272,6 +3273,24 @@
       "cancel": "Cancel",
       "saving": "Saving…",
       "save": "Save"
+    },
+    "planDialog": {
+      "eyebrow": "Plan meeting",
+      "close": "Close",
+      "hint": "This request was accepted but has no meeting time yet. Enter the day and time you agreed with the startup; the meeting is added to the Active tab and to the calendars.",
+      "day": "Day",
+      "pickDay": "Pick a day",
+      "time": "Time",
+      "meetLink": "Meet link",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "save": "Plan meeting",
+      "saved": "Meeting planned.",
+      "failed": "The meeting could not be planned. Please try again.",
+      "issue": {
+        "incomplete": "Enter a day and a time on the hour (10:00) or half hour (10:30).",
+        "past": "A meeting cannot be planned in the past."
+      }
     },
     "startup": {
       "breadcrumb": "Breadcrumb",
