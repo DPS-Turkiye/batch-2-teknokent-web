@@ -4,12 +4,14 @@ import {
   MeetingCadence,
   MeetingListStatus,
 } from "@/interfaces/coordinator-meetings";
+import { MeetingFeedbackSide } from "@/interfaces/program-report";
 import {
   EMPTY_MEETING_FILTERS,
   isValidMeetingRange,
   MEETING_LIST_PAGE_SIZE,
   MEETING_LIST_STATUSES,
   meetingListParams,
+  meetingRatingRows,
   meetingStatusCount,
   meetingStatusTone,
   meetingTypeKeys,
@@ -47,15 +49,32 @@ describe("meetingListParams", () => {
 });
 
 describe("isValidMeetingRange", () => {
-  it("accepts a single day and an ordered range", () => {
+  it("accepts no range, one end, a single day and an ordered range", () => {
+    expect(isValidMeetingRange(null, null)).toBe(true);
+    expect(isValidMeetingRange("2026-11-01", null)).toBe(true);
+    expect(isValidMeetingRange(null, "2026-11-30")).toBe(true);
     expect(isValidMeetingRange("2026-11-01", "2026-11-01")).toBe(true);
     expect(isValidMeetingRange("2026-11-01", "2026-11-30")).toBe(true);
   });
 
-  it("refuses an empty end and a range that ends before it starts", () => {
-    expect(isValidMeetingRange("", "2026-11-30")).toBe(false);
-    expect(isValidMeetingRange("2026-11-01", "")).toBe(false);
+  it("refuses a range that ends before it starts", () => {
     expect(isValidMeetingRange("2026-11-30", "2026-11-01")).toBe(false);
+  });
+
+  it("refuses the years the backend refuses, such as one still being typed", () => {
+    expect(isValidMeetingRange("0002-11-01", "2026-11-30")).toBe(false);
+    expect(isValidMeetingRange("1999-12-31", null)).toBe(false);
+    expect(isValidMeetingRange(null, "2101-01-01")).toBe(false);
+    expect(isValidMeetingRange("2000-01-01", "2100-12-31")).toBe(true);
+    expect(isValidMeetingRange("not-a-day", null)).toBe(false);
+  });
+});
+
+describe("MEETING_LIST_STATUSES", () => {
+  it("offers every status the backend can send", () => {
+    expect([...MEETING_LIST_STATUSES].sort()).toEqual(
+      Object.values(MeetingListStatus).sort(),
+    );
   });
 });
 
@@ -92,5 +111,31 @@ describe("meetingTypeKeys", () => {
   it("leaves out what the meeting does not say instead of guessing", () => {
     expect(meetingTypeKeys(MentorMeetingMode.NoPreference, null)).toEqual([]);
     expect(meetingTypeKeys(null, MeetingCadence.Regular)).toEqual(["regular"]);
+  });
+});
+
+describe("meetingRatingRows", () => {
+  it("labels a team's scores with the team's questions and skips a score out of range", () => {
+    const rows = meetingRatingRows({
+      side: MeetingFeedbackSide.Mentee,
+      scores: [5, 0, 4],
+      submittedAt: "2026-11-10T09:00:00Z",
+    });
+
+    expect(rows.map((row) => row.rating)).toEqual([5, 4]);
+    expect(rows.every((row) => row.labelKey.startsWith("questions."))).toBe(
+      true,
+    );
+  });
+
+  it("labels a mentor's scores with the mentor's questions", () => {
+    const rows = meetingRatingRows({
+      side: MeetingFeedbackSide.Mentor,
+      scores: [3],
+      submittedAt: "2026-11-10T09:00:00Z",
+    });
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.labelKey.startsWith("mentorQuestions.")).toBe(true);
   });
 });

@@ -4168,7 +4168,7 @@
   },
   "coordinatorMeetings": {
     "title": "Meetings",
-    "subtitle": "Past and planned mentoring meetings in your programs.",
+    "subtitle": "Past and planned mentoring meetings in the chosen date range.",
     "filters": {
       "from": "From",
       "to": "To",
@@ -4180,10 +4180,11 @@
       "allStatuses": "All statuses",
       "statusOption": "{label} ({count})",
       "reset": "Clear filters",
-      "rangeInvalid": "The end date cannot be before the start date."
+      "rangeInvalid": "Choose a valid date range: the end cannot be before the start, and years must be between 2000 and 2100."
     },
     "count": "{count, plural, =0 {No meetings} one {# meeting} other {# meetings}}",
     "empty": "No meetings match these filters.",
+    "tableLabel": "Meeting list",
     "columns": {
       "date": "Date and time",
       "duration": "Length",

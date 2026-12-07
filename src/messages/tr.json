@@ -4170,7 +4170,7 @@
   },
   "coordinatorMeetings": {
     "title": "Görüşmeler",
-    "subtitle": "Programlarınızdaki geçmiş ve planlanan mentörlük görüşmeleri.",
+    "subtitle": "Seçili tarih aralığındaki geçmiş ve planlanan mentörlük görüşmeleri.",
     "filters": {
       "from": "Başlangıç",
       "to": "Bitiş",
@@ -4182,10 +4182,11 @@
       "allStatuses": "Tüm durumlar",
       "statusOption": "{label} ({count})",
       "reset": "Filtreleri temizle",
-      "rangeInvalid": "Bitiş tarihi başlangıçtan önce olamaz."
+      "rangeInvalid": "Geçerli bir tarih aralığı seçin: bitiş başlangıçtan önce olamaz, yıllar 2000 ile 2100 arasında olmalı."
     },
     "count": "{count, plural, =0 {Görüşme yok} one {# görüşme} other {# görüşme}}",
     "empty": "Bu filtrelere uyan görüşme yok.",
+    "tableLabel": "Görüşme listesi",
     "columns": {
       "date": "Tarih ve saat",
       "duration": "Süre",

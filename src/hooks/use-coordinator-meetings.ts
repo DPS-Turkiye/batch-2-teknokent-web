@@ -31,9 +31,7 @@ export function useCoordinatorMeetings() {
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const rangeGiven = filters.from !== null || filters.to !== null;
-  const rangeValid =
-    !rangeGiven || isValidMeetingRange(filters.from ?? "", filters.to ?? "");
+  const rangeValid = isValidMeetingRange(filters.from, filters.to);
   const query = useQuery({
     queryKey: [...COORDINATOR_MEETINGS_QUERY_KEY, "list", filters],
     queryFn: rangeValid ? () => getCoordinatorMeetings(filters) : skipToken,
@@ -47,12 +45,20 @@ export function useCoordinatorMeetings() {
   const data = query.data;
   const from = filters.from ?? data?.from ?? "";
   const to = filters.to ?? data?.to ?? "";
-  // Both ends are sent once either changes, so the backend never fills one in on its own.
+  // Once one day changes the other is pinned to the day on screen, so the backend does not move it. A cleared day
+  // is "not set"; the mentor list belongs to the old range, so the mentor filter starts over.
   const setRange = (next: { from?: string; to?: string }) =>
     setFilters((current) => ({
       ...current,
-      from: next.from ?? from,
-      to: next.to ?? to,
+      from:
+        next.from === undefined
+          ? (current.from ?? data?.from ?? null)
+          : next.from || null,
+      to:
+        next.to === undefined
+          ? (current.to ?? data?.to ?? null)
+          : next.to || null,
+      mentorId: null,
       page: 0,
     }));
   const statusCounts = data?.statusCounts ?? [];
@@ -73,6 +79,7 @@ export function useCoordinatorMeetings() {
     to,
     rangeValid,
     isLoading: query.isLoading,
+    isRefreshing: query.isPlaceholderData,
     error: query.error,
     setFrom: (value: string) => setRange({ from: value }),
     setTo: (value: string) => setRange({ to: value }),

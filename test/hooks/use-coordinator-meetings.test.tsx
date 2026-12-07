@@ -81,6 +81,76 @@ describe("useCoordinatorMeetings", () => {
     expect(getCoordinatorMeetings).not.toHaveBeenCalled();
   });
 
+  it("clears the mentor when the range changes, and a cleared day is not sent", async () => {
+    const { result } = renderMeetings();
+    await waitFor(() => expect(result.current.meetings).toHaveLength(1));
+
+    act(() => result.current.setMentor("mentor-1"));
+    act(() => result.current.setTo("2026-11-30"));
+
+    expect(result.current.filters).toEqual({
+      ...EMPTY_MEETING_FILTERS,
+      from: "2026-10-08",
+      to: "2026-11-30",
+    });
+
+    act(() => result.current.setFrom(""));
+
+    expect(result.current.filters.from).toBeNull();
+    expect(result.current.filters.to).toBe("2026-11-30");
+  });
+
+  it("leaves the other end to the backend when a day changes before the first answer", () => {
+    vi.mocked(getCoordinatorMeetings).mockReturnValue(new Promise(() => {}));
+    const { result } = renderMeetings();
+
+    act(() => result.current.setTo("2026-11-30"));
+
+    expect(result.current.filters).toEqual({
+      ...EMPTY_MEETING_FILTERS,
+      to: "2026-11-30",
+    });
+  });
+
+  it("pins the backend's default start after a reset, not the start chosen before it", async () => {
+    const { result } = renderMeetings();
+    await waitFor(() => expect(result.current.from).toBe("2026-10-08"));
+    vi.mocked(getCoordinatorMeetings).mockResolvedValue(
+      meetingList({ from: "2026-11-01", to: "2026-12-07" }),
+    );
+    act(() => result.current.setFrom("2026-11-01"));
+    await waitFor(() => expect(result.current.isRefreshing).toBe(false));
+
+    act(() => result.current.resetFilters());
+    act(() => result.current.setTo("2026-11-30"));
+
+    expect(result.current.filters.from).toBe("2026-10-08");
+    expect(result.current.filters.to).toBe("2026-11-30");
+  });
+
+  it("keeps the last page on screen, marked as refreshing, while the next one loads", async () => {
+    const { result } = renderMeetings();
+    await waitFor(() => expect(result.current.meetings).toHaveLength(1));
+    vi.mocked(getCoordinatorMeetings).mockReturnValue(new Promise(() => {}));
+
+    act(() => result.current.setStatus(MeetingListStatus.NoShow));
+
+    await waitFor(() => expect(result.current.isRefreshing).toBe(true));
+    expect(result.current.meetings).toHaveLength(1);
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it("does not ask for a year the backend refuses, such as one still being typed", async () => {
+    const { result } = renderMeetings();
+    await waitFor(() => expect(result.current.from).toBe("2026-10-08"));
+    vi.mocked(getCoordinatorMeetings).mockClear();
+
+    act(() => result.current.setFrom("0002-10-08"));
+
+    expect(result.current.rangeValid).toBe(false);
+    expect(getCoordinatorMeetings).not.toHaveBeenCalled();
+  });
+
   it("clears the mentor when the program changes and drops an unknown status", async () => {
     const { result } = renderMeetings();
     await waitFor(() => expect(result.current.meetings).toHaveLength(1));

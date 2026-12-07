@@ -19,8 +19,11 @@ import type {
   CoordinatorMeetingRow,
   MeetingListStatus,
 } from "@/interfaces/coordinator-meetings";
-import { meetingStatusTone, meetingTypeKeys } from "@/lib/coordinator-meetings";
-import { feedbackRatingRows } from "@/lib/meeting-ratings";
+import {
+  meetingRatingRows,
+  meetingStatusTone,
+  meetingTypeKeys,
+} from "@/lib/coordinator-meetings";
 import { formatDateTime } from "@/lib/utils";
 
 const fieldClass =
@@ -163,10 +166,7 @@ function MeetingDetailDialog({
                       {t(`detail.sides.${rating.side}`)}
                     </p>
                     <ul className="mt-2 flex flex-wrap gap-1.5">
-                      {feedbackRatingRows({
-                        side: rating.side,
-                        ratings: rating.scores,
-                      }).map((row) => (
+                      {meetingRatingRows(rating).map((row) => (
                         <li
                           key={row.labelKey}
                           className="rounded-full border border-[#e9ecef] px-2.5 py-1 text-[12px] text-[#676e78]"
@@ -284,45 +284,53 @@ export function CoordinatorMeetingsView() {
         </p>
       )}
 
-      {list.isLoading || list.error ? (
+      {!list.rangeValid ? null : list.isLoading || list.error ? (
         <QueryNotice isLoading={list.isLoading} error={list.error} />
       ) : (
-        <>
-          <p className="text-[12.5px] text-[#858c96]">
-            {t("count", { count: list.total })}
-          </p>
+        <div
+          aria-busy={list.isRefreshing}
+          className={`space-y-3 transition-opacity ${list.isRefreshing ? "opacity-60" : ""}`}
+        >
+          {list.total > 0 ? (
+            <p className="text-[12.5px] text-[#858c96]">
+              {t("count", { count: list.total })}
+            </p>
+          ) : null}
           <ScrollTable minWidth={1100}>
             {list.meetings.length === 0 ? (
               <EmptyNote>{t("empty")}</EmptyNote>
             ) : (
-              <table className="w-full text-left text-[13px]">
+              <table
+                aria-label={t("tableLabel")}
+                className="w-full text-left text-[13px]"
+              >
                 <thead className="text-[12px] text-[#858c96]">
                   <tr>
-                    <th className={`${cellClass} font-medium`}>
+                    <th scope="col" className={`${cellClass} font-medium`}>
                       {t("columns.date")}
                     </th>
-                    <th className={`${cellClass} font-medium`}>
+                    <th scope="col" className={`${cellClass} font-medium`}>
                       {t("columns.duration")}
                     </th>
-                    <th className={`${cellClass} font-medium`}>
+                    <th scope="col" className={`${cellClass} font-medium`}>
                       {t("columns.program")}
                     </th>
-                    <th className={`${cellClass} font-medium`}>
+                    <th scope="col" className={`${cellClass} font-medium`}>
                       {t("columns.mentor")}
                     </th>
-                    <th className={`${cellClass} font-medium`}>
+                    <th scope="col" className={`${cellClass} font-medium`}>
                       {t("columns.team")}
                     </th>
-                    <th className={`${cellClass} font-medium`}>
+                    <th scope="col" className={`${cellClass} font-medium`}>
                       {t("columns.topic")}
                     </th>
-                    <th className={`${cellClass} font-medium`}>
+                    <th scope="col" className={`${cellClass} font-medium`}>
                       {t("columns.type")}
                     </th>
-                    <th className={`${cellClass} font-medium`}>
+                    <th scope="col" className={`${cellClass} font-medium`}>
                       {t("columns.status")}
                     </th>
-                    <th className={cellClass}>
+                    <th scope="col" className={cellClass}>
                       <span className="sr-only">{t("open")}</span>
                     </th>
                   </tr>
@@ -378,7 +386,7 @@ export function CoordinatorMeetingsView() {
             onPageChange={list.setPage}
             label={t("pager")}
           />
-        </>
+        </div>
       )}
 
       {list.selectedId ? (
