@@ -13,6 +13,7 @@ import {
   meetingTargetLabel,
   programsMentorHasJoined,
 } from "@/lib/meeting-targets";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { expectLength, itemAt } from "@test/fixtures/list-assertions";
 
 const program: Program = {
@@ -93,6 +94,7 @@ describe("groupMeetingTargets", () => {
           requesterName: "Gülse",
           mentorId: "mentor-1",
           mentorName: "Mentor Yılmaz",
+          mentorshipFormat: MentorshipFormat.SingleMeeting,
           supportArea: "UX/UI Mentorluk",
           status: MentorshipRequestStatus.Accepted,
           mentorMessage: null,

@@ -5,6 +5,7 @@ import {
   createProgramAssignment,
   deleteProgramAssignment,
   getProgramAssignments,
+  gradeProgramAssignment,
   updateProgramAssignment,
 } from "@/lib/client/program-assignments";
 import {
@@ -49,6 +50,19 @@ const calls: ClientCall[] = [
     args: [
       "/api/coordinator/programs/prog%2F1/assignments/odev%2F1",
       { title: "Pazar analizi", description: null, dueDate: "2026-12-05" },
+    ],
+  },
+  {
+    title: "gradeProgramAssignment puts one encoded team's grade",
+    call: () =>
+      gradeProgramAssignment("prog/1", "odev/1", "org/1", {
+        score: 85,
+        note: null,
+      }),
+    method: "put",
+    args: [
+      "/api/coordinator/programs/prog%2F1/assignments/odev%2F1/teams/org%2F1/grade",
+      { score: 85, note: null },
     ],
   },
   {

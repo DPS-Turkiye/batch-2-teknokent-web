@@ -1,5 +1,6 @@
 import type {
   CreateProgramAssignmentInput,
+  GradeProgramAssignmentInput,
   ProgramAssignment,
   UpdateProgramAssignmentInput,
 } from "@/interfaces/program-assignment";
@@ -44,6 +45,21 @@ export async function deleteProgramAssignment(
   requireSuccess(
     await backendHttp.delete<null>(
       `${programUrl(programId)}/${encodeURIComponent(assignmentId)}`,
+    ),
+  );
+}
+
+/** Grades one team's copy of a program Ödev; the answer is the Ödev with every team's standing. */
+export async function gradeProgramAssignment(
+  programId: string,
+  assignmentId: string,
+  organizationId: string,
+  input: GradeProgramAssignmentInput,
+) {
+  return requireSuccess(
+    await backendHttp.put<ProgramAssignment>(
+      `${programUrl(programId)}/${encodeURIComponent(assignmentId)}/teams/${encodeURIComponent(organizationId)}/grade`,
+      input,
     ),
   );
 }

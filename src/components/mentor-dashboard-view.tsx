@@ -12,6 +12,7 @@ import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { MeetingProposalCards } from "@/components/meeting-proposal-cards";
 import { AssignTaskButton } from "@/components/mentor-dashboard/assign-task-button";
+import { RequestFormatBadge } from "@/components/mentorships/request-format-badge";
 import { MenteePictureLink } from "@/components/people/profile-picture-link";
 import { useMentorDashboard } from "@/hooks/use-mentor-dashboard";
 import { useMentorNextMeeting } from "@/hooks/use-mentor-next-meeting";
@@ -727,6 +728,8 @@ function RequestDrawer({
               })}
             </span>
           </div>
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <RequestFormatBadge request={request} withHint />
           {sections.map(([label, copy]) => (
             <div key={label}>
               <h4 className="text-[11px] font-semibold leading-[17px] text-[#858c96]">

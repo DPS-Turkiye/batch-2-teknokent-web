@@ -15,8 +15,27 @@ export function programAssignmentTeam(
     submittedAt: null,
     documentId: null,
     filename: null,
+    gradeScore: null,
+    gradeNote: null,
+    gradedByName: null,
+    gradedAt: null,
     ...overrides,
   };
+}
+
+/** A team's copy a coordinator graded with a score and a note. */
+export function gradedTeam(
+  overrides: Partial<ProgramAssignmentTeam> = {},
+): ProgramAssignmentTeam {
+  return programAssignmentTeam({
+    state: ProgramAssignmentSubmissionState.Submitted,
+    submittedAt: "2026-11-20T10:00:00Z",
+    gradeScore: 85,
+    gradeNote: "Hedef pazar net, rakipler eksik.",
+    gradedByName: "Elif Demir",
+    gradedAt: "2026-11-22T09:30:00Z",
+    ...overrides,
+  });
 }
 
 /** A program Ödev two teams hold, one handed in with a file, one still waiting. */

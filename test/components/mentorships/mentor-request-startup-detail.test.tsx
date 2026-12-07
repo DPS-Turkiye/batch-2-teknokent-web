@@ -99,9 +99,10 @@ describe("MentorRequestStartupDetail", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: "Accept mentorship" }),
+      screen.getByRole("button", { name: "Accept meeting" }),
     ).toBeInTheDocument();
     expect(screen.getByText("New request")).toBeInTheDocument();
+    expect(screen.getByText("Single meeting")).toBeInTheDocument();
     expect(screen.getByText("About the startup")).toBeInTheDocument();
     expect(screen.getByText("Team members")).toBeInTheDocument();
   });
@@ -109,10 +110,15 @@ describe("MentorRequestStartupDetail", () => {
   it("shows the startup in the mentor's blue accent", () => {
     renderWithQueryClient(<MentorRequestStartupDetail requestId="req-1" />);
 
-    const accept = screen.getByRole("button", { name: "Mentorluğu kabul et" });
+    const accept = screen.getByRole("button", { name: "Görüşmeyi kabul et" });
     const themed = accept.closest<HTMLElement>('[style*="--ms-accent"]');
     expect(themed?.style.getPropertyValue("--ms-accent")).toBe("#26a4ff");
   });
+});
+
+it("marks the request as a single meeting next to its status", () => {
+  renderWithQueryClient(<MentorRequestStartupDetail requestId="req-1" />);
+  expect(screen.getByText("Tek görüşme")).toBeInTheDocument();
 });
 
 it("shows the program captured on the request in its program field", () => {

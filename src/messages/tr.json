@@ -1747,7 +1747,7 @@
       "history": "Geçmiş"
     },
     "counterProposed": "Mentör saat önerdi — birini seç",
-    "acceptedWaiting": "Onaylandı — görüşme saati kaydı bekleniyor",
+    "acceptedWaiting": "Onaylandı — görüşme saatini mentor planlayacak",
     "viewRequest": "Talebi gör",
     "requestPages": "Talepler sayfaları",
     "activeTitle": "Aktif mentorluklar",
@@ -3017,7 +3017,7 @@
       "files": "EKLENEN DOSYALAR",
       "decline": "Reddet",
       "sendMessage": "Mesaj gönder",
-      "accept": "Mentorluğu kabul et",
+      "accept": "Görüşmeyi kabul et",
       "pickSlotHint": "Görüşme saatini seç. Kabul ettiğinde görüşme bu saate planlanır.",
       "noSlotLeft": "Bu saatlerden seçilebilecek kalmadı. Kabul edersen görüşmeyi sonra planlarsınız; istersen başka saat öner.",
       "slotPassed": "Geçti",
@@ -3207,13 +3207,15 @@
     "requests": {
       "empty": "Şu an bekleyen bir talebin yok.",
       "title": "Yeni talepler",
+      "formatHint": "Gelen talepler tek görüşme içindir. Bir startup ile uzun dönemli çalışmak istersen Düzenli sekmesinden düzenli mentorluk başlatabilirsin.",
       "pages": "Talepler sayfaları",
       "sentAt": "Talep gönderildi: {when}",
       "outcome": "Beklenen çıktı: {outcome}",
       "waitingForMentee": "Alternatif saatlerin mentee tarafından seçilmesi bekleniyor.",
-      "acceptedWaiting": "Onaylandı — görüşme saati kaydı bekleniyor",
+      "acceptedWaiting": "Onaylandı — görüşme saati henüz planlanmadı. Startup ile anlaştığınız saati buradan planla.",
       "menteeReply": "Mentee yanıtı bekleniyor",
-      "meetingRecord": "Görüşme kaydı bekleniyor",
+      "planMeeting": "Görüşme planla",
+      "planMeetingLabel": "Görüşme planla: {name}",
       "review": "Talebi incele"
     },
     "active": {
@@ -3282,6 +3284,24 @@
       "saving": "Kaydediliyor…",
       "save": "Kaydet"
     },
+    "planDialog": {
+      "eyebrow": "Görüşme planla",
+      "close": "Kapat",
+      "hint": "Bu talep kabul edildi ama henüz bir görüşme saati yok. Startup ile anlaştığınız gün ve saati gir; görüşme Aktif sekmesine ve takvimlere eklenir.",
+      "day": "Gün",
+      "pickDay": "Gün seç",
+      "time": "Saat",
+      "meetLink": "Meet linki",
+      "cancel": "Vazgeç",
+      "saving": "Kaydediliyor…",
+      "save": "Görüşmeyi planla",
+      "saved": "Görüşme planlandı.",
+      "failed": "Görüşme planlanamadı. Lütfen tekrar dene.",
+      "issue": {
+        "incomplete": "Bir gün ve tam (10:00) ya da buçuk (10:30) bir saat gir.",
+        "past": "Geçmiş bir saate görüşme planlanamaz."
+      }
+    },
     "startup": {
       "breadcrumb": "Sayfa yolu",
       "loading": "Startup bilgileri yükleniyor…",
@@ -3291,7 +3311,7 @@
       "startupFallback": "Startup",
       "decline": "Reddet",
       "message": "Mesaj gönder",
-      "accept": "Mentorluğu kabul et",
+      "accept": "Görüşmeyi kabul et",
       "stage": "Aşama",
       "sector": "Sektör",
       "program": "Program",
@@ -3328,6 +3348,20 @@
         "MORE_INFO_REQUESTED": "Ek bilgi istendi",
         "WITHDRAWN": "Geri çekildi"
       }
+    }
+  },
+  "mentorshipRequestFormat": {
+    "label": {
+      "SINGLE_MEETING": "Tek görüşme",
+      "SHORT_TERM": "Kısa mentorluk süreci",
+      "REGULAR": "Düzenli mentorluk",
+      "EXPERT_REFERRAL": "Uzman yönlendirmesi"
+    },
+    "hint": {
+      "SINGLE_MEETING": "Bu talep tek bir görüşme içindir. Kabul etmek uzun dönemli mentorluk başlatmaz; düzenli mentorluğu Mentorluklarım › Düzenli sekmesinden sen başlatırsın.",
+      "SHORT_TERM": "Bu talep kısa bir mentorluk süreci içindir.",
+      "REGULAR": "Bu talep düzenli mentorluk içindir.",
+      "EXPERT_REFERRAL": "Bu talep bir uzmana yönlendirme içindir."
     }
   },
   "organizationStartup": {
@@ -6526,6 +6560,32 @@
       "LATE": "Geç teslim",
       "OVERDUE": "Teslim etmedi",
       "OPEN": "Bekleniyor"
+    },
+    "grade": {
+      "action": "Değerlendir",
+      "actionLabel": "{team} takımının ödevini değerlendir",
+      "edit": "Değerlendirmeyi düzenle",
+      "editLabel": "{team} takımı için değerlendirmeyi düzenle",
+      "title": "Ödevi değerlendir",
+      "editTitle": "Değerlendirmeyi düzenle",
+      "subject": "{team} · {assignment}",
+      "hint": "Puan, not ya da ikisini birden girin. Takım kaydettiğiniz anda görür ve bildirim alır; sonradan değiştirirseniz yeniden bildirilir.",
+      "score": "Puan (0–{max})",
+      "note": "Not",
+      "noteCount": "{count}/{max}",
+      "scoreOutOf": "{score}/100",
+      "noteOnly": "Not verildi",
+      "gradedBy": "{name} · {date}",
+      "unknownGrader": "Koordinatör",
+      "cancel": "Vazgeç",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Değerlendirme kaydedildi; takıma bildirildi.",
+      "saveFailed": "Değerlendirme kaydedilemedi.",
+      "problems": {
+        "empty": "Bir puan ya da bir not girin.",
+        "scoreRange": "Puan 0 ile 100 arasında bir tam sayı olmalı."
+      }
     }
   },
   "programContext": {

@@ -1,9 +1,10 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MentorMentorshipsWorkspace } from "@/components/mentorships/mentor-mentorships-workspace";
 import { useMeetings } from "@/hooks/use-meetings";
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
   MentorshipRequestStatus,
@@ -12,6 +13,7 @@ import {
 import { updateMeeting } from "@/lib/client/meetings";
 import { logMentorshipMeeting } from "@/lib/client/mentor-requests";
 import { upcomingPreferenceDays } from "@/lib/mentor-availability-days";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { successQuery } from "@test/mocks/query-results";
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
 
@@ -71,6 +73,10 @@ vi.mock("@/hooks/use-mentorship-requests", () => ({
   }),
 }));
 
+vi.mock("@/hooks/use-mentor-meeting-duration", () => ({
+  useMentorMeetingDuration: vi.fn(() => ({ minutes: 45, ready: true })),
+}));
+
 vi.mock("@/hooks/use-meetings", () => ({
   useMeetings: vi.fn(),
   MEETINGS_QUERY_KEY: ["meetings"],
@@ -88,6 +94,7 @@ function request(
     organizationName: "Döngü",
     mentorId: "mentor-1",
     mentorName: "Leyla Aksoy",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "İş modeli ve strateji",
     summary:
       "Matching ve gönüllülük değerini onboarding deneyiminde daha net göstermek istiyoruz.",
@@ -142,6 +149,10 @@ describe("MentorMentorshipsWorkspace", () => {
     mockPage("requests", []);
     mockPage("history", []);
     vi.mocked(useMeetings).mockReturnValue(successQuery<MeetingItem[]>([]));
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 45,
+      ready: true,
+    });
   });
 
   it("hides capacity and create actions, and keeps completed mentorships on Geçmiş", async () => {
@@ -274,14 +285,23 @@ describe("MentorMentorshipsWorkspace", () => {
     await user.click(screen.getByRole("tab", { name: "Talepler" }));
     expect(await screen.findByText("Yeni talepler")).toBeInTheDocument();
     expect(
+      screen.getByText(/Gelen talepler tek görüşme içindir/),
+    ).toBeInTheDocument();
+    expect(
       screen.queryByRole("button", { name: "Kabul et" }),
     ).not.toBeInTheDocument();
     expect(
       await screen.findByRole("button", { name: "Talebi incele" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Tek görüşme")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Talebi incele" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("dialog")).getByText(
+        /Kabul etmek uzun dönemli mentorluk başlatmaz/,
+      ),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Mentee’nin tercih ettiği saatler"),
     ).toBeInTheDocument();
@@ -435,6 +455,94 @@ describe("MentorMentorshipsWorkspace", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("lets the mentor plan the meeting of an accepted request that has none", async () => {
+    freezeDate("2026-09-08T09:00:00");
+    const user = userEvent.setup();
+    // The backend lists an accepted request with no meeting under Talepler.
+    mockRequests([]);
+    mockPage("requests", [
+      request({ id: "req-stuck", status: MentorshipRequestStatus.Accepted }),
+    ]);
+    vi.mocked(logMentorshipMeeting).mockResolvedValue({
+      id: "meeting-9",
+      organizationId: "org-1",
+      mentorshipRequestId: "req-stuck",
+      scheduledAt: "2026-09-10T07:00:00.000Z",
+      durationMinutes: 45,
+      status: MeetingStatus.Scheduled,
+    });
+
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+    expect(
+      await screen.findByText(/görüşme saati henüz planlanmadı/),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Görüşme planla:/ }));
+
+    const dialog = screen.getByRole("dialog");
+    const save = within(dialog).getByRole("button", {
+      name: "Görüşmeyi planla",
+    });
+    expect(save).toBeDisabled();
+
+    const day = upcomingPreferenceDays(new Date("2026-09-08T09:00:00")).at(2);
+    expect(day).toBeDefined();
+    await user.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Gün" }),
+      day?.value ?? "",
+    );
+    fireEvent.change(within(dialog).getByLabelText("Saat"), {
+      target: { value: "10:00" },
+    });
+    await user.type(
+      within(dialog).getByPlaceholderText("https://meet.google.com/..."),
+      " https://meet.google.com/abc-defg-hij ",
+    );
+    await user.click(save);
+
+    expect(logMentorshipMeeting).toHaveBeenCalledWith("req-stuck", {
+      scheduledAt: "2026-09-10T07:00:00.000Z",
+      durationMinutes: 45,
+      status: MeetingStatus.Scheduled,
+      meetLink: "https://meet.google.com/abc-defg-hij",
+      transcribeRequested: false,
+    });
+    expect(
+      await screen.findByRole("tab", { name: "Aktif", selected: true }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("closes the plan dialog with Vazgeç or Escape without booking", async () => {
+    const user = userEvent.setup();
+    mockRequests([]);
+    mockPage("requests", [
+      request({ id: "req-stuck", status: MentorshipRequestStatus.Accepted }),
+    ]);
+
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+
+    await user.click(
+      await screen.findByRole("button", { name: /Görüşme planla:/ }),
+    );
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "Vazgeç",
+      }),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Görüşme planla:/ }));
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("combobox", { name: "Gün" }),
+    );
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(logMentorshipMeeting).not.toHaveBeenCalled();
+  });
+
   it("links an active mentorship without a meeting to its request", async () => {
     mockPage("active", [
       request({ id: "active-2", status: MentorshipRequestStatus.Accepted }),
@@ -492,6 +600,44 @@ describe("MentorMentorshipsWorkspace", () => {
       meetLink: "https://meet.google.com/xyz",
       transcribeRequested: false,
     });
+  });
+
+  it("books the accepted time for the mentor's own meeting length", async () => {
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 30,
+      ready: true,
+    });
+    const user = userEvent.setup();
+    mockRequests([request()]);
+    mutateAsync.mockResolvedValue({});
+    vi.mocked(logMentorshipMeeting).mockResolvedValue({
+      id: "meeting-1",
+      organizationId: "org-1",
+      mentorshipRequestId: "req-1",
+      scheduledAt: "2026-09-10T10:00:00.000Z",
+      durationMinutes: 30,
+      status: MeetingStatus.Scheduled,
+    });
+
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Talebi incele" }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "10 Eyl 13:00–13:30" }),
+    );
+    await user.click(
+      screen.getByRole("button", {
+        name: "Bu saati onaylıyorum: 10 Eyl 13:00–13:30",
+      }),
+    );
+
+    expect(logMentorshipMeeting).toHaveBeenCalledWith(
+      "req-1",
+      expect.objectContaining({ durationMinutes: 30 }),
+    );
   });
 
   it("requests a transcript bot when the mentor checks the box on accept", async () => {

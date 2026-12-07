@@ -10,7 +10,10 @@ export enum ProgramAssignmentSubmissionState {
   Open = "OPEN",
 }
 
-/** One team's copy of a program Ödev. `documentId` opens the handed-in file. */
+/**
+ * One team's copy of a program Ödev. `documentId` opens the handed-in file. The grade fields stay null until a
+ * coordinator grades the copy; a grade has a score, a note, or both.
+ */
 export interface ProgramAssignmentTeam {
   organizationId: string;
   organizationName: string;
@@ -19,6 +22,10 @@ export interface ProgramAssignmentTeam {
   submittedAt: string | null;
   documentId: string | null;
   filename: string | null;
+  gradeScore: number | null;
+  gradeNote: string | null;
+  gradedByName: string | null;
+  gradedAt: string | null;
 }
 
 /** An Ödev a coordinator gave every team of a program, with each team's standing. */
@@ -52,4 +59,10 @@ export interface CreateProgramAssignmentInput {
   dueDate: string | null;
   phaseId: string | null;
   fileRequired: boolean;
+}
+
+/** A coordinator's grade on one team's copy: both on every save, so a null clears it; at least one is set. */
+export interface GradeProgramAssignmentInput {
+  score: number | null;
+  note: string | null;
 }

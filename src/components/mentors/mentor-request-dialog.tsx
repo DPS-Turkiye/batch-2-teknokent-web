@@ -13,6 +13,7 @@ import type {
   MentorProfile,
 } from "@/interfaces/mentor";
 import type { StartupContext } from "@/interfaces/startup";
+import { mentorMeetingDurationMinutes } from "@/lib/meeting-duration";
 import {
   assignPreferredSlot,
   availabilityColumns,
@@ -94,8 +95,10 @@ export function MentorRequestDialog({
   const slotsIssue = preferredSlotsIssue(preferredSlots);
   const canSend = slotsIssue === null;
   const outsideTimes = slotsOutsideAvailability(preferredSlots, slots);
-  const durationMinutes =
-    slots.find((slot) => !slot.booked)?.durationMinutes ?? 45;
+  const durationMinutes = mentorMeetingDurationMinutes(
+    slots,
+    mentor.defaultMeetingDurationMinutes,
+  );
   const summaryWhen = preferredSlots
     .map((slot) => formatPreferredSlot(slot, locale))
     .filter(Boolean)
