@@ -2365,7 +2365,14 @@
     "uploadingPercent": "Yükleniyor %{percent}",
     "uploadProgressLabel": "{title} yükleniyor",
     "cancelUpload": "İptal",
-    "cancelUploadLabel": "{title} yüklemesini iptal et"
+    "cancelUploadLabel": "{title} yüklemesini iptal et",
+    "grade": {
+      "label": "{title} için koordinatör değerlendirmesi",
+      "title": "Koordinatör değerlendirmesi",
+      "titleWithScore": "Koordinatör değerlendirmesi: {score}/100",
+      "gradedBy": "{name} · {date}",
+      "unknownGrader": "Koordinatör"
+    }
   },
   "personalProfile": {
     "comingSoon": "Bu bölüm yakında eklenecek.",
@@ -6567,6 +6574,32 @@
       "LATE": "Geç teslim",
       "OVERDUE": "Teslim etmedi",
       "OPEN": "Bekleniyor"
+    },
+    "grade": {
+      "action": "Değerlendir",
+      "actionLabel": "{team} takımının ödevini değerlendir",
+      "edit": "Değerlendirmeyi düzenle",
+      "editLabel": "{team} takımı için değerlendirmeyi düzenle",
+      "title": "Ödevi değerlendir",
+      "editTitle": "Değerlendirmeyi düzenle",
+      "subject": "{team} · {assignment}",
+      "hint": "Puan, not ya da ikisini birden girin. Takım kaydettiğiniz anda görür ve bildirim alır; sonradan değiştirirseniz yeniden bildirilir.",
+      "score": "Puan (0–{max})",
+      "note": "Not",
+      "noteCount": "{count}/{max}",
+      "scoreOutOf": "{score}/100",
+      "noteOnly": "Not verildi",
+      "gradedBy": "{name} · {date}",
+      "unknownGrader": "Koordinatör",
+      "cancel": "Vazgeç",
+      "save": "Kaydet",
+      "saving": "Kaydediliyor…",
+      "saved": "Değerlendirme kaydedildi; takıma bildirildi.",
+      "saveFailed": "Değerlendirme kaydedilemedi.",
+      "problems": {
+        "empty": "Bir puan ya da bir not girin.",
+        "scoreRange": "Puan 0 ile 100 arasında bir tam sayı olmalı."
+      }
     }
   },
   "programContext": {

@@ -15,9 +15,11 @@ import {
 } from "@/components/admin/admin-ui";
 import { ProgramAssignmentDeleteDialog } from "@/components/coordinator/program-assignment-delete-dialog";
 import { ProgramAssignmentEditDialog } from "@/components/coordinator/program-assignment-edit-dialog";
+import { ProgramAssignmentGradeDialog } from "@/components/coordinator/program-assignment-grade-dialog";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
 import { useProgramAssignmentDelete } from "@/hooks/use-program-assignment-delete";
 import { useProgramAssignmentEdit } from "@/hooks/use-program-assignment-edit";
+import { useProgramAssignmentGrade } from "@/hooks/use-program-assignment-grade";
 import {
   useProgramAssignments,
   type ProgramAssignments,
@@ -26,8 +28,12 @@ import {
   ProgramLifecycle,
   type ProgramPhase,
 } from "@/interfaces/coordinator-program";
-import type { ProgramAssignment } from "@/interfaces/program-assignment";
+import type {
+  ProgramAssignment,
+  ProgramAssignmentTeam,
+} from "@/interfaces/program-assignment";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
+import { isGraded } from "@/lib/program-assignment-grade";
 import { SUBMISSION_STATE_TONES } from "@/lib/program-assignments";
 import { calendarDay, formatDateTime, formatDayMonth } from "@/lib/utils";
 
@@ -61,6 +67,7 @@ function AssignmentsBody({
   const assignments = useProgramAssignments(programId);
   const edit = useProgramAssignmentEdit(programId);
   const remove = useProgramAssignmentDelete(programId, assignments.assignments);
+  const grade = useProgramAssignmentGrade(programId);
 
   return (
     <div className="space-y-5">
@@ -106,12 +113,14 @@ function AssignmentsBody({
               onOpenSubmission={assignments.openSubmission}
               onEdit={archived ? null : () => edit.start(assignment)}
               onDelete={archived ? null : () => remove.start(assignment)}
+              onGrade={(team) => grade.start(assignment, team)}
             />
           ))}
         </ul>
       )}
       <ProgramAssignmentEditDialog edit={edit} />
       <ProgramAssignmentDeleteDialog remove={remove} />
+      <ProgramAssignmentGradeDialog grade={grade} />
     </div>
   );
 }
@@ -229,6 +238,7 @@ function AssignmentCard({
   onOpenSubmission,
   onEdit,
   onDelete,
+  onGrade,
 }: {
   assignment: ProgramAssignment;
   phaseName: string | null;
@@ -239,6 +249,8 @@ function AssignmentCard({
   onEdit: (() => void) | null;
   /** Null once the program is archived, as with Düzenle. */
   onDelete: (() => void) | null;
+  /** Grading stays open in an archived program. */
+  onGrade: (team: ProgramAssignmentTeam) => void;
 }) {
   const t = useTranslations("programAssignments");
   const locale = useLocale();
@@ -329,8 +341,12 @@ function AssignmentCard({
                   key={team.assignmentId}
                   className="flex flex-wrap items-center justify-between gap-3 py-2.5"
                 >
-                  <span className="text-[13.5px] text-[#22262b]">
-                    {team.organizationName}
+                  <span className="min-w-0 space-y-1">
+                    <span className="block text-[13.5px] text-[#22262b]">
+                      {team.organizationName}
+                    </span>
+                    {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+                    <TeamGrade team={team} />
                   </span>
                   <span className="flex flex-wrap items-center gap-2.5">
                     {team.submittedAt ? (
@@ -351,6 +367,20 @@ function AssignmentCard({
                     <StatusChip tone={SUBMISSION_STATE_TONES[team.state]}>
                       {t(`state.${team.state}`)}
                     </StatusChip>
+                    {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+                    <button
+                      type="button"
+                      onClick={() => onGrade(team)}
+                      aria-label={t(
+                        isGraded(team)
+                          ? "grade.editLabel"
+                          : "grade.actionLabel",
+                        { team: team.organizationName },
+                      )}
+                      className="rounded-full border border-[#e9ecef] px-3 py-1 text-[12.5px] font-medium text-[#22262b]"
+                    >
+                      {t(isGraded(team) ? "grade.edit" : "grade.action")}
+                    </button>
                   </span>
                 </li>
               ))}
@@ -359,6 +389,33 @@ function AssignmentCard({
         </div>
       ) : null}
     </li>
+  );
+}
+
+/** The team's grade under its name: the score, the note and who gave it; nothing before it is graded. */
+function TeamGrade({ team }: { team: ProgramAssignmentTeam }) {
+  const t = useTranslations("programAssignments.grade");
+  const locale = useLocale();
+  if (!isGraded(team)) return null;
+  return (
+    <span className="block space-y-0.5 text-[12.5px] text-[#676e78]">
+      <span className="block font-medium text-[#22262b]">
+        {team.gradeScore === null
+          ? t("noteOnly")
+          : t("scoreOutOf", { score: team.gradeScore })}
+      </span>
+      {team.gradeNote ? (
+        <span className="block whitespace-pre-line">{team.gradeNote}</span>
+      ) : null}
+      {team.gradedAt ? (
+        <span className="block text-[12px] text-[#858c96]">
+          {t("gradedBy", {
+            name: team.gradedByName ?? t("unknownGrader"),
+            date: formatDateTime(team.gradedAt, locale),
+          })}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
