@@ -56,6 +56,14 @@ export interface ProcessAssignment {
   fileRequired: boolean;
   /** Whether its handed-in file may still be swapped: until the end of the due day, always without one. */
   replaceable: boolean;
+  /**
+   * The coordinator's grade on a program Ödev: a 0–100 score, a note, or both. All four stay null until it is
+   * graded, and for a reader who may not see grades (a mentor).
+   */
+  gradeScore: number | null;
+  gradeNote: string | null;
+  gradedByName: string | null;
+  gradedAt: string | null;
 }
 
 export interface StartupProcess {
