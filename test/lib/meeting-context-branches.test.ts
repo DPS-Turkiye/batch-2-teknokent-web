@@ -19,6 +19,7 @@ import {
   splitContextLines,
   type MeetingContextTexts,
 } from "@/lib/meeting-context";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { program } from "@test/fixtures/program";
 import { translatorIn } from "@test/translators";
 
@@ -49,6 +50,7 @@ function request(
     organizationId: "org-1",
     mentorId: "mentor-1",
     mentorName: "Deniz Kaya",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "Finansman",
     status: MentorshipRequestStatus.Accepted,
     mentorMessage: null,

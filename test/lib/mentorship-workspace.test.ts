@@ -26,6 +26,7 @@ import {
   requestHasOpenMeeting,
   requestProgressPercent,
 } from "@/lib/mentorship-workspace";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { MentorshipLinkKind, MentorshipWorkspaceTab } from "@/types/mentorship";
 
 const request: MentorshipRequest = {
@@ -34,6 +35,7 @@ const request: MentorshipRequest = {
   organizationId: "org-1",
   mentorId: "mentor-1",
   mentorName: "Nihan Öztürk",
+  mentorshipFormat: MentorshipFormat.SingleMeeting,
   supportArea: "UX/UI",
   status: MentorshipRequestStatus.Accepted,
   mentorMessage: null,

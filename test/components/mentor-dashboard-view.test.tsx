@@ -12,6 +12,7 @@ import {
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
 import type { DecisionSlotOption } from "@/lib/mentor-availability-days";
+import { MentorshipFormat } from "@/types/mentor-request";
 import { loadingQuery, successQuery } from "@test/mocks/query-results";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
@@ -82,6 +83,7 @@ function request(
     organizationName: "Kavun",
     mentorId: "mentor-1",
     mentorName: "Nihan Öztürk",
+    mentorshipFormat: MentorshipFormat.SingleMeeting,
     supportArea: "UX Stratejisi",
     summary: "Onboarding akışını yeniden kurgulamak istiyoruz.",
     status: MentorshipRequestStatus.Pending,
@@ -292,7 +294,7 @@ describe("MentorDashboardView", () => {
     const drawer = screen.getByRole("dialog", { name: "Mentorship request" });
     expect(within(drawer).getByText("MENTORING NEED")).toBeInTheDocument();
     expect(
-      within(drawer).getByRole("button", { name: "Accept mentorship" }),
+      within(drawer).getByRole("button", { name: "Accept meeting" }),
     ).toBeInTheDocument();
   });
 
@@ -432,6 +434,17 @@ describe("MentorDashboardView", () => {
     expect(screen.getByText("Pre-seed · B2C")).toBeInTheDocument();
   });
 
+  it("tells the mentor the request is for a single meeting, not a long-term mentorship", () => {
+    mockDashboard({ decision: decisionState(request()) });
+    renderWithQueryClient(<MentorDashboardView />);
+
+    const drawer = screen.getByRole("dialog", { name: "Mentorluk talebi" });
+    expect(within(drawer).getByText("Tek görüşme")).toBeInTheDocument();
+    expect(
+      within(drawer).getByText(/Kabul etmek uzun dönemli mentorluk başlatmaz/),
+    ).toBeInTheDocument();
+  });
+
   it("shows the mentee's own words under NEDEN BEN, not the machine lines", () => {
     mockDashboard({
       decision: decisionState(
@@ -466,7 +479,7 @@ describe("MentorDashboardView", () => {
     renderWithQueryClient(<MentorDashboardView />);
 
     await user.click(
-      screen.getByRole("button", { name: "Mentorluğu kabul et" }),
+      screen.getByRole("button", { name: "Görüşmeyi kabul et" }),
     );
 
     expect(submitDecision).toHaveBeenCalledWith(MentorDecisionMode.Accept);
@@ -554,7 +567,7 @@ describe("MentorDashboardView", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Mentorluğu kabul et" }),
+      screen.getByRole("button", { name: "Görüşmeyi kabul et" }),
     ).toBeEnabled();
   });
 
@@ -597,7 +610,7 @@ describe("MentorDashboardView", () => {
     renderWithQueryClient(<MentorDashboardView />);
 
     await user.click(
-      screen.getByRole("button", { name: "Mentorluğu kabul et" }),
+      screen.getByRole("button", { name: "Görüşmeyi kabul et" }),
     );
 
     expect(closeDecision).not.toHaveBeenCalled();

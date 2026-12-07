@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import {
   useMentorAvailability,
   useMentorRequestDecision,
@@ -13,7 +14,6 @@ import {
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
 import { ToastTone } from "@/interfaces/toast";
-import { MENTORSHIP_MEETING_DURATION_MINUTES } from "@/lib/const";
 import {
   MENTOR_ACCEPT_MESSAGE,
   MENTOR_DECLINE_MESSAGE,
@@ -43,6 +43,8 @@ export function useDecision() {
   const locale = useLocale();
   const { showToast } = useToast();
   const decisionMutation = useMentorRequestDecision();
+  const meetingDuration = useMentorMeetingDuration();
+  const meetingMinutes = meetingDuration.minutes;
   const [selectedRequest, setSelectedRequest] =
     useState<MentorshipRequest | null>(null);
   const [decisionMode, setDecisionMode] = useState<MentorDecisionMode | null>(
@@ -57,12 +59,12 @@ export function useDecision() {
       selectedRequest
         ? decisionSlotOptions(
             selectedRequest.requesterMessage,
-            MENTORSHIP_MEETING_DURATION_MINUTES,
+            meetingMinutes,
             new Date(),
             locale,
           )
         : [],
-    [selectedRequest, locale],
+    [selectedRequest, meetingMinutes, locale],
   );
   const selectedSlot =
     slotOptions.find(
@@ -72,7 +74,8 @@ export function useDecision() {
   // time makes the backend book the first free one, so a mentor could end up with a time they never
   // picked. With none left, the backend books nothing and the meeting is planned later.
   const canAccept =
-    !slotOptions.some((option) => option.available) || selectedSlot !== null;
+    meetingDuration.ready &&
+    (!slotOptions.some((option) => option.available) || selectedSlot !== null);
   const availabilityQuery = useMentorAvailability(
     selectedRequest?.id ?? null,
     showAvailabilityStep,

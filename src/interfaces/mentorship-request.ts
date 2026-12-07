@@ -1,3 +1,5 @@
+import type { MentorshipFormat } from "@/types/mentor-request";
+
 export enum MentorshipRequestStatus {
   Accepted = "ACCEPTED",
   CounterProposed = "COUNTER_PROPOSED",
@@ -80,6 +82,7 @@ export type MentorshipRequest = {
   createdAt: string;
   messages: RequestMessage[];
   recommendationSnapshot: RecommendationSnapshot | null;
+  mentorshipFormat: MentorshipFormat;
   plannedSessionCount?: number | null;
   mentorReadAt?: string | null;
   menteeReadAt?: string | null;
