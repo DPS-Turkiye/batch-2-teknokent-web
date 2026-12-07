@@ -13,6 +13,7 @@ import { AppShell } from "@/components/hoc/app-shell";
 import { normalizeDocumentTitles } from "@/components/mentorships/document-request-title-editor";
 import { MeetLinkDisplay } from "@/components/mentorships/meet-link-display";
 import { MentorMeetLinkDialog } from "@/components/mentorships/mentor-meet-link-dialog";
+import { MentorPlanMeetingDialog } from "@/components/mentorships/mentor-plan-meeting-dialog";
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
 import { RegularMentorshipsTab } from "@/components/mentorships/regular-mentorships-tab";
 import { RequestFormatBadge } from "@/components/mentorships/request-format-badge";
@@ -22,6 +23,7 @@ import {
   useMentorshipRequestsPage,
   useMentorshipWorkspace,
 } from "@/hooks/use-mentorship-workspace";
+import { usePlanRequestMeeting } from "@/hooks/use-plan-request-meeting";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
   MentorshipRequestStatus,
@@ -73,6 +75,9 @@ export function MentorMentorshipsWorkspace() {
     useMentorshipWorkspace();
   const queryClient = useQueryClient();
   const decisionMutation = useMentorRequestDecision();
+  const plan = usePlanRequestMeeting(() =>
+    setTab(MentorshipWorkspaceTab.Active),
+  );
   const [reviewing, setReviewing] = useState<MentorshipRequest | null>(null);
   const [editingLink, setEditingLink] = useState<MentorshipRequest | null>(
     null,
@@ -264,6 +269,7 @@ export function MentorMentorshipsWorkspace() {
                 setActionError("");
                 setReviewing(request);
               }}
+              onPlan={plan.open}
             />
           )}
         </div>
@@ -300,6 +306,10 @@ export function MentorMentorshipsWorkspace() {
           />
         ) : null}
 
+        {plan.request ? (
+          <MentorPlanMeetingDialog request={plan.request} plan={plan} />
+        ) : null}
+
         {editingLink ? (
           <MentorMeetLinkDialog
             request={editingLink}
@@ -323,8 +333,10 @@ export function MentorMentorshipsWorkspace() {
 
 function RequestsTab({
   onReview,
+  onPlan,
 }: {
   onReview: (request: MentorshipRequest) => void;
+  onPlan: (request: MentorshipRequest) => void;
 }) {
   const t = useTranslations("mentorMentorships");
   const [page, setPage] = useState(1);
@@ -367,6 +379,7 @@ function RequestsTab({
             key={request.id}
             request={request}
             onReview={() => onReview(request)}
+            onPlan={() => onPlan(request)}
           />
         ))}
       </div>
@@ -383,9 +396,11 @@ function RequestsTab({
 function IncomingRequestCard({
   request,
   onReview,
+  onPlan,
 }: {
   request: MentorshipRequest;
   onReview: () => void;
+  onPlan: () => void;
 }) {
   const t = useTranslations("mentorMentorships");
   const locale = useLocale();
@@ -444,9 +459,17 @@ function IncomingRequestCard({
               {t("requests.menteeReply")}
             </span>
           ) : request.status === MentorshipRequestStatus.Accepted ? (
-            <span className="inline-flex min-h-[38px] min-w-[110px] items-center justify-center rounded-lg border border-[#e4e7ea] px-4 text-[13px] font-medium text-[#676e78]">
-              {t("requests.meetingRecord")}
-            </span>
+            // TEST UI: placeholder until the design team's screen; replace when it arrives.
+            <button
+              type="button"
+              onClick={onPlan}
+              aria-label={t("requests.planMeetingLabel", {
+                name: mentorWorkspaceName(request, t("startupFallback")),
+              })}
+              className="inline-flex min-h-[38px] min-w-[110px] items-center justify-center rounded-lg bg-[#26a4ff] px-4 text-[13px] font-medium text-white hover:bg-[#1598ef]"
+            >
+              {t("requests.planMeeting")}
+            </button>
           ) : (
             <button
               type="button"
