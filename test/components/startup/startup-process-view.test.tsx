@@ -402,6 +402,25 @@ describe("StartupProcessView", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows a score of 0 as a score, not as a missing one", () => {
+    vi.mocked(useStartupProcess).mockReturnValue(
+      state({
+        assignments: [
+          assignment("finance", "Finansal model taslağı", {
+            programAssignmentId: "odev-1",
+            gradeScore: 0,
+            gradedAt: "2026-11-22T09:30:00Z",
+          }),
+        ],
+      }),
+    );
+    renderWithQueryClient(<StartupProcessView />);
+
+    expect(
+      screen.getByText("Koordinatör değerlendirmesi: 0/100"),
+    ).toBeInTheDocument();
+  });
+
   it("shows a grade given only as a note without a score", () => {
     vi.mocked(useStartupProcess).mockReturnValue(
       state({
