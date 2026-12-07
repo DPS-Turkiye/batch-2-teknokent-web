@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MentorMentorshipsWorkspace } from "@/components/mentorships/mentor-mentorships-workspace";
 import { useMeetings } from "@/hooks/use-meetings";
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
   MentorshipRequestStatus,
@@ -72,6 +73,10 @@ vi.mock("@/hooks/use-mentorship-requests", () => ({
     mutateAsync,
     isPending: false,
   }),
+}));
+
+vi.mock("@/hooks/use-mentor-meeting-duration", () => ({
+  useMentorMeetingDuration: vi.fn(() => ({ minutes: 45, ready: true })),
 }));
 
 vi.mock("@/hooks/use-meetings", () => ({
@@ -146,6 +151,10 @@ describe("MentorMentorshipsWorkspace", () => {
     mockPage("requests", []);
     mockPage("history", []);
     vi.mocked(useMeetings).mockReturnValue(successQuery<MeetingItem[]>([]));
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 45,
+      ready: true,
+    });
   });
 
   it("hides capacity and create actions, and keeps completed mentorships on Geçmiş", async () => {
@@ -658,6 +667,44 @@ describe("MentorMentorshipsWorkspace", () => {
       meetLink: "https://meet.google.com/xyz",
       transcribeRequested: false,
     });
+  });
+
+  it("books the accepted time for the mentor's own meeting length", async () => {
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 30,
+      ready: true,
+    });
+    const user = userEvent.setup();
+    mockRequests([request()]);
+    mutateAsync.mockResolvedValue({});
+    vi.mocked(logMentorshipMeeting).mockResolvedValue({
+      id: "meeting-1",
+      organizationId: "org-1",
+      mentorshipRequestId: "req-1",
+      scheduledAt: "2026-09-10T10:00:00.000Z",
+      durationMinutes: 30,
+      status: MeetingStatus.Scheduled,
+    });
+
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Talebi incele" }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "10 Eyl 13:00–13:30" }),
+    );
+    await user.click(
+      screen.getByRole("button", {
+        name: "Bu saati onaylıyorum: 10 Eyl 13:00–13:30",
+      }),
+    );
+
+    expect(logMentorshipMeeting).toHaveBeenCalledWith(
+      "req-1",
+      expect.objectContaining({ durationMinutes: 30 }),
+    );
   });
 
   it("requests a transcript bot when the mentor checks the box on accept", async () => {

@@ -27,23 +27,17 @@ import {
   useSlotBooking,
   useWithdrawMentorRequest,
 } from "@/hooks/use-mentorship-requests";
-import { MeetingStatus } from "@/interfaces/meeting";
 import {
   MentorshipRequestMessageType,
   MentorshipRequestStatus,
 } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
-import { logMentorshipMeeting } from "@/lib/client/mentor-requests";
-import {
-  DOCUMENT_UPLOAD_ACCEPT,
-  MENTORSHIP_MEETING_DURATION_MINUTES,
-} from "@/lib/const";
+import { DOCUMENT_UPLOAD_ACCEPT } from "@/lib/const";
 import { isEnumValue } from "@/lib/enum";
 import {
   parseProposedSlotsFromMessage,
   preferredSlotKey,
   preferredSlotMachineValue,
-  preferredSlotStartsAt,
 } from "@/lib/mentor-availability-days";
 import { mentorProfileHref } from "@/lib/mentor-profile-request";
 import { initials } from "@/lib/utils";
@@ -145,19 +139,10 @@ function RequestStatusContent() {
     if (!request || !selectedProposal) return;
     setProposalError("");
     try {
+      // The backend books the meeting for the picked time; logging one from here is mentor-only and always failed.
       await acceptProposalMutation.mutateAsync(
         preferredSlotMachineValue(selectedProposal),
       );
-      const startsAt = preferredSlotStartsAt(selectedProposal);
-      if (startsAt) {
-        try {
-          await logMentorshipMeeting(request.id, {
-            scheduledAt: startsAt,
-            durationMinutes: MENTORSHIP_MEETING_DURATION_MINUTES,
-            status: MeetingStatus.Scheduled,
-          });
-        } catch {}
-      }
       router.push(`/mentorships?tab=${MentorshipWorkspaceTab.Active}`);
     } catch (caught) {
       setProposalError(
