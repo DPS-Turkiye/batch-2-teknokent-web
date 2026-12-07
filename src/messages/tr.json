@@ -3216,6 +3216,8 @@
       "menteeReply": "Mentee yanıtı bekleniyor",
       "planMeeting": "Görüşme planla",
       "planMeetingLabel": "Görüşme planla: {name}",
+      "closeRequest": "Talebi kapat",
+      "closeRequestLabel": "Talebi kapat: {name}",
       "review": "Talebi incele"
     },
     "active": {
@@ -3301,6 +3303,18 @@
         "incomplete": "Bir gün ve tam (10:00) ya da buçuk (10:30) bir saat gir.",
         "past": "Geçmiş bir saate görüşme planlanamaz."
       }
+    },
+    "closeDialog": {
+      "eyebrow": "Talebi kapat",
+      "dismiss": "Pencereyi kapat",
+      "hint": "Bu talep kabul edildi ama hiç görüşme planlanmadı. Kapatırsan talep Geçmiş sekmesine geçer ve ekip yazdığın nedeni görür. Görüşmesi olan bir talep kapatılamaz.",
+      "reason": "Ekibe nedenini yaz",
+      "reasonPlaceholder": "Örneğin: Düzenli mentorluğa geçtik, bu tek görüşmelik talebe gerek kalmadı.",
+      "cancel": "Vazgeç",
+      "saving": "Kapatılıyor…",
+      "save": "Talebi kapat",
+      "closed": "Talep kapatıldı; ekip nedenini görecek.",
+      "failed": "Talep kapatılamadı. Lütfen tekrar dene."
     },
     "startup": {
       "breadcrumb": "Sayfa yolu",

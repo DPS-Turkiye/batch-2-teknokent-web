@@ -3214,6 +3214,8 @@
       "menteeReply": "Waiting for the mentee",
       "planMeeting": "Plan meeting",
       "planMeetingLabel": "Plan meeting: {name}",
+      "closeRequest": "Close request",
+      "closeRequestLabel": "Close request: {name}",
       "review": "Review request"
     },
     "active": {
@@ -3299,6 +3301,18 @@
         "incomplete": "Enter a day and a time on the hour (10:00) or half hour (10:30).",
         "past": "A meeting cannot be planned in the past."
       }
+    },
+    "closeDialog": {
+      "eyebrow": "Close request",
+      "dismiss": "Close dialog",
+      "hint": "This request was accepted but no meeting was ever planned. If you close it, it moves to History and the team sees the reason you write. A request with a meeting cannot be closed.",
+      "reason": "Tell the team why",
+      "reasonPlaceholder": "For example: we moved to regular mentoring, so this single-meeting request is no longer needed.",
+      "cancel": "Cancel",
+      "saving": "Closing…",
+      "save": "Close request",
+      "closed": "Request closed; the team will see the reason.",
+      "failed": "The request could not be closed. Please try again."
     },
     "startup": {
       "breadcrumb": "Breadcrumb",

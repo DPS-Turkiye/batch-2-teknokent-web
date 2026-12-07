@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import { usePlanRequestMeeting } from "@/hooks/use-plan-request-meeting";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
@@ -15,6 +16,10 @@ import { createTestQueryClient, freezeDate, InLocale } from "@test/test-utils";
 
 vi.mock("@/lib/client/mentor-requests", () => ({
   logMentorshipMeeting: vi.fn(),
+}));
+
+vi.mock("@/hooks/use-mentor-meeting-duration", () => ({
+  useMentorMeetingDuration: vi.fn(() => ({ minutes: 45, ready: true })),
 }));
 
 const showToast = vi.fn<(toast: ToastInput) => void>();
@@ -51,6 +56,10 @@ function setup() {
 beforeEach(() => {
   freezeDate("2026-09-08T09:00:00");
   vi.mocked(logMentorshipMeeting).mockReset();
+  vi.mocked(useMentorMeetingDuration).mockReturnValue({
+    minutes: 45,
+    ready: true,
+  });
   showToast.mockReset();
 });
 
@@ -105,6 +114,40 @@ describe("usePlanRequestMeeting", () => {
       tone: ToastTone.Success,
     });
     expect(result.current.request).toBeNull();
+  });
+
+  it("books at the mentor's own meeting length, and waits until it is known", async () => {
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 30,
+      ready: false,
+    });
+    vi.mocked(logMentorshipMeeting).mockResolvedValue({
+      id: "meeting-9",
+      organizationId: "org-1",
+      mentorshipRequestId: "req-stuck",
+      scheduledAt: "2026-09-10T07:00:00.000Z",
+      durationMinutes: 30,
+      status: MeetingStatus.Scheduled,
+    });
+    const { result, rerender, onPlanned } = setup();
+
+    act(() => result.current.open(stuck));
+    act(() => result.current.updateSlot({ date: "2026-09-10", time: "10:00" }));
+    expect(result.current.canSave).toBe(false);
+
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 30,
+      ready: true,
+    });
+    rerender();
+    expect(result.current.canSave).toBe(true);
+    act(() => result.current.save());
+
+    await waitFor(() => expect(onPlanned).toHaveBeenCalledTimes(1));
+    expect(logMentorshipMeeting).toHaveBeenCalledWith(
+      "req-stuck",
+      expect.objectContaining({ durationMinutes: 30 }),
+    );
   });
 
   it("keeps the dialog open with the backend's reason when booking fails", async () => {
