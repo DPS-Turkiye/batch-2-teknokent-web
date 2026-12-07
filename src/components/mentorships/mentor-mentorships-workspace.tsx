@@ -16,6 +16,7 @@ import { MentorMeetLinkDialog } from "@/components/mentorships/mentor-meet-link-
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
 import { RegularMentorshipsTab } from "@/components/mentorships/regular-mentorships-tab";
 import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import { useMentorRequestDecision } from "@/hooks/use-mentorship-requests";
 import {
   useMentorshipRequestsPage,
@@ -29,10 +30,7 @@ import {
 import { UserRole } from "@/interfaces/session";
 import { updateMeeting } from "@/lib/client/meetings";
 import { logMentorshipMeeting } from "@/lib/client/mentor-requests";
-import {
-  MENTOR_MENTORSHIPS_TABS,
-  MENTORSHIP_MEETING_DURATION_MINUTES,
-} from "@/lib/const";
+import { MENTOR_MENTORSHIPS_TABS } from "@/lib/const";
 import {
   MENTOR_ACCENT_STYLE,
   MENTOR_ACCEPT_MESSAGE,
@@ -72,6 +70,7 @@ export function MentorMentorshipsWorkspace() {
     useMentorshipWorkspace();
   const queryClient = useQueryClient();
   const decisionMutation = useMentorRequestDecision();
+  const { minutes: meetingMinutes } = useMentorMeetingDuration();
   const [reviewing, setReviewing] = useState<MentorshipRequest | null>(null);
   const [editingLink, setEditingLink] = useState<MentorshipRequest | null>(
     null,
@@ -111,7 +110,7 @@ export function MentorMentorshipsWorkspace() {
         try {
           await logMentorshipMeeting(request.id, {
             scheduledAt: startsAt,
-            durationMinutes: MENTORSHIP_MEETING_DURATION_MINUTES,
+            durationMinutes: meetingMinutes,
             status: MeetingStatus.Scheduled,
             meetLink: normalizedLink || undefined,
             transcribeRequested,
@@ -191,7 +190,7 @@ export function MentorMentorshipsWorkspace() {
       } else if (normalizedLink) {
         await logMentorshipMeeting(editingLink.id, {
           scheduledAt: new Date().toISOString(),
-          durationMinutes: MENTORSHIP_MEETING_DURATION_MINUTES,
+          durationMinutes: meetingMinutes,
           status: MeetingStatus.Scheduled,
           meetLink: normalizedLink,
           transcribeRequested: transcribeRequestedDraft,

@@ -14,7 +14,6 @@ import {
   useSlotBooking,
   useWithdrawMentorRequest,
 } from "@/hooks/use-mentorship-requests";
-import { MeetingStatus } from "@/interfaces/meeting";
 import type { MentorAvailabilitySlot } from "@/interfaces/mentor";
 import {
   MentorshipRequestStatus,
@@ -322,15 +321,6 @@ describe("RequestStatusPage", () => {
       ...requestFixture,
       status: MentorshipRequestStatus.Accepted,
     });
-    vi.mocked(logMentorshipMeeting).mockResolvedValue({
-      id: "meeting-1",
-      organizationId: "org-1",
-      mentorId: "mentor-1",
-      mentorshipRequestId: "request-1",
-      scheduledAt: "2026-09-12T12:00:00.000Z",
-      durationMinutes: 45,
-      status: MeetingStatus.Scheduled,
-    });
     showRequest({
       status: MentorshipRequestStatus.CounterProposed,
       mentorMessage:
@@ -349,12 +339,8 @@ describe("RequestStatusPage", () => {
     await user.click(screen.getByRole("button", { name: "Saati kabul et" }));
 
     expect(acceptProposal).toHaveBeenCalledWith("2026-09-12T15:00");
-    expect(logMentorshipMeeting).toHaveBeenCalledWith(
-      "request-1",
-      expect.objectContaining({
-        durationMinutes: 45,
-      }),
-    );
+    // The backend books the meeting for the picked time; the mentee may not log one.
+    expect(logMentorshipMeeting).not.toHaveBeenCalled();
     expect(push).toHaveBeenCalledWith("/mentorships?tab=active");
   });
 

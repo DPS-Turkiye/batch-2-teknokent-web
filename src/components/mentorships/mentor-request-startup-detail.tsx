@@ -18,6 +18,7 @@ import { MentorAccent } from "@/components/mentorships/mentor-accent";
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
 import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
 import { useMemberProfileLinks } from "@/hooks/use-member-profile-links";
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import {
   useMentorRequestDecision,
   useMentorshipRequest,
@@ -39,7 +40,6 @@ import { logMentorshipMeeting } from "@/lib/client/mentor-requests";
 import { getOrganizationById } from "@/lib/client/organization";
 import { getOrganizationMembersById } from "@/lib/client/organization-members";
 import { getOrganizationDocuments } from "@/lib/client/startup-documents";
-import { MENTORSHIP_MEETING_DURATION_MINUTES } from "@/lib/const";
 import {
   MENTOR_ACCEPT_MESSAGE,
   MENTOR_DECLINE_MESSAGE,
@@ -113,6 +113,7 @@ export function MentorRequestStartupDetail({
   const queryClient = useQueryClient();
   const openDocument = useOpenDocument();
   const decisionMutation = useMentorRequestDecision();
+  const { minutes: meetingMinutes } = useMentorMeetingDuration();
   const canOpenMember = useMemberProfileLinks();
   const [reviewing, setReviewing] = useState(initialReview !== null);
   const [actionError, setActionError] = useState("");
@@ -199,7 +200,7 @@ export function MentorRequestStartupDetail({
         try {
           await logMentorshipMeeting(request.id, {
             scheduledAt: startsAt,
-            durationMinutes: MENTORSHIP_MEETING_DURATION_MINUTES,
+            durationMinutes: meetingMinutes,
             status: MeetingStatus.Scheduled,
             meetLink: normalizedLink || undefined,
             transcribeRequested,

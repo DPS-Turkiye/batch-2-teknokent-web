@@ -1,5 +1,9 @@
+import type { MentorAvailabilitySlot } from "@/interfaces/mentor";
 import { MEETING_DURATION_OPTIONS } from "@/interfaces/mentor-onboarding";
-import { CALENDAR_MEETING_DURATION_MINUTES } from "@/lib/const";
+import {
+  CALENDAR_MEETING_DURATION_MINUTES,
+  MENTORSHIP_MEETING_DURATION_MINUTES,
+} from "@/lib/const";
 
 function positiveMinutes(value: number | null | undefined) {
   return value && Number.isInteger(value) && value > 0 ? value : null;
@@ -13,11 +17,35 @@ function positiveMinutes(value: number | null | undefined) {
 export function newMeetingDurationMinutes(
   slotMinutes: number | null | undefined,
   defaultMinutes: number | null | undefined,
+  fallbackMinutes: number = CALENDAR_MEETING_DURATION_MINUTES,
 ): number {
   return (
     positiveMinutes(slotMinutes) ??
     positiveMinutes(defaultMinutes) ??
-    CALENDAR_MEETING_DURATION_MINUTES
+    fallbackMinutes
+  );
+}
+
+/** A meeting booked from a mentorship request: the same rule, with the request meetings' fixed length last. */
+export function requestMeetingDurationMinutes(
+  slotMinutes: number | null | undefined,
+  defaultMinutes: number | null | undefined,
+): number {
+  return newMeetingDurationMinutes(
+    slotMinutes,
+    defaultMinutes,
+    MENTORSHIP_MEETING_DURATION_MINUTES,
+  );
+}
+
+/** What a mentee is told a meeting with this mentor lasts: the first free slot's length, else the mentor's default. */
+export function mentorMeetingDurationMinutes(
+  slots: readonly MentorAvailabilitySlot[],
+  defaultMinutes: number | null | undefined,
+): number {
+  return requestMeetingDurationMinutes(
+    slots.find((slot) => !slot.booked)?.durationMinutes,
+    defaultMinutes,
   );
 }
 

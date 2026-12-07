@@ -18,6 +18,7 @@ import type {
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import type { StartupContext } from "@/interfaces/startup";
+import { mentorMeetingDurationMinutes } from "@/lib/meeting-duration";
 import {
   availabilityColumns,
   slotTimeLabel,
@@ -59,8 +60,10 @@ export function MentorDetailView({
   const [requestOpen, setRequestOpen] = useState(false);
   const firstName = mentorFirstName(mentor.fullName);
   const columns = availabilityColumns(slots, new Date(), 5, locale);
-  const durationMinutes =
-    slots.find((slot) => !slot.booked)?.durationMinutes ?? 45;
+  const durationMinutes = mentorMeetingDurationMinutes(
+    slots,
+    mentor.defaultMeetingDurationMinutes,
+  );
   const about = [
     mentor.experienceLevel,
     mentor.sectorExperience,

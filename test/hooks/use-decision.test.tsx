@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useDecision } from "@/hooks/use-decision";
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import {
   useMentorAvailability,
   useMentorRequestDecision,
@@ -26,6 +27,10 @@ vi.mock("@/hooks/use-mentorship-requests", async (importOriginal) => {
   };
 });
 
+vi.mock("@/hooks/use-mentor-meeting-duration", () => ({
+  useMentorMeetingDuration: vi.fn(() => ({ minutes: 45, ready: true })),
+}));
+
 function createWrapper() {
   const queryClient = createTestQueryClient();
   return function Wrapper({ children }: { children: ReactNode }) {
@@ -41,6 +46,10 @@ describe("useDecision", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useMentorAvailability).mockReturnValue(successQuery([]));
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 45,
+      ready: true,
+    });
   });
 
   it("starts with no request selected", () => {
@@ -119,6 +128,10 @@ describe("useDecision time choice", () => {
     vi.clearAllMocks();
     freezeDate("2026-11-18T09:00:00");
     vi.mocked(useMentorAvailability).mockReturnValue(successQuery([]));
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 45,
+      ready: true,
+    });
   });
 
   afterEach(() => {
@@ -146,6 +159,32 @@ describe("useDecision time choice", () => {
       result.current.slotOptions.map((option) => option.available),
     ).toEqual([true, true, false]);
     expect(result.current.selectedSlot).toBeNull();
+    expect(result.current.canAccept).toBe(false);
+  });
+
+  it("labels the mentee's times with the mentor's own meeting length", () => {
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 30,
+      ready: true,
+    });
+    const { result } = renderDecision();
+
+    expect(result.current.slotOptions.map((option) => option.label)).toEqual([
+      "24 Kas 10:00–10:30",
+      "25 Kas 14:00–14:30",
+      "10 Kas 09:00–09:30",
+    ]);
+  });
+
+  it("waits for the mentor's meeting length before an accept", () => {
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 45,
+      ready: false,
+    });
+    const { result } = renderDecision();
+
+    act(() => result.current.selectSlot(result.current.slotOptions[0]!.key));
+
     expect(result.current.canAccept).toBe(false);
   });
 
@@ -219,6 +258,10 @@ describe("useDecision when no time is left to pick", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useMentorAvailability).mockReturnValue(successQuery([]));
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 45,
+      ready: true,
+    });
   });
 
   afterEach(() => {

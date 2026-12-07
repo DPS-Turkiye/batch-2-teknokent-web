@@ -3,9 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
+import { useMentorMeetingDuration } from "@/hooks/use-mentor-meeting-duration";
 import { MentorReviewMode } from "@/types/mentorship";
 import { mentorshipRequest } from "@test/fixtures/mentorship-requests";
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/hooks/use-mentor-meeting-duration", () => ({
+  useMentorMeetingDuration: vi.fn(() => ({ minutes: 45, ready: true })),
+}));
 
 const onPropose = vi.fn();
 
@@ -128,5 +133,80 @@ describe("MentorRequestReviewDialog proposing the mentor's own times", () => {
     expect(
       screen.getByText("To send, enter at least one proposed day and time."),
     ).toBeInTheDocument();
+  });
+});
+
+describe("MentorRequestReviewDialog accepting one of the mentee's times", () => {
+  const withTime = mentorshipRequest({
+    id: "req-1",
+    requesterMessage: [
+      "Tercih edilen saatler: 24 Kasım Salı · 10:00",
+      "preferredSlots:2026-11-24T10:00",
+    ].join("\n"),
+  });
+
+  beforeEach(() => {
+    freezeDate("2026-11-18T09:00:00");
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 45,
+      ready: true,
+    });
+  });
+
+  function renderAccept(onAccept = vi.fn()) {
+    renderWithQueryClient(
+      <MentorRequestReviewDialog
+        request={withTime}
+        initialMode={MentorReviewMode.Accept}
+        isPending={false}
+        error=""
+        onClose={vi.fn()}
+        onAccept={onAccept}
+        onPropose={vi.fn()}
+        onAskInfo={vi.fn()}
+      />,
+    );
+    return onAccept;
+  }
+
+  it("shows the time at the mentor's own meeting length", async () => {
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 30,
+      ready: true,
+    });
+    const onAccept = renderAccept();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "24 Kas 10:00–10:30" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Bu saati onaylıyorum: 24 Kas 10:00–10:30",
+      }),
+    );
+
+    expect(onAccept).toHaveBeenCalled();
+  });
+
+  it("keeps the accept off until the mentor's meeting length is known", async () => {
+    vi.mocked(useMentorMeetingDuration).mockReturnValue({
+      minutes: 45,
+      ready: false,
+    });
+    renderAccept();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "24 Kas 10:00–10:45" }),
+    );
+
+    expect(
+      screen.getByRole("button", {
+        name: "Bu saati onaylıyorum: 24 Kas 10:00–10:45",
+      }),
+    ).toBeDisabled();
   });
 });
