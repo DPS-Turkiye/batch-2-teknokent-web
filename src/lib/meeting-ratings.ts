@@ -91,7 +91,7 @@ const CLARITY_BY_RATING = new Map(
  * A 0 (question skipped) or an answer past the form's questions is left out.
  */
 export function feedbackRatingRows(
-  feedback: ProgramMeetingFeedback,
+  feedback: Pick<ProgramMeetingFeedback, "side" | "ratings">,
 ): FeedbackRatingRow[] {
   const mentor = feedback.side === MeetingFeedbackSide.Mentor;
   const keys: FeedbackQuestionKey[] = mentor

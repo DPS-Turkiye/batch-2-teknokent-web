@@ -192,6 +192,7 @@ function MeetingDetailContent() {
                 <p className="mt-1.5 text-[15px] font-medium text-[#676e78]">
                   {calendarMode ? calendarTopic : requestTopic}
                 </p>
+                {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
                 {schedule ? (
                   <p className="mt-1 text-[13px] text-[#858c96]">{schedule}</p>
                 ) : null}

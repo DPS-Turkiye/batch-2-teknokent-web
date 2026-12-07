@@ -147,11 +147,46 @@ describe("meetingScheduleLabel", () => {
     ["before it starts", "2026-09-14T14:59:00+03:00", "Planlandı"],
     ["at its start", start, "Görüşme başladı"],
     ["at its end", "2026-09-14T15:45:00+03:00", "Görüşme başladı"],
-    ["after it ends", "2026-09-14T15:46:00+03:00", "Süre doldu"],
+    ["after it ends", "2026-09-14T15:46:00+03:00", "Onay bekliyor"],
   ])("names a scheduled meeting %s", (_label, now, word) => {
     const label = meetingScheduleLabel(meeting(), texts, new Date(now));
 
     expect(label.endsWith(word)).toBe(true);
+  });
+
+  describe("after the meeting", () => {
+    const later = new Date("2026-09-15T10:00:00+03:00");
+    const marked = "2026-09-14T16:00:00+03:00";
+
+    it.each<[string, Partial<MeetingItem>, string]>([
+      [
+        "a meeting its mentor confirmed as held",
+        { heldConfirmedAt: marked },
+        "Tamamlandı",
+      ],
+      [
+        "a completed meeting",
+        { status: MeetingStatus.Completed },
+        "Tamamlandı",
+      ],
+      ["a meeting the startup missed", { noShowAt: marked }, "Katılım olmadı"],
+      [
+        "a meeting marked missed after it was confirmed",
+        { heldConfirmedAt: marked, noShowAt: marked },
+        "Katılım olmadı",
+      ],
+      [
+        "a cancelled meeting",
+        { status: MeetingStatus.Cancelled },
+        "İptal edildi",
+      ],
+      ["a meeting nobody has marked", {}, "Onay bekliyor"],
+    ])("labels %s", (_case, overrides, word) => {
+      const label = meetingScheduleLabel(meeting(overrides), texts, later);
+
+      expect(label.endsWith(word)).toBe(true);
+      expect(label).not.toContain("Süre doldu");
+    });
   });
 
   it("assumes an hour for a meeting saved without a length", () => {
