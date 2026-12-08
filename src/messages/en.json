@@ -3180,6 +3180,8 @@
     "mentorshipFallback": "Mentorship",
     "pickTitle": "Pick a conversation",
     "pickBody": "Pick a mentee from the list on the left to see the mentorship context here too.",
+    "backToList": "Back to conversations",
+    "thread": "Message history",
     "shareFile": "Share a file",
     "planMeeting": "Plan a meeting",
     "relatedMentorship": "Mentorship · {name}",

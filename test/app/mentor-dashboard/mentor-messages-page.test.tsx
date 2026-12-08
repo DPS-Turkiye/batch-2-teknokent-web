@@ -97,6 +97,7 @@ const sendMessage = vi
   .mockResolvedValue(undefined);
 const setMessage = vi.fn<MessageForm["setMessage"]>();
 const shareFile = vi.fn<MentorMessages["fileUpload"]["mutate"]>();
+const backToList = vi.fn<MentorMessages["backToList"]>();
 
 function meeting(): MeetingItem {
   return {
@@ -130,6 +131,8 @@ function mockMessages(overrides: Partial<MentorMessages> = {}) {
     programThreads: programThreadsStub(),
     announcements: myAnnouncementsStub(),
     openProgramThread,
+    panelOpen: false,
+    backToList,
     openAnnouncements: vi.fn<MentorMessages["openAnnouncements"]>(),
     select,
     viewerUserId: VIEWER,
@@ -142,6 +145,19 @@ function mockMessages(overrides: Partial<MentorMessages> = {}) {
 function list() {
   return screen.getByRole("complementary");
 }
+
+function thread() {
+  return screen.getByRole("log", { name: "Mesaj geçmişi" });
+}
+
+/** The open conversation's panel: the section that holds the thread. */
+function chatPanel() {
+  const panel = thread().closest("section");
+  if (!panel) throw new Error("the thread is not inside a panel");
+  return panel;
+}
+
+const PHONE_HIDDEN = "max-lg:hidden";
 
 describe("MentorMessagesPage", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -370,6 +386,130 @@ describe("MentorMessagesPage", () => {
     expect(
       screen.queryByText("Yeni prototipi yükledim."),
     ).not.toBeInTheDocument();
+  });
+
+  it("scrolls the thread inside its panel and keeps the composer below it, in view", () => {
+    mockMessages();
+    render(<MentorMessagesPage />);
+
+    expect(thread()).toHaveClass("min-h-0", "flex-1", "overflow-y-auto");
+    expect(chatPanel()).toHaveClass("min-h-0", "overflow-hidden");
+    expect(
+      within(thread()).getByText("Yeni prototipi yükledim."),
+    ).toBeInTheDocument();
+    expect(
+      within(thread()).queryByRole("button", { name: "Gönder" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(chatPanel()).getByRole("button", { name: "Gönder" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveClass("h-[calc(100dvh-106px)]");
+  });
+
+  it("gives the conversation list its own scroll", () => {
+    mockMessages();
+    render(<MentorMessagesPage />);
+
+    const rows = within(list()).getByRole("button", { name: /Emir Kaplan/ });
+    expect(rows.closest(".overflow-y-auto")).not.toBeNull();
+    expect(list()).toHaveClass("min-h-0", "overflow-hidden");
+  });
+
+  it("opens the thread on its newest message, and follows a new one", () => {
+    const scrolledTo: number[] = [];
+    const scrollTop = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      "scrollTop",
+    );
+    const scrollHeight = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      "scrollHeight",
+    );
+    Object.defineProperty(Element.prototype, "scrollHeight", {
+      configurable: true,
+      get: () => 900,
+    });
+    Object.defineProperty(Element.prototype, "scrollTop", {
+      configurable: true,
+      get: () => 0,
+      set: (value: number) => scrolledTo.push(value),
+    });
+    try {
+      const value = mockMessages();
+      const { rerender } = render(<MentorMessagesPage />);
+      expect(scrolledTo).toEqual([900]);
+
+      rerender(<MentorMessagesPage />);
+      expect(scrolledTo).toEqual([900]);
+
+      const first = conversation("r1", "Döngü", "Gülse Buran");
+      mockMessages({
+        active: {
+          ...first,
+          messages: [
+            ...first.messages,
+            {
+              id: "r1-m3",
+              authorId: VIEWER,
+              authorName: "Nihan",
+              messageType: MentorshipRequestMessageType.MentorMessage,
+              body: "Saat 11 uygun.",
+              createdAt: "2026-09-08T10:10:00.000Z",
+            },
+          ],
+        },
+        conversations: value.conversations,
+      });
+      rerender(<MentorMessagesPage />);
+      expect(scrolledTo).toEqual([900, 900]);
+    } finally {
+      if (scrollTop)
+        Object.defineProperty(Element.prototype, "scrollTop", scrollTop);
+      if (scrollHeight)
+        Object.defineProperty(Element.prototype, "scrollHeight", scrollHeight);
+    }
+  });
+
+  it("on a phone, shows the list until a conversation is opened", () => {
+    mockMessages({ panelOpen: false });
+    render(<MentorMessagesPage />);
+
+    expect(list()).not.toHaveClass(PHONE_HIDDEN);
+    expect(chatPanel()).toHaveClass(PHONE_HIDDEN);
+  });
+
+  it("on a phone, shows only the open thread, with a way back to the list", async () => {
+    const user = userEvent.setup();
+    mockMessages({ panelOpen: true });
+    render(<MentorMessagesPage />);
+
+    expect(list()).toHaveClass(PHONE_HIDDEN);
+    expect(chatPanel()).not.toHaveClass(PHONE_HIDDEN);
+
+    await user.click(
+      within(chatPanel()).getByRole("button", { name: "Konuşmalara dön" }),
+    );
+    expect(backToList).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back to the list from a coordinator thread on a phone", async () => {
+    const user = userEvent.setup();
+    const coordinatorThread = coordinatorConversation();
+    mockMessages({
+      panelOpen: true,
+      programThreads: programThreadsStub({
+        threads: [coordinatorThread],
+        openId: coordinatorThread.id,
+        active: coordinatorThread,
+        messages: [coordinatorMessage({ body: "Program duyurusu" })],
+      }),
+    });
+    render(<MentorMessagesPage />);
+
+    await user.click(screen.getByRole("button", { name: "Konuşmalara dön" }));
+
+    expect(backToList).toHaveBeenCalledTimes(1);
+    expect(list()).toHaveClass(PHONE_HIDDEN);
   });
 
   it("prompts for a conversation when none is open", () => {

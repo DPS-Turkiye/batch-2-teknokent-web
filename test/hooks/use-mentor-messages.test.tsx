@@ -194,12 +194,56 @@ describe("useMentorMessages", () => {
   it("opens a program thread in place of the announcements, and the reverse", () => {
     const { result } = renderHook(() => useMentorMessages());
 
-    result.current.openProgramThread("thread-1");
+    act(() => result.current.openProgramThread("thread-1"));
     expect(announcements.close).toHaveBeenCalledTimes(1);
     expect(threads.open).toHaveBeenCalledWith("thread-1");
 
-    result.current.openAnnouncements("program-1");
+    act(() => result.current.openAnnouncements("program-1"));
     expect(threads.close).toHaveBeenCalledTimes(1);
     expect(announcements.open).toHaveBeenCalledWith("program-1");
+  });
+
+  it("starts on the list, and shows the thread once one is picked", () => {
+    const { result } = renderHook(() => useMentorMessages());
+    expect(result.current.panelOpen).toBe(false);
+
+    act(() => result.current.select("accepted"));
+    expect(result.current.panelOpen).toBe(true);
+
+    act(() => result.current.backToList());
+    expect(result.current.panelOpen).toBe(false);
+    expect(result.current.activeId).toBe("accepted");
+  });
+
+  it("shows the thread straight away when a link names one", () => {
+    const { result } = renderHook(() => useMentorMessages("accepted"));
+    expect(result.current.panelOpen).toBe(true);
+
+    const linkedThread = renderHook(() => useMentorMessages(null, "thread-1"));
+    expect(linkedThread.result.current.panelOpen).toBe(true);
+  });
+
+  it("shows the thread again when the link changes to another conversation", () => {
+    const noLink: { preferred: string | null } = { preferred: null };
+    const { result, rerender } = renderHook(
+      ({ preferred }: { preferred: string | null }) =>
+        useMentorMessages(preferred),
+      { initialProps: noLink },
+    );
+    expect(result.current.panelOpen).toBe(false);
+
+    rerender({ preferred: "accepted" });
+    expect(result.current.panelOpen).toBe(true);
+  });
+
+  it("shows a program thread or the announcements once opened", () => {
+    const { result } = renderHook(() => useMentorMessages());
+
+    act(() => result.current.openProgramThread("thread-1"));
+    expect(result.current.panelOpen).toBe(true);
+
+    act(() => result.current.backToList());
+    act(() => result.current.openAnnouncements("program-1"));
+    expect(result.current.panelOpen).toBe(true);
   });
 });

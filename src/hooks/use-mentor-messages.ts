@@ -34,10 +34,16 @@ export function useMentorMessages(
   const programThreads = useProgramThreads(linkedThreadId);
   const announcements = useMyAnnouncements();
   const [syncedPreferred, setSyncedPreferred] = useState(preferred);
+  // Below the desktop breakpoint the list and the open thread take turns on
+  // screen; a link that names a thread opens straight into it.
+  const [panelOpen, setPanelOpen] = useState(
+    Boolean(preferred ?? linkedThreadId),
+  );
 
   if (syncedPreferred !== preferred) {
     setSyncedPreferred(preferred);
     setSelectedId(null);
+    if (preferred) setPanelOpen(true);
   }
 
   const conversations = useMemo<MentorshipRequest[]>(
@@ -77,18 +83,23 @@ export function useMentorMessages(
     messageForm,
     programThreads,
     announcements,
+    panelOpen,
+    backToList: () => setPanelOpen(false),
     openProgramThread: (id: string) => {
       announcements.close();
       programThreads.open(id);
+      setPanelOpen(true);
     },
     openAnnouncements: (programId: string) => {
       programThreads.close();
       announcements.open(programId);
+      setPanelOpen(true);
     },
     select: (id: string) => {
       programThreads.close();
       announcements.close();
       setSelectedId(id);
+      setPanelOpen(true);
     },
     viewerUserId: session?.userId ?? "",
   };
