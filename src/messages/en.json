@@ -916,6 +916,7 @@
     "openNotifications": "Notification preferences →",
     "deleteAccount": "Delete my account →",
     "notificationsTitle": "Notification preferences",
+    "notificationsIntro": "Choose which notifications you get; changes are saved right away.",
     "notificationsLoading": "Loading notification settings…",
     "notificationsFailed": "Notification settings could not be loaded.",
     "saveFailed": "The setting could not be saved. Try again.",
@@ -1147,6 +1148,7 @@
     }
   },
   "metadata": {
+    "notificationSettings": "Notification preferences",
     "manifestDescription": "Your mentoring meetings, tasks and messages in your pocket.",
     "defaultTitle": "Mentoring and Startup Programs Platform",
     "titleTemplate": "%s | ODTÜ Teknokent",
@@ -3180,6 +3182,8 @@
     "mentorshipFallback": "Mentorship",
     "pickTitle": "Pick a conversation",
     "pickBody": "Pick a mentee from the list on the left to see the mentorship context here too.",
+    "backToList": "Back to conversations",
+    "thread": "Message history",
     "shareFile": "Share a file",
     "planMeeting": "Plan a meeting",
     "relatedMentorship": "Mentorship · {name}",

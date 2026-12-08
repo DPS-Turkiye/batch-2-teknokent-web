@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronRight, Mail, Search, Upload } from "lucide-react";
+import { ArrowLeft, ChevronRight, Mail, Search, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   AnnouncementPane,
@@ -16,6 +16,7 @@ import {
   ProgramThreadList,
   ProgramThreadPane,
 } from "@/components/program-threads";
+import { useFollowLatest } from "@/hooks/use-follow-latest";
 import { useMentorMessages } from "@/hooks/use-mentor-messages";
 import type { MyAnnouncements } from "@/hooks/use-program-announcements";
 import type { ProgramThreads } from "@/hooks/use-program-threads";
@@ -31,6 +32,13 @@ import { initials } from "@/lib/utils";
 import { AppArea } from "@/types/app-area";
 
 const ACCENT = { strong: "#26a4ff", soft: "#f2f8fc" };
+const PANEL =
+  "flex min-h-0 flex-col overflow-hidden rounded-[12px] border border-[#e4e7ea] bg-white";
+
+/** Below `lg` the list and the open thread take turns; from `lg` both show. */
+function phoneVisibility(visible: boolean) {
+  return visible ? "" : "max-lg:hidden";
+}
 
 function participantOf(request: MentorshipRequest, fallback: string) {
   return request.requesterName ?? request.organizationName ?? fallback;
@@ -64,7 +72,9 @@ function ConversationList({
   announcements,
   onOpenProgramThread,
   onOpenAnnouncements,
+  className,
 }: {
+  className: string;
   conversations: MentorshipRequest[];
   activeId: string | null;
   isLoading: boolean;
@@ -93,8 +103,8 @@ function ConversationList({
     [conversations, search, fallback, locale],
   );
   return (
-    <aside className="overflow-hidden rounded-[12px] border border-[#e4e7ea] bg-white">
-      <div className="h-[100px] px-4 pt-4">
+    <aside className={`${PANEL} ${className}`}>
+      <div className="h-[100px] shrink-0 px-4 pt-4">
         <h2 className="text-[15px] font-semibold">{t("conversations")}</h2>
         <label className="mt-3 flex h-[37px] items-center gap-2 rounded-lg border border-[#e4e7ea] bg-[#f6f7f9] px-3">
           <Search className="size-[15px] text-[#676e78]" strokeWidth={1.6} />
@@ -106,72 +116,126 @@ function ConversationList({
           />
         </label>
       </div>
-      {isLoading ? (
-        <p className="border-t border-[#eef0f3] p-4 text-xs text-[#858c96]">
-          {t("loading")}
-        </p>
-      ) : shown.length === 0 ? (
-        <p className="border-t border-[#eef0f3] p-4 text-xs text-[#858c96]">
-          {conversations.length === 0 ? t("noConversations") : t("noMatch")}
-        </p>
-      ) : (
-        <ul>
-          {shown.map((request) => {
-            const last = lastMessageOf(request);
-            return (
-              <li key={request.id} className="border-t border-[#eef0f3]">
-                <button
-                  onClick={() => onSelect(request.id)}
-                  className={`flex h-[85px] w-full gap-3 px-4 py-3 text-left ${activeId === request.id ? "bg-[#f2f8fc]" : "hover:bg-[#fafbfc]"}`}
-                >
-                  <span
-                    className={`grid size-[34px] shrink-0 place-items-center rounded-full text-[10px] font-medium ${activeId === request.id ? "bg-[#e7f5ff] text-[#26a4ff]" : "bg-[#f3f4f6] text-[#676e78]"}`}
+      <div
+        role="region"
+        aria-label={t("conversations")}
+        tabIndex={0}
+        className="min-h-0 flex-1 overflow-y-auto"
+      >
+        {isLoading ? (
+          <p className="border-t border-[#eef0f3] p-4 text-xs text-[#858c96]">
+            {t("loading")}
+          </p>
+        ) : shown.length === 0 ? (
+          <p className="border-t border-[#eef0f3] p-4 text-xs text-[#858c96]">
+            {conversations.length === 0 ? t("noConversations") : t("noMatch")}
+          </p>
+        ) : (
+          <ul>
+            {shown.map((request) => {
+              const last = lastMessageOf(request);
+              return (
+                <li key={request.id} className="border-t border-[#eef0f3]">
+                  <button
+                    onClick={() => onSelect(request.id)}
+                    className={`flex h-[85px] w-full gap-3 px-4 py-3 text-left ${activeId === request.id ? "bg-[#f2f8fc]" : "hover:bg-[#fafbfc]"}`}
                   >
-                    {initials(participantOf(request, fallback)) || "MN"}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex justify-between">
-                      <b className="text-[13px] font-semibold">
-                        {participantOf(request, fallback)}
-                      </b>
-                      {last ? (
-                        <span className="text-[10px] text-[#858c96]">
-                          {clockLabel(last.createdAt, locale)}
-                        </span>
-                      ) : null}
+                    <span
+                      className={`grid size-[34px] shrink-0 place-items-center rounded-full text-[10px] font-medium ${activeId === request.id ? "bg-[#e7f5ff] text-[#26a4ff]" : "bg-[#f3f4f6] text-[#676e78]"}`}
+                    >
+                      {initials(participantOf(request, fallback)) || "MN"}
                     </span>
-                    <span className="mt-0.5 block truncate text-[10.5px] text-[#676e78]">
-                      {contextOf(request)}
+                    <span className="min-w-0 flex-1">
+                      <span className="flex justify-between">
+                        <b className="text-[13px] font-semibold">
+                          {participantOf(request, fallback)}
+                        </b>
+                        {last ? (
+                          <span className="text-[10px] text-[#858c96]">
+                            {clockLabel(last.createdAt, locale)}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[10.5px] text-[#676e78]">
+                        {contextOf(request)}
+                      </span>
+                      <span className="mt-1 block truncate text-[10.5px] text-[#858c96]">
+                        {last ? withoutSlotLines(last.body) : t("noMessageYet")}
+                      </span>
                     </span>
-                    <span className="mt-1 block truncate text-[10.5px] text-[#858c96]">
-                      {last ? withoutSlotLines(last.body) : t("noMessageYet")}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <ProgramThreadList
-        threads={programThreads}
-        accent={ACCENT}
-        onSelect={onOpenProgramThread}
-      />
-      <AnnouncementThreadList
-        threads={announcements.threads}
-        activeProgramId={announcements.openProgramId}
-        accent={ACCENT}
-        onSelect={onOpenAnnouncements}
-      />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <ProgramThreadList
+          threads={programThreads}
+          accent={ACCENT}
+          onSelect={onOpenProgramThread}
+        />
+        <AnnouncementThreadList
+          threads={announcements.threads}
+          activeProgramId={announcements.openProgramId}
+          accent={ACCENT}
+          onSelect={onOpenAnnouncements}
+        />
+      </div>
     </aside>
   );
 }
 
-function EmptyConversation() {
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+function BackToList({ onBack }: { onBack: () => void }) {
   const t = useTranslations("mentorMessages");
   return (
-    <section className="grid min-h-[341px] place-items-center rounded-[12px] border border-[#e4e7ea] bg-white text-center">
+    <button
+      type="button"
+      onClick={onBack}
+      aria-label={t("backToList")}
+      className="grid size-9 shrink-0 place-items-center rounded-full text-[#4a5059] hover:bg-[#f6f7f9] lg:hidden"
+    >
+      <ArrowLeft className="size-[18px]" strokeWidth={1.6} />
+    </button>
+  );
+}
+
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+/** A program thread or announcements pane with the phone's way back to the list. */
+function SidePane({
+  onBack,
+  className,
+  children,
+}: {
+  onBack: () => void;
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={`${PANEL} ${className}`}>
+      <div className="shrink-0 border-b border-[#eef0f3] px-3 py-2 lg:hidden">
+        <BackToList onBack={onBack} />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function EmptyConversation({
+  onBack,
+  className,
+}: {
+  onBack: () => void;
+  className: string;
+}) {
+  const t = useTranslations("mentorMessages");
+  return (
+    <section
+      className={`relative grid min-h-0 place-items-center overflow-y-auto rounded-[12px] border border-[#e4e7ea] bg-white p-6 text-center ${className}`}
+    >
+      <div className="absolute left-3 top-3">
+        <BackToList onBack={onBack} />
+      </div>
       <div>
         <Mail className="mx-auto size-9" strokeWidth={1.3} />
         <h2 className="mt-3 text-base font-semibold">{t("pickTitle")}</h2>
@@ -190,7 +254,13 @@ function ActiveConversation({
   messageForm,
   onShareFile,
   isSharing,
+  onBack,
+  shownOnPhone,
+  className,
 }: {
+  onBack: () => void;
+  shownOnPhone: boolean;
+  className: string;
   request: MentorshipRequest;
   meetingLabel: string | null;
   viewerUserId: string;
@@ -202,10 +272,20 @@ function ActiveConversation({
   const locale = useLocale();
   const participant = participantOf(request, t("menteeFallback"));
   const fileInput = useRef<HTMLInputElement>(null);
+  const newest = request.messages.at(-1);
+  // A thread mounted hidden on a phone has no height yet, so coming into view counts as opening it.
+  const { ref: threadRef, onScroll: onThreadScroll } =
+    useFollowLatest<HTMLDivElement>({
+      threadKey: `${request.id}:${String(shownOnPhone)}`,
+      newestId: newest?.id,
+      newestIsOwn: newest?.authorId === viewerUserId,
+    });
+
   return (
-    <section className="overflow-hidden rounded-[12px] border border-[#e4e7ea] bg-white">
-      <header className="flex h-[75px] items-center justify-between px-5">
-        <div className="flex items-center gap-3">
+    <section className={`${PANEL} ${className}`}>
+      <header className="flex min-h-[75px] shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <BackToList onBack={onBack} />
           <MenteePictureLink
             userId={request.requesterName ? request.requesterId : null}
             organizationId={request.organizationId}
@@ -215,9 +295,11 @@ function ActiveConversation({
               {initials(participant) || "MN"}
             </span>
           </MenteePictureLink>
-          <div>
-            <h2 className="text-[15px] font-semibold">{participant}</h2>
-            <p className="mt-0.5 text-[11px] text-[#676e78]">
+          <div className="min-w-0">
+            <h2 className="truncate text-[15px] font-semibold">
+              {participant}
+            </h2>
+            <p className="mt-0.5 truncate text-[11px] text-[#676e78]">
               {contextOf(request)}
             </p>
           </div>
@@ -236,12 +318,15 @@ function ActiveConversation({
           >
             {t("planMeeting")}
           </Link>
-          <ChevronRight className="size-[18px]" strokeWidth={1.5} />
+          <ChevronRight
+            className="size-[18px] max-sm:hidden"
+            strokeWidth={1.5}
+          />
         </div>
       </header>
-      <div className="border-t border-[#eef0f3] px-5 pb-[18px] pt-[18px]">
-        <div className="flex h-[62px] items-center justify-between rounded-lg bg-[#f2f8fc] px-4">
-          <div>
+      <div className="shrink-0 border-t border-[#eef0f3] px-3 pt-[18px] sm:px-5">
+        <div className="flex min-h-[62px] items-center justify-between gap-3 rounded-lg bg-[#f2f8fc] px-4 py-2">
+          <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase text-[#26a4ff]">
               {t("relatedMentorship", {
                 name: request.organizationName ?? t("mentorshipFallback"),
@@ -253,43 +338,52 @@ function ActiveConversation({
           </div>
           <Link
             href={mentorRequestStartupHref(request.id)}
-            className="text-[12px] font-medium text-[#26a4ff]"
+            className="shrink-0 text-[12px] font-medium text-[#26a4ff]"
           >
             {t("openMentorship")}
           </Link>
         </div>
-        <div className="mt-4 space-y-4">
-          {request.messages.length === 0 ? (
-            <p className="text-[12px] text-[#858c96]">{t("noMessages")}</p>
-          ) : (
-            request.messages.map((message) => {
-              const own = message.authorId === viewerUserId;
-              return (
-                <article
-                  key={message.id}
-                  className={`flex flex-col ${own ? "items-end" : "items-start"}`}
+      </div>
+      <div
+        ref={threadRef}
+        onScroll={onThreadScroll}
+        role="log"
+        aria-label={t("thread")}
+        tabIndex={0}
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-4 sm:px-5"
+      >
+        {request.messages.length === 0 ? (
+          <p className="text-[12px] text-[#858c96]">{t("noMessages")}</p>
+        ) : (
+          request.messages.map((message) => {
+            const own = message.authorId === viewerUserId;
+            return (
+              <article
+                key={message.id}
+                className={`flex flex-col ${own ? "items-end" : "items-start"}`}
+              >
+                <div
+                  className={`w-full max-w-[468px] rounded-xl px-3.5 py-3 text-[12px] leading-5 ${own ? "bg-[#f2f8fc]" : "border border-[#e4e7ea] bg-[#f6f7f9]"}`}
                 >
-                  <div
-                    className={`w-full max-w-[468px] rounded-xl px-3.5 py-3 text-[12px] leading-5 ${own ? "bg-[#f2f8fc]" : "border border-[#e4e7ea] bg-[#f6f7f9]"}`}
+                  <p
+                    className={`mb-1 text-[10.5px] font-medium ${own ? "text-[#26a4ff]" : "text-[#858c96]"}`}
                   >
-                    <p
-                      className={`mb-1 text-[10.5px] font-medium ${own ? "text-[#26a4ff]" : "text-[#858c96]"}`}
-                    >
-                      {message.authorName}
-                    </p>
-                    <p>{withoutSlotLines(message.body)}</p>
-                  </div>
-                  <time className="mt-1 text-[9.5px] text-[#858c96]">
-                    {clockLabel(message.createdAt, locale)}
-                  </time>
-                </article>
-              );
-            })
-          )}
-        </div>
+                    {message.authorName}
+                  </p>
+                  <p>{withoutSlotLines(message.body)}</p>
+                </div>
+                <time className="mt-1 text-[9.5px] text-[#858c96]">
+                  {clockLabel(message.createdAt, locale)}
+                </time>
+              </article>
+            );
+          })
+        )}
+      </div>
+      <div className="shrink-0 px-3 pb-[18px] sm:px-5">
         {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
         {awaitsMentorDecision(request.status) ? (
-          <p className="mt-4 rounded-lg bg-[#fff9f5] px-3.5 py-2.5 text-[11.5px] leading-[17px] text-[#a65a15]">
+          <p className="mb-3 rounded-lg bg-[#fff9f5] px-3.5 py-2.5 text-[11.5px] leading-[17px] text-[#a65a15]">
             {t("proposeHint")}{" "}
             <Link
               href={mentorRequestProposeHref(request.id)}
@@ -304,7 +398,7 @@ function ActiveConversation({
             event.preventDefault();
             void messageForm.sendMessage();
           }}
-          className="mt-3 flex h-[63px] items-center rounded-lg border border-[#e4e7ea] px-3.5"
+          className="flex h-[63px] items-center rounded-lg border border-[#e4e7ea] px-3.5"
         >
           <input
             value={messageForm.message}
@@ -347,23 +441,27 @@ export function MentorMessagesView() {
     params.get("conversation"),
   );
   const meetingLabel = messages.meetingLabel;
+  const listVisibility = phoneVisibility(!messages.panelOpen);
+  const panelVisibility = phoneVisibility(messages.panelOpen);
 
   return (
     <AppShell active={AppArea.Meetings} mentorHome>
-      <main className="mx-auto w-full max-w-[1276px] px-6 pb-[72px] pt-3">
-        <header>
+      {/* 106px is the mentor header; the panel fills the rest so the composer stays on screen. */}
+      <div className="mx-auto flex h-[calc(100dvh-106px)] min-h-[600px] w-full max-w-[1276px] flex-col px-4 pb-6 pt-3 sm:px-6">
+        <header className={`shrink-0 ${listVisibility}`}>
           <h1 className="text-[28px] font-semibold leading-[42px]">
             {t("title")}
           </h1>
           <p className="mt-1 text-[13px] text-[#676e78]">{t("subtitle")}</p>
         </header>
         {messages.error ? (
-          <p className="mt-5 rounded-lg border border-[#f2b78f] bg-[#fff9f5] p-4 text-xs text-[#a65a15]">
+          <p className="mt-5 shrink-0 rounded-lg border border-[#f2b78f] bg-[#fff9f5] p-4 text-xs text-[#a65a15]">
             {messages.error.message}
           </p>
         ) : null}
-        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[340px_minmax(0,868px)]">
+        <div className="mt-5 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-5 max-lg:mt-3 lg:grid-cols-[340px_minmax(0,868px)]">
           <ConversationList
+            className={listVisibility}
             conversations={messages.conversations}
             activeId={
               messages.programThreads.active || messages.announcements.active
@@ -378,19 +476,26 @@ export function MentorMessagesView() {
             onOpenAnnouncements={messages.openAnnouncements}
           />
           {messages.announcements.active ? (
-            <AnnouncementPane
-              thread={messages.announcements.active}
-              accent={ACCENT}
-              className="overflow-hidden rounded-[12px] border border-[#e4e7ea]"
-            />
+            <SidePane onBack={messages.backToList} className={panelVisibility}>
+              <AnnouncementPane
+                thread={messages.announcements.active}
+                accent={ACCENT}
+                className="flex-1"
+              />
+            </SidePane>
           ) : messages.programThreads.active ? (
-            <ProgramThreadPane
-              threads={messages.programThreads}
-              accent={ACCENT}
-              className="overflow-hidden rounded-[12px] border border-[#e4e7ea]"
-            />
+            <SidePane onBack={messages.backToList} className={panelVisibility}>
+              <ProgramThreadPane
+                threads={messages.programThreads}
+                accent={ACCENT}
+                className="flex-1"
+              />
+            </SidePane>
           ) : messages.active ? (
             <ActiveConversation
+              className={panelVisibility}
+              onBack={messages.backToList}
+              shownOnPhone={messages.panelOpen}
               request={messages.active}
               meetingLabel={meetingLabel}
               viewerUserId={messages.viewerUserId}
@@ -401,10 +506,13 @@ export function MentorMessagesView() {
               }}
             />
           ) : (
-            <EmptyConversation />
+            <EmptyConversation
+              onBack={messages.backToList}
+              className={panelVisibility}
+            />
           )}
         </div>
-      </main>
+      </div>
     </AppShell>
   );
 }
