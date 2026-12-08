@@ -403,7 +403,9 @@ describe("MentorMessagesPage", () => {
     expect(
       within(chatPanel()).getByRole("button", { name: "Gönder" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("main")).toHaveClass("h-[calc(100dvh-106px)]");
+    expect(list().closest('[class*="100dvh"]')).toHaveClass(
+      "h-[calc(100dvh-106px)]",
+    );
   });
 
   it("gives the conversation list its own scroll", () => {
@@ -468,6 +470,41 @@ describe("MentorMessagesPage", () => {
       if (scrollHeight)
         Object.defineProperty(Element.prototype, "scrollHeight", scrollHeight);
     }
+  });
+
+  it("opens on the newest message when a phone shows the thread that was open behind the list", () => {
+    const scrolledTo: number[] = [];
+    const scrollTop = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      "scrollTop",
+    );
+    Object.defineProperty(Element.prototype, "scrollTop", {
+      configurable: true,
+      get: () => 0,
+      set: (value: number) => scrolledTo.push(value),
+    });
+    try {
+      mockMessages({ panelOpen: false });
+      const { rerender } = render(<MentorMessagesPage />);
+      expect(scrolledTo).toHaveLength(1);
+
+      mockMessages({ panelOpen: true });
+      rerender(<MentorMessagesPage />);
+      expect(scrolledTo).toHaveLength(2);
+    } finally {
+      if (scrollTop)
+        Object.defineProperty(Element.prototype, "scrollTop", scrollTop);
+    }
+  });
+
+  it("lets a phone go back to the list when a link opened no conversation", async () => {
+    const user = userEvent.setup();
+    mockMessages({ panelOpen: true, active: null, activeId: null });
+    render(<MentorMessagesPage />);
+
+    await user.click(screen.getByRole("button", { name: "Konuşmalara dön" }));
+
+    expect(backToList).toHaveBeenCalledTimes(1);
   });
 
   it("on a phone, shows the list until a conversation is opened", () => {

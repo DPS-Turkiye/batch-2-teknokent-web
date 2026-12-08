@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronRight, Mail, Search, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   AnnouncementPane,
@@ -16,6 +16,7 @@ import {
   ProgramThreadList,
   ProgramThreadPane,
 } from "@/components/program-threads";
+import { useFollowLatest } from "@/hooks/use-follow-latest";
 import { useMentorMessages } from "@/hooks/use-mentor-messages";
 import type { MyAnnouncements } from "@/hooks/use-program-announcements";
 import type { ProgramThreads } from "@/hooks/use-program-threads";
@@ -115,7 +116,12 @@ function ConversationList({
           />
         </label>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        role="region"
+        aria-label={t("conversations")}
+        tabIndex={0}
+        className="min-h-0 flex-1 overflow-y-auto"
+      >
         {isLoading ? (
           <p className="border-t border-[#eef0f3] p-4 text-xs text-[#858c96]">
             {t("loading")}
@@ -179,6 +185,7 @@ function ConversationList({
   );
 }
 
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
 function BackToList({ onBack }: { onBack: () => void }) {
   const t = useTranslations("mentorMessages");
   return (
@@ -193,6 +200,7 @@ function BackToList({ onBack }: { onBack: () => void }) {
   );
 }
 
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
 /** A program thread or announcements pane with the phone's way back to the list. */
 function SidePane({
   onBack,
@@ -213,12 +221,21 @@ function SidePane({
   );
 }
 
-function EmptyConversation({ className }: { className: string }) {
+function EmptyConversation({
+  onBack,
+  className,
+}: {
+  onBack: () => void;
+  className: string;
+}) {
   const t = useTranslations("mentorMessages");
   return (
     <section
-      className={`grid min-h-0 place-items-center overflow-y-auto rounded-[12px] border border-[#e4e7ea] bg-white p-6 text-center ${className}`}
+      className={`relative grid min-h-0 place-items-center overflow-y-auto rounded-[12px] border border-[#e4e7ea] bg-white p-6 text-center ${className}`}
     >
+      <div className="absolute left-3 top-3">
+        <BackToList onBack={onBack} />
+      </div>
       <div>
         <Mail className="mx-auto size-9" strokeWidth={1.3} />
         <h2 className="mt-3 text-base font-semibold">{t("pickTitle")}</h2>
@@ -238,9 +255,11 @@ function ActiveConversation({
   onShareFile,
   isSharing,
   onBack,
+  shownOnPhone,
   className,
 }: {
   onBack: () => void;
+  shownOnPhone: boolean;
   className: string;
   request: MentorshipRequest;
   meetingLabel: string | null;
@@ -253,14 +272,14 @@ function ActiveConversation({
   const locale = useLocale();
   const participant = participantOf(request, t("menteeFallback"));
   const fileInput = useRef<HTMLInputElement>(null);
-  const thread = useRef<HTMLDivElement>(null);
-  const newestId = request.messages.at(-1)?.id;
-
-  // Open on the newest message, and follow the thread as messages arrive.
-  useEffect(() => {
-    const list = thread.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [request.id, newestId]);
+  const newest = request.messages.at(-1);
+  // A thread mounted hidden on a phone has no height yet, so coming into view counts as opening it.
+  const { ref: threadRef, onScroll: onThreadScroll } =
+    useFollowLatest<HTMLDivElement>({
+      threadKey: `${request.id}:${String(shownOnPhone)}`,
+      newestId: newest?.id,
+      newestIsOwn: newest?.authorId === viewerUserId,
+    });
 
   return (
     <section className={`${PANEL} ${className}`}>
@@ -326,9 +345,11 @@ function ActiveConversation({
         </div>
       </div>
       <div
-        ref={thread}
+        ref={threadRef}
+        onScroll={onThreadScroll}
         role="log"
         aria-label={t("thread")}
+        tabIndex={0}
         className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-4 sm:px-5"
       >
         {request.messages.length === 0 ? (
@@ -426,7 +447,7 @@ export function MentorMessagesView() {
   return (
     <AppShell active={AppArea.Meetings} mentorHome>
       {/* 106px is the mentor header; the panel fills the rest so the composer stays on screen. */}
-      <main className="mx-auto flex h-[calc(100dvh-106px)] min-h-[520px] w-full max-w-[1276px] flex-col px-4 pb-6 pt-3 sm:px-6">
+      <div className="mx-auto flex h-[calc(100dvh-106px)] min-h-[600px] w-full max-w-[1276px] flex-col px-4 pb-6 pt-3 sm:px-6">
         <header className={`shrink-0 ${listVisibility}`}>
           <h1 className="text-[28px] font-semibold leading-[42px]">
             {t("title")}
@@ -438,7 +459,7 @@ export function MentorMessagesView() {
             {messages.error.message}
           </p>
         ) : null}
-        <div className="mt-5 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-5 max-lg:mt-3 lg:grid-cols-[340px_minmax(0,868px)]">
+        <div className="mt-5 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-5 max-lg:mt-3 lg:grid-cols-[340px_minmax(0,868px)]">
           <ConversationList
             className={listVisibility}
             conversations={messages.conversations}
@@ -474,6 +495,7 @@ export function MentorMessagesView() {
             <ActiveConversation
               className={panelVisibility}
               onBack={messages.backToList}
+              shownOnPhone={messages.panelOpen}
               request={messages.active}
               meetingLabel={meetingLabel}
               viewerUserId={messages.viewerUserId}
@@ -484,10 +506,13 @@ export function MentorMessagesView() {
               }}
             />
           ) : (
-            <EmptyConversation className={panelVisibility} />
+            <EmptyConversation
+              onBack={messages.backToList}
+              className={panelVisibility}
+            />
           )}
         </div>
-      </main>
+      </div>
     </AppShell>
   );
 }

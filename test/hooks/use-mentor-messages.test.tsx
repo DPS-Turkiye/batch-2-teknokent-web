@@ -246,4 +246,17 @@ describe("useMentorMessages", () => {
     act(() => result.current.openAnnouncements("program-1"));
     expect(result.current.panelOpen).toBe(true);
   });
+
+  it("shows the coordinator thread a later link names", () => {
+    const noLink: { thread: string | null } = { thread: null };
+    const { result, rerender } = renderHook(
+      ({ thread }: { thread: string | null }) =>
+        useMentorMessages(null, thread),
+      { initialProps: noLink },
+    );
+    expect(result.current.panelOpen).toBe(false);
+
+    rerender({ thread: "thread-1" });
+    expect(result.current.panelOpen).toBe(true);
+  });
 });

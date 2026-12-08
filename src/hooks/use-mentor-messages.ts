@@ -40,10 +40,16 @@ export function useMentorMessages(
     Boolean(preferred ?? linkedThreadId),
   );
 
+  const [syncedThreadLink, setSyncedThreadLink] = useState(linkedThreadId);
+
   if (syncedPreferred !== preferred) {
     setSyncedPreferred(preferred);
     setSelectedId(null);
     if (preferred) setPanelOpen(true);
+  }
+  if (syncedThreadLink !== linkedThreadId) {
+    setSyncedThreadLink(linkedThreadId);
+    if (linkedThreadId) setPanelOpen(true);
   }
 
   const conversations = useMemo<MentorshipRequest[]>(
