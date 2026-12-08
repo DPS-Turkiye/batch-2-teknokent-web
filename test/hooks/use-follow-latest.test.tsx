@@ -80,4 +80,14 @@ describe("useFollowLatest", () => {
 
     expect(thread().scrollTop).toBe(1000);
   });
+
+  it("does not move the reader when only the viewer behind the newest message becomes known", () => {
+    const { rerender } = render(<Thread threadKey="r1" newestId="m1" />);
+    sized(thread(), 100);
+    fireEvent.scroll(thread());
+
+    rerender(<Thread threadKey="r1" newestId="m1" newestIsOwn />);
+
+    expect(thread().scrollTop).toBe(100);
+  });
 });

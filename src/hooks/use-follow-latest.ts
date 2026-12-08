@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type UIEvent } from "react";
+import { useLayoutEffect, useRef, type RefObject, type UIEvent } from "react";
 
 /** How close to the bottom, in pixels, still counts as reading the newest message. */
 export const FOLLOW_LATEST_SLACK_PX = 80;
@@ -20,17 +20,22 @@ export function useFollowLatest<T extends HTMLElement>({
   threadKey: string;
   newestId: string | undefined;
   newestIsOwn: boolean;
-}) {
+}): { ref: RefObject<T | null>; onScroll: (event: UIEvent<T>) => void } {
   const ref = useRef<T>(null);
   const followedKey = useRef<string | null>(null);
+  const followedNewest = useRef<string | undefined>(undefined);
   const atBottom = useRef(true);
 
-  useEffect(() => {
+  // Layout effect: the jump lands before paint, so an opened thread never flashes its oldest messages.
+  useLayoutEffect(() => {
     const list = ref.current;
     if (!list) return;
     const reopened = followedKey.current !== threadKey;
+    // Only a message that just arrived may move the reader; `newestIsOwn` can flip on its own once the session loads.
+    const arrived = followedNewest.current !== newestId;
     followedKey.current = threadKey;
-    if (reopened || atBottom.current || newestIsOwn) {
+    followedNewest.current = newestId;
+    if (reopened || (arrived && (atBottom.current || newestIsOwn))) {
       list.scrollTop = list.scrollHeight;
       atBottom.current = true;
     }
