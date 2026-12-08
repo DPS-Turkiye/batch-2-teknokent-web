@@ -916,6 +916,7 @@
     "openNotifications": "Notification preferences →",
     "deleteAccount": "Delete my account →",
     "notificationsTitle": "Notification preferences",
+    "notificationsIntro": "Choose which notifications you get; changes are saved right away.",
     "notificationsLoading": "Loading notification settings…",
     "notificationsFailed": "Notification settings could not be loaded.",
     "saveFailed": "The setting could not be saved. Try again.",
@@ -1147,6 +1148,7 @@
     }
   },
   "metadata": {
+    "notificationSettings": "Notification preferences",
     "manifestDescription": "Your mentoring meetings, tasks and messages in your pocket.",
     "defaultTitle": "Mentoring and Startup Programs Platform",
     "titleTemplate": "%s | ODTÜ Teknokent",

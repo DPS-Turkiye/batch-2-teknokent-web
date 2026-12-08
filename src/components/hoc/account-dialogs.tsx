@@ -6,9 +6,8 @@ import type { ReactNode } from "react";
 
 import { LanguageSwitch } from "@/components/common/language-switch";
 import { ModalDialog } from "@/components/common/modal-dialog";
-import { ToggleSwitch } from "@/components/common/toggle-switch";
 import { useAppSession } from "@/components/providers/session-provider";
-import { useNotificationPreferences } from "@/hooks/use-notification-preferences";
+import { NotificationPreferencesList } from "@/components/settings/notification-preferences-list";
 import { usePasswordReset } from "@/hooks/use-password-reset";
 import { ENGLISH_ENABLED } from "@/lib/i18n";
 import { roleWorkspace } from "@/lib/role-workspace";
@@ -143,7 +142,6 @@ export function NotificationPreferencesDialog({
 }: {
   onClose: () => void;
 }) {
-  const notifications = useNotificationPreferences();
   const t = useTranslations("accountDialogs");
 
   return (
@@ -152,38 +150,7 @@ export function NotificationPreferencesDialog({
       title={t("notificationsTitle")}
       onClose={onClose}
     >
-      {notifications.preferencesLoading ? (
-        <p className="text-sm text-[#858c96]">{t("notificationsLoading")}</p>
-      ) : notifications.preferences ? (
-        <ul className="divide-y divide-[#f0f2f4]">
-          {notifications.rows.map((row) => (
-            <li key={row.key} className="flex items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">
-                  {t(`preferences.${row.key}.label`)}
-                </p>
-                {t(`preferences.${row.key}.hint`) ? (
-                  <p className="text-xs text-[#858c96]">
-                    {t(`preferences.${row.key}.hint`)}
-                  </p>
-                ) : null}
-              </div>
-              <ToggleSwitch
-                label={t(`preferences.${row.key}.label`)}
-                checked={notifications.preferences?.[row.key] ?? false}
-                onChange={() => notifications.toggle(row.key)}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-sm text-[#d9464b]">{t("notificationsFailed")}</p>
-      )}
-      {notifications.saveFailed ? (
-        <p role="alert" className="mt-2 text-xs text-[#d9464b]">
-          {t("saveFailed")}
-        </p>
-      ) : null}
+      <NotificationPreferencesList />
     </DialogFrame>
   );
 }

@@ -14,9 +14,9 @@ import {
 } from "@/lib/mobile";
 import { OTG_FAILURE_PARAM, otgLoginFailure } from "@/lib/otg-login";
 import {
-  isAttendancePath,
   isPublicPath,
   loginPathFor,
+  phoneLoginKeepsNext,
   safeNextPath,
 } from "@/lib/public-paths";
 import { SIGNED_IN_HINT_COOKIE, signedInHintRole } from "@/lib/session-hint";
@@ -37,9 +37,10 @@ function phoneLoginPath(searchParams: URLSearchParams) {
   const query = new URLSearchParams();
   const failure = otgLoginFailure(searchParams.get(OTG_FAILURE_PARAM));
   if (failure) query.set(OTG_FAILURE_PARAM, failure);
-  // A scanned attendance QR code has to land back on its link after the phone login; no other page rides along.
+  // A scanned attendance QR code, or an e-mail's unsubscribe link, has to land back on its page after the phone
+  // login; no other page rides along.
   const next = safeNextPath(searchParams.get("next"));
-  if (next && isAttendancePath(next)) query.set("next", next);
+  if (next && phoneLoginKeepsNext(next)) query.set("next", next);
   return query.size > 0 ? `${MOBILE_LOGIN}?${query}` : MOBILE_LOGIN;
 }
 
