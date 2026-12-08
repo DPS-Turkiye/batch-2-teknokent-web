@@ -1,4 +1,4 @@
-import type { MeetingItem } from "@/interfaces/meeting";
+import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import type { MeetingFeedbackPayload } from "@/lib/client/meetings";
 import {
@@ -16,6 +16,20 @@ export type MentorEvaluationAnswers = {
 
 export function mentorMeetingEvaluationHref(meetingId: string) {
   return `/mentor-dashboard/meetings/${encodeURIComponent(meetingId)}/evaluation`;
+}
+
+/**
+ * A bot is still recording a meeting that has started: opening its evaluation
+ * means the mentor is done, so the recording can end now instead of waiting
+ * for the room to fall silent.
+ */
+export function isRecordingToFinish(meeting: MeetingItem, now: Date) {
+  return (
+    meeting.status === MeetingStatus.Scheduled &&
+    Boolean(meeting.transcribeRequested) &&
+    Boolean(meeting.botDispatchedAt) &&
+    new Date(meeting.scheduledAt).getTime() <= now.getTime()
+  );
 }
 
 export function answeredQuestionCount(answers: MentorEvaluationAnswers) {

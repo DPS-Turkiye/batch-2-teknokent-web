@@ -8,6 +8,7 @@ import { useMentorMeetingEvaluation } from "@/hooks/use-mentor-meeting-evaluatio
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
   clearMeetingNoShow,
+  finishMeetingRecording,
   getMeetingFeedback,
   getMeetings,
   markMeetingNoShow,
@@ -28,6 +29,7 @@ vi.mock("@/lib/client/meetings", () => ({
   setMeetingHeld: vi.fn(),
   markMeetingNoShow: vi.fn(),
   clearMeetingNoShow: vi.fn(),
+  finishMeetingRecording: vi.fn(),
 }));
 
 vi.mock("@/lib/client/mentor-requests", () => ({
@@ -76,6 +78,67 @@ describe("useMentorMeetingEvaluation", () => {
       mentorshipRequest({ id: "r1", requesterName: "Gülse Buran" }),
     ]);
     vi.mocked(getMeetingFeedback).mockResolvedValue(null);
+  });
+
+  it("ends a recording still running once, even when the meetings are read again", async () => {
+    const recording = (): MeetingItem => ({
+      ...meeting,
+      status: MeetingStatus.Scheduled,
+      transcribeRequested: true,
+      botDispatchedAt: "2026-09-05T10:58:00Z",
+    });
+    vi.mocked(getMeetings).mockImplementation(async () => [recording()]);
+    vi.mocked(finishMeetingRecording).mockResolvedValue();
+    const client = createTestQueryClient();
+    const { result } = renderHook(() => useMentorMeetingEvaluation("m1"), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+
+    await waitFor(() =>
+      expect(finishMeetingRecording).toHaveBeenCalledWith("m1"),
+    );
+    await waitFor(() =>
+      expect(vi.mocked(getMeetings).mock.calls.length).toBeGreaterThan(1),
+    );
+    await act(() => client.invalidateQueries());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(finishMeetingRecording).toHaveBeenCalledTimes(1);
+  });
+
+  it("carries on with the evaluation when the recording cannot be ended", async () => {
+    vi.mocked(getMeetings).mockResolvedValue([
+      {
+        ...meeting,
+        status: MeetingStatus.Scheduled,
+        transcribeRequested: true,
+        botDispatchedAt: "2026-09-05T10:58:00Z",
+      },
+    ]);
+    vi.mocked(finishMeetingRecording).mockRejectedValue(
+      new Error("provider down"),
+    );
+    const { result } = renderHook(() => useMentorMeetingEvaluation("m1"), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(finishMeetingRecording).toHaveBeenCalled());
+    act(() => result.current.setPreparedness(4));
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.answered).toBe(1);
+  });
+
+  it("asks nothing when the meeting has no bot recording it", async () => {
+    const { result } = renderHook(() => useMentorMeetingEvaluation("m1"), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(finishMeetingRecording).not.toHaveBeenCalled();
   });
 
   it("describes the meeting and waits for all three answers", async () => {

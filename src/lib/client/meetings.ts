@@ -116,6 +116,18 @@ export async function setMeetingHeld(id: string, held: boolean) {
   );
 }
 
+/**
+ * The mentor is done with the meeting: the backend sends its recording bot
+ * away and stores the transcript and report. Safe to repeat.
+ */
+export async function finishMeetingRecording(id: string) {
+  requireSuccess(
+    await backendHttp.post<null>(
+      `/api/meetings/${encodeURIComponent(id)}/recording/finish`,
+    ),
+  );
+}
+
 export async function markMeetingNoShow(id: string, note: string) {
   return requireSuccess(
     await backendHttp.post<MeetingItem>(

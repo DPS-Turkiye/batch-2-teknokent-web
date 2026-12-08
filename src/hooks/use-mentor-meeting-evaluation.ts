@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { MEETINGS_QUERY_KEY, useMeetings } from "@/hooks/use-meetings";
 import { RATED_MEETINGS_QUERY_KEY } from "@/hooks/use-meetings-awaiting-feedback";
@@ -10,6 +10,7 @@ import { useMentorshipRequests } from "@/hooks/use-mentorship-requests";
 import { UserRole } from "@/interfaces/session";
 import {
   clearMeetingNoShow,
+  finishMeetingRecording,
   getMeetingFeedback,
   markMeetingNoShow,
   postMeetingFeedback,
@@ -20,6 +21,7 @@ import {
   evaluationMeetingMeta,
   evaluationPayload,
   isEvaluationComplete,
+  isRecordingToFinish,
   type MentorEvaluationAnswers,
 } from "@/lib/mentor-evaluation";
 import { initials } from "@/lib/utils";
@@ -88,6 +90,28 @@ export function useMentorMeetingEvaluation(meetingId: string) {
   });
 
   const meeting = meetingsQuery.data?.find((item) => item.id === meetingId);
+
+  // Once per visit and in the background: the evaluation does not wait for it, and the watchdog ends a recording
+  // this call could not.
+  const finishRecording = useMutation({
+    mutationFn: () => finishMeetingRecording(meetingId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY }),
+  });
+  const { mutate: finish } = finishRecording;
+  // A failure stays silent on purpose: the evaluation goes on and the watchdog ends the recording later.
+  const finishAskedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (
+      finishAskedFor.current === meetingId ||
+      !meeting ||
+      !isRecordingToFinish(meeting, new Date())
+    ) {
+      return;
+    }
+    finishAskedFor.current = meetingId;
+    finish();
+  }, [finish, meeting, meetingId]);
   const request = meeting?.mentorshipRequestId
     ? requestsQuery.data?.find(
         (item) => item.id === meeting.mentorshipRequestId,
