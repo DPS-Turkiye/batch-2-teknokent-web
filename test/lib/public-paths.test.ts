@@ -70,6 +70,14 @@ describe("notification settings", () => {
     expect(phoneLoginKeepsNext("/attend/Ab_-9")).toBe(true);
     expect(phoneLoginKeepsNext("/settings")).toBe(false);
     expect(phoneLoginKeepsNext("/settings/notifications/x")).toBe(false);
+    for (const nearMiss of [
+      "/settings/notifications/",
+      "/settings/notifications?x=1",
+      "/settings%2Fnotifications",
+      "/Settings/Notifications",
+    ]) {
+      expect(phoneLoginKeepsNext(nearMiss)).toBe(false);
+    }
     expect(phoneLoginKeepsNext("/dashboard")).toBe(false);
   });
 });

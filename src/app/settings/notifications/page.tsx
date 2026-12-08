@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("notificationSettings") };
 }
 
-/** NOTIFICATION_SETTINGS_PATH: the page the List-Unsubscribe header of every notification e-mail opens. */
+/** The page the List-Unsubscribe header of every notification e-mail opens (NOTIFICATION_SETTINGS_PATH). */
 export default function NotificationSettingsPage() {
   return <NotificationSettingsView />;
 }

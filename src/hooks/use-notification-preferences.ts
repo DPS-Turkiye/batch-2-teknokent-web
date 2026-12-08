@@ -20,7 +20,7 @@ export const NOTIFICATION_PREFERENCES_QUERY_KEY = [
 /** The muteable notification switches, shared by the phone and the web account menu. */
 export function useNotificationPreferences() {
   const queryClient = useQueryClient();
-  const { session } = useSession();
+  const { session, isLoading: sessionLoading } = useSession();
 
   const preferences = useQuery({
     queryKey: NOTIFICATION_PREFERENCES_QUERY_KEY,
@@ -60,7 +60,8 @@ export function useNotificationPreferences() {
   return {
     preferences: preferences.data ?? null,
     preferencesError: Boolean(preferences.error),
-    preferencesLoading: preferences.isLoading,
+    // The rows follow the role, so a cold load (an e-mail link) waits for the session too.
+    preferencesLoading: preferences.isLoading || (sessionLoading && !session),
     rows: preferenceRowsFor(session?.role, preferences.data),
     saveFailed: Boolean(save.error),
     toggle,

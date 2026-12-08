@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,10 +11,11 @@ import {
 import { appSession } from "@test/fixtures/session";
 import { renderWithQueryClient } from "@test/test-utils";
 
-let session: AppSession;
+let session: AppSession | null;
+let sessionLoading: boolean;
 
 vi.mock("@/components/providers/session-provider", () => ({
-  useSession: () => ({ session }),
+  useSession: () => ({ session, isLoading: sessionLoading }),
 }));
 vi.mock("@/lib/client/notifications", () => ({
   getNotificationPreferences: vi.fn(),
@@ -34,6 +35,7 @@ describe("NotificationPreferencesList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     session = appSession({ role: UserRole.Mentee });
+    sessionLoading = false;
   });
 
   it("says the switches are loading until they arrive", async () => {
@@ -46,6 +48,24 @@ describe("NotificationPreferencesList", () => {
     expect(
       await screen.findByRole("switch", { name: "Mesajlar" }),
     ).toBeInTheDocument();
+  });
+
+  // Opened cold from an e-mail link, a mentor must not see the mentee's switches while the session loads.
+  it("keeps loading until the session says whose switches to show", async () => {
+    session = null;
+    sessionLoading = true;
+    vi.mocked(getNotificationPreferences).mockResolvedValue(preferences);
+    renderWithQueryClient(<NotificationPreferencesList />);
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(getNotificationPreferences).toHaveBeenCalled();
+    expect(
+      screen.getByText("Bildirim ayarları yükleniyor…"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
 
   it("puts a switch back and says so when its save fails", async () => {
