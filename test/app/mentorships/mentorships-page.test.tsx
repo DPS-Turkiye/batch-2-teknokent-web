@@ -300,8 +300,13 @@ describe("MentorshipsPage", () => {
     renderWithQueryClient(<MentorshipsPage />);
 
     expect(
-      await screen.findByText("Aktif mentorluğunuz bulunmamaktadır."),
+      await screen.findByRole("heading", {
+        name: "Aktif mentorluğunuz bulunmamaktadır.",
+      }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Aktif mentorluklar" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByPlaceholderText(/Mentor, uzmanlık veya konu ara/),
     ).not.toBeInTheDocument();

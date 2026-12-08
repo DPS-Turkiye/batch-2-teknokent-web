@@ -95,13 +95,14 @@ describe("RegularMentorshipsTab", () => {
         name: "Düzenli mentorluğunuz bulunmamaktadır.",
       })
     ).parentElement;
+    if (!card) throw new Error("the empty title is not inside a card");
     expect(card).toHaveClass("border-dashed");
     expect(
       screen.queryByRole("heading", { name: "Düzenli mentorluklar" }),
     ).not.toBeInTheDocument();
 
     await user.click(
-      within(card ?? document.body).getByRole("button", {
+      within(card).getByRole("button", {
         name: "Düzenli mentorluk başlat",
       }),
     );

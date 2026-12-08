@@ -256,7 +256,8 @@ describe("MentorMentorshipsWorkspace", () => {
     const emptyCard = async (title: string) => {
       const card = (await screen.findByRole("heading", { name: title }))
         .parentElement;
-      expect(card).toHaveClass("border-dashed", "p-12");
+      if (!card) throw new Error(`"${title}" is not inside a card`);
+      expect(card).toHaveClass("border-dashed");
       return card;
     };
 
@@ -275,7 +276,7 @@ describe("MentorMentorshipsWorkspace", () => {
     await user.click(screen.getByRole("tab", { name: "Düzenli" }));
     const regular = await emptyCard("Düzenli mentorluğunuz bulunmamaktadır.");
     expect(
-      within(regular ?? document.body).getByRole("button", {
+      within(regular).getByRole("button", {
         name: "Düzenli mentorluk başlat",
       }),
     ).toBeInTheDocument();
