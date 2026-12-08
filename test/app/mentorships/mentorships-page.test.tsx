@@ -142,7 +142,7 @@ describe("MentorshipsPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Looking for a new mentor?")).toBeInTheDocument();
     expect(
-      await screen.findByText("You have no active mentorships"),
+      await screen.findByText("You have no active mentorships."),
     ).toBeInTheDocument();
   });
 
@@ -300,7 +300,7 @@ describe("MentorshipsPage", () => {
     renderWithQueryClient(<MentorshipsPage />);
 
     expect(
-      await screen.findByText("Aktif Mentörlüğünüz Bulunmamaktadır"),
+      await screen.findByText("Aktif mentorluğunuz bulunmamaktadır."),
     ).toBeInTheDocument();
     expect(
       screen.queryByPlaceholderText(/Mentor, uzmanlık veya konu ara/),

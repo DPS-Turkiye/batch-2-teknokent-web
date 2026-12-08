@@ -48,7 +48,7 @@ describe("RegularMentorshipWeekChecksPanel", () => {
     );
 
     expect(
-      await screen.findByText("Bu hafta görüşmen gereken düzenli mentorlükler"),
+      await screen.findByText("Bu hafta görüşmen gereken düzenli mentorluklar"),
     ).toBeInTheDocument();
     const checkbox = await screen.findByRole("checkbox");
     expect(checkbox).not.toBeChecked();

@@ -540,108 +540,102 @@ function ActiveTab({
     );
   }
 
+  if (requests.length === 0) {
+    // TEST UI: placeholder until the design team's screen; replace when it arrives.
+    return <EmptyState accent="blue" title={t("active.empty")} />;
+  }
+
   return (
     <section className="mt-5">
-      <h2 className="text-lg font-medium text-[#22262b]">
+      <h2 className="text-lg font-semibold text-[#22262b]">
         {t("active.title")}
       </h2>
-      {requests.length === 0 ? (
-        <div className="mt-4 rounded-[10px] border border-[#e4e7ea] bg-white px-6 py-[87px] text-center text-[17px] font-medium text-[#22262b]">
-          {t("active.empty")}
-        </div>
-      ) : (
-        <>
-          <div className="mt-4 grid gap-4">
-            {requests.map((request) => {
-              const meeting = pickRequestMeeting(meetings, request);
-              const progress = requestProgressPercent(meetings, request);
-              return (
-                <article
-                  key={request.id}
-                  className="rounded-[20px] border border-[#e4e7ea] bg-white p-[18px]"
+      <div className="mt-4 grid gap-4">
+        {requests.map((request) => {
+          const meeting = pickRequestMeeting(meetings, request);
+          const progress = requestProgressPercent(meetings, request);
+          return (
+            <article
+              key={request.id}
+              className="rounded-[20px] border border-[#e4e7ea] bg-white p-[18px]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="truncate text-[17px] font-medium text-[#22262b]">
+                    {mentorWorkspaceName(request, t("startupFallback"))}
+                  </h3>
+                  <p className="mt-0.5 truncate text-xs text-[#676e78]">
+                    {mentorWorkspacePerson(request) || request.supportArea}
+                  </p>
+                </div>
+                {/* With a meeting, the meeting time below is the card's link. */}
+                {meeting ? null : (
+                  <Link
+                    href={mentorshipRequestPageHref(request, true)}
+                    aria-label={t("active.viewRequestLabel", {
+                      name: mentorWorkspaceName(request, t("startupFallback")),
+                    })}
+                    className="shrink-0 text-[13px] font-medium text-[#26a4ff]"
+                  >
+                    {t("active.viewRequest")}
+                  </Link>
+                )}
+              </div>
+              <span className="mt-2.5 inline-flex rounded-[14px] bg-[#e6f1f8] px-3 py-[7px] text-xs font-medium text-[#26a4ff]">
+                {request.supportArea}
+              </span>
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-md bg-[#e4e7ea]">
+                <div
+                  className="h-1.5 rounded-md bg-[#26a4ff]"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <div className="mt-2">
+                <p className="text-[11px] text-[#858c96]">
+                  {meeting ? t("active.firstMeeting") : t("active.meeting")}
+                </p>
+                {meeting ? (
+                  <Link
+                    href={meetingCallHref(meeting.id)}
+                    className="mt-0.5 block text-[13px] font-medium text-[#22262b] hover:text-[#26a4ff]"
+                  >
+                    {formatMeetingShort(meeting.scheduledAt, locale)}
+                  </Link>
+                ) : (
+                  <p className="mt-0.5 text-[13px] font-medium text-[#22262b]">
+                    {t("active.notPlanned")}
+                  </p>
+                )}
+              </div>
+              <div className="mt-3 border-t border-[#e4e7ea] pt-3">
+                <p className="text-[11px] text-[#858c96]">
+                  {t("active.meetLink")}
+                </p>
+                <MeetLinkDisplay
+                  meetLink={meeting?.meetLink}
+                  pending={isMeetLinkPending(meeting)}
+                  className="mt-1"
+                />
+                <button
+                  type="button"
+                  onClick={() => onEditMeetLink(request)}
+                  className="mt-2 text-[13px] font-medium text-[#26a4ff]"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-[17px] font-medium text-[#22262b]">
-                        {mentorWorkspaceName(request, t("startupFallback"))}
-                      </h3>
-                      <p className="mt-0.5 truncate text-xs text-[#676e78]">
-                        {mentorWorkspacePerson(request) || request.supportArea}
-                      </p>
-                    </div>
-                    {/* With a meeting, the meeting time below is the card's link. */}
-                    {meeting ? null : (
-                      <Link
-                        href={mentorshipRequestPageHref(request, true)}
-                        aria-label={t("active.viewRequestLabel", {
-                          name: mentorWorkspaceName(
-                            request,
-                            t("startupFallback"),
-                          ),
-                        })}
-                        className="shrink-0 text-[13px] font-medium text-[#26a4ff]"
-                      >
-                        {t("active.viewRequest")}
-                      </Link>
-                    )}
-                  </div>
-                  <span className="mt-2.5 inline-flex rounded-[14px] bg-[#e6f1f8] px-3 py-[7px] text-xs font-medium text-[#26a4ff]">
-                    {request.supportArea}
-                  </span>
-                  <div className="mt-2.5 h-1.5 overflow-hidden rounded-md bg-[#e4e7ea]">
-                    <div
-                      className="h-1.5 rounded-md bg-[#26a4ff]"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                  <div className="mt-2">
-                    <p className="text-[11px] text-[#858c96]">
-                      {meeting ? t("active.firstMeeting") : t("active.meeting")}
-                    </p>
-                    {meeting ? (
-                      <Link
-                        href={meetingCallHref(meeting.id)}
-                        className="mt-0.5 block text-[13px] font-medium text-[#22262b] hover:text-[#26a4ff]"
-                      >
-                        {formatMeetingShort(meeting.scheduledAt, locale)}
-                      </Link>
-                    ) : (
-                      <p className="mt-0.5 text-[13px] font-medium text-[#22262b]">
-                        {t("active.notPlanned")}
-                      </p>
-                    )}
-                  </div>
-                  <div className="mt-3 border-t border-[#e4e7ea] pt-3">
-                    <p className="text-[11px] text-[#858c96]">
-                      {t("active.meetLink")}
-                    </p>
-                    <MeetLinkDisplay
-                      meetLink={meeting?.meetLink}
-                      pending={isMeetLinkPending(meeting)}
-                      className="mt-1"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => onEditMeetLink(request)}
-                      className="mt-2 text-[13px] font-medium text-[#26a4ff]"
-                    >
-                      {meeting?.meetLink
-                        ? t("active.editLink")
-                        : t("active.addLink")}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          <ListPagination
-            page={page}
-            totalPages={totalPages}
-            onPageChange={setPage}
-            label={t("active.pages")}
-          />
-        </>
-      )}
+                  {meeting?.meetLink
+                    ? t("active.editLink")
+                    : t("active.addLink")}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <ListPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        label={t("active.pages")}
+      />
     </section>
   );
 }
@@ -671,19 +665,8 @@ function HistoryTab({ meetings }: { meetings: MeetingItem[] }) {
   }
 
   if (requests.length === 0) {
-    return (
-      <div className="mt-6 flex flex-col items-center gap-2.5 rounded-[20px] border border-[#e4e7ea] bg-white px-6 py-9 text-center">
-        <Image
-          src="/mentorships/folder-open.svg"
-          alt=""
-          width={28}
-          height={28}
-        />
-        <p className="text-sm font-medium text-[#4a5059]">
-          {t("history.empty")}
-        </p>
-      </div>
-    );
+    // TEST UI: placeholder until the design team's screen; replace when it arrives.
+    return <EmptyState accent="blue" title={t("history.empty")} />;
   }
 
   return (

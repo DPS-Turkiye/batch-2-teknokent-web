@@ -5,9 +5,10 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { EmptyState } from "@/components/common/empty-state";
 import { ProgramContext } from "@/components/common/program-context";
 import type { RegularMentorship } from "@/interfaces/regular-mentorship";
-import type { UserRole } from "@/interfaces/session";
+import { UserRole } from "@/interfaces/session";
 import {
   getRegularMentorships,
   searchOrganizations,
@@ -47,32 +48,40 @@ export function RegularMentorshipsTab({
   }
 
   const items = query.data ?? [];
+  const startButton = canStart ? (
+    <button
+      type="button"
+      onClick={() => setStartOpen(true)}
+      className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-[var(--ms-accent,#e86f22)] px-4 text-[13px] font-medium text-white hover:bg-[var(--ms-accent-hover,#ce5e19)]"
+    >
+      {t("start")}
+    </button>
+  ) : null;
 
   return (
     <section className="mt-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-lg font-medium text-[#22262b]">{t("title")}</h2>
-        {canStart ? (
-          <button
-            type="button"
-            onClick={() => setStartOpen(true)}
-            className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-[var(--ms-accent,#e86f22)] px-4 text-[13px] font-medium text-white hover:bg-[var(--ms-accent-hover,#ce5e19)]"
-          >
-            {t("start")}
-          </button>
-        ) : null}
-      </div>
-
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       {items.length === 0 ? (
-        <div className="mt-4 rounded-[10px] border border-[#e4e7ea] bg-white px-6 py-[72px] text-center text-[17px] font-medium text-[#22262b]">
-          {t("empty")}
-        </div>
+        <EmptyState
+          accent={role === UserRole.Mentor ? "blue" : "orange"}
+          title={t("empty")}
+          action={startButton}
+          className=""
+        />
       ) : (
-        <div className="mt-4 grid gap-4">
-          {items.map((item) => (
-            <RegularMentorshipCard key={item.id} mentorship={item} />
-          ))}
-        </div>
+        <>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-lg font-semibold text-[#22262b]">
+              {t("title")}
+            </h2>
+            {startButton}
+          </div>
+          <div className="mt-4 grid gap-4">
+            {items.map((item) => (
+              <RegularMentorshipCard key={item.id} mentorship={item} />
+            ))}
+          </div>
+        </>
       )}
 
       {startOpen ? (

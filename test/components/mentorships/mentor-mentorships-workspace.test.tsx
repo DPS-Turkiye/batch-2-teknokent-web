@@ -249,6 +249,41 @@ describe("MentorMentorshipsWorkspace", () => {
     ]);
   });
 
+  it("shows the same empty state on every tab, with Düzenli's start action inside it", async () => {
+    const user = userEvent.setup();
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+
+    const emptyCard = async (title: string) => {
+      const card = (await screen.findByRole("heading", { name: title }))
+        .parentElement;
+      expect(card).toHaveClass("border-dashed", "p-12");
+      return card;
+    };
+
+    await user.click(screen.getByRole("tab", { name: "Talepler" }));
+    await emptyCard("Şu an bekleyen bir talebin yok.");
+
+    await user.click(screen.getByRole("tab", { name: "Aktif" }));
+    await emptyCard("Aktif mentorluğunuz bulunmamaktadır.");
+    expect(
+      screen.queryByRole("heading", { name: "Aktif mentorluklar" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Geçmiş" }));
+    await emptyCard("Henüz tamamlanan bir mentorluk yok.");
+
+    await user.click(screen.getByRole("tab", { name: "Düzenli" }));
+    const regular = await emptyCard("Düzenli mentorluğunuz bulunmamaktadır.");
+    expect(
+      within(regular ?? document.body).getByRole("button", {
+        name: "Düzenli mentorluk başlat",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Düzenli mentorluklar" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("reviews a request, lets the mentor pick a preferred time, then moves it to Aktif", async () => {
     const user = userEvent.setup();
     const pending = request();

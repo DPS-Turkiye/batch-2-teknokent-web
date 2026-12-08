@@ -250,10 +250,9 @@ function ActiveTab({ meetings }: { meetings: MeetingItem[] }) {
   return (
     <section className="mt-5">
       <h2 className="text-lg font-medium text-[#22262b]">{t("activeTitle")}</h2>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       {requests.length === 0 ? (
-        <div className="mt-4 rounded-[20px] border border-[#e4e7ea] bg-white px-6 py-[87px] text-center text-[17px] font-medium text-[#22262b]">
-          {t("activeEmpty")}
-        </div>
+        <EmptyState title={t("activeEmpty")} />
       ) : (
         <>
           <div className="mt-4 grid gap-4">
