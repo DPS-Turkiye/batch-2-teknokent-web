@@ -3182,6 +3182,8 @@
     "mentorshipFallback": "Mentorluk",
     "pickTitle": "Bir konuşma seç",
     "pickBody": "Soldaki listeden bir mentee seçtiğinde ilgili mentorluk bağlamı da burada görünür.",
+    "backToList": "Konuşmalara dön",
+    "thread": "Mesaj geçmişi",
     "shareFile": "Dosya paylaş",
     "planMeeting": "Toplantı planla",
     "relatedMentorship": "İlgili mentorluk · {name}",
