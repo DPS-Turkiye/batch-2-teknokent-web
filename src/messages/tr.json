@@ -918,6 +918,7 @@
     "openNotifications": "Bildirim tercihleri →",
     "deleteAccount": "Hesabımı sil →",
     "notificationsTitle": "Bildirim tercihleri",
+    "notificationsIntro": "Hangi bildirimleri almak istediğini seç; değişiklikler hemen kaydedilir.",
     "notificationsLoading": "Bildirim ayarları yükleniyor…",
     "notificationsFailed": "Bildirim ayarları yüklenemedi.",
     "saveFailed": "Ayar kaydedilemedi. Tekrar dene.",
@@ -1149,6 +1150,7 @@
     }
   },
   "metadata": {
+    "notificationSettings": "Bildirim tercihleri",
     "manifestDescription": "Mentorluk görüşmelerin, görevlerin ve mesajların cebinde.",
     "defaultTitle": "Mentorluk ve Girişim Programları Platformu",
     "titleTemplate": "%s | ODTÜ Teknokent",

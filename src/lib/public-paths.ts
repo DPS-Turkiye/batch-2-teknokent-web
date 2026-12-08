@@ -64,6 +64,17 @@ export function isAttendancePath(pathname: string) {
   return pathname.startsWith(`${ATTEND_PATH}/`);
 }
 
+/** The notification preferences page; the List-Unsubscribe header of every notification e-mail links here. */
+export const NOTIFICATION_SETTINGS_PATH = "/settings/notifications";
+
+/**
+ * A ?next= the phone login keeps: a scanned attendance code, or the notification settings an e-mail's unsubscribe
+ * link opens. Any other page gives way to the phone app's home.
+ */
+export function phoneLoginKeepsNext(next: string) {
+  return isAttendancePath(next) || next === NOTIFICATION_SETTINGS_PATH;
+}
+
 /** Where a signed-out visitor is sent, remembering where they were headed. */
 export function loginPathFor(pathname: string) {
   const login = isMobilePath(pathname) ? MOBILE_LOGIN : "/login";

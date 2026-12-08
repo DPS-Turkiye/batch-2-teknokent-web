@@ -55,6 +55,17 @@ describe("proxy", () => {
     );
   });
 
+  it("sends a signed-out visitor from the notification settings to login and back, and lets a signed-in one in", async () => {
+    const signedOut = await request("/settings/notifications");
+    expect(signedOut.headers.get("location")).toBe(
+      "http://localhost:3000/login?next=%2Fsettings%2Fnotifications",
+    );
+
+    const signedInVisit = await request("/settings/notifications", signedIn);
+    expect(signedInVisit.status).toBe(200);
+    expect(signedInVisit.headers.get("location")).toBeNull();
+  });
+
   // A hint naming no known role is no sign-in; it is dropped so the next page load does not read it again.
   it("sends a visitor with a hint that names nobody to login, and clears it", async () => {
     for (const cookie of ["menton_signed_in=", "menton_signed_in=ROOT"]) {
@@ -198,6 +209,31 @@ describe("proxy on a phone", () => {
     expect(location(login)).toBe(
       "http://localhost:3000/m/login?next=%2Fattend%2FAb_-9",
     );
+  });
+
+  // The unsubscribe link of a notification e-mail is opened on a phone as often as on a desktop.
+  it("keeps the notification settings as next when it sends a signed-out phone to the phone login", async () => {
+    const opened = await request("/settings/notifications", undefined, IPHONE);
+    expect(location(opened)).toBe(
+      "http://localhost:3000/login?next=%2Fsettings%2Fnotifications",
+    );
+
+    const login = await request(
+      "/login?next=%2Fsettings%2Fnotifications",
+      undefined,
+      IPHONE,
+    );
+    expect(location(login)).toBe(
+      "http://localhost:3000/m/login?next=%2Fsettings%2Fnotifications",
+    );
+  });
+
+  it("shows a signed-in phone the notification settings instead of the phone app", async () => {
+    for (const cookie of [signedIn, coordinator]) {
+      const response = await request("/settings/notifications", cookie, IPHONE);
+      expect(response.status).toBe(200);
+      expect(location(response)).toBeNull();
+    }
   });
 
   it("carries no other next to the phone login", async () => {

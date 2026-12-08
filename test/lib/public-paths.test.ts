@@ -4,6 +4,9 @@ import {
   attendancePath,
   isAttendancePath,
   isPublicPath,
+  loginPathFor,
+  NOTIFICATION_SETTINGS_PATH,
+  phoneLoginKeepsNext,
   safeNextPath,
 } from "@/lib/public-paths";
 
@@ -49,5 +52,24 @@ describe("attendance links", () => {
     expect(isAttendancePath("/attend")).toBe(false);
     expect(isAttendancePath("/attendance/x")).toBe(false);
     expect(isPublicPath("/attend/Ab_-9")).toBe(false);
+  });
+});
+
+describe("notification settings", () => {
+  // The List-Unsubscribe header of every notification e-mail links here, so it must ask for a sign-in.
+  it("needs a sign-in and comes back after it", () => {
+    expect(NOTIFICATION_SETTINGS_PATH).toBe("/settings/notifications");
+    expect(isPublicPath(NOTIFICATION_SETTINGS_PATH)).toBe(false);
+    expect(loginPathFor(NOTIFICATION_SETTINGS_PATH)).toBe(
+      "/login?next=%2Fsettings%2Fnotifications",
+    );
+  });
+
+  it("is kept by the phone login next to attendance links, and nothing else is", () => {
+    expect(phoneLoginKeepsNext(NOTIFICATION_SETTINGS_PATH)).toBe(true);
+    expect(phoneLoginKeepsNext("/attend/Ab_-9")).toBe(true);
+    expect(phoneLoginKeepsNext("/settings")).toBe(false);
+    expect(phoneLoginKeepsNext("/settings/notifications/x")).toBe(false);
+    expect(phoneLoginKeepsNext("/dashboard")).toBe(false);
   });
 });
