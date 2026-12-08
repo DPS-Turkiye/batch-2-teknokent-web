@@ -74,13 +74,51 @@ describe("RegularMentorshipsTab", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { name: "Düzenli mentorlükler" }),
+      await screen.findByRole("heading", { name: "Düzenli mentorluklar" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Döngü")).toBeInTheDocument();
     expect(screen.getByText("%50")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Düzenli mentorlük başlat" }),
+      screen.getByRole("button", { name: "Düzenli mentorluk başlat" }),
     ).toBeInTheDocument();
+  });
+
+  it("shows the shared empty state with the start action when there are none", async () => {
+    const user = userEvent.setup();
+    getRegularMentorships.mockResolvedValue([]);
+    renderWithQueryClient(
+      <RegularMentorshipsTab role={UserRole.Mentor} canStart />,
+    );
+
+    const card = (
+      await screen.findByRole("heading", {
+        name: "Düzenli mentorluğunuz bulunmamaktadır.",
+      })
+    ).parentElement;
+    if (!card) throw new Error("the empty title is not inside a card");
+    expect(card).toHaveClass("border-dashed");
+    expect(
+      screen.queryByRole("heading", { name: "Düzenli mentorluklar" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      within(card).getByRole("button", {
+        name: "Düzenli mentorluk başlat",
+      }),
+    );
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("shows a mentee's empty state without a start action", async () => {
+    getRegularMentorships.mockResolvedValue([]);
+    renderWithQueryClient(<RegularMentorshipsTab role={UserRole.Mentee} />);
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Düzenli mentorluğunuz bulunmamaktadır.",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("filters startups in the start dialog", async () => {
@@ -90,7 +128,7 @@ describe("RegularMentorshipsTab", () => {
     );
 
     await user.click(
-      await screen.findByRole("button", { name: "Düzenli mentorlük başlat" }),
+      await screen.findByRole("button", { name: "Düzenli mentorluk başlat" }),
     );
     const dialog = await screen.findByRole("dialog");
     const search = within(dialog).getByPlaceholderText("Startup adı...");
@@ -107,7 +145,7 @@ describe("RegularMentorshipsTab", () => {
     );
 
     await user.click(
-      await screen.findByRole("button", { name: "Düzenli mentorlük başlat" }),
+      await screen.findByRole("button", { name: "Düzenli mentorluk başlat" }),
     );
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByText("Nova Labs"));

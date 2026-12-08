@@ -180,7 +180,7 @@ describe("AppShell navigation", () => {
       "aria-current",
       "page",
     );
-    expect(nav.getByRole("link", { name: "Mentorlüklerim" })).toHaveAttribute(
+    expect(nav.getByRole("link", { name: "Mentorluklarım" })).toHaveAttribute(
       "href",
       "/mentorships",
     );
@@ -376,7 +376,7 @@ describe("AppShell navigation", () => {
     expect(homeLinks[0]).toHaveAttribute("href", "/mentor-dashboard");
     expect(screen.queryByText("Mentor Paneli")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Mentorlüklerim/ }),
+      screen.getByRole("link", { name: /Mentorluklarım/ }),
     ).toHaveAttribute("href", "/mentorships");
     expect(screen.getByRole("link", { name: /Takvim/ })).toHaveAttribute(
       "href",
@@ -474,7 +474,7 @@ describe("AppShell navigation", () => {
     const mentorNav = screen.getByRole("navigation", { name: "Ana menü" });
     expect(within(mentorNav).getAllByRole("link")).toHaveLength(5);
     expect(
-      within(mentorNav).getByRole("link", { name: /Mentorlüklerim/ }),
+      within(mentorNav).getByRole("link", { name: /Mentorluklarım/ }),
     ).toHaveAttribute("href", "/mentorships");
   });
 
@@ -805,7 +805,7 @@ describe("AppShell mobile drawer", () => {
 
     expect(within(drawerNav).getAllByRole("link")).toHaveLength(5);
     expect(
-      within(drawerNav).getByRole("link", { name: /Mentorlüklerim/ }),
+      within(drawerNav).getByRole("link", { name: /Mentorluklarım/ }),
     ).toHaveAttribute("href", "/mentorships");
     expect(
       within(drawerNav).getByRole("link", { name: /Asistan/ }),
