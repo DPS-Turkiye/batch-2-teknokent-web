@@ -4,9 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   useMeetingFeedback,
   useMeetingLifecycle,
+  useMeetingProgramName,
 } from "@/hooks/use-meeting-lifecycle";
 import { RATED_MEETINGS_QUERY_KEY } from "@/hooks/use-meetings-awaiting-feedback";
 import { MeetingStatus } from "@/interfaces/meeting";
+import { UserRole } from "@/interfaces/session";
 import { ToastTone } from "@/interfaces/toast";
 import {
   getMeetingFeedback,
@@ -15,8 +17,10 @@ import {
   updateMeeting,
   type MeetingFeedbackItem,
 } from "@/lib/client/meetings";
+import { getMentorRequests } from "@/lib/client/mentor-requests";
 import { useToastStore } from "@/stores/toast-store";
 import { menteeMeetingFixture } from "@test/fixtures/mentee-home";
+import { mentorshipRequest } from "@test/fixtures/mentorship-requests";
 import { queryWrapper } from "@test/fixtures/query-wrapper";
 
 const navigation = vi.hoisted(() => ({
@@ -27,6 +31,10 @@ const navigation = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: navigation.push }),
   useSearchParams: () => navigation.search,
+}));
+vi.mock("@/lib/client/mentor-requests", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/client/mentor-requests")>()),
+  getMentorRequests: vi.fn(),
 }));
 vi.mock("@/lib/client/meetings", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/client/meetings")>()),
@@ -418,5 +426,33 @@ describe("useMeetingFeedback", () => {
       "Maliyetleri konuşalım\nDaha uzun olsun",
     );
     expect(postMeetingFeedback).not.toHaveBeenCalled();
+  });
+});
+
+describe("useMeetingProgramName", () => {
+  beforeEach(() => {
+    vi.mocked(getMentorRequests).mockResolvedValue([
+      mentorshipRequest({ id: "req-1", programName: "Growth Circuit 2026" }),
+    ]);
+  });
+
+  it("names the program of the team's request the meeting was booked on", async () => {
+    const meeting = menteeMeetingFixture({ mentorshipRequestId: "req-1" });
+    const { result } = renderHook(
+      () => useMeetingProgramName(meeting),
+      queryWrapper(),
+    );
+
+    await waitFor(() => expect(result.current).toBe("Growth Circuit 2026"));
+    expect(getMentorRequests).toHaveBeenCalledWith(UserRole.Mentee);
+  });
+
+  it("has no program before a meeting is chosen", () => {
+    const { result } = renderHook(
+      () => useMeetingProgramName(null),
+      queryWrapper(),
+    );
+
+    expect(result.current).toBeNull();
   });
 });

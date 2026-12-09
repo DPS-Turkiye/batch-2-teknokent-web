@@ -56,6 +56,7 @@ function state(overrides: Partial<Evaluation> = {}): Evaluation {
     meta: "Döngü · Gülse · UX Flow Review · 5 Eylül · 14:00 · 45 dk",
     startupInitials: "DÖ",
     startupName: "Döngü",
+    programName: "Growth Circuit 2026",
     ...handlers,
     ...overrides,
   };
@@ -78,6 +79,8 @@ describe("MeetingEvaluationView", () => {
         "Döngü · Gülse · UX Flow Review · 5 Eylül · 14:00 · 45 dk",
       ),
     ).toBeInTheDocument();
+    expect(screen.getByText("Program:")).toBeInTheDocument();
+    expect(screen.getByText("Growth Circuit 2026")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Mentorluklarım" }),
     ).toHaveAttribute("href", "/mentorships");
@@ -94,6 +97,15 @@ describe("MeetingEvaluationView", () => {
       "href",
       "/mentor-dashboard",
     );
+  });
+
+  it("says when the meeting has no program on record", () => {
+    vi.mocked(useMentorMeetingEvaluation).mockReturnValue(
+      state({ programName: null }),
+    );
+    render(<MeetingEvaluationView meetingId="m1" />);
+
+    expect(screen.getByText("Program bilgisi yok")).toBeInTheDocument();
   });
 
   it("reads in English and still sends the saved Turkish quality", async () => {

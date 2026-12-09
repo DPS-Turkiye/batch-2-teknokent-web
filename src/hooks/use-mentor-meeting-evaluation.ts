@@ -15,6 +15,7 @@ import {
   postMeetingFeedback,
   setMeetingHeld,
 } from "@/lib/client/meetings";
+import { meetingProgramName } from "@/lib/meeting-context";
 import {
   answeredQuestionCount,
   evaluationMeetingMeta,
@@ -133,6 +134,9 @@ export function useMentorMeetingEvaluation(meetingId: string) {
           locale,
         })
       : "",
+    programName: meeting
+      ? meetingProgramName(meeting, requestsQuery.data)
+      : null,
     startupInitials: initials(startupName),
     startupName,
     setClarity: (clarity: OutcomeClarity) =>

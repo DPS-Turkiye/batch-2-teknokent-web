@@ -127,6 +127,21 @@ export function meetingCounterpartName(
   return meeting.mentorName || request?.mentorName || t("mentor");
 }
 
+/**
+ * The program a meeting belongs to, read from the mentorship request it was booked on. A meeting keeps no program of
+ * its own, so one without a request (or whose request is not in the list) has none to show.
+ */
+export function meetingProgramName(
+  meeting: Pick<MeetingItem, "mentorshipRequestId">,
+  requests:
+    readonly Pick<MentorshipRequest, "id" | "programName">[] | undefined,
+) {
+  const requestId = meeting.mentorshipRequestId;
+  if (!requestId) return null;
+  const request = requests?.find((item) => item.id === requestId);
+  return request?.programName?.trim() || null;
+}
+
 export function requestAgendaLines(
   request: MentorshipRequest | null | undefined,
   meeting: MeetingItem,
