@@ -41,21 +41,21 @@ type ToneClasses = {
 const TONES: Record<FeedbackTone, ToneClasses> = {
   [FeedbackTone.Mentee]: {
     action:
-      "bg-[#b94f12] text-white hover:brightness-90 focus-visible:outline-[#b94f12]",
+      "bg-[#b94f12] text-white enabled:hover:brightness-90 focus-visible:outline-[#b94f12]",
     badge: "bg-[#fff2e9] text-[#c85816]",
     selected: "text-[#b94f12]",
     field: "focus:border-[#e86f22] focus:ring-[#fde4d3]",
   },
   [FeedbackTone.Mentor]: {
     action:
-      "bg-brand-mentor-strong text-white hover:brightness-90 focus-visible:outline-brand-mentor-strong",
+      "bg-brand-mentor-strong text-white enabled:hover:brightness-90 focus-visible:outline-brand-mentor-strong",
     badge: "bg-brand-mentor-bg text-brand-mentor-strong",
     selected: "text-brand-mentor-strong",
     field: "focus:border-brand-mentor-primary focus:ring-brand-mentor-bg",
   },
   [FeedbackTone.Workspace]: {
     action:
-      "bg-action-primary-bg text-action-primary-fg hover:opacity-90 focus-visible:outline-border-selected",
+      "bg-action-primary-bg text-action-primary-fg enabled:hover:opacity-90 focus-visible:outline-border-selected",
     badge: "bg-background-selected text-icon-accent",
     selected: "text-text-accent",
     field: "focus:border-border-selected focus:ring-background-selected",

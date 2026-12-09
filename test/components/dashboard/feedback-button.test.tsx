@@ -157,6 +157,17 @@ describe("FeedbackButton", () => {
     },
   );
 
+  it("leaves the disabled send button without a hover effect", async () => {
+    const user = userEvent.setup();
+    render(<FeedbackButton tone={FeedbackTone.Mentee} />);
+    await user.click(screen.getByRole("button", { name: "Geri bildirim" }));
+
+    const send = screen.getByRole("button", { name: "Gönder" });
+    expect(send).toBeDisabled();
+    expect(send.className).not.toMatch(/(^|\s)hover:/);
+    expect(send).toHaveClass("enabled:hover:brightness-90");
+  });
+
   it("keeps the mentee orange off a mentor's button", () => {
     render(<FeedbackButton tone={FeedbackTone.Mentor} />);
 
