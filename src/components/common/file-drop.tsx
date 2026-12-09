@@ -62,7 +62,7 @@ export function FileDrop({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="mt-2 inline-flex min-h-9 items-center text-[13px] font-medium text-[#c85816] hover:underline"
+          className="mt-2 inline-flex min-h-9 items-center text-[13px] font-medium text-[#b94f12] hover:underline"
         >
           {t("chooseAnother")}
         </button>
@@ -124,7 +124,7 @@ export function FileDrop({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-[#e86f22] bg-white px-5 text-sm font-semibold text-[#c85816] transition hover:bg-[#fff9f5]"
+        className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-[#e86f22] bg-white px-5 text-sm font-semibold text-[#b94f12] transition hover:bg-[#fff9f5]"
       >
         {t("chooseFile")}
       </button>

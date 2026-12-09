@@ -9,7 +9,7 @@ import type { CvFileState } from "@/hooks/use-cv-file";
 
 const ACCENT_CLASSES = {
   orange: "border-[#e86f22] text-[#9e4400]",
-  blue: "border-[#26a4ff] text-[#26a4ff]",
+  blue: "border-[#26a4ff] text-[#0067b1]",
 } as const;
 
 const ACCENT_TONES = {
