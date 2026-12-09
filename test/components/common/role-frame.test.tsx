@@ -64,9 +64,10 @@ describe("RoleFrame feedback", () => {
       </RoleFrame>
     );
     const { rerender } = render(frame);
-    expect(
-      screen.getByRole("button", { name: "Geri bildirim" }),
-    ).toBeInTheDocument();
+    // The staff frames are neutral; the button follows the frame's design-system accent.
+    expect(screen.getByRole("button", { name: "Geri bildirim" })).toHaveClass(
+      "bg-action-primary-bg",
+    );
     pathname = "/admin/feedback";
     rerender(
       <RoleFrame

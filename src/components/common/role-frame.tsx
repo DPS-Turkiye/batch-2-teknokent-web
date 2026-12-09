@@ -24,6 +24,7 @@ import { Workspace } from "@/interfaces/workspace";
 import { openNavItems } from "@/lib/edition-nav";
 import { initials } from "@/lib/utils";
 import type messages from "@/messages/tr.json";
+import { FeedbackTone } from "@/types/feedback-tone";
 import { IaAccent } from "@/types/ia-theme";
 
 /** ODTÜ red for the ODTÜ workspaces (Figma "Nav / Öğrenci" and "Nav / Akademisyen"); the neutral theme otherwise. */
@@ -275,7 +276,9 @@ function RoleShell({
       <main className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-6 sm:px-8 sm:pt-7 lg:px-12">
         {children}
       </main>
-      {pathname === homeHref ? <FeedbackButton /> : null}
+      {pathname === homeHref ? (
+        <FeedbackButton tone={FeedbackTone.Workspace} />
+      ) : null}
       {settingsOpen ? (
         <AccountSettingsDialog onClose={() => setSettingsOpen(false)} />
       ) : null}
