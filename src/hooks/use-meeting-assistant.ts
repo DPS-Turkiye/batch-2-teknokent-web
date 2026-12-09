@@ -16,10 +16,12 @@ import {
   addMeetingBot,
   fetchTranscript,
   generateMeetingReport,
+  MeetingEndedError,
   stopMeetingBot,
 } from "@/lib/assistant";
 import {
   assistantLinkBoxValue,
+  currentAssistantMeetingId,
   isAssistantCalendarMeeting,
   isForeignMeetingLink,
   matchCalendarMeetingId,
@@ -178,6 +180,8 @@ export function useMeetingAssistant(
   const [meetingUrl, setMeetingUrl] = useState("");
   const [botStatus, setBotStatus] = useState<BotStatus | null>(null);
   const [botError, setBotError] = useState<string | null>(null);
+  // A link whose meeting is over, waiting for the user to confirm the send.
+  const [endedSendUrl, setEndedSendUrl] = useState<string | null>(null);
   const [transcriptByMeeting, setTranscriptByMeeting] = useState<
     Record<string, TranscriptLine[]>
   >({});
@@ -217,9 +221,16 @@ export function useMeetingAssistant(
     ];
   }, [adHocMeetings, calendarMeetings]);
 
+  const currentMeetingId = useMemo(
+    () => currentAssistantMeetingId(calendarItems),
+    [calendarItems],
+  );
   const selected = useMemo(
-    () => meetings.find((item) => item.id === selectedId) ?? meetings[0],
-    [meetings, selectedId],
+    () =>
+      meetings.find((item) => item.id === selectedId) ??
+      meetings.find((item) => item.id === currentMeetingId) ??
+      meetings[0],
+    [meetings, selectedId, currentMeetingId],
   );
 
   const selectedTranscript = selected
@@ -254,6 +265,7 @@ export function useMeetingAssistant(
   const selectMeeting = useCallback((id: string) => {
     setSelectedId(id);
     setTypedUrl(null);
+    setEndedSendUrl(null);
   }, []);
 
   useEffect(() => {
@@ -372,7 +384,13 @@ export function useMeetingAssistant(
   const sendBotForUrl = useCallback(
     async (
       url: string,
-      options?: { keepUrl?: boolean; calendarMeetingId?: string },
+      options?: {
+        keepUrl?: boolean;
+        calendarMeetingId?: string;
+        // Only a send the user started asks about an ended meeting; the automatic one never targets one.
+        askIfEnded?: boolean;
+        confirmEnded?: boolean;
+      },
     ) => {
       const parsed = addBotBodySchema.safeParse({ meetingUrl: url });
       if (!parsed.success || sendingBotRef.current) return false;
@@ -386,7 +404,9 @@ export function useMeetingAssistant(
         matchCalendarMeetingId(calendarItems, parsed.data.meetingUrl);
 
       try {
-        const result = await addMeetingBot(parsed.data.meetingUrl);
+        const result = await addMeetingBot(parsed.data.meetingUrl, {
+          confirmEnded: options?.confirmEnded ?? false,
+        });
         const calendarItem = persistId
           ? calendarItems.find((item) => item.id === persistId)
           : undefined;
@@ -445,6 +465,11 @@ export function useMeetingAssistant(
       } catch (error) {
         if (persistId) {
           markTranscriptBotSent(persistId, false);
+        }
+        if (error instanceof MeetingEndedError && options?.askIfEnded) {
+          setBotStatus(null);
+          setEndedSendUrl(parsed.data.meetingUrl);
+          return false;
         }
         setBotStatus(BotStatus.Err);
         setBotError(error instanceof Error ? error.message : t("sendFailed"));
@@ -511,9 +536,19 @@ export function useMeetingAssistant(
   const addBot = async (event?: SubmitEvent) => {
     event?.preventDefault();
     const sent = linkBoxValue;
-    if (await sendBotForUrl(sent)) {
+    setEndedSendUrl(null);
+    if (await sendBotForUrl(sent, { askIfEnded: true })) {
       // A link typed while the bot was being sent stays in the box.
       setTypedUrl((current) => (current === sent ? null : current));
+    }
+  };
+
+  const confirmEndedSend = async () => {
+    const url = endedSendUrl;
+    if (!url) return;
+    setEndedSendUrl(null);
+    if (await sendBotForUrl(url, { confirmEnded: true })) {
+      setTypedUrl((current) => (current === url ? null : current));
     }
   };
 
@@ -748,6 +783,11 @@ export function useMeetingAssistant(
     notes,
     status,
     addBot,
+    endedSendPending: endedSendUrl !== null,
+    confirmEndedSend: () => {
+      void confirmEndedSend();
+    },
+    cancelEndedSend: () => setEndedSendUrl(null),
     stopBot,
     meetingReport,
     canReport,

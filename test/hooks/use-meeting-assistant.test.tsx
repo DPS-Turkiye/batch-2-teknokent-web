@@ -15,6 +15,7 @@ import {
   addMeetingBot,
   fetchTranscript,
   generateMeetingReport,
+  MeetingEndedError,
   stopMeetingBot,
 } from "@/lib/assistant";
 import { ClientApiError } from "@/lib/client/api";
@@ -56,6 +57,7 @@ vi.mock("@/hooks/use-meetings", () => ({
   }),
 }));
 vi.mock("@/lib/assistant", () => ({
+  MeetingEndedError: class MeetingEndedError extends Error {},
   addMeetingBot: vi.fn(),
   fetchTranscript: vi.fn(),
   generateMeetingReport: vi.fn(),
@@ -172,7 +174,7 @@ describe("useMeetingAssistant", () => {
 
       await act(() => result.current.addBot());
 
-      expect(addMeetingBot).toHaveBeenCalledWith(LINK);
+      expect(addMeetingBot).toHaveBeenCalledWith(LINK, { confirmEnded: false });
       expect(result.current.selected).toMatchObject({
         id: "bot-1",
         title: "Bot",
@@ -200,6 +202,52 @@ describe("useMeetingAssistant", () => {
       expect(result.current.botStatus).toBeNull();
     });
 
+    it("asks before sending the bot to a meeting that is over, and sends it once confirmed", async () => {
+      vi.mocked(addMeetingBot).mockRejectedValueOnce(new MeetingEndedError());
+      const { result } = renderAssistant();
+
+      act(() => result.current.setMeetingUrl(LINK));
+      await act(() => result.current.addBot());
+
+      expect(result.current.endedSendPending).toBe(true);
+      expect(result.current.botStatus).toBeNull();
+      expect(result.current.botError).toBeNull();
+
+      act(() => result.current.confirmEndedSend());
+      await flush();
+
+      expect(addMeetingBot).toHaveBeenLastCalledWith(LINK, {
+        confirmEnded: true,
+      });
+      expect(result.current.endedSendPending).toBe(false);
+      expect(result.current.selected?.id).toBe("bot-1");
+    });
+
+    it("sends nothing when the user does not confirm", async () => {
+      vi.mocked(addMeetingBot).mockRejectedValueOnce(new MeetingEndedError());
+      const { result } = renderAssistant();
+
+      act(() => result.current.setMeetingUrl(LINK));
+      await act(() => result.current.addBot());
+      act(() => result.current.cancelEndedSend());
+
+      expect(result.current.endedSendPending).toBe(false);
+      expect(addMeetingBot).toHaveBeenCalledTimes(1);
+      expect(result.current.meetingUrl).toBe(LINK);
+    });
+
+    it("drops the question when the user picks another meeting", async () => {
+      calendar.meetings = [calendarMeeting()];
+      vi.mocked(addMeetingBot).mockRejectedValueOnce(new MeetingEndedError());
+      const { result } = renderAssistant();
+      await flush();
+
+      await act(() => result.current.addBot());
+      act(() => result.current.setSelectedId("cal-1"));
+
+      expect(result.current.endedSendPending).toBe(false);
+    });
+
     it("falls back to its own wording when the failure is not an Error", async () => {
       vi.mocked(addMeetingBot).mockRejectedValue("offline");
       const { result } = renderAssistant();
@@ -208,6 +256,37 @@ describe("useMeetingAssistant", () => {
       await act(() => result.current.addBot());
 
       expect(result.current.botError).toBe("Toplantı asistanı gönderilemedi.");
+    });
+  });
+
+  describe("the meeting it opens on", () => {
+    it("opens on the meeting that is on now, not an old one listed first", async () => {
+      calendar.meetings = [
+        calendarMeeting({ id: "old", scheduledAt: "2026-09-10T12:00:00Z" }),
+        calendarMeeting({
+          id: "now",
+          scheduledAt: "2026-09-15T09:50:00Z",
+          meetLink: "https://meet.google.com/nnn-oooo-ppp",
+        }),
+      ];
+      const { result } = renderAssistant();
+      await flush();
+
+      expect(result.current.selected?.id).toBe("now");
+      expect(result.current.meetingUrl).toBe(
+        "https://meet.google.com/nnn-oooo-ppp",
+      );
+    });
+
+    it("still opens on the meeting a link asked for", async () => {
+      calendar.meetings = [
+        calendarMeeting({ id: "old", scheduledAt: "2026-09-10T12:00:00Z" }),
+        calendarMeeting({ id: "now", scheduledAt: "2026-09-15T09:50:00Z" }),
+      ];
+      const { result } = renderAssistant("old");
+      await flush();
+
+      expect(result.current.selected?.id).toBe("old");
     });
   });
 
@@ -250,7 +329,9 @@ describe("useMeetingAssistant", () => {
       act(() => result.current.setMeetingUrl(OTHER));
       await act(() => result.current.addBot());
 
-      expect(addMeetingBot).toHaveBeenCalledWith(OTHER);
+      expect(addMeetingBot).toHaveBeenCalledWith(OTHER, {
+        confirmEnded: false,
+      });
       expect(result.current.linkNotInCalendar).toBe(false);
       expect(result.current.meetingUrl).not.toBe(OTHER);
     });
@@ -327,7 +408,9 @@ describe("useMeetingAssistant", () => {
         await sending;
       });
 
-      expect(addMeetingBot).toHaveBeenCalledWith(OTHER);
+      expect(addMeetingBot).toHaveBeenCalledWith(OTHER, {
+        confirmEnded: false,
+      });
       expect(result.current.meetingUrl).toBe(NEXT);
     });
 
@@ -357,7 +440,7 @@ describe("useMeetingAssistant", () => {
       const { result } = renderAssistant();
       await flush();
 
-      expect(addMeetingBot).toHaveBeenCalledWith(LINK);
+      expect(addMeetingBot).toHaveBeenCalledWith(LINK, { confirmEnded: false });
       expect(result.current.meetingUrl).toBe(LINK);
       expect(result.current.selected?.id).toBe("cal-1");
       expect(result.current.selected?.title).toBe("Yatırım görüşmesi");

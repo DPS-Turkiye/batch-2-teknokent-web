@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const addBotBodySchema = z.object({
   meetingUrl: z.string().trim().pipe(z.url()),
+  confirmEnded: z.literal(true).optional(),
 });
 
 export const transcriptQuerySchema = z.object({

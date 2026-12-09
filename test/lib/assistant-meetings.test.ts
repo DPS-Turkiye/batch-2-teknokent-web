@@ -4,6 +4,7 @@ import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
   assistantLinkBoxValue,
   assistantStatusFor,
+  currentAssistantMeetingId,
   isAssistantCalendarMeeting,
   isForeignMeetingLink,
   matchCalendarMeetingId,
@@ -41,6 +42,63 @@ describe("parseMeetingUrl", () => {
 
   it("rejects an unsupported link", () => {
     expect(parseMeetingUrl("https://zoom.us/j/1")).toBeNull();
+  });
+});
+
+describe("currentAssistantMeetingId", () => {
+  const at = (iso: string) => Date.parse(iso);
+
+  it("opens on the meeting made a minute ago for tonight, not an old one still marked scheduled", () => {
+    // 9 Dec: at 17:50 the page showed the 5 Dec meeting first, and the bot went to its link.
+    const old = meeting({ id: "old", scheduledAt: "2026-12-05T14:00:00.000Z" });
+    const tonight = meeting({
+      id: "tonight",
+      scheduledAt: "2026-12-09T15:00:00.000Z",
+      meetLink: "https://meet.google.com/wko-oinp-nku",
+    });
+
+    expect(
+      currentAssistantMeetingId([old, tonight], at("2026-12-09T14:50:00Z")),
+    ).toBe("tonight");
+  });
+
+  it("prefers the meeting on now, from when its bot may join, over the next one", () => {
+    const now = meeting({ id: "now", scheduledAt: "2026-12-09T15:03:00.000Z" });
+    const later = meeting({
+      id: "later",
+      scheduledAt: "2026-12-09T17:00:00.000Z",
+    });
+
+    expect(
+      currentAssistantMeetingId([later, now], at("2026-12-09T15:00:00Z")),
+    ).toBe("now");
+  });
+
+  it("falls back to the most recent meeting, and skips cancelled or unusable ones", () => {
+    const older = meeting({
+      id: "older",
+      scheduledAt: "2026-12-01T10:00:00.000Z",
+    });
+    const recent = meeting({
+      id: "recent",
+      scheduledAt: "2026-12-08T10:00:00.000Z",
+    });
+    const cancelled = meeting({
+      id: "cancelled",
+      scheduledAt: "2026-12-10T10:00:00.000Z",
+      status: MeetingStatus.Cancelled,
+    });
+    const undated = meeting({ id: "undated", scheduledAt: "not a date" });
+
+    expect(
+      currentAssistantMeetingId(
+        [older, recent, cancelled, undated],
+        at("2026-12-09T15:00:00Z"),
+      ),
+    ).toBe("recent");
+    expect(
+      currentAssistantMeetingId([], at("2026-12-09T15:00:00Z")),
+    ).toBeUndefined();
   });
 });
 

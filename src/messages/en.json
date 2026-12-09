@@ -1111,7 +1111,8 @@
       "reportFailed": "Couldn't create the meeting report.",
       "meetingForbidden": "Only this meeting's participants can use its assistant.",
       "meetingNotFound": "There is no meeting for this link. The assistant works only for meetings in the calendar.",
-      "recordingSlotsFull": "All recording slots are busy right now. Try again when a meeting ends."
+      "recordingSlotsFull": "All recording slots are busy right now. Try again when a meeting ends.",
+      "meetingEnded": "This meeting is already over. Send the recording bot anyway?"
     },
     "coordinatorEvent": {
       "pickProgram": "Choose a program.",
@@ -3620,6 +3621,9 @@
     "hint": "The meeting is recorded and transcribed. Let the participants know."
   },
   "assistant": {
+    "endedQuestion": "This meeting is already over. Send the recording bot to this link anyway?",
+    "endedSendAnyway": "Send anyway",
+    "endedCancel": "Cancel",
     "brand": "Meeting",
     "brandSuffix": "assistant",
     "meetingsTab": "Meetings",

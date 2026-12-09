@@ -7,6 +7,7 @@ import {
   fetchMeetingBotStatus,
   fetchTranscript,
   generateMeetingReport,
+  MeetingEndedError,
   stopMeetingBot,
 } from "@/lib/assistant";
 import { backendHttp } from "@/lib/client/backend-http";
@@ -59,6 +60,44 @@ describe("assistant lib", () => {
       meetingUrl: "https://meet.google.com/abc-defg-hij",
     });
     expect(result).toEqual(payload);
+  });
+
+  it("addMeetingBot sends the confirmation only when the user gave it", async () => {
+    vi.mocked(backendHttp.post).mockResolvedValue(
+      createAxiosResponse({ nativeMeetingId: "abc-defg-hij" }, 201),
+    );
+
+    await addMeetingBot("https://meet.google.com/abc-defg-hij", {
+      confirmEnded: true,
+    });
+
+    expect(backendHttp.post).toHaveBeenCalledWith(getBotApiUrl(), {
+      meetingUrl: "https://meet.google.com/abc-defg-hij",
+      confirmEnded: true,
+    });
+  });
+
+  it("addMeetingBot turns the backend's ended-meeting 409 into a question", async () => {
+    vi.mocked(backendHttp.post).mockResolvedValue(
+      createAxiosResponse(
+        { code: "MEETING_ENDED", message: "Bu görüşmenin saati geçti." },
+        409,
+      ),
+    );
+
+    await expect(
+      addMeetingBot("https://meet.google.com/abc-defg-hij"),
+    ).rejects.toBeInstanceOf(MeetingEndedError);
+  });
+
+  it("addMeetingBot keeps any other 409 an ordinary failure", async () => {
+    vi.mocked(backendHttp.post).mockResolvedValue(
+      createAxiosResponse({ code: "SOMETHING_ELSE", message: "x" }, 409),
+    );
+
+    const failure = addMeetingBot("https://meet.google.com/abc-defg-hij");
+    await expect(failure).rejects.toThrow();
+    await expect(failure).rejects.not.toBeInstanceOf(MeetingEndedError);
   });
 
   it("addMeetingBot throws when the BFF returns an error status", async () => {
