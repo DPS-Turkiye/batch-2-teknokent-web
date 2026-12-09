@@ -7,13 +7,16 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useMeetings, useUpdateMeeting } from "@/hooks/use-meetings";
 import { RATED_MEETINGS_QUERY_KEY } from "@/hooks/use-meetings-awaiting-feedback";
+import { useMentorshipRequests } from "@/hooks/use-mentorship-requests";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
+import { UserRole } from "@/interfaces/session";
 import { ToastTone } from "@/interfaces/toast";
 import { getMeetingFeedback, postMeetingFeedback } from "@/lib/client/meetings";
 import {
   MEETING_FEEDBACK_BENEFITS,
   MEETING_FEEDBACK_QUESTIONS,
 } from "@/lib/const";
+import { meetingProgramName } from "@/lib/meeting-context";
 import { hasMeetingStarted } from "@/lib/mentorship-workspace";
 import { useToast } from "@/stores/toast-store";
 
@@ -142,6 +145,12 @@ export function useMeetingLifecycle() {
     setOutcomes: (outcomes: string) =>
       setDraft((current) => ({ ...current, outcomes })),
   };
+}
+
+/** The program the team's meeting belongs to, for the team's own meeting pages. */
+export function useMeetingProgramName(meeting: MeetingItem | null) {
+  const requests = useMentorshipRequests(UserRole.Mentee);
+  return meeting ? meetingProgramName(meeting, requests.data) : undefined;
 }
 
 export function useMeetingFeedback(meetingId: string | null) {
