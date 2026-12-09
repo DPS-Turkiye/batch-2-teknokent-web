@@ -47,6 +47,7 @@ import { roleWorkspace } from "@/lib/role-workspace";
 import { STUDENT_PROJECT_HREF } from "@/lib/startup-tabs";
 import { initials } from "@/lib/utils";
 import { AppArea } from "@/types/app-area";
+import { FeedbackTone } from "@/types/feedback-tone";
 
 interface AppShellProps {
   menteeHome?: boolean;
@@ -459,7 +460,9 @@ export function AppShell({
         <StartupGate>{children}</StartupGate>
       </main>
       {active === AppArea.Home || active === AppArea.MentorDashboard ? (
-        <FeedbackButton />
+        <FeedbackButton
+          tone={isMentor ? FeedbackTone.Mentor : FeedbackTone.Mentee}
+        />
       ) : null}
       {session?.role === UserRole.Mentor ? (
         // The prompt reads the URL's search params, which need a Suspense boundary on prerendered pages.
