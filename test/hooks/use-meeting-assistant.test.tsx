@@ -243,9 +243,27 @@ describe("useMeetingAssistant", () => {
       await flush();
 
       await act(() => result.current.addBot());
+      expect(result.current.endedSendPending).toBe(true);
       act(() => result.current.setSelectedId("cal-1"));
 
       expect(result.current.endedSendPending).toBe(false);
+    });
+
+    it("drops the question once the box holds another link, so a yes never sends the old one", async () => {
+      vi.mocked(addMeetingBot).mockRejectedValueOnce(new MeetingEndedError());
+      const { result } = renderAssistant();
+
+      act(() => result.current.setMeetingUrl(LINK));
+      await act(() => result.current.addBot());
+      expect(result.current.endedSendPending).toBe(true);
+      act(() =>
+        result.current.setMeetingUrl("https://meet.google.com/zzz-zzzz-zzz"),
+      );
+
+      expect(result.current.endedSendPending).toBe(false);
+      act(() => result.current.confirmEndedSend());
+      await flush();
+      expect(addMeetingBot).toHaveBeenCalledTimes(1);
     });
 
     it("falls back to its own wording when the failure is not an Error", async () => {
@@ -276,6 +294,22 @@ describe("useMeetingAssistant", () => {
       expect(result.current.meetingUrl).toBe(
         "https://meet.google.com/nnn-oooo-ppp",
       );
+    });
+
+    it("keeps the meeting it opened on when the calendar is read again later", async () => {
+      calendar.meetings = [
+        calendarMeeting({ id: "now", scheduledAt: "2026-09-15T09:50:00Z" }),
+        calendarMeeting({ id: "next", scheduledAt: "2026-09-15T14:00:00Z" }),
+      ];
+      const { result, rerender } = renderAssistant();
+      await flush();
+      expect(result.current.selected?.id).toBe("now");
+
+      vi.setSystemTime(new Date("2026-09-15T11:00:00Z"));
+      calendar.meetings = [...calendar.meetings];
+      rerender();
+
+      expect(result.current.selected?.id).toBe("now");
     });
 
     it("still opens on the meeting a link asked for", async () => {
@@ -495,6 +529,22 @@ describe("useMeetingAssistant", () => {
 
       expect(result.current.botError).toBe("Bot meşgul.");
       expect(sessionStorage.getItem("transcript-bot-sent:cal-1")).toBeNull();
+    });
+
+    it("never asks about an ended meeting on its own send", async () => {
+      vi.mocked(addMeetingBot).mockRejectedValue(new MeetingEndedError());
+      calendar.meetings = [
+        calendarMeeting({
+          transcribeRequested: true,
+          scheduledAt: "2026-09-15T10:00:30Z",
+        }),
+      ];
+
+      const { result } = renderAssistant();
+      await flush();
+
+      expect(addMeetingBot).toHaveBeenCalledWith(LINK, { confirmEnded: false });
+      expect(result.current.endedSendPending).toBe(false);
     });
 
     it("keeps the bot running when the meeting row cannot be marked", async () => {

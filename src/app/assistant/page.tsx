@@ -151,11 +151,13 @@ function MeetingAssistantWorkspace() {
                 {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
                 {endedSendPending ? (
                   <div
-                    role="alertdialog"
+                    role="group"
                     aria-labelledby="assistant-ended-question"
                     className="mt-1.5 rounded-[7px] border border-[var(--ma-line2)] bg-[var(--ma-panel)] px-2 py-1.5 text-[11px] leading-snug text-[var(--ma-t1)]"
                   >
-                    <p id="assistant-ended-question">{t("endedQuestion")}</p>
+                    <p id="assistant-ended-question" role="alert">
+                      {t("endedQuestion")}
+                    </p>
                     <div className="mt-1.5 flex gap-1.5">
                       <button
                         type="button"

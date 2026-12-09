@@ -172,16 +172,17 @@ export function useMeetingAssistant(
   // What the user typed into the add-bot box; null until they touch it, so the prefill never overwrites their input.
   const [typedUrl, setTypedUrl] = useState<string | null>(null);
   const [openedFor, setOpenedFor] = useState(requestedMeetingId);
+  // A link whose meeting is over, waiting for the user to confirm the send.
+  const [endedSendUrl, setEndedSendUrl] = useState<string | null>(null);
   if (openedFor !== requestedMeetingId) {
     setOpenedFor(requestedMeetingId);
     setSelectedId(requestedMeetingId ?? "");
     setTypedUrl(null);
+    setEndedSendUrl(null);
   }
   const [meetingUrl, setMeetingUrl] = useState("");
   const [botStatus, setBotStatus] = useState<BotStatus | null>(null);
   const [botError, setBotError] = useState<string | null>(null);
-  // A link whose meeting is over, waiting for the user to confirm the send.
-  const [endedSendUrl, setEndedSendUrl] = useState<string | null>(null);
   const [transcriptByMeeting, setTranscriptByMeeting] = useState<
     Record<string, TranscriptLine[]>
   >({});
@@ -225,12 +226,13 @@ export function useMeetingAssistant(
     () => currentAssistantMeetingId(calendarItems),
     [calendarItems],
   );
+  // Chosen once, when the calendar first arrives, so a later refetch never swaps the meeting under the reader.
+  if (!selectedId && currentMeetingId) {
+    setSelectedId(currentMeetingId);
+  }
   const selected = useMemo(
-    () =>
-      meetings.find((item) => item.id === selectedId) ??
-      meetings.find((item) => item.id === currentMeetingId) ??
-      meetings[0],
-    [meetings, selectedId, currentMeetingId],
+    () => meetings.find((item) => item.id === selectedId) ?? meetings[0],
+    [meetings, selectedId],
   );
 
   const selectedTranscript = selected
@@ -543,9 +545,16 @@ export function useMeetingAssistant(
     }
   };
 
+  // The question holds only while the box still shows the link it was asked about.
+  const pendingEndedUrl =
+    endedSendUrl !== null && endedSendUrl === linkBoxValue.trim()
+      ? endedSendUrl
+      : null;
+
   const confirmEndedSend = async () => {
-    const url = endedSendUrl;
-    if (!url) return;
+    const url = pendingEndedUrl;
+    // A send already on its way would swallow this one; the question stays for another try.
+    if (!url || sendingBotRef.current) return;
     setEndedSendUrl(null);
     if (await sendBotForUrl(url, { confirmEnded: true })) {
       setTypedUrl((current) => (current === url ? null : current));
@@ -783,7 +792,7 @@ export function useMeetingAssistant(
     notes,
     status,
     addBot,
-    endedSendPending: endedSendUrl !== null,
+    endedSendPending: pendingEndedUrl !== null,
     confirmEndedSend: () => {
       void confirmEndedSend();
     },
