@@ -5,11 +5,13 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { ProgramContext } from "@/components/common/program-context";
 import { AppShell } from "@/components/hoc/app-shell";
 import { MeetingUnavailable } from "@/components/meetings/meeting-unavailable";
 import {
   useMeetingFeedback,
   useMeetingLifecycle,
+  useMeetingProgramName,
 } from "@/hooks/use-meeting-lifecycle";
 import {
   MEETING_FEEDBACK_BENEFIT_IDS,
@@ -25,6 +27,7 @@ function MeetingFeedbackContent() {
   const t = useTranslations("meetingPages.feedback");
   const locale = useLocale();
   const { error, isLoading, meeting } = useMeetingLifecycle();
+  const programName = useMeetingProgramName(meeting);
   const {
     canSubmit,
     isFeedbackLoading,
@@ -122,6 +125,11 @@ function MeetingFeedbackContent() {
                   {meeting.agenda ? ` · ${meeting.agenda}` : ""}
                   {` · ${formatMeetingShort(meeting.scheduledAt, locale)}`}
                 </p>
+                {programName === undefined ? null : (
+                  <p className="mt-2">
+                    <ProgramContext name={programName} showLabel />
+                  </p>
+                )}
               </div>
             </section>
 

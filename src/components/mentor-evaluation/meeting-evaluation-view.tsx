@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ProgramContext } from "@/components/common/program-context";
 import { MeetingOutcomeCard } from "@/components/mentor-evaluation/meeting-outcome-card";
 import { useMentorMeetingEvaluation } from "@/hooks/use-mentor-meeting-evaluation";
 import {
@@ -121,6 +122,9 @@ export function MeetingEvaluationView({ meetingId }: { meetingId: string }) {
             <StartupAvatar initials={evaluation.startupInitials} />
             {evaluation.meta}
           </p>
+          {evaluation.programName === undefined ? null : (
+            <ProgramContext name={evaluation.programName} showLabel />
+          )}
           <div className="flex flex-wrap justify-center gap-2.5 pt-2">
             <Link
               href="/mentorships"
@@ -148,6 +152,11 @@ export function MeetingEvaluationView({ meetingId }: { meetingId: string }) {
           <StartupAvatar initials={evaluation.startupInitials} />
           {evaluation.meta}
         </p>
+        {evaluation.programName === undefined ? null : (
+          <span className="self-start">
+            <ProgramContext name={evaluation.programName} showLabel />
+          </span>
+        )}
       </header>
 
       <MeetingOutcomeCard evaluation={evaluation} />

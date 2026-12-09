@@ -16,3 +16,9 @@ it("handles older records without inventing a program", () => {
   );
   expect(screen.getByText("Program not specified")).toBeInTheDocument();
 });
+it("prints the Program label when the chip stands on its own", () => {
+  renderWithQueryClient(<ProgramContext name="METU Stars" showLabel />);
+  expect(screen.getByText("Program:")).toBeVisible();
+  expect(screen.getByText("Program:")).not.toHaveClass("sr-only");
+  expect(screen.getByText("METU Stars")).toBeInTheDocument();
+});
