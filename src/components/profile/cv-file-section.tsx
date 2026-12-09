@@ -17,10 +17,8 @@ const ACCENT_TONES = {
   blue: OnboardingTone.Mentor,
 } as const;
 
-// globals.css gives buttons `font: inherit` outside any layer, so the type
-// size needs `!` to take effect.
-const buttonTextClass = "text-[12.5px]! font-medium! leading-[19px]!";
-const noteClass = "text-[12.5px] text-[#858c96]";
+const buttonTextClass = "text-[13.5px] font-medium leading-5";
+const noteClass = "text-[13px] leading-5 text-[#676e78]";
 
 /** The body of a profile's CV card in edit mode; each page supplies the card. */
 export function CvFileSection({
@@ -37,7 +35,7 @@ export function CvFileSection({
   const t = useTranslations("cvFile");
   return (
     <>
-      <p className="text-[12.5px] leading-[19px] text-[#676e78]">
+      <p className="text-[13.5px] leading-[21px] text-[#4a5059]">
         {t("intro", { whoSees })}
       </p>
       {cv.canRead ? (
@@ -59,7 +57,7 @@ export function CvFileSection({
         <button
           type="button"
           onClick={cv.openStored}
-          className={`self-start rounded-full border px-4 py-2 ${ACCENT_CLASSES[accent]} ${buttonTextClass}`}
+          className={`self-start rounded-full border px-5 py-2.5 ${ACCENT_CLASSES[accent]} ${buttonTextClass}`}
         >
           {t("open", { name: cv.storedName })}
         </button>
@@ -75,7 +73,7 @@ export function CvFileSection({
             type="button"
             onClick={cv.fillFromStored}
             disabled={!cv.canFill}
-            className={`self-start rounded-full border px-4 py-2 disabled:opacity-50 ${ACCENT_CLASSES[accent]} ${buttonTextClass}`}
+            className={`self-start rounded-full border px-5 py-2.5 disabled:opacity-50 ${ACCENT_CLASSES[accent]} ${buttonTextClass}`}
           >
             {t("fill")}
           </button>
@@ -93,12 +91,12 @@ export function CvFileSection({
         </p>
       ) : null}
       {cv.error ? (
-        <p role="alert" className="text-[12px] text-[#b3261e]">
+        <p role="alert" className="text-[13px] text-[#b3261e]">
           {cv.error}
         </p>
       ) : null}
       {cv.filled ? (
-        <p role="status" className="text-[12px] text-[#0f7a4d]">
+        <p role="status" className="text-[13px] text-[#0f7a4d]">
           {filledMessage}
         </p>
       ) : null}
