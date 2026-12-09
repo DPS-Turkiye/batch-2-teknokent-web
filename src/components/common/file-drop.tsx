@@ -48,13 +48,13 @@ export function FileDrop({
   if (!file && alreadyStored) {
     return (
       <div>
-        <div className="flex items-center gap-3 rounded-xl border border-[#e4e7ea] bg-[#f8f9fa] px-3 py-2.5">
-          <FileText className="size-5 shrink-0 text-[#676e78]" />
+        <div className="flex items-center gap-3 rounded-xl border border-[#e4e7ea] bg-[#f8f9fa] px-4 py-3.5">
+          <FileText className="size-6 shrink-0 text-[#676e78]" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-medium text-[#22262b]">
+            <span className="block truncate text-sm font-medium text-[#22262b]">
               {alreadyStored.name}
             </span>
-            <span className="block text-[11px] text-[#858c96]">
+            <span className="block text-xs text-[#676e78]">
               {t("alreadyUploaded")}
             </span>
           </span>
@@ -62,7 +62,7 @@ export function FileDrop({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="mt-2 text-[11px] font-medium text-[#c85816] hover:underline"
+          className="mt-2 inline-flex min-h-9 items-center text-[13px] font-medium text-[#b94f12] hover:underline"
         >
           {t("chooseAnother")}
         </button>
@@ -75,7 +75,7 @@ export function FileDrop({
           onChange={handleChange}
         />
         {error ? (
-          <p role="alert" className="mt-2 text-[11px] text-red-600">
+          <p role="alert" className="mt-2 text-xs text-red-600">
             {error}
           </p>
         ) : null}
@@ -85,13 +85,13 @@ export function FileDrop({
 
   if (file) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-[#e86f22] bg-white px-3 py-2.5">
-        <FileText className="size-5 shrink-0 text-[#676e78]" />
+      <div className="flex items-center gap-3 rounded-xl border border-[#e86f22] bg-white px-4 py-3.5">
+        <FileText className="size-6 shrink-0 text-[#676e78]" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-medium text-[#22262b]">
+          <span className="block truncate text-sm font-medium text-[#22262b]">
             {file.name}
           </span>
-          <span className="block text-[11px] text-[#858c96]">
+          <span className="block text-xs text-[#676e78]">
             {formatFileSize(file.size)}
           </span>
         </span>
@@ -102,7 +102,7 @@ export function FileDrop({
             onChange(null);
           }}
           aria-label={t("removeFile", { name: file.name })}
-          className="grid size-7 place-items-center rounded-full text-[#858c96] hover:bg-[#f8f9fa] hover:text-[#22262b]"
+          className="grid size-9 place-items-center rounded-full text-[#858c96] hover:bg-[#f8f9fa] hover:text-[#22262b]"
         >
           <X className="size-4" />
         </button>
@@ -117,20 +117,20 @@ export function FileDrop({
         event.preventDefault();
         takeFile(event.dataTransfer.files[0]);
       }}
-      className="rounded-xl border border-dashed border-[#d6dade] bg-white px-4 py-6 text-center"
+      className="rounded-xl border border-dashed border-[#d6dade] bg-white px-6 py-8 text-center"
     >
-      <Upload className="mx-auto size-5 text-[#858c96]" strokeWidth={1.8} />
-      <p className="mt-2 text-xs text-[#676e78]">{t("dragDrop")}</p>
+      <Upload className="mx-auto size-7 text-[#858c96]" strokeWidth={1.8} />
+      <p className="mt-3 text-sm text-[#4a5059]">{t("dragDrop")}</p>
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="mt-3 inline-flex min-h-9 items-center rounded-lg border border-[#e86f22] bg-white px-4 text-xs font-semibold text-[#c85816] transition hover:bg-[#fff9f5]"
+        className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-[#e86f22] bg-white px-5 text-sm font-semibold text-[#b94f12] transition hover:bg-[#fff9f5]"
       >
         {t("chooseFile")}
       </button>
-      <p className="mt-3 text-[11px] text-[#858c96]">{helpText}</p>
+      <p className="mt-3 text-xs text-[#676e78]">{helpText}</p>
       {error ? (
-        <p role="alert" className="mt-2 text-[11px] text-red-600">
+        <p role="alert" className="mt-2 text-xs text-red-600">
           {error}
         </p>
       ) : null}
