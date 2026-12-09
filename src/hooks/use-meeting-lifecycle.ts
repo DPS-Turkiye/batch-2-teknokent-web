@@ -150,7 +150,7 @@ export function useMeetingLifecycle() {
 /** The program the team's meeting belongs to, for the team's own meeting pages. */
 export function useMeetingProgramName(meeting: MeetingItem | null) {
   const requests = useMentorshipRequests(UserRole.Mentee);
-  return meeting ? meetingProgramName(meeting, requests.data) : null;
+  return meeting ? meetingProgramName(meeting, requests.data) : undefined;
 }
 
 export function useMeetingFeedback(meetingId: string | null) {

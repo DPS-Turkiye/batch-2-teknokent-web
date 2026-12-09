@@ -199,8 +199,11 @@ describe("meetingProgramName", () => {
     expect(meetingProgramName({}, requests)).toBe(null);
   });
 
-  it("has no program while the requests are loading or when the request is not among them", () => {
-    expect(meetingProgramName({ mentorshipRequestId: "r-1" }, undefined)).toBe(
+  it("does not know the program while the requests are loading, and has none when the request is not among them", () => {
+    expect(
+      meetingProgramName({ mentorshipRequestId: "r-1" }, undefined),
+    ).toBeUndefined();
+    expect(meetingProgramName({ mentorshipRequestId: null }, undefined)).toBe(
       null,
     );
     expect(meetingProgramName({ mentorshipRequestId: "r-9" }, requests)).toBe(

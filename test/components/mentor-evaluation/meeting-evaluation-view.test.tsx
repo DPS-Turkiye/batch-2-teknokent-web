@@ -99,6 +99,25 @@ describe("MeetingEvaluationView", () => {
     );
   });
 
+  it("shows no program chip until the program is known", () => {
+    vi.mocked(useMentorMeetingEvaluation).mockReturnValue(
+      state({ programName: undefined }),
+    );
+    render(<MeetingEvaluationView meetingId="m1" />);
+
+    expect(screen.queryByText("Program:")).not.toBeInTheDocument();
+    expect(screen.queryByText("Program bilgisi yok")).not.toBeInTheDocument();
+  });
+
+  it("keeps the program on the sent screen", () => {
+    vi.mocked(useMentorMeetingEvaluation).mockReturnValue(
+      state({ isSent: true }),
+    );
+    render(<MeetingEvaluationView meetingId="m1" />);
+
+    expect(screen.getByText("Growth Circuit 2026")).toBeInTheDocument();
+  });
+
   it("says when the meeting has no program on record", () => {
     vi.mocked(useMentorMeetingEvaluation).mockReturnValue(
       state({ programName: null }),

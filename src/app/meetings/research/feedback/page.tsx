@@ -125,9 +125,11 @@ function MeetingFeedbackContent() {
                   {meeting.agenda ? ` · ${meeting.agenda}` : ""}
                   {` · ${formatMeetingShort(meeting.scheduledAt, locale)}`}
                 </p>
-                <p className="mt-2">
-                  <ProgramContext name={programName} showLabel />
-                </p>
+                {programName === undefined ? null : (
+                  <p className="mt-2">
+                    <ProgramContext name={programName} showLabel />
+                  </p>
+                )}
               </div>
             </section>
 

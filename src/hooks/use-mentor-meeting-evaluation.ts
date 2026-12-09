@@ -136,7 +136,7 @@ export function useMentorMeetingEvaluation(meetingId: string) {
       : "",
     programName: meeting
       ? meetingProgramName(meeting, requestsQuery.data)
-      : null,
+      : undefined,
     startupInitials: initials(startupName),
     startupName,
     setClarity: (clarity: OutcomeClarity) =>

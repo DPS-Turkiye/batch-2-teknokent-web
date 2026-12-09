@@ -447,12 +447,12 @@ describe("useMeetingProgramName", () => {
     expect(getMentorRequests).toHaveBeenCalledWith(UserRole.Mentee);
   });
 
-  it("has no program before a meeting is chosen", () => {
+  it("knows no program before a meeting is chosen", () => {
     const { result } = renderHook(
       () => useMeetingProgramName(null),
       queryWrapper(),
     );
 
-    expect(result.current).toBeNull();
+    expect(result.current).toBeUndefined();
   });
 });
