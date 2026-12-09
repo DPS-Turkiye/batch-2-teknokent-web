@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { FileDrop } from "@/components/common/file-drop";
@@ -65,5 +66,51 @@ describe("FileDrop", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "The file can't be larger than",
     );
+  });
+  it("names the stored CV and takes a replacement through its own button", async () => {
+    const onChange = vi.fn();
+    const file = new File(["new cv"], "yeni-cv.pdf", {
+      type: "application/pdf",
+    });
+    render(
+      <FileDrop
+        file={null}
+        label="CV"
+        helpText="PDF"
+        onChange={onChange}
+        alreadyStored={{ name: "ozgecmis.pdf" }}
+      />,
+    );
+
+    expect(screen.getByText("ozgecmis.pdf")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Yerine başka bir dosya seç" }),
+    ).toBeInTheDocument();
+    await userEvent.upload(screen.getByLabelText("CV"), file);
+
+    expect(onChange).toHaveBeenCalledWith({
+      name: "yeni-cv.pdf",
+      size: file.size,
+      file,
+    });
+  });
+
+  it("shows the chosen file with its size and removes it on request", async () => {
+    const onChange = vi.fn();
+    const file = new File(["cv"], "cv.pdf", { type: "application/pdf" });
+    render(
+      <FileDrop
+        file={{ name: "cv.pdf", size: 2048, file }}
+        label="CV"
+        helpText="PDF"
+        onChange={onChange}
+      />,
+    );
+
+    expect(screen.getByText("cv.pdf")).toBeInTheDocument();
+    expect(screen.getByText("2 KB")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /cv\.pdf/ }));
+
+    expect(onChange).toHaveBeenCalledWith(null);
   });
 });
