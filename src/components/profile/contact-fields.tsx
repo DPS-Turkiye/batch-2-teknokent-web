@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { InputHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes } from "react";
 
 import type { usePersonalProfile } from "@/hooks/use-personal-profile";
 import type { UserProfileInput } from "@/interfaces/user-profile";
@@ -21,6 +21,7 @@ function ContactField({
   label: string;
   error: string | undefined;
 }) {
+  const errorId = useId();
   return (
     <>
       <label className="block text-[11.5px] text-[#676e78]">
@@ -28,11 +29,12 @@ function ContactField({
         <input
           {...input}
           aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
           className={PROFILE_INPUT_CLASS}
         />
       </label>
       {error ? (
-        <p role="alert" className="text-[11.5px] text-[#b3261e]">
+        <p id={errorId} role="alert" className="text-[11.5px] text-[#b3261e]">
           {error}
         </p>
       ) : null}

@@ -8,6 +8,7 @@ import { useEditableProfile } from "@/hooks/use-editable-profile";
 import { MENTOR_PROFILE_QUERY_KEY } from "@/hooks/use-mentor-profile";
 import type { UserProfile, UserProfileInput } from "@/interfaces/user-profile";
 import { getUserProfile, saveUserProfile } from "@/lib/client/user-profile";
+import { normalizePhoneInput } from "@/lib/phone";
 import { validatePersonalProfile } from "@/lib/profile-validation";
 
 export const PERSONAL_PROFILE_QUERY_KEY = ["personal-profile"] as const;
@@ -19,7 +20,8 @@ function toDraft(profile: UserProfile): UserProfileInput {
   return {
     fullName: profile.fullName,
     jobTitle: profile.jobTitle,
-    phone: profile.phone,
+    // Stored before the number had a fixed form, spaces and all, it would fail the check and block every save.
+    phone: normalizePhoneInput(profile.phone ?? "") || null,
     bio: profile.bio,
     linkedinUrl: profile.linkedinUrl,
     expertise: profile.expertise,

@@ -79,6 +79,28 @@ describe("PersonalInfoCard", () => {
     );
   });
 
+  it("saves a new name beside a number stored with spaces", async () => {
+    vi.mocked(getUserProfile).mockResolvedValue({
+      ...stored,
+      phone: "+90 532 123 45 67",
+    });
+    const user = userEvent.setup();
+    card();
+    await openForm(user);
+
+    await user.type(screen.getByLabelText("Ad soyad"), " Ak");
+    await user.click(screen.getByRole("button", { name: "Kaydet" }));
+
+    await waitFor(() =>
+      expect(saveUserProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fullName: "Nihan Öztürk Ak",
+          phone: "+905321234567",
+        }),
+      ),
+    );
+  });
+
   it("removes the phone number with null, as the backend refuses an empty one", async () => {
     const user = userEvent.setup();
     card();
