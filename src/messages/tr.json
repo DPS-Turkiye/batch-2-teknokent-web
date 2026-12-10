@@ -1113,7 +1113,8 @@
       "reportFailed": "Toplantı raporu oluşturulamadı.",
       "meetingForbidden": "Bu toplantının asistanını yalnızca toplantının katılımcıları kullanabilir.",
       "meetingNotFound": "Bu bağlantıya ait bir görüşme bulunamadı. Asistan yalnızca takvimdeki görüşmeler için kullanılabilir.",
-      "recordingSlotsFull": "Şu anda tüm kayıt yerleri dolu. Bir toplantı bitince tekrar dene."
+      "recordingSlotsFull": "Şu anda tüm kayıt yerleri dolu. Bir toplantı bitince tekrar dene.",
+      "meetingEnded": "Bu görüşmenin saati geçti. Kayıt botunu yine de göndermek istiyor musun?"
     },
     "coordinatorEvent": {
       "pickProgram": "Bir program seçin.",
@@ -3622,6 +3623,9 @@
     "hint": "Görüşme kaydedilir ve transkripti çıkarılır. Katılımcılara haber verin."
   },
   "assistant": {
+    "endedQuestion": "Bu görüşmenin saati geçti. Kayıt botunu yine de bu bağlantıya göndermek istiyor musun?",
+    "endedSendAnyway": "Yine de gönder",
+    "endedCancel": "Vazgeç",
     "brand": "Toplantı",
     "brandSuffix": "asistanı",
     "meetingsTab": "Toplantılar",

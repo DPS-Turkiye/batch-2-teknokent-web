@@ -148,6 +148,28 @@ describe("AppShell navigation", () => {
       screen.queryByRole("button", { name: "Geri bildirim" }),
     ).not.toBeInTheDocument();
   });
+  it("colors the feedback button by the area: orange for the team, blue for the mentor", () => {
+    mockuseAppSession.mockReturnValue(menteeSession());
+    const { rerender } = render(
+      <AppShell active={AppArea.Home}>
+        <p>Dashboard</p>
+      </AppShell>,
+    );
+    expect(screen.getByRole("button", { name: "Geri bildirim" })).toHaveClass(
+      "bg-[#b94f12]",
+    );
+
+    mockuseAppSession.mockReturnValue(mentorSession());
+    rerender(
+      <AppShell active={AppArea.MentorDashboard} mentorHome>
+        <p>Mentor home</p>
+      </AppShell>,
+    );
+    expect(screen.getByRole("button", { name: "Geri bildirim" })).toHaveClass(
+      "bg-brand-mentor-strong",
+    );
+  });
+
   it("uses the revised blue mentor navbar on the mentor home", async () => {
     mockuseAppSession.mockReturnValue(mentorSession());
     const user = userEvent.setup();

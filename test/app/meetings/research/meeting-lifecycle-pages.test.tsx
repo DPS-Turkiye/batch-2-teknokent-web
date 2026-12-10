@@ -8,6 +8,7 @@ import MeetingSummaryPage from "@/app/meetings/research/summary/page";
 import {
   useMeetingFeedback,
   useMeetingLifecycle,
+  useMeetingProgramName,
 } from "@/hooks/use-meeting-lifecycle";
 import { MeetingStatus } from "@/interfaces/meeting";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
@@ -35,6 +36,7 @@ vi.mock("@/hooks/use-meeting-lifecycle", async () => {
     ...actual,
     useMeetingLifecycle: vi.fn(),
     useMeetingFeedback: vi.fn(),
+    useMeetingProgramName: vi.fn(),
   };
 });
 
@@ -146,6 +148,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(useMeetingLifecycle).mockReturnValue(lifecycle());
   vi.mocked(useMeetingFeedback).mockReturnValue(feedbackForm());
+  vi.mocked(useMeetingProgramName).mockReturnValue("Growth Circuit 2026");
 });
 
 afterEach(() => {
@@ -286,6 +289,16 @@ describe("meeting lifecycle pages", () => {
     render(<MeetingFeedbackPage />);
 
     expect(useMeetingFeedback).toHaveBeenCalledWith("meeting-1");
+  });
+
+  it("names the program the evaluated meeting belongs to", () => {
+    render(<MeetingFeedbackPage />);
+
+    expect(useMeetingProgramName).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "meeting-1" }),
+    );
+    expect(screen.getByText("Program:")).toBeInTheDocument();
+    expect(screen.getByText("Growth Circuit 2026")).toBeInTheDocument();
   });
 
   it("captures a feedback rating and submits the evaluation", async () => {

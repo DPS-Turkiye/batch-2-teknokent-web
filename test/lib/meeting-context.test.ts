@@ -9,6 +9,7 @@ import {
   isProfileOriginRequest,
   meetingCallHref,
   meetingInviteeLabels,
+  meetingProgramName,
   meetingScheduleLabel,
   requestAgendaLines,
   requestExpectedOutcome,
@@ -176,5 +177,43 @@ describe("meeting-context helpers", () => {
         texts,
       ),
     ).toEqual(["Deniz Kaya · Nova", "Ayşe · Orbit"]);
+  });
+});
+
+describe("meetingProgramName", () => {
+  const requests = [
+    { id: "r-1", programName: "Growth Circuit 2026" },
+    { id: "r-2", programName: "  " },
+  ];
+
+  it("names the program of the request the meeting was booked on", () => {
+    expect(meetingProgramName({ mentorshipRequestId: "r-1" }, requests)).toBe(
+      "Growth Circuit 2026",
+    );
+  });
+
+  it("has no program for a meeting booked without a request", () => {
+    expect(meetingProgramName({ mentorshipRequestId: null }, requests)).toBe(
+      null,
+    );
+    expect(meetingProgramName({}, requests)).toBe(null);
+  });
+
+  it("does not know the program while the requests are loading, and has none when the request is not among them", () => {
+    expect(
+      meetingProgramName({ mentorshipRequestId: "r-1" }, undefined),
+    ).toBeUndefined();
+    expect(meetingProgramName({ mentorshipRequestId: null }, undefined)).toBe(
+      null,
+    );
+    expect(meetingProgramName({ mentorshipRequestId: "r-9" }, requests)).toBe(
+      null,
+    );
+  });
+
+  it("treats a blank program name as none", () => {
+    expect(meetingProgramName({ mentorshipRequestId: "r-2" }, requests)).toBe(
+      null,
+    );
   });
 });

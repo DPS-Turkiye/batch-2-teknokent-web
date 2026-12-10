@@ -75,7 +75,11 @@ describe("useMentorMeetingEvaluation", () => {
     vi.clearAllMocks();
     vi.mocked(getMeetings).mockResolvedValue([meeting]);
     vi.mocked(getMentorRequests).mockResolvedValue([
-      mentorshipRequest({ id: "r1", requesterName: "Gülse Buran" }),
+      mentorshipRequest({
+        id: "r1",
+        requesterName: "Gülse Buran",
+        programName: "Growth Circuit 2026",
+      }),
     ]);
     vi.mocked(getMeetingFeedback).mockResolvedValue(null);
   });
@@ -151,6 +155,7 @@ describe("useMentorMeetingEvaluation", () => {
       expect(result.current.meta).toContain("Döngü · Gülse · UX Flow Review"),
     );
     expect(result.current.startupInitials).toBe("D");
+    expect(result.current.programName).toBe("Growth Circuit 2026");
     expect(result.current.isSent).toBe(false);
     expect(result.current.canSubmit).toBe(false);
 

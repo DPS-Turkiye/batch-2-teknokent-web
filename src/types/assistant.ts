@@ -14,6 +14,12 @@ export type TranscriptSegment = {
   at: string;
 };
 
+/** The backend's codes on a refused bot send (`ApiErrorResponse.code`). */
+export enum AssistantConflictCode {
+  RecordingSlotsFull = "RECORDING_SLOTS_FULL",
+  MeetingEnded = "MEETING_ENDED",
+}
+
 export enum BotStatus {
   Sending = "sending",
   Ok = "ok",
