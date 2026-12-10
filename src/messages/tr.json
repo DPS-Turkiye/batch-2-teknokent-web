@@ -1727,9 +1727,9 @@
     "saveFailed": "Ayar kaydedilemedi. Tekrar dene.",
     "reminder": {
       "title": "Yeni talepleri duraklattın",
-      "body": "Birlikte çalışmadığın girişimler sana talep gönderemiyor. Sen kaldırana kadar böyle kalır.",
-      "resume": "Duraklatmayı kaldır",
-      "resumed": "Duraklatma kaldırıldı."
+      "body": "Birlikte çalışmadığın girişimler sana talep gönderemiyor. Sen yeniden açana kadar böyle kalır.",
+      "resume": "Talepleri yeniden aç",
+      "resumed": "Yeni talepler yeniden açık."
     },
     "coordinatorBadge": "Talepleri duraklattı"
   },

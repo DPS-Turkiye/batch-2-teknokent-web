@@ -38,13 +38,13 @@ describe("MentorRequestPauseReminder", () => {
 
     const notice = await screen.findByRole("region", reminder);
     await user.click(
-      within(notice).getByRole("button", { name: "Duraklatmayı kaldır" }),
+      within(notice).getByRole("button", { name: "Talepleri yeniden aç" }),
     );
 
     expect(updateRequestPause).toHaveBeenCalledWith({ paused: false });
     expect(screen.queryByRole("region", reminder)).not.toBeInTheDocument();
     expect(
-      await screen.findByText("Duraklatma kaldırıldı."),
+      await screen.findByText("Yeni talepler yeniden açık."),
     ).toBeInTheDocument();
   });
 
@@ -54,7 +54,7 @@ describe("MentorRequestPauseReminder", () => {
     renderWithQueryClient(<MentorRequestPauseReminder />);
 
     await user.click(
-      await screen.findByRole("button", { name: "Duraklatmayı kaldır" }),
+      await screen.findByRole("button", { name: "Talepleri yeniden aç" }),
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(

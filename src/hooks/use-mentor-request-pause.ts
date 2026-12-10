@@ -21,13 +21,15 @@ export function useMentorRequestPause() {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const { session } = useSession();
+  const isMentor = session?.role === UserRole.Mentor;
 
   const pause = useQuery({
     queryKey: MENTOR_REQUEST_PAUSE_QUERY_KEY,
     queryFn: getRequestPause,
-    enabled: session?.role === UserRole.Mentor,
+    enabled: isMentor,
   });
   const save = useMutation({
+    mutationKey: MENTOR_REQUEST_PAUSE_QUERY_KEY,
     mutationFn: (next: MentorRequestPause) => updateRequestPause(next),
     // The switch moves at once; a failed save puts it back.
     onMutate: async (next) => {
@@ -49,24 +51,31 @@ export function useMentorRequestPause() {
       queryClient.setQueryData(MENTOR_REQUEST_PAUSE_QUERY_KEY, saved),
   });
 
-  const paused = pause.data?.paused ?? null;
+  // The cache has no user in its key, so someone else signing in after a mentor must not read it.
+  const paused = isMentor ? (pause.data?.paused ?? null) : null;
+
+  // One save at a time, also between the switch and the reminder: answers arriving out of order would
+  // leave the switch showing the wrong state.
+  const change = (next: boolean, options?: { onSuccess: () => void }) => {
+    const saving = queryClient.isMutating({
+      mutationKey: MENTOR_REQUEST_PAUSE_QUERY_KEY,
+    });
+    if (saving === 0) save.mutate({ paused: next }, options);
+  };
 
   return {
     paused,
     loadFailed: Boolean(pause.error),
     saveFailed: Boolean(save.error),
-    toggle: () => save.mutate({ paused: !paused }),
+    toggle: () => change(!paused),
     // The reminder goes away with the pause, so a toast says what happened.
     resume: () =>
-      save.mutate(
-        { paused: false },
-        {
-          onSuccess: () =>
-            showToast({
-              message: t("reminder.resumed"),
-              tone: ToastTone.Success,
-            }),
-        },
-      ),
+      change(false, {
+        onSuccess: () =>
+          showToast({
+            message: t("reminder.resumed"),
+            tone: ToastTone.Success,
+          }),
+      }),
   };
 }

@@ -1725,7 +1725,7 @@
     "saveFailed": "The setting couldn't be saved. Try again.",
     "reminder": {
       "title": "You paused new requests",
-      "body": "Startups you aren't working with can't send you a request. It stays this way until you turn it off.",
+      "body": "Startups you aren't working with can't send you a request. It stays this way until you resume them.",
       "resume": "Resume requests",
       "resumed": "New requests are no longer paused."
     },

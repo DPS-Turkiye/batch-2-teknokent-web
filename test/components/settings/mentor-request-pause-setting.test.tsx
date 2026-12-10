@@ -1,8 +1,9 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MentorRequestPauseSetting } from "@/components/settings/mentor-request-pause-setting";
+import { MENTOR_REQUEST_PAUSE_QUERY_KEY } from "@/hooks/use-mentor-request-pause";
 import { UserRole, type AppSession } from "@/interfaces/session";
 import {
   getRequestPause,
@@ -48,6 +49,38 @@ describe("MentorRequestPauseSetting", () => {
     await user.click(toggle);
     expect(updateRequestPause).toHaveBeenLastCalledWith({ paused: false });
     expect(toggle).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("sends one save for a double click", async () => {
+    let finish = () => {};
+    vi.mocked(updateRequestPause).mockImplementation(
+      (next) =>
+        new Promise((resolve) => {
+          finish = () => resolve(next);
+        }),
+    );
+    const user = userEvent.setup();
+    renderWithQueryClient(<MentorRequestPauseSetting className="" />);
+
+    const toggle = await screen.findByRole("switch", pauseSwitch);
+    await user.dblClick(toggle);
+    act(() => finish());
+
+    expect(updateRequestPause).toHaveBeenCalledExactlyOnceWith({
+      paused: true,
+    });
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("shows nothing of a mentor's setting to whoever signs in next", () => {
+    session = appSession({ role: UserRole.Mentee });
+    const { queryClient, rerender } = renderWithQueryClient(
+      <MentorRequestPauseSetting className="" />,
+    );
+    queryClient.setQueryData(MENTOR_REQUEST_PAUSE_QUERY_KEY, { paused: true });
+    rerender(<MentorRequestPauseSetting className="" />);
+
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
   });
 
   it("puts the switch back and says so when the save fails", async () => {
