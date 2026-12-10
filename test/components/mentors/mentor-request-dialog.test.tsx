@@ -291,9 +291,7 @@ describe("MentorRequestDialog", () => {
 
     expect(
       await screen.findByRole("dialog", { name: "Talebin gönderilmedi" }),
-    ).toHaveTextContent(
-      /Dr\. Kemal Arslan .*yeni bir girişimden talep alamıyor/,
-    );
+    ).toHaveTextContent(/Kemal şu anda .*yeni bir girişimden talep alamıyor/);
     expect(
       screen.getByRole("link", { name: "Diğer mentorlara bak" }),
     ).toHaveAttribute("href", "/mentorships?tab=mentor-pool");

@@ -30,7 +30,10 @@ import {
   slotTimeLabel,
   upcomingPreferenceDays,
 } from "@/lib/mentor-availability-days";
-import { profileMentorshipSubmission } from "@/lib/mentor-profile-request";
+import {
+  mentorFirstName,
+  profileMentorshipSubmission,
+} from "@/lib/mentor-profile-request";
 import {
   DEFAULT_NEED_GOAL_IDS,
   DEFAULT_NEED_SITUATION_ID,
@@ -142,7 +145,7 @@ export function MentorRequestDialog({
     return (
       <MentorRequestRefused
         block={block}
-        name={mentor.fullName}
+        name={mentorFirstName(mentor.fullName)}
         onClose={onClose}
       />
     );
