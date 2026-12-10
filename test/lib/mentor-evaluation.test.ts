@@ -6,6 +6,7 @@ import {
   evaluationMeetingMeta,
   evaluationPayload,
   isEvaluationComplete,
+  isRecordingToFinish,
   mentorMeetingEvaluationHref,
   type MentorEvaluationAnswers,
 } from "@/lib/mentor-evaluation";
@@ -125,5 +126,41 @@ describe("mentorMeetingEvaluationHref", () => {
     expect(mentorMeetingEvaluationHref("m 1")).toBe(
       "/mentor-dashboard/meetings/m%201/evaluation",
     );
+  });
+});
+
+describe("isRecordingToFinish", () => {
+  const now = new Date("2026-12-09T07:40:00Z");
+  const recorded: MeetingItem = {
+    id: "m1",
+    organizationId: "org-1",
+    scheduledAt: "2026-12-09T07:00:00Z",
+    durationMinutes: 45,
+    status: MeetingStatus.Scheduled,
+    transcribeRequested: true,
+    botDispatchedAt: "2026-12-09T06:58:00Z",
+  };
+
+  it("ends a started meeting whose bot is still in the room", () => {
+    expect(isRecordingToFinish(recorded, now)).toBe(true);
+  });
+
+  it("ends it from the minute the meeting starts", () => {
+    expect(
+      isRecordingToFinish(
+        { ...recorded, scheduledAt: "2026-12-09T07:40:00Z" },
+        now,
+      ),
+    ).toBe(true);
+  });
+
+  it.each<[string, Partial<MeetingItem>]>([
+    ["no bot was sent", { botDispatchedAt: null }],
+    ["it is not recorded", { transcribeRequested: false }],
+    ["it is already closed", { status: MeetingStatus.Completed }],
+    ["it was cancelled", { status: MeetingStatus.Cancelled }],
+    ["it has not started", { scheduledAt: "2026-12-09T07:41:00Z" }],
+  ])("leaves the meeting alone when %s", (_case, change) => {
+    expect(isRecordingToFinish({ ...recorded, ...change }, now)).toBe(false);
   });
 });

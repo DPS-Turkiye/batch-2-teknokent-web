@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MeetingStatus } from "@/interfaces/meeting";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
+  finishMeetingRecording,
   getMeetingFeedback,
   getRatedMeetingIds,
   postMeeting,
@@ -70,5 +71,15 @@ describe("meetings client", () => {
     expect(backendHttp.get).toHaveBeenCalledWith("/api/meetings/feedback", {
       params: { meetingIds: "meeting-1,meeting-2" },
     });
+  });
+
+  it("asks the backend to end a meeting's recording", async () => {
+    vi.mocked(backendHttp.post).mockResolvedValue(createMentorResponse(null));
+
+    await finishMeetingRecording("meeting 1");
+
+    expect(backendHttp.post).toHaveBeenCalledWith(
+      "/api/meetings/meeting%201/recording/finish",
+    );
   });
 });
