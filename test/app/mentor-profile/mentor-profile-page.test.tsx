@@ -43,6 +43,10 @@ type AvailabilityForm = ReturnType<typeof useAvailabilitySettingsForm>;
 vi.mock("@/components/profile/danger-zone-section", () => ({
   DangerZoneSection: () => null,
 }));
+// The account details have their own tests; they load and save through their own query.
+vi.mock("@/components/mentor-profile/personal-info-card", () => ({
+  PersonalInfoCard: ({ email }: { email: string | null }) => <p>{email}</p>,
+}));
 vi.mock("@/components/hoc/app-shell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
@@ -413,6 +417,30 @@ describe("MentorProfilePage", () => {
     rerender(<MentorProfilePage />);
 
     expect(screen.getByRole("textbox", { name: "Hakkında" })).toHaveFocus();
+  });
+
+  it("shows the account details and lets the mentor replace their photo", async () => {
+    const user = userEvent.setup();
+    mockAll();
+    render(<MentorProfilePage />);
+    const file = new File(["png"], "me.png", { type: "image/png" });
+
+    expect(screen.getByText("nihan@teknokent.demo")).toBeInTheDocument();
+    await user.upload(screen.getByLabelText("Profil fotoğrafı dosyası"), file);
+
+    expect(profilePhoto.upload).toHaveBeenCalledWith(file);
+  });
+
+  it("takes the initials from the name, so a renamed mentor does not keep the old ones", () => {
+    mockAll({
+      profileQuery: successQuery(
+        profile({ fullName: "Ada Yılmaz", initials: "NÖ" }),
+      ),
+    });
+    render(<MentorProfilePage />);
+
+    expect(screen.getByText("AY")).toBeInTheDocument();
+    expect(screen.queryByText("NÖ")).not.toBeInTheDocument();
   });
 
   it("offers Düzenle only on the cards the design gives one", () => {
