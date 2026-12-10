@@ -2376,7 +2376,6 @@
     }
   },
   "personalProfile": {
-    "comingSoon": "This section is coming soon.",
     "founder": "Founder",
     "teamSize": "team of {count}",
     "sessionsPlanned": "{held}/{planned} sessions",

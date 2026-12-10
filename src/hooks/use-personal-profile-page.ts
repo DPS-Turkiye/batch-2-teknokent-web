@@ -13,7 +13,6 @@ import { usePersonalProfile } from "@/hooks/use-personal-profile";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
 import { useStartupHeader } from "@/hooks/use-startup-header";
 import { useStartupOverview } from "@/hooks/use-startup-overview";
-import { ToastTone } from "@/interfaces/toast";
 import { requestStatusHref } from "@/lib/mentee-home";
 import {
   mentorshipRowStatus,
@@ -25,7 +24,6 @@ import {
   type ProfileChip,
 } from "@/lib/personal-profile";
 import { initials } from "@/lib/utils";
-import { useToast } from "@/stores/toast-store";
 
 /** Everything the mentee's personal profile page shows and does. */
 export function usePersonalProfilePage() {
@@ -33,7 +31,6 @@ export function usePersonalProfilePage() {
   const texts = { t, locale: useLocale() };
   const optionLabel = useOptionLabel();
   const session = useAppSession();
-  const { showToast } = useToast();
   const profile = usePersonalProfile();
   const photo = useProfilePhoto();
   const header = useStartupHeader();
@@ -134,7 +131,5 @@ export function usePersonalProfilePage() {
     mentorshipsLoading: overview.mentorshipsLoading,
     isSendingReset,
     sendPasswordReset,
-    showComingSoon: () =>
-      showToast({ message: t("comingSoon"), tone: ToastTone.Info }),
   };
 }

@@ -154,3 +154,25 @@ export function NotificationPreferencesDialog({
     </DialogFrame>
   );
 }
+
+/** The account dialog that is open, if any; the settings lead on to the notification preferences. */
+export function AccountDialogs({
+  open,
+  onChange,
+}: {
+  open: AccountDialog | null;
+  onChange: (dialog: AccountDialog | null) => void;
+}) {
+  if (open === AccountDialog.Settings) {
+    return (
+      <AccountSettingsDialog
+        onClose={() => onChange(null)}
+        onOpenNotifications={() => onChange(AccountDialog.Notifications)}
+      />
+    );
+  }
+  if (open === AccountDialog.Notifications) {
+    return <NotificationPreferencesDialog onClose={() => onChange(null)} />;
+  }
+  return null;
+}

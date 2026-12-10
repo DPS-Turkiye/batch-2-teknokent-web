@@ -267,17 +267,4 @@ describe("usePersonalProfilePage", () => {
       await screen.findByText("Şifre sıfırlama e-postası gönderilemedi."),
     ).toBeInTheDocument();
   });
-
-  it("says an account page is coming soon", async () => {
-    mockAll();
-    const { result } = renderHook(() => usePersonalProfilePage(), {
-      wrapper: Wrapper,
-    });
-
-    act(() => result.current.showComingSoon());
-
-    expect(
-      await screen.findByText("Bu bölüm yakında eklenecek."),
-    ).toBeInTheDocument();
-  });
 });
