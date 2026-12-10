@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { MentorDetailView } from "@/components/mentors/mentor-detail-view";
 import { useMentorshipRequests } from "@/hooks/use-mentorship-requests";
+import { MentorRequestBlock } from "@/interfaces/mentor";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import { submitMentorshipRequest } from "@/lib/mentorship-requests";
@@ -280,5 +281,33 @@ describe("MentorDetailView", () => {
     expect(
       screen.getAllByText("Ürün & Araştırma Direktörü · Trendyol"),
     ).not.toHaveLength(0);
+  });
+
+  it("shows a full mentor's profile without a way to ask them", () => {
+    vi.mocked(useMentorshipRequests).mockReturnValue(successQuery([]));
+
+    renderWithQueryClient(
+      <MentorDetailView
+        mentor={{ ...mentorProfile, requestBlock: MentorRequestBlock.Full }}
+        slots={[]}
+        startup={startup}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: mentorProfile.fullName }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "yeni bir girişimden talep alamıyor",
+    );
+    expect(
+      screen.queryByRole("button", { name: "Mentorluk talebi gönder" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/talebi gönderebilirsin/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Diğer mentorlara bak" }),
+    ).toHaveAttribute("href", "/mentorships?tab=mentor-pool");
   });
 });

@@ -14,7 +14,10 @@ import {
   useSlotBooking,
   useWithdrawMentorRequest,
 } from "@/hooks/use-mentorship-requests";
-import type { MentorAvailabilitySlot } from "@/interfaces/mentor";
+import {
+  MentorRequestBlock,
+  type MentorAvailabilitySlot,
+} from "@/interfaces/mentor";
 import {
   MentorshipRequestStatus,
   type MentorshipRequest,
@@ -380,5 +383,18 @@ describe("RequestStatusPage", () => {
     expect(
       screen.queryByText("Görüntülenecek bir talep seçilmedi."),
     ).not.toBeInTheDocument();
+  });
+
+  it("marks a full mentor among the alternatives", () => {
+    showRequest({ status: MentorshipRequestStatus.Declined });
+    vi.mocked(useAlternativeMentors).mockReturnValue(
+      successQuery([
+        { ...mentorProfile, requestBlock: MentorRequestBlock.Full },
+      ]),
+    );
+    renderWithQueryClient(<RequestStatusPage />);
+
+    expect(screen.getByText(mentorProfile.fullName)).toBeInTheDocument();
+    expect(screen.getByText("Kontenjanı dolu")).toBeInTheDocument();
   });
 });

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MentorPickStep } from "@/components/mentor-request/mentor-pick-step";
+import { MentorRequestBlock } from "@/interfaces/mentor";
 import { MentorLabelColor } from "@/interfaces/mentor-label";
 import { getMentorLabelDirectory } from "@/lib/client/mentor-labels";
 import type { MentorPickFilterId } from "@/lib/mentor-request-pick";
@@ -133,5 +134,20 @@ describe("MentorPickStep", () => {
 
     await user.click(screen.getByRole("tab", { name: "Tümü" }));
     expect(onFilterChange).toHaveBeenCalledWith("all");
+  });
+
+  it("marks a full mentor and never shows them as the one picked", () => {
+    renderWithQueryClient(
+      <MentorPickStep
+        filter="all"
+        listedMentors={[{ ...nihan, requestBlock: MentorRequestBlock.Full }]}
+        mentorId={nihan.id}
+        onFilterChange={vi.fn()}
+      />,
+    );
+
+    const card = screen.getByRole("link", { name: /Nihan Öztürk/ });
+    expect(card).toHaveTextContent("Kontenjanı dolu");
+    expect(card).not.toHaveClass("border-[#e86f22]");
   });
 });

@@ -71,6 +71,12 @@ export interface MentorProgram {
 
 export type MentorProgramRoleInput = { programId: string; role: string };
 
+/** Why a mentor takes no new request from the caller's startup; also the key of the texts that say so. */
+export enum MentorRequestBlock {
+  /** At their mentee limit. */
+  Full = "FULL",
+}
+
 export interface MentorProfile {
   id: string;
   fullName: string;
@@ -107,6 +113,8 @@ export interface MentorProfile {
   educations?: MentorEducation[];
   /** Student mentors (İŞKUR) only; absent for everyone else. */
   studentProfile?: StudentProfile | null;
+  /** For a mentee: set while the mentor takes no new request from their startup. */
+  requestBlock?: MentorRequestBlock | null;
 }
 
 /** A student mentor's studies, shown to mentees. */

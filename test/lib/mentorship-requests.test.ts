@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { MentorRequestBlock } from "@/interfaces/mentor";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
   MentorshipRequestSubmissionError,
@@ -75,6 +76,24 @@ describe("submitMentorshipRequest", () => {
     await expect(failure).rejects.toThrow(
       "Bu mentöre zaten talep gönderdiniz.",
     );
+  });
+
+  it.each([
+    ["MENTOR_FULL", MentorRequestBlock.Full],
+    ["SOMETHING_ELSE", null],
+    [undefined, null],
+  ])("reads the mentor's refusal from the code %s", async (code, block) => {
+    vi.mocked(backendHttp.post).mockResolvedValue(
+      createAxiosResponse(
+        { message: "Bu mentorun kontenjanı dolu.", code },
+        409,
+      ),
+    );
+
+    await expect(submitMentorshipRequest(submission)).rejects.toMatchObject({
+      block,
+      message: "Bu mentorun kontenjanı dolu.",
+    });
   });
 
   it("turns a transport failure into a submission error", async () => {

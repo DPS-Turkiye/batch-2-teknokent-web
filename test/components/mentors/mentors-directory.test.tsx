@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { MentorsDirectory } from "@/components/mentors/mentors-directory";
+import { MentorRequestBlock } from "@/interfaces/mentor";
 import { mentorProfile } from "@test/fixtures/mentors";
 import { renderWithQueryClient } from "@test/test-utils";
 
@@ -87,5 +88,23 @@ describe("MentorsDirectory", () => {
     expect(
       screen.queryByRole("combobox", { name: "Girişim aşaması" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("marks a full mentor, who can still be looked at", () => {
+    renderWithQueryClient(
+      <MentorsDirectory
+        mentors={[
+          { ...mentorProfile, requestBlock: MentorRequestBlock.Full },
+          { ...leyla, requestBlock: null },
+        ]}
+      />,
+    );
+
+    expect(
+      screen.getByRole("link", { name: /Dr\. Kemal Arslan.*Kontenjanı dolu/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Leyla Aksoy/ }),
+    ).not.toHaveTextContent("Kontenjanı dolu");
   });
 });

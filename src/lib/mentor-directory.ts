@@ -18,6 +18,14 @@ export const DEFAULT_MENTOR_FILTERS: MentorDirectoryFilters = {
   startupStage: "",
 };
 
+/** The same order, with the mentors who take no new request after everyone who does. */
+export function askableFirst(mentors: MentorProfile[]): MentorProfile[] {
+  return [
+    ...mentors.filter((mentor) => !mentor.requestBlock),
+    ...mentors.filter((mentor) => mentor.requestBlock),
+  ];
+}
+
 export function mentorSearchText(mentor: MentorProfile): string {
   return [
     mentor.fullName,
