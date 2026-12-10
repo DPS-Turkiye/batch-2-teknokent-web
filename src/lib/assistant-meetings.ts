@@ -18,6 +18,34 @@ export function isAssistantCalendarMeeting(item: MeetingItem): boolean {
   );
 }
 
+/**
+ * The meeting the assistant opens on: the one on now (from when its bot may join), else the next one, else the most
+ * recent. On 9 Dec the page showed an old meeting first and its bot went to that meeting's link.
+ */
+export function currentAssistantMeetingId(
+  items: MeetingItem[],
+  now = Date.now(),
+): string | undefined {
+  let onNow: { id: string; start: number } | undefined;
+  let next: { id: string; start: number } | undefined;
+  let latest: { id: string; start: number } | undefined;
+  for (const item of items) {
+    if (!isAssistantCalendarMeeting(item)) continue;
+    const start = Date.parse(item.scheduledAt);
+    if (Number.isNaN(start)) continue;
+    const end = start + item.durationMinutes * 60_000;
+    const entry = { id: item.id, start };
+    if (now >= start - TRANSCRIPT_BOT_LEAD_MS && now <= end) {
+      if (!onNow || start > onNow.start) onNow = entry;
+    } else if (start > now) {
+      if (!next || start < next.start) next = entry;
+    } else if (!latest || start > latest.start) {
+      latest = entry;
+    }
+  }
+  return (onNow ?? next ?? latest)?.id;
+}
+
 export function assistantStatusFor(
   item: MeetingItem,
   now = Date.now(),

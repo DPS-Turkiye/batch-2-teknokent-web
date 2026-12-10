@@ -13,10 +13,11 @@ import {
 } from "@/lib/const";
 import { UPLOAD_TIMEOUT_MS } from "@/lib/http-client";
 import { parseMeetingBotStatus } from "@/lib/meeting-bot";
-import type {
-  AddBotResult,
-  MeetingReport,
-  TranscriptSegment,
+import {
+  AssistantConflictCode,
+  type AddBotResult,
+  type MeetingReport,
+  type TranscriptSegment,
 } from "@/types/assistant";
 
 export type {
@@ -91,14 +92,40 @@ function wrapAssistantError(error: unknown, fallback: string): never {
   throw error;
 }
 
-export async function addMeetingBot(meetingUrl: string): Promise<AddBotResult> {
-  const body = addBotBodySchema.safeParse({ meetingUrl });
+/** The meeting's slot is over; the backend sends the bot there only once the user confirms. */
+export class MeetingEndedError extends Error {
+  constructor() {
+    super(clientText("assistant.meetingEnded"));
+    this.name = "MeetingEndedError";
+  }
+}
+
+function conflictCode(data: unknown): unknown {
+  return data && typeof data === "object" && "code" in data
+    ? data.code
+    : undefined;
+}
+
+export async function addMeetingBot(
+  meetingUrl: string,
+  { confirmEnded = false }: { confirmEnded?: boolean } = {},
+): Promise<AddBotResult> {
+  const body = addBotBodySchema.safeParse(
+    confirmEnded ? { meetingUrl, confirmEnded: true } : { meetingUrl },
+  );
   if (!body.success) throw new Error(clientText("assistant.sendFailed"));
   try {
-    return requireAssistantOk(
-      await backendHttp.post<AddBotResult>(getBotApiUrl(), body.data),
-      clientText("assistant.sendFailed"),
+    const response = await backendHttp.post<AddBotResult>(
+      getBotApiUrl(),
+      body.data,
     );
+    if (
+      response.status === 409 &&
+      conflictCode(response.data) === AssistantConflictCode.MeetingEnded
+    ) {
+      throw new MeetingEndedError();
+    }
+    return requireAssistantOk(response, clientText("assistant.sendFailed"));
   } catch (error) {
     wrapAssistantError(error, clientText("assistant.sendFailed"));
   }

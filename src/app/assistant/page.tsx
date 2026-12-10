@@ -49,6 +49,9 @@ function MeetingAssistantWorkspace() {
     notes,
     status,
     addBot,
+    endedSendPending,
+    confirmEndedSend,
+    cancelEndedSend,
     stopBot,
     meetingReport,
     canReport,
@@ -145,6 +148,34 @@ function MeetingAssistantWorkspace() {
                   </p>
                 ) : null}
                 <BotStatusRenderer status={botStatus} error={botError} />
+                {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+                {endedSendPending ? (
+                  <div
+                    role="group"
+                    aria-labelledby="assistant-ended-question"
+                    className="mt-1.5 rounded-[7px] border border-[var(--ma-line2)] bg-[var(--ma-panel)] px-2 py-1.5 text-[11px] leading-snug text-[var(--ma-t1)]"
+                  >
+                    <p id="assistant-ended-question" role="alert">
+                      {t("endedQuestion")}
+                    </p>
+                    <div className="mt-1.5 flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={confirmEndedSend}
+                        className="rounded-[7px] bg-[var(--ma-accent)] px-2 py-1 font-semibold text-[var(--ma-on-accent)]"
+                      >
+                        {t("endedSendAnyway")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={cancelEndedSend}
+                        className="rounded-[7px] px-2 py-1 text-[var(--ma-t3)]"
+                      >
+                        {t("endedCancel")}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </form>
 
               <ul className="space-y-0.5">
