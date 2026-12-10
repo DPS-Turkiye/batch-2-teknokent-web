@@ -50,6 +50,8 @@ export type MatchCandidate = {
   availability: string | null;
   activeTeams: number;
   capacity: number;
+  /** The mentor turned new requests off; absent until the backend sends it. */
+  requestsPaused?: boolean;
   reasons: string[];
 };
 

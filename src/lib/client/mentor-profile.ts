@@ -4,10 +4,11 @@ import type {
   MentorAvailabilitySlot,
   MentorAvailabilityWeek,
   MentorProfile,
+  MentorRequestPause,
   UpdateMentorAvailabilitySettingsPayload,
   UpdateMentorProfilePayload,
 } from "@/interfaces/mentor";
-import { requireSuccess } from "@/lib/client/api";
+import { isNotFound, requireSuccess } from "@/lib/client/api";
 import {
   backendHttp,
   signedInUserId,
@@ -35,6 +36,29 @@ export async function updateMentorProfile(
       await ownMentorPath("", idToken),
       payload,
       withToken(idToken),
+    ),
+  );
+}
+
+/** Null while there is nothing to pause: no mentor profile yet, or a backend released before this setting. */
+export async function getRequestPause(): Promise<MentorRequestPause | null> {
+  try {
+    return requireSuccess(
+      await backendHttp.get<MentorRequestPause>(
+        await ownMentorPath("/request-pause"),
+      ),
+    );
+  } catch (error) {
+    if (isNotFound(error)) return null;
+    throw error;
+  }
+}
+
+export async function updateRequestPause(payload: MentorRequestPause) {
+  return requireSuccess(
+    await backendHttp.put<MentorRequestPause>(
+      await ownMentorPath("/request-pause"),
+      payload,
     ),
   );
 }

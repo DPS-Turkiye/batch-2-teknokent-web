@@ -56,7 +56,10 @@ export class MentorshipRequestSubmissionError extends Error {
 }
 
 /** The backend's codes on a request a mentor doesn't take (`ApiErrorResponse.code`). */
-const BLOCK_BY_CODE = new Map([["MENTOR_FULL", MentorRequestBlock.Full]]);
+const BLOCK_BY_CODE = new Map([
+  ["MENTOR_FULL", MentorRequestBlock.Full],
+  ["MENTOR_PAUSED", MentorRequestBlock.Paused],
+]);
 
 function blockOf(error: unknown) {
   return error instanceof ClientApiError

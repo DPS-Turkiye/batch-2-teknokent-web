@@ -81,6 +81,7 @@ export type PersonSummaryModel = {
     experiences: { key: string; heading: string; detail: string }[];
     educations: KeyedText[];
     availability: SummaryAvailability;
+    requestsPaused: boolean;
   } | null;
   /** Shown for mentees even without a startup, so the empty state explains it. */
   showStartup: boolean;

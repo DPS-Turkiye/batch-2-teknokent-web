@@ -80,6 +80,7 @@ describe("submitMentorshipRequest", () => {
 
   it.each([
     ["MENTOR_FULL", MentorRequestBlock.Full],
+    ["MENTOR_PAUSED", MentorRequestBlock.Paused],
     ["SOMETHING_ELSE", null],
     [undefined, null],
   ])("reads the mentor's refusal from the code %s", async (code, block) => {

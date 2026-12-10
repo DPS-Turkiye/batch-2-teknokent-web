@@ -8,6 +8,7 @@ import { useId, type ReactNode } from "react";
 
 import { Avatar, Panel, StatusChip } from "@/components/admin/admin-ui";
 import { TeamHistory } from "@/components/common/team-history";
+import { RequestsPausedBadge } from "@/components/coordinator/requests-paused-badge";
 import {
   usePersonSummary,
   type SummaryFactText,
@@ -110,6 +111,9 @@ function ProfileBody({ view }: { view: SummaryView }) {
           </Section>
           <Section title={t("activity")}>
             <Facts facts={view.activity} />
+            <div className="mt-3 empty:hidden">
+              <RequestsPausedBadge paused={view.mentor?.requestsPaused} />
+            </div>
             {view.showTeamHistory ? (
               <div className="mt-3">
                 <TeamHistory userId={view.userId} />
