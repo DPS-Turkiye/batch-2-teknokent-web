@@ -81,21 +81,21 @@ export function ApplicationStatusTimeline({
               className={`grid size-6 shrink-0 place-items-center rounded-full border-2 ${
                 entry.state === "pending"
                   ? "border-[#e4e7ea] bg-white text-[#c9cdd2]"
-                  : "border-[#e86f22] bg-white text-[#e86f22]"
+                  : "border-[var(--ms-accent,#e86f22)] bg-white text-[var(--ms-accent,#e86f22)]"
               }`}
             >
               {entry.state === "done" ? (
                 <Check className="size-3" />
               ) : (
                 <span
-                  className={`size-2 rounded-full ${entry.state === "current" ? "bg-[#e86f22]" : "bg-[#e4e7ea]"}`}
+                  className={`size-2 rounded-full ${entry.state === "current" ? "bg-[var(--ms-accent,#e86f22)]" : "bg-[#e4e7ea]"}`}
                 />
               )}
             </span>
             {index < timeline.length - 1 ? (
               <span
                 aria-hidden
-                className={`w-0.5 flex-1 ${entry.state === "pending" ? "bg-[#e4e7ea]" : "bg-[#f2b78f]"}`}
+                className={`w-0.5 flex-1 ${entry.state === "pending" ? "bg-[#e4e7ea]" : "bg-[var(--ms-accent-border,#f2b78f)]"}`}
               />
             ) : null}
           </div>

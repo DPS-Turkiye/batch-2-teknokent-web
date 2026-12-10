@@ -324,15 +324,6 @@
   font-family: var(--font-mentor-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-.mentor-home button:focus-visible,
-.mentor-home a:focus-visible,
-.mentor-home summary:focus-visible,
-.mentor-home input:focus-visible,
-.mentor-home textarea:focus-visible,
-.mentor-home select:focus-visible {
-  outline-color: #26a4ff;
-}
-
 :root {
   --ink: #111111;
   --muted: #626262;
@@ -425,12 +416,12 @@ button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--metual-orange);
+  outline: 2px solid var(--ms-accent, var(--metual-orange));
 }
 
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--metual-orange);
+  outline: 2px solid var(--ms-accent, var(--metual-orange));
 }
 
 summary {

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "@/components/hoc/app-shell";
 import { UserRole, type AppSession } from "@/interfaces/session";
 import { AppArea } from "@/types/app-area";
+import { accentOf, fixedOrangeClasses, MENTOR_ACCENT } from "@test/accent";
 import { InLocale } from "@test/test-utils";
 
 const mockuseAppSession = vi.fn<() => AppSession | null>();
@@ -720,6 +721,64 @@ describe("AppShell navigation", () => {
     expect(
       screen.queryByRole("menuitem", { name: "Toplantı Notlarım" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("AppShell role accent", () => {
+  function showShell(session: AppSession | null, mentorHome = false) {
+    mockuseAppSession.mockReturnValue(session);
+    render(
+      <AppShell active={AppArea.Home} mentorHome={mentorHome}>
+        <div role="dialog" aria-label="page dialog" />
+      </AppShell>,
+    );
+  }
+
+  it("gives a mentor's header, pages and their dialogs the blue accent", () => {
+    showShell(mentorSession());
+
+    expect(accentOf(screen.getByRole("banner"))).toBe(MENTOR_ACCENT);
+    expect(accentOf(screen.getByRole("button", { name: "Bildirimler" }))).toBe(
+      MENTOR_ACCENT,
+    );
+    expect(accentOf(screen.getByRole("dialog", { name: "page dialog" }))).toBe(
+      MENTOR_ACCENT,
+    );
+    expect(accentOf(screen.getByText("weekly availability prompt"))).toBe(
+      MENTOR_ACCENT,
+    );
+  });
+
+  it("is already blue on the mentor home before the session is known", () => {
+    showShell(null, true);
+
+    expect(accentOf(screen.getByRole("banner"))).toBe(MENTOR_ACCENT);
+  });
+
+  it.each([
+    ["mentee", menteeSession()],
+    ["admin", adminSession()],
+    ["coordinator", { ...adminSession(), role: UserRole.Coordinator }],
+  ])("leaves the %s palette as it was", (_role, session) => {
+    showShell(session);
+
+    expect(accentOf(screen.getByRole("banner"))).toBe("");
+    expect(accentOf(screen.getByRole("dialog", { name: "page dialog" }))).toBe(
+      "",
+    );
+  });
+
+  it("keeps the open phone menu and account menu free of fixed orange for a mentor", async () => {
+    const user = userEvent.setup();
+    showShell(mentorSession());
+
+    await user.click(screen.getByRole("button", { name: "Menüyü aç" }));
+    const drawer = screen
+      .getByRole("button", { name: "Menüyü kapat" })
+      .closest("aside");
+    expect(drawer).not.toBeNull();
+    expect(fixedOrangeClasses(drawer!)).toEqual([]);
+    expect(fixedOrangeClasses(screen.getByRole("banner"))).toEqual([]);
   });
 });
 

@@ -63,7 +63,7 @@ export function NotificationMenu({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((current) => !current)}
-        className={`relative grid place-items-center rounded-lg text-[#676e78] hover:bg-[#fff7f2] hover:text-[#e86f22] ${
+        className={`relative grid place-items-center rounded-lg text-[#676e78] hover:bg-[var(--ms-accent-faint,#fff7f2)] hover:text-[var(--ms-accent,#e86f22)] ${
           appearance === "admin"
             ? "size-9"
             : minimal
@@ -76,7 +76,7 @@ export function NotificationMenu({
         ) : minimal ? (
           <span
             aria-hidden
-            className={`size-1.5 rounded-full ${unreadCount > 0 ? "bg-[#e86f22]" : "bg-[#858c96]"}`}
+            className={`size-1.5 rounded-full ${unreadCount > 0 ? "bg-[var(--ms-accent,#e86f22)]" : "bg-[#858c96]"}`}
           />
         ) : (
           <Bell className="size-[18px]" strokeWidth={1.8} aria-hidden />
@@ -85,7 +85,7 @@ export function NotificationMenu({
           <span className="absolute top-2 right-1 size-2 rounded-full bg-[#ff6a3d]" />
         ) : null}
         {appearance !== "admin" && !minimal && showBadge && unreadCount > 0 ? (
-          <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full border-2 border-white bg-[#e86f22] px-0.5 text-[9px] font-bold leading-3 text-white">
+          <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full border-2 border-white bg-[var(--ms-accent,#e86f22)] px-0.5 text-[9px] font-bold leading-3 text-white">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         ) : null}
@@ -137,11 +137,11 @@ export function NotificationMenu({
               notifications.map((notification) => (
                 <article
                   key={notification.id}
-                  className={`border-b border-[#eef0f2] p-4 last:border-0 ${notification.readAt ? "bg-white" : "bg-[#fff9f5]"}`}
+                  className={`border-b border-[#eef0f2] p-4 last:border-0 ${notification.readAt ? "bg-white" : "bg-[var(--ms-accent-faint,#fff9f5)]"}`}
                 >
                   <div className="flex gap-3">
                     <span
-                      className={`mt-1 size-2 shrink-0 rounded-full ${notification.readAt ? "bg-[#d8dce1]" : "bg-[#e86f22]"}`}
+                      className={`mt-1 size-2 shrink-0 rounded-full ${notification.readAt ? "bg-[#d8dce1]" : "bg-[var(--ms-accent,#e86f22)]"}`}
                     />
                     <div className="min-w-0 flex-1">
                       {notification.href ? (

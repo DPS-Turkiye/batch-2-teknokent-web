@@ -8,6 +8,7 @@ import type { MeetingPreview } from "@/interfaces/meeting";
 import type { Program } from "@/interfaces/program";
 import type { RegularMentorship } from "@/interfaces/regular-mentorship";
 import { postMeetingPreview } from "@/lib/client/meetings";
+import { fixedOrangeClasses } from "@test/accent";
 import { program } from "@test/fixtures/program";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
@@ -148,6 +149,25 @@ describe("CreateMeetingDialog", () => {
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ copyToMentorIds: ["m2"] }),
     );
+  });
+
+  it("follows the role accent with a team picked and on the review, apart from the booked warnings", async () => {
+    const user = userEvent.setup();
+    previewed({
+      callerBusy: true,
+      otherMentors: [{ id: "m1", fullName: "Kemal Arslan", busy: true }],
+    });
+    renderWithQueryClient(dialog([regular], { startAt }));
+    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
+    expect(fixedOrangeClasses(screen.getByRole("dialog"))).toEqual([]);
+
+    await user.click(screen.getByRole("button", { name: "Gönder" }));
+    await screen.findByRole("button", { name: "Evet, gönder" });
+
+    expect(fixedOrangeClasses(screen.getByRole("dialog"))).toEqual([]);
+    expect(
+      screen.getByText("Bu saatte senin de başka bir görüşmen var."),
+    ).toHaveClass("text-[#9e4400]");
   });
 
   it("sends once however fast the confirmation is pressed twice", async () => {

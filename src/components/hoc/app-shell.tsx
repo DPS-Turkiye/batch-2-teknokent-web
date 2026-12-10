@@ -42,6 +42,7 @@ import { useEdition } from "@/hooks/use-edition";
 import { useIndividualProgram } from "@/hooks/use-individual-program";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
 import { UserRole } from "@/interfaces/session";
+import { MENTOR_ACCENT_STYLE } from "@/lib/const/mentorships";
 import { openNavItems } from "@/lib/edition-nav";
 import { roleWorkspace } from "@/lib/role-workspace";
 import { STUDENT_PROJECT_HREF } from "@/lib/startup-tabs";
@@ -251,6 +252,7 @@ export function AppShell({
 
   return (
     <div
+      style={isMentor ? MENTOR_ACCENT_STYLE : undefined}
       className={`min-h-screen text-[#22262b] ${mentorHome || menteeFrame ? "bg-white" : "bg-[#f8f9fa]"}`}
     >
       <header
@@ -350,7 +352,7 @@ export function AppShell({
                   key={`${item.label}-${item.href}`}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#676e78] hover:bg-[#fdebdd] hover:text-[#c85816]"
+                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#676e78] hover:bg-[var(--ms-accent-soft,#fdebdd)] hover:text-[var(--ms-accent-strong,#c85816)]"
                 >
                   <item.icon className="size-4" />
                   {t(`nav.${item.label}`)}
@@ -363,7 +365,10 @@ export function AppShell({
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#676e78] hover:bg-[#f8f9fa]"
               >
-                <Avatar initials={initials(displayName) || "K"} tone="orange" />
+                <Avatar
+                  initials={initials(displayName) || "K"}
+                  tone={isMentor ? "blue" : "orange"}
+                />
                 <span className="min-w-0 flex-1">
                   <strong className="block truncate text-xs">
                     {displayName}

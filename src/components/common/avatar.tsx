@@ -7,7 +7,7 @@ export function PhotoAvatar({
   className,
   label,
   decorative = false,
-  colors = "bg-[#fbe2d0] text-[#c95c18]",
+  colors = "bg-[var(--ms-accent-soft,#fbe2d0)] text-[var(--ms-accent-strong,#c95c18)]",
 }: {
   initials: string;
   photoUrl: string | null;
@@ -15,7 +15,7 @@ export function PhotoAvatar({
   label?: string;
   /** Beside a visible or labelled name, the photo adds nothing to announce. */
   decorative?: boolean;
-  /** Background and initials colour; the default is the mentee orange. */
+  /** Background and initials colour; the default follows the role accent, orange outside the mentor pages. */
   colors?: string;
 }) {
   const t = useTranslations("sharedUi");
