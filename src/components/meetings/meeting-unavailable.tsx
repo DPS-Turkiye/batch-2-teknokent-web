@@ -21,7 +21,7 @@ export function MeetingUnavailable({
       {!isLoading ? (
         <Link
           href="/meetings"
-          className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[var(--ms-accent,#e86f22)] px-5 text-sm font-semibold text-white"
+          className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[#e86f22] px-5 text-sm font-semibold text-white"
         >
           {t("back")}
         </Link>
