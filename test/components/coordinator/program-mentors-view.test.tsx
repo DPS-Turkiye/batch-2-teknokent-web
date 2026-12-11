@@ -159,6 +159,19 @@ describe("ProgramMentorsView", () => {
     expect(screen.getByText("cagri@yilmazfinans.com")).toBeInTheDocument();
   });
 
+  it("marks a mentor who paused new requests", async () => {
+    vi.mocked(getMentorPool).mockResolvedValue([
+      { ...active, requestsPaused: true },
+      { ...awaiting, requestsPaused: false },
+    ]);
+    renderWithQueryClient(<ProgramMentorsView programId="program-1" />);
+
+    const row = (await screen.findByText("Nihan Öztürk")).closest("tr");
+    expect(row).toHaveTextContent("3/4 mentorluk");
+    expect(row).toHaveTextContent("Talepleri duraklattı");
+    expect(screen.getAllByText("Talepleri duraklattı")).toHaveLength(1);
+  });
+
   it("links pool mentors and join requests to their profile, but not open invites", async () => {
     renderWithQueryClient(<ProgramMentorsView programId="program-1" />);
 

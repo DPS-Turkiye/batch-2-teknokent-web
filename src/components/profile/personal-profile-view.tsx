@@ -3,10 +3,14 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { PhotoAvatar } from "@/components/common/avatar";
 import { EditableChips } from "@/components/common/editable-chips";
+import {
+  AccountDialog,
+  AccountDialogs,
+} from "@/components/hoc/account-dialogs";
 import { AppShell } from "@/components/hoc/app-shell";
 import { CvFileSection } from "@/components/profile/cv-file-section";
 import { DangerZoneSection } from "@/components/profile/danger-zone-section";
@@ -42,7 +46,13 @@ function EditLink({ page, label }: { page: PageData; label: string }) {
   );
 }
 
-function Header({ page }: { page: PageData }) {
+function Header({
+  page,
+  onOpenSettings,
+}: {
+  page: PageData;
+  onOpenSettings: () => void;
+}) {
   const t = useTranslations("personalProfile");
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -132,7 +142,7 @@ function Header({ page }: { page: PageData }) {
           <>
             <button
               type="button"
-              onClick={page.showComingSoon}
+              onClick={onOpenSettings}
               className={`rounded-full border border-[#d4d8dd] bg-white px-4 py-2.5 text-[#4a5059] ${buttonTextClass}`}
             >
               {t("accountSettings")}
@@ -455,6 +465,9 @@ function AccountCard({ page }: { page: PageData }) {
 export function PersonalProfileView() {
   const t = useTranslations("personalProfile");
   const page = usePersonalProfilePage();
+  const [accountDialog, setAccountDialog] = useState<AccountDialog | null>(
+    null,
+  );
 
   return (
     <AppShell menteeHome>
@@ -468,7 +481,10 @@ export function PersonalProfileView() {
         </p>
       ) : (
         <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-[22px] px-4 pb-[72px] pt-3 sm:px-8 xl:px-[106px]">
-          <Header page={page} />
+          <Header
+            page={page}
+            onOpenSettings={() => setAccountDialog(AccountDialog.Settings)}
+          />
           {page.saveError ? (
             <p role="alert" className="text-[12px] text-[#b3261e]">
               {page.saveError}
@@ -491,6 +507,7 @@ export function PersonalProfileView() {
           <DangerZoneSection />
         </main>
       )}
+      <AccountDialogs open={accountDialog} onChange={setAccountDialog} />
     </AppShell>
   );
 }

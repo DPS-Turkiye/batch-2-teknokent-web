@@ -5,7 +5,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PersonalProfileView } from "@/components/profile/personal-profile-view";
 import { usePersonalCv } from "@/hooks/use-personal-cv";
 import { usePersonalProfilePage } from "@/hooks/use-personal-profile-page";
+import { UserRole } from "@/interfaces/session";
 import { ProfileChipTone } from "@/lib/personal-profile";
+import { renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/components/profile/personal-analysis-archive", () => ({
   PersonalAnalysisArchive: () => null,
@@ -19,6 +21,15 @@ vi.mock("@/components/hoc/app-shell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
+}));
+
+vi.mock("@/components/providers/session-provider", () => ({
+  useAppSession: () => ({ email: "gulse@dongu.app", role: UserRole.Mentee }),
+  useSession: () => ({ session: null, isLoading: true }),
+}));
+vi.mock("@/lib/client/notifications", () => ({
+  getNotificationPreferences: vi.fn(),
+  saveNotificationPreferences: vi.fn(),
 }));
 
 vi.mock("@/hooks/use-personal-profile-page", () => ({
@@ -62,7 +73,6 @@ const actions = {
   save: vi.fn<Page["save"]>(),
   sendPasswordReset: vi.fn<Page["sendPasswordReset"]>(),
   setField: vi.fn<Page["setField"]>(),
-  showComingSoon: vi.fn<Page["showComingSoon"]>(),
   startEditing: vi.fn<Page["startEditing"]>(),
 };
 const upload = vi.fn<Page["photo"]["upload"]>();
@@ -151,10 +161,35 @@ describe("PersonalProfileView", () => {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
 
-    await user.click(screen.getByRole("button", { name: "Hesap ayarları" }));
     await user.click(screen.getByRole("button", { name: "Profili düzenle" }));
-    expect(actions.showComingSoon).toHaveBeenCalled();
     expect(actions.startEditing).toHaveBeenCalled();
+  });
+
+  it("opens the account settings of the top-bar menu, and the notification preferences from there", async () => {
+    const user = userEvent.setup();
+    mockPage();
+    renderWithQueryClient(<PersonalProfileView />);
+    const button = screen.getByRole("button", { name: "Hesap ayarları" });
+
+    await user.click(button);
+    const settings = within(
+      screen.getByRole("dialog", { name: "Hesap ayarları" }),
+    );
+    expect(settings.getByText("gulse@dongu.app")).toBeInTheDocument();
+    await user.click(settings.getByRole("button", { name: "Kapat" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+
+    await user.click(button);
+    await user.click(
+      screen.getByRole("button", { name: "Bildirim tercihleri →" }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Bildirim tercihleri" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "Hesap ayarları" }),
+    ).not.toBeInTheDocument();
   });
 
   it("uploads a chosen photo and shows an existing one", async () => {

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { MentorProgramLabels } from "@/components/mentor-labels/mentor-program-labels";
+import { MentorRequestBlockNotice } from "@/components/mentors/mentor-request-block";
 import { MentorRequestDialog } from "@/components/mentors/mentor-request-dialog";
 import { MentorStudentProfile } from "@/components/mentors/mentor-student-profile";
 import { useAppSession } from "@/components/providers/session-provider";
@@ -311,7 +312,9 @@ export function MentorDetailView({
               <p className="text-xs text-[#858c96]">{t("nextDays")}</p>
             </div>
             {columns.length === 0 ? (
-              <p className="text-[13px] text-[#676e78]">{t("noSlots")}</p>
+              <p className="text-[13px] text-[#676e78]">
+                {t(mentor.requestBlock ? "noSlotsClosed" : "noSlots")}
+              </p>
             ) : (
               <div className="flex overflow-x-auto px-2">
                 {columns.map((column, index) => (
@@ -350,9 +353,11 @@ export function MentorDetailView({
             <h2 className="text-[15px] font-medium text-[#22262b]">
               {t("workWith", { name: firstName })}
             </h2>
-            <p className="text-xs leading-[18px] text-[#676e78]">
-              {t("workWithBody")}
-            </p>
+            {mentor.requestBlock ? null : (
+              <p className="text-xs leading-[18px] text-[#676e78]">
+                {t("workWithBody")}
+              </p>
+            )}
             {viewOnlyPrograms ? (
               <>
                 {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
@@ -372,6 +377,11 @@ export function MentorDetailView({
                   {t("viewOnlyAction")}
                 </Link>
               </>
+            ) : mentor.requestBlock ? (
+              <MentorRequestBlockNotice
+                block={mentor.requestBlock}
+                name={firstName}
+              />
             ) : (
               <button
                 type="button"

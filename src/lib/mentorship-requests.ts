@@ -1,5 +1,5 @@
-import type { MentorEvidence } from "@/interfaces/mentor";
-import { requireSuccess } from "@/lib/client/api";
+import { MentorRequestBlock, type MentorEvidence } from "@/interfaces/mentor";
+import { ClientApiError, requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import type {
   MentorMeetingMode,
@@ -45,10 +45,26 @@ type MentorshipRequestSubmissionResponse = {
 };
 
 export class MentorshipRequestSubmissionError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    /** Set when the mentor takes no new request: they filled up after the page was opened. */
+    readonly block: MentorRequestBlock | null = null,
+  ) {
     super(message);
     this.name = "MentorshipRequestSubmissionError";
   }
+}
+
+/** The backend's codes on a request a mentor doesn't take (`ApiErrorResponse.code`). */
+const BLOCK_BY_CODE = new Map([
+  ["MENTOR_FULL", MentorRequestBlock.Full],
+  ["MENTOR_PAUSED", MentorRequestBlock.Paused],
+]);
+
+function blockOf(error: unknown) {
+  return error instanceof ClientApiError
+    ? (BLOCK_BY_CODE.get(error.code ?? "") ?? null)
+    : null;
 }
 
 export async function submitMentorshipRequest(
@@ -68,6 +84,7 @@ export async function submitMentorshipRequest(
       error instanceof Error
         ? error.message
         : "Talep kaydedilemedi. Lütfen tekrar deneyin.",
+      blockOf(error),
     );
   }
 

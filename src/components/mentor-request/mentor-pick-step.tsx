@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/common/avatar";
 import { Badge } from "@/components/common/badge";
 import { MenteeMentorLabels } from "@/components/mentor-labels/mentee-mentor-labels";
+import { MentorRequestBlockBadge } from "@/components/mentors/mentor-request-block";
 import { useOptionLabel } from "@/hooks/use-option-label";
 import type { MentorProfile } from "@/interfaces/mentor";
 import { mentorProfileHref } from "@/lib/mentor-profile-request";
@@ -86,7 +87,7 @@ export function MentorPickStep({
               key={item.id}
               href={href}
               className={`block rounded-2xl border bg-white p-4 ${
-                mentorId === item.id
+                mentorId === item.id && !item.requestBlock
                   ? "border-[#e86f22] shadow-sm"
                   : "border-[#e5e7eb]"
               }`}
@@ -109,6 +110,7 @@ export function MentorPickStep({
                     ))}
                   </div>
                 </div>
+                <MentorRequestBlockBadge block={item.requestBlock} />
                 <Badge>{item.availabilityLabel}</Badge>
               </div>
               <div className="mt-4 grid gap-2 border-t border-[#f0f0f0] py-3 text-xs text-[#777] md:grid-cols-3">

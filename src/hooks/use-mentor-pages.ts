@@ -6,14 +6,16 @@ import { useTranslations } from "next-intl";
 import { loadMentorPage, loadMentorSlots } from "@/lib/client/mentor-pages";
 import { loadStartupContext } from "@/lib/client/startup-context";
 
+export const MENTOR_PAGE_QUERY_KEY = ["mentor-page"] as const;
+
 /** A mentor's profile page: who the mentor is (null when the caller may not see them) and their open times. */
 export function useMentorPage(mentorId: string) {
   const page = useQuery({
-    queryKey: ["mentor-page", mentorId],
+    queryKey: [...MENTOR_PAGE_QUERY_KEY, mentorId],
     queryFn: () => loadMentorPage(mentorId),
   });
   const slots = useQuery({
-    queryKey: ["mentor-page", mentorId, "slots"],
+    queryKey: [...MENTOR_PAGE_QUERY_KEY, mentorId, "slots"],
     queryFn: () => loadMentorSlots(mentorId),
   });
   return {

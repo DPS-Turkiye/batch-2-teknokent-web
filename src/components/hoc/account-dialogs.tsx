@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { LanguageSwitch } from "@/components/common/language-switch";
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { useAppSession } from "@/components/providers/session-provider";
+import { MentorRequestPauseSetting } from "@/components/settings/mentor-request-pause-setting";
 import { NotificationPreferencesList } from "@/components/settings/notification-preferences-list";
 import { usePasswordReset } from "@/hooks/use-password-reset";
 import { ENGLISH_ENABLED } from "@/lib/i18n";
@@ -151,6 +152,29 @@ export function NotificationPreferencesDialog({
       onClose={onClose}
     >
       <NotificationPreferencesList />
+      <MentorRequestPauseSetting className="mt-3 border-t border-[#e4e7ea] pt-4" />
     </DialogFrame>
   );
+}
+
+/** The account dialog that is open, if any; the settings lead on to the notification preferences. */
+export function AccountDialogs({
+  open,
+  onChange,
+}: {
+  open: AccountDialog | null;
+  onChange: (dialog: AccountDialog | null) => void;
+}) {
+  if (open === AccountDialog.Settings) {
+    return (
+      <AccountSettingsDialog
+        onClose={() => onChange(null)}
+        onOpenNotifications={() => onChange(AccountDialog.Notifications)}
+      />
+    );
+  }
+  if (open === AccountDialog.Notifications) {
+    return <NotificationPreferencesDialog onClose={() => onChange(null)} />;
+  }
+  return null;
 }

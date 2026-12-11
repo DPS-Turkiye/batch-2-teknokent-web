@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import { useOptionLabel } from "@/hooks/use-option-label";
-import { ClientApiError } from "@/lib/client/api";
+import { isNotFound } from "@/lib/client/api";
 import { getPersonSummary } from "@/lib/client/person-summary";
 import { exceptionLabel } from "@/lib/mentor-availability";
 import { slotDayLabel, slotTimeLabel } from "@/lib/mentor-availability-days";
@@ -22,10 +22,6 @@ export const personSummaryQueryKey = (userId: string) =>
   ["person-summary", userId] as const;
 
 export type SummaryFactText = { key: string; label: string; value: string };
-
-function isNotFound(error: unknown) {
-  return error instanceof ClientApiError && error.status === 404;
-}
 
 /** The profile page: what to show, already in the reader's language, plus where "back" and program links lead. */
 export function usePersonSummary(userId: string) {
@@ -93,6 +89,7 @@ export function usePersonSummary(userId: string) {
       mentor: model.mentor
         ? {
             facts: model.mentor.facts.map(factText),
+            requestsPaused: model.mentor.requestsPaused,
             offerings: model.mentor.offerings,
             experiences: model.mentor.experiences,
             educations: model.mentor.educations,

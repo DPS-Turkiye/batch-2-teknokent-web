@@ -74,6 +74,8 @@ export type CoordinatorMentorshipDetail = {
   goalsTotal: number;
   mentorLoad: number;
   mentorCapacity: number | null;
+  /** The mentor turned new requests off; absent until the backend sends it. */
+  mentorRequestsPaused?: boolean;
   founderName: string | null;
   memberCount: number;
   meetings: CoordinatorMentorshipMeeting[];

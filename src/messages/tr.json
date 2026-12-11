@@ -1656,6 +1656,7 @@
     "availability": "Uygunluk",
     "nextDays": "Önümüzdeki 7 gün",
     "noSlots": "Şu an seçilebilir bir saat yok. Yine de mentorluk talebi gönderebilirsin.",
+    "noSlotsClosed": "Şu an seçilebilir bir saat yok.",
     "pickable": "Seçilebilir saat",
     "workWith": "{name} ile çalışmak ister misin?",
     "workWithBody": "Mentorluk ihtiyacınla birlikte talebini gönder. Kabul edildiğinde ilk görüşme saatini netleştirebilirsin.",
@@ -1704,6 +1705,33 @@
     "cancel": "İptal",
     "sending": "Gönderiliyor…",
     "send": "Talebi gönder"
+  },
+  "mentorRequestBlock": {
+    "badge": {
+      "FULL": "Kontenjanı dolu",
+      "PAUSED": "Şu anda talep almıyor"
+    },
+    "body": {
+      "FULL": "{name} şu anda alabileceği kadar girişimle çalışıyor ve yeni bir girişimden talep alamıyor. Başka bir mentor seçebilirsin.",
+      "PAUSED": "{name} şu anda yeni girişimlerden talep almıyor. Başka bir mentor seçebilirsin."
+    },
+    "otherMentors": "Diğer mentorlara bak",
+    "title": "Talebin gönderilmedi",
+    "close": "Kapat"
+  },
+  "mentorRequestPause": {
+    "title": "Yeni mentorluk talepleri",
+    "label": "Yeni talepleri duraklat",
+    "hint": "Açıkken, şu anda birlikte çalışmadığın girişimler sana talep gönderemez ve şu anda talep almadığını görür. Birlikte çalıştığın girişimler, bekleyen talepler ve koordinatörün yaptığı eşleşmeler etkilenmez. Sen kapatana kadar açık kalır.",
+    "loadFailed": "Bu ayar yüklenemedi.",
+    "saveFailed": "Ayar kaydedilemedi. Tekrar dene.",
+    "reminder": {
+      "title": "Yeni talepleri duraklattın",
+      "body": "Birlikte çalışmadığın girişimler sana talep gönderemiyor. Sen yeniden açana kadar böyle kalır.",
+      "resume": "Talepleri yeniden aç",
+      "resumed": "Yeni talepler yeniden açık."
+    },
+    "coordinatorBadge": "Talepleri duraklattı"
   },
   "mentorCompare": {
     "title": "Mentor Karşılaştırması",
@@ -2378,7 +2406,6 @@
     }
   },
   "personalProfile": {
-    "comingSoon": "Bu bölüm yakında eklenecek.",
     "founder": "Kurucu",
     "teamSize": "{count} kişilik ekip",
     "sessionsPlanned": "{held}/{planned} seans",
@@ -5010,6 +5037,7 @@
     "teamWithLead": "Takım · {name}",
     "overCapacity": "{name}’ın kapasitesi zaten dolu; bu eşleşmeyle kapasitesinin üzerine çıkacak.",
     "fillsUp": "Bu eşleşmeyle {name}’ın kapasitesi dolacak.",
+    "requestsPaused": "{name} yeni talepleri duraklattı. Yine de eşleştirebilirsin.",
     "withMatch": "Eşleşmeyle birlikte",
     "proposeIntro": "İlk tanışma görüşmesi öner",
     "introTime": "Tanışma zamanı",

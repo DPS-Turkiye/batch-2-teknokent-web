@@ -1654,6 +1654,7 @@
     "availability": "Availability",
     "nextDays": "Next 7 days",
     "noSlots": "No times to pick right now. You can still send a mentorship request.",
+    "noSlotsClosed": "No times to pick right now.",
     "pickable": "Time you can pick",
     "workWith": "Would you like to work with {name}?",
     "workWithBody": "Send your request with your mentorship need. Once it's accepted, you can settle the time of the first meeting.",
@@ -1702,6 +1703,33 @@
     "cancel": "Cancel",
     "sending": "Sending…",
     "send": "Send request"
+  },
+  "mentorRequestBlock": {
+    "badge": {
+      "FULL": "At capacity",
+      "PAUSED": "Not taking requests right now"
+    },
+    "body": {
+      "FULL": "{name} is working with as many startups as they can take and can't accept a request from a new one right now. You can choose another mentor.",
+      "PAUSED": "{name} isn't taking requests from new startups right now. You can choose another mentor."
+    },
+    "otherMentors": "See other mentors",
+    "title": "Your request wasn't sent",
+    "close": "Close"
+  },
+  "mentorRequestPause": {
+    "title": "New mentorship requests",
+    "label": "Pause new requests",
+    "hint": "While this is on, startups you aren't working with can't send you a request and see that you aren't taking requests right now. Startups you already work with, requests waiting for your answer and matches your coordinator makes aren't affected. It stays on until you turn it off.",
+    "loadFailed": "This setting couldn't be loaded.",
+    "saveFailed": "The setting couldn't be saved. Try again.",
+    "reminder": {
+      "title": "You paused new requests",
+      "body": "Startups you aren't working with can't send you a request. It stays this way until you resume them.",
+      "resume": "Resume requests",
+      "resumed": "New requests are no longer paused."
+    },
+    "coordinatorBadge": "Requests paused"
   },
   "mentorCompare": {
     "title": "Compare mentors",
@@ -2376,7 +2404,6 @@
     }
   },
   "personalProfile": {
-    "comingSoon": "This section is coming soon.",
     "founder": "Founder",
     "teamSize": "team of {count}",
     "sessionsPlanned": "{held}/{planned} sessions",
@@ -5008,6 +5035,7 @@
     "teamWithLead": "Team · {name}",
     "overCapacity": "{name} is already at capacity; this match takes them over it.",
     "fillsUp": "This match fills {name}'s capacity.",
+    "requestsPaused": "{name} has paused new requests. You can still match them.",
     "withMatch": "Along with the match",
     "proposeIntro": "Propose an intro meeting",
     "introTime": "Intro time",

@@ -12,6 +12,7 @@ import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { MeetingProposalCards } from "@/components/meeting-proposal-cards";
 import { AssignTaskButton } from "@/components/mentor-dashboard/assign-task-button";
+import { MentorRequestPauseReminder } from "@/components/mentors/mentor-request-pause-reminder";
 import { RequestFormatBadge } from "@/components/mentorships/request-format-badge";
 import { MenteePictureLink } from "@/components/people/profile-picture-link";
 import { useMentorDashboard } from "@/hooks/use-mentor-dashboard";
@@ -917,6 +918,7 @@ export function MentorDashboardView() {
             </span>
           </PillButton>
         </header>
+        <MentorRequestPauseReminder className="mt-5" />
         {nextMeeting ? (
           <div className="mt-7">
             <NextMeetingBanner

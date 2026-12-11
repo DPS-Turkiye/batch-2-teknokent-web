@@ -27,8 +27,7 @@ import { NotificationMenu } from "@/components/common/notification-menu";
 import { FeedbackButton } from "@/components/dashboard/feedback-button";
 import {
   AccountDialog,
-  AccountSettingsDialog,
-  NotificationPreferencesDialog,
+  AccountDialogs,
 } from "@/components/hoc/account-dialogs";
 import { AccountMenu } from "@/components/hoc/account-menu";
 import { WorkspaceSwitcher } from "@/components/hoc/workspace-switcher";
@@ -393,17 +392,7 @@ export function AppShell({
           </aside>
         </div>
       ) : null}
-      {accountDialog === AccountDialog.Settings ? (
-        <AccountSettingsDialog
-          onClose={() => setAccountDialog(null)}
-          onOpenNotifications={() =>
-            setAccountDialog(AccountDialog.Notifications)
-          }
-        />
-      ) : null}
-      {accountDialog === AccountDialog.Notifications ? (
-        <NotificationPreferencesDialog onClose={() => setAccountDialog(null)} />
-      ) : null}
+      <AccountDialogs open={accountDialog} onChange={setAccountDialog} />
       {confirmLogout ? (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-black/35 px-4">
           <section
