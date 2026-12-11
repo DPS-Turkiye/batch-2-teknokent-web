@@ -22,6 +22,15 @@ vi.mock("@/hooks/use-notification-preferences", () => ({
     toggle: vi.fn(),
   }),
 }));
+vi.mock("@/hooks/use-mentor-request-pause", () => ({
+  useMentorRequestPause: () => ({
+    paused: null,
+    loadFailed: false,
+    saveFailed: false,
+    toggle: vi.fn(),
+    resume: vi.fn(),
+  }),
+}));
 vi.mock("@/hooks/use-individual-program", () => ({
   useIndividualProgram: () => mockIndividualProgram(),
 }));

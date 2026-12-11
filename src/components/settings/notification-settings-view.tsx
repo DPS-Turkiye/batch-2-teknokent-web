@@ -4,6 +4,7 @@
 import { useTranslations } from "next-intl";
 
 import { AppShell } from "@/components/hoc/app-shell";
+import { MentorRequestPauseSetting } from "@/components/settings/mentor-request-pause-setting";
 import { NotificationPreferencesList } from "@/components/settings/notification-preferences-list";
 
 /**
@@ -24,6 +25,7 @@ export function NotificationSettingsView() {
         >
           <NotificationPreferencesList />
         </section>
+        <MentorRequestPauseSetting className="mt-4 rounded-2xl border border-[#e4e7ea] bg-white px-6 py-4" />
       </div>
     </AppShell>
   );

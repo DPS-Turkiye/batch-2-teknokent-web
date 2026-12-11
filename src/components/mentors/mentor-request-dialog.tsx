@@ -6,8 +6,10 @@ import { useState } from "react";
 
 import { PrimaryButton } from "@/components/common/primary-button";
 import { SecondaryButton } from "@/components/common/secondary-button";
+import { MentorRequestRefused } from "@/components/mentors/mentor-request-block";
 import { useAppSession } from "@/components/providers/session-provider";
 import { useOptionLabel } from "@/hooks/use-option-label";
+import { useSendMentorRequest } from "@/hooks/use-send-mentor-request";
 import type {
   MentorAvailabilitySlot,
   MentorProfile,
@@ -28,7 +30,10 @@ import {
   slotTimeLabel,
   upcomingPreferenceDays,
 } from "@/lib/mentor-availability-days";
-import { profileMentorshipSubmission } from "@/lib/mentor-profile-request";
+import {
+  mentorFirstName,
+  profileMentorshipSubmission,
+} from "@/lib/mentor-profile-request";
 import {
   DEFAULT_NEED_GOAL_IDS,
   DEFAULT_NEED_SITUATION_ID,
@@ -38,7 +43,6 @@ import {
   readNeedDraft,
   summaryForNeed,
 } from "@/lib/mentor-request-need";
-import { submitMentorshipRequest } from "@/lib/mentorship-requests";
 
 export function MentorRequestDialog({
   mentor,
@@ -82,8 +86,8 @@ export function MentorRequestDialog({
   const [problem, setProblem] = useState(shownProblem);
   const [outcome, setOutcome] = useState(shownOutcome);
   const [preferredSlots, setPreferredSlots] = useState(emptyPreferredSlots);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const { block, error, isSubmitting, send, setError } =
+    useSendMentorRequest(onSent);
   const columns = availabilityColumns(slots, new Date(), 5, locale);
   const dayOptions = upcomingPreferenceDays(new Date(), 14, locale);
   const topic =
@@ -115,7 +119,7 @@ export function MentorRequestDialog({
     );
   }
 
-  async function sendRequest() {
+  function sendRequest() {
     if (!session?.fullName) return;
     if (!canSend) {
       setError(t("needSlots"));
@@ -134,15 +138,17 @@ export function MentorRequestDialog({
       setError(t("needProblem"));
       return;
     }
-    setIsSubmitting(true);
-    setError("");
-    try {
-      const saved = await submitMentorshipRequest(submission);
-      onSent(saved.id);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("sendFailed"));
-      setIsSubmitting(false);
-    }
+    send(submission);
+  }
+
+  if (block) {
+    return (
+      <MentorRequestRefused
+        block={block}
+        name={mentorFirstName(mentor.fullName)}
+        onClose={onClose}
+      />
+    );
   }
 
   return (
@@ -375,7 +381,7 @@ export function MentorRequestDialog({
           <PrimaryButton
             disabled={isSubmitting || !canSend}
             describedBy={slotsIssue ? "mentor-request-send-hint" : undefined}
-            onClick={() => void sendRequest()}
+            onClick={sendRequest}
           >
             {isSubmitting ? t("sending") : t("send")}
           </PrimaryButton>

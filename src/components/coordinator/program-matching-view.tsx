@@ -21,6 +21,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { FirstStepsDrawer } from "@/components/coordinator/first-steps-drawer";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
+import { RequestsPausedBadge } from "@/components/coordinator/requests-paused-badge";
 import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import { MAX_COORDINATOR_NOTE } from "@/hooks/use-coordinator-notes";
 import { useOptionLabel } from "@/hooks/use-option-label";
@@ -400,6 +401,9 @@ function CandidateCard({
               style={{ width: `${loadShare(candidate)}%` }}
             />
           </span>
+          <span className="mt-1.5 block empty:hidden">
+            <RequestsPausedBadge paused={candidate.requestsPaused} />
+          </span>
         </div>
         <button
           type="button"
@@ -526,6 +530,15 @@ function ConfirmDialog({
             {full
               ? t("overCapacity", { name: candidate.fullName })
               : t("fillsUp", { name: candidate.fullName })}
+          </p>
+        ) : null}
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {candidate.requestsPaused ? (
+          <p
+            role="alert"
+            className="mt-4 rounded-2xl bg-[#fff6e5] px-4 py-3 text-[13px] text-[#6b4a12]"
+          >
+            {t("requestsPaused", { name: candidate.fullName })}
           </p>
         ) : null}
         <fieldset className="mt-5 space-y-3 rounded-2xl border border-[#e9ecef] p-4">

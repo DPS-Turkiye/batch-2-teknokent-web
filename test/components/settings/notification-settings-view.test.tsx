@@ -6,6 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NotificationSettingsView } from "@/components/settings/notification-settings-view";
 import { UserRole, type AppSession } from "@/interfaces/session";
 import {
+  getRequestPause,
+  updateRequestPause,
+} from "@/lib/client/mentor-profile";
+import {
   getNotificationPreferences,
   saveNotificationPreferences,
 } from "@/lib/client/notifications";
@@ -20,6 +24,10 @@ vi.mock("@/components/providers/session-provider", () => ({
 vi.mock("@/lib/client/notifications", () => ({
   getNotificationPreferences: vi.fn(),
   saveNotificationPreferences: vi.fn(),
+}));
+vi.mock("@/lib/client/mentor-profile", () => ({
+  getRequestPause: vi.fn(),
+  updateRequestPause: vi.fn(),
 }));
 // The shell has its own tests; here it only has to show the title bar it is given.
 vi.mock("@/components/hoc/app-shell", () => ({
@@ -58,6 +66,21 @@ describe("NotificationSettingsView", () => {
     vi.mocked(saveNotificationPreferences).mockImplementation(
       async (next) => next,
     );
+    vi.mocked(getRequestPause).mockResolvedValue({ paused: false });
+    vi.mocked(updateRequestPause).mockImplementation(async (next) => next);
+  });
+
+  it("lets a mentor pause new requests from a section of its own", async () => {
+    const user = userEvent.setup();
+    session = appSession({ role: UserRole.Mentor });
+    renderWithQueryClient(<NotificationSettingsView />);
+
+    const section = await screen.findByRole("region", {
+      name: "Yeni mentorluk talepleri",
+    });
+    await user.click(within(section).getByRole("switch"));
+
+    expect(updateRequestPause).toHaveBeenCalledWith({ paused: true });
   });
 
   it("titles the page and turns the e-mail notifications off from it", async () => {

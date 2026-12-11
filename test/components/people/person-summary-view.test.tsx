@@ -66,6 +66,17 @@ describe("PersonSummaryView", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("says when a mentor paused new requests", async () => {
+    const summary = mentorSummary();
+    vi.mocked(getPersonSummary).mockResolvedValue({
+      ...summary,
+      mentor: summary.mentor && { ...summary.mentor, requestsPaused: true },
+    });
+    renderWithQueryClient(<PersonSummaryView userId="mentor-1" />);
+
+    expect(await screen.findByText("Talepleri duraklattı")).toBeInTheDocument();
+  });
+
   it("shows a mentee's startup and team history, with coordinator program links", async () => {
     navigation.pathname = "/coordinator/people/mentee-1";
     vi.mocked(getPersonSummary).mockResolvedValue(menteeSummary());

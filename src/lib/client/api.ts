@@ -24,6 +24,10 @@ export class ClientApiError extends Error {
   }
 }
 
+export function isNotFound(error: unknown) {
+  return error instanceof ClientApiError && error.status === 404;
+}
+
 /**
  * A failure that never reached the application still has to say something a
  * user can act on. An edge proxy rejecting an upload, an expired session, or a

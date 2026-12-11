@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MentorDashboardView } from "@/components/mentor-dashboard-view";
 import { useMentorDashboard } from "@/hooks/use-mentor-dashboard";
+import { useMentorRequestPause } from "@/hooks/use-mentor-request-pause";
 import { ActionItemStatus, type ActionItem } from "@/interfaces/action-item";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
@@ -68,6 +69,16 @@ vi.mock("@/components/meeting-proposal-cards", () => ({
   MeetingProposalCards: () => <section aria-label="Görüşme önerileri" />,
 }));
 
+const requestPause: ReturnType<typeof useMentorRequestPause> = {
+  paused: false,
+  loadFailed: false,
+  saveFailed: false,
+  toggle: vi.fn(),
+  resume: vi.fn(),
+};
+vi.mock("@/hooks/use-mentor-request-pause", () => ({
+  useMentorRequestPause: vi.fn(() => requestPause),
+}));
 vi.mock("@/hooks/use-mentor-dashboard", () => ({
   useMentorDashboard: vi.fn(),
 }));
@@ -273,6 +284,19 @@ describe("MentorDashboardView", () => {
     renderWithQueryClient(<MentorDashboardView />);
 
     expect(screen.getByText("İyi akşamlar, Nihan")).toBeInTheDocument();
+  });
+
+  it("reminds a mentor who paused new requests", () => {
+    vi.mocked(useMentorRequestPause).mockReturnValueOnce({
+      ...requestPause,
+      paused: true,
+    });
+    mockDashboard();
+    renderWithQueryClient(<MentorDashboardView />);
+
+    expect(
+      screen.getByRole("region", { name: "Yeni talepleri duraklattın" }),
+    ).toBeInTheDocument();
   });
 
   it("reads in English, drawer included", () => {

@@ -26,6 +26,8 @@ export interface PersonSummaryMentor {
   experiences: MentorExperience[];
   educations: MentorEducation[];
   menteeCapacity: number | null;
+  /** The mentor turned new requests off; absent until the backend sends it. */
+  requestsPaused?: boolean;
   meetingMode: string | null;
   activeMenteeCount: number;
   completedMentorshipCount: number;
