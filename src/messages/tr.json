@@ -2406,7 +2406,6 @@
     }
   },
   "personalProfile": {
-    "comingSoon": "Bu bölüm yakında eklenecek.",
     "founder": "Kurucu",
     "teamSize": "{count} kişilik ekip",
     "sessionsPlanned": "{held}/{planned} seans",
