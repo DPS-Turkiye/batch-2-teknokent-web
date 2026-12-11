@@ -81,11 +81,13 @@ export interface PersonSummaryProgram {
   mentorStatus: ProgramMentorStatus | null;
 }
 
-/** GET /api/users/{id}/summary: the admin and coordinator profile page. No phone number on purpose. */
+/** GET /api/users/{id}/summary: the admin and coordinator profile page, the only place staff read a phone number. */
 export interface PersonSummary {
   id: string;
   fullName: string;
   email: string;
+  /** null when the person gave none; absent until the backend sends it. */
+  phone?: string | null;
   role: UserRole;
   status: UserAccountStatus;
   jobTitle: string | null;
