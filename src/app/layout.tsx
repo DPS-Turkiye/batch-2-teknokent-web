@@ -6,6 +6,7 @@ import { preload } from "react-dom";
 
 import { DocumentPreviewHost } from "@/components/common/document-preview-host";
 import { Toaster } from "@/components/common/toaster";
+import { RoleAccent } from "@/components/mentorships/role-accent";
 import { AccountTypeProvider } from "@/components/providers/account-type-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { SessionProvider } from "@/components/providers/session-provider";
@@ -60,9 +61,13 @@ export default async function RootLayout({
           <ClientTexts />
           <AccountTypeProvider accountType={accountType}>
             <QueryProvider>
-              <SessionProvider>{children}</SessionProvider>
+              <SessionProvider>
+                {children}
+                <RoleAccent>
+                  <DocumentPreviewHost />
+                </RoleAccent>
+              </SessionProvider>
               <Toaster />
-              <DocumentPreviewHost />
             </QueryProvider>
           </AccountTypeProvider>
         </NextIntlClientProvider>

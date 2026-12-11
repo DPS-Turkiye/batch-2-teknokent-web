@@ -10,6 +10,7 @@ import { ProgramMentorStatus } from "@/interfaces/program";
 import { UserAccountStatus, UserRole } from "@/interfaces/session";
 import { ContactPreference } from "@/interfaces/signup";
 import { DocumentKind } from "@/interfaces/startup-document";
+import { accentOf, fixedOrangeClasses, MENTOR_ACCENT } from "@test/accent";
 
 vi.mock("@/hooks/use-account-status", () => ({
   useAccountStatus: vi.fn(),
@@ -126,6 +127,37 @@ describe("ApplicationStatusPage", () => {
     expect(screen.getByRole("heading", { name: "Döngü" })).toBeInTheDocument();
     expect(screen.getByText("Koordinatör incelemesinde")).toBeInTheDocument();
     expect(screen.getByText("İnceleniyor")).toBeInTheDocument();
+  });
+
+  it.each([
+    [UserRole.Mentor, MENTOR_ACCENT],
+    [UserRole.Mentee, ""],
+  ])("shows a %s their own accent", (role, accent) => {
+    vi.mocked(useMentorProgramApplications).mockReturnValue({
+      applications: [
+        {
+          programId: "p1",
+          programName: "Build",
+          status: ProgramMentorStatus.Pending,
+          appliedAt: "2026-12-01T09:00:00Z",
+          decidedAt: null,
+        },
+      ],
+      isLoading: false,
+      isError: false,
+    });
+    mockStatus({
+      account: { ...account, role, status: UserAccountStatus.Approved },
+    });
+    const { container } = render(<ApplicationStatusPage />);
+
+    expect(accentOf(screen.getByRole("link", { name: "Giriş yap" }))).toBe(
+      accent,
+    );
+    expect(accentOf(screen.getByRole("heading", { name: "Döngü" }))).toBe(
+      accent,
+    );
+    expect(fixedOrangeClasses(container)).toEqual([]);
   });
 
   it("offers a sign-in link once the account is approved", () => {

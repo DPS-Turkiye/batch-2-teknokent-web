@@ -83,7 +83,7 @@ export function ProgramDetailView() {
                 })}
                 className="mt-3 flex items-center gap-3 rounded-xl px-1 py-1 hover:bg-[#f7f8f9]"
               >
-                <span className="grid size-9 place-items-center rounded-full bg-[#fdebdd] text-[11px] font-medium text-[#a8480e]">
+                <span className="grid size-9 place-items-center rounded-full bg-[var(--ms-accent-soft,#fdebdd)] text-[11px] font-medium text-[var(--ms-accent-strong,#a8480e)]">
                   {initials(query.data.coordinatorName)}
                 </span>
                 <span className="text-sm font-medium text-[#22262b]">
@@ -109,7 +109,7 @@ export function ProgramDetailView() {
                         })}
                         className="flex items-center gap-3 rounded-xl px-1 py-1.5 hover:bg-[#f7f8f9]"
                       >
-                        <span className="grid size-9 place-items-center rounded-full bg-[#fdebdd] text-[11px] font-medium text-[#a8480e]">
+                        <span className="grid size-9 place-items-center rounded-full bg-[var(--ms-accent-soft,#fdebdd)] text-[11px] font-medium text-[var(--ms-accent-strong,#a8480e)]">
                           {initials(mentor.fullName)}
                         </span>
                         <span className="min-w-0">

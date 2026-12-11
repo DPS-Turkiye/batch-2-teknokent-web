@@ -7,7 +7,8 @@ import { useMentorProgramApplications } from "@/hooks/use-mentor-program-applica
 import { ProgramMentorStatus } from "@/interfaces/program";
 
 const STATUS_TONE: Record<ProgramMentorStatus, string> = {
-  [ProgramMentorStatus.Pending]: "bg-[#fdebdd] text-[#c85816]",
+  [ProgramMentorStatus.Pending]:
+    "bg-[var(--ms-accent-soft,#fdebdd)] text-[var(--ms-accent-strong,#c85816)]",
   [ProgramMentorStatus.Accepted]: "bg-[#e3f4ea] text-[#1f7a45]",
   [ProgramMentorStatus.Rejected]: "bg-[#f1f2f4] text-[#676e78]",
 };

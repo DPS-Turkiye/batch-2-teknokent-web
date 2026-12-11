@@ -64,7 +64,7 @@ export function MyProgramsPanel({
             <Link
               key={program.id}
               href={programDetailHref(program.id)}
-              className="flex items-center justify-between gap-3 rounded-[20px] border-[0.685px] border-[#dde1e6] bg-white px-4 py-3.5 transition hover:border-[#f2b78f]"
+              className="flex items-center justify-between gap-3 rounded-[20px] border-[0.685px] border-[#dde1e6] bg-white px-4 py-3.5 transition hover:border-[var(--ms-accent-border,#f2b78f)]"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium leading-[21px] text-[#2b303a]">

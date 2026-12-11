@@ -660,7 +660,8 @@ describe("MentorDashboardView", () => {
       "href",
       "/mentorships",
     );
-    expect(screen.getByText("Gecikti")).toBeInTheDocument();
+    // Late is a warning, so it keeps the amber other warnings use instead of the mentor blue.
+    expect(screen.getByText("Gecikti")).toHaveClass("text-[#a65a15]");
   });
 
   it("notes when nothing is waiting for the mentor", () => {

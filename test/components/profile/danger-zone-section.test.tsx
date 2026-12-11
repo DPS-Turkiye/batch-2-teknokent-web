@@ -21,6 +21,7 @@ import {
   signOutOfFirebase,
 } from "@/lib/firebase/auth";
 import { accountDeletedHref } from "@/lib/self-deletion";
+import { accentOf, MENTOR_ACCENT } from "@test/accent";
 import { renderWithQueryClient } from "@test/test-utils";
 
 const navigation = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -370,6 +371,23 @@ describe("DangerZoneSection", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(auth.logout).not.toHaveBeenCalled();
   });
+
+  it.each([
+    [UserRole.Mentor, MENTOR_ACCENT],
+    [UserRole.Mentee, ""],
+  ])(
+    "carries the %s accent into the dialog outside the page",
+    async (role, accent) => {
+      auth.session = { userId: "user-1", role };
+      show(member);
+
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Hesabımı sil" }),
+      );
+
+      expect(accentOf(screen.getByRole("dialog"))).toBe(accent);
+    },
+  );
 
   it("closes on Vazgeç without deleting anything", async () => {
     show(member);

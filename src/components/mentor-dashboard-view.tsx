@@ -85,14 +85,13 @@ function Chip({
   tone = "blue",
 }: {
   children: ReactNode;
-  tone?: "blue" | "amber" | "gray" | "green" | "orange";
+  tone?: "blue" | "amber" | "gray" | "green";
 }) {
   const tones = {
     blue: "border-[#f5faff] bg-[#f2f8fc] text-[#26a4ff]",
     amber: "border-[#f2ddbe] bg-[#fef6ec] text-[#a65a15]",
     gray: "border-[#e4e7ea] bg-[#f3f4f6] text-[#676e78]",
     green: "border-[#cbebda] bg-[#eefaf3] text-[#0f7a4d]",
-    orange: "border-[#f97316] bg-[#fef9f2] text-[#f97316]",
   };
   return (
     <span
@@ -188,7 +187,7 @@ function ActionRow({
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-[10px]">
-        {chip ? <Chip tone="orange">{chip}</Chip> : null}
+        {chip ? <Chip tone="amber">{chip}</Chip> : null}
         <PillButton primary href={href}>
           {action}
         </PillButton>
