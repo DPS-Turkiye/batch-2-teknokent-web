@@ -10,16 +10,16 @@ import {
 const now = new Date("2026-09-08T09:00:00");
 
 describe("planMeetingIssue", () => {
-  it("asks for a day and a time on the hour or half hour", () => {
+  it("asks for a day and a time", () => {
     expect(planMeetingIssue({ date: "", time: "" }, now)).toBe(
       PlanMeetingIssue.Incomplete,
     );
     expect(planMeetingIssue({ date: "2026-09-10", time: "" }, now)).toBe(
       PlanMeetingIssue.Incomplete,
     );
-    expect(planMeetingIssue({ date: "2026-09-10", time: "10:15" }, now)).toBe(
-      PlanMeetingIssue.Incomplete,
-    );
+    expect(
+      planMeetingIssue({ date: "2026-09-10", time: "10:15" }, now),
+    ).toBeNull();
   });
 
   it("refuses a time that has already started", () => {

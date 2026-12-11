@@ -1679,7 +1679,7 @@
     "noSlots": "The mentor has no open times right now; you can still send a request. Enter at least one preferred day and time below (up to three).",
     "pickable": "Time you can pick",
     "enterPreference": "Enter a preferred day and time",
-    "preferenceHint": "One preference is enough; you can pick up to three. Times must be on the hour (10:00) or half hour (10:30) and at least 4 hours from now.",
+    "preferenceHint": "One preference is enough; you can pick up to three. Times must be at least 4 hours from now.",
     "preference": "Choice {number}",
     "preferenceDay": "Day for choice {number}",
     "preferenceTime": "Time for choice {number}",
@@ -1691,10 +1691,10 @@
     "whenDetails": "{when} · {minutes} min · {mode}",
     "onlineFallback": "Online",
     "outsideAvailability": "These times are outside the mentor's available hours: {when}. You can still send the request; the mentor may suggest another time.",
-    "needSlots": "Pick a day and an on-the-hour or half-hour time for at least one choice, at least 4 hours from now.",
+    "needSlots": "Pick a day and a time for at least one choice, at least 4 hours from now.",
     "slotsIssue": {
       "missing": "To send, enter at least one preferred day and time.",
-      "incomplete": "For your choice, enter both a day and a time on the hour (10:00) or half hour (10:30).",
+      "incomplete": "For each choice you started, enter both a day and a time, or leave that row empty.",
       "too-soon": "Your preferred times must be at least 4 hours from now.",
       "duplicate": "You picked the same day and time more than once."
     },
@@ -3276,7 +3276,7 @@
       "preferredTitle": "Times the mentee prefers",
       "noPreferred": "This request has no preferred times.",
       "proposeTitle": "If these times don't work for you, propose your own day and time",
-      "proposeHint": "One proposal is enough; you can add more. Times must be on the hour (10:00) or half hour (10:30) and at least 4 hours from now.",
+      "proposeHint": "One proposal is enough; you can add more. Times must be at least 4 hours from now.",
       "backToMentee": "Back to the mentee's times",
       "proposeOwn": "Propose my own time",
       "slot": "Proposal {number}",
@@ -3301,7 +3301,7 @@
       "pickSlotHint": "Pick the meeting time or propose your own.",
       "slotsIssue": {
         "missing": "To send, enter at least one proposed day and time.",
-        "incomplete": "For your proposal, enter both a day and a time on the hour (10:00) or half hour (10:30).",
+        "incomplete": "For each proposal you started, enter both a day and a time, or leave that row empty.",
         "too-soon": "Your proposed times must be at least 4 hours from now.",
         "duplicate": "You proposed the same day and time more than once."
       }
@@ -3328,7 +3328,7 @@
       "saved": "Meeting planned.",
       "failed": "The meeting could not be planned. Please try again.",
       "issue": {
-        "incomplete": "Enter a day and a time on the hour (10:00) or half hour (10:30).",
+        "incomplete": "Enter both a day and a time.",
         "past": "A meeting cannot be planned in the past."
       }
     },
@@ -6982,7 +6982,7 @@
         "noSlots": "The academic has no open times. Enter at least one preferred day and time below (up to three).",
         "pickable": "Pickable time",
         "enterPreference": "Or enter the times you prefer",
-        "preferenceHint": "Up to 3 times, on the hour or half hour, at least 4 hours from now.",
+        "preferenceHint": "Up to 3 times, at least 4 hours from now.",
         "preference": "Choice {number}",
         "preferenceDay": "Day of choice {number}",
         "preferenceTime": "Time of choice {number}",

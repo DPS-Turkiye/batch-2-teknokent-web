@@ -158,18 +158,19 @@ export function preferredSlotKey(slot: PreferredSlot) {
   return `${slot.date}T${slot.time}`;
 }
 
-export function isHalfOrFullHour(value: string) {
-  const match = /^([01]\d|2[0-3]):([0-5]\d)/.exec(value.trim());
-  if (!match) return false;
-  const minute = Number(match[2]);
-  return minute === 0 || minute === 30;
+/**
+ * Any minute counts: the backend sets no grid, and a mentor with 45-minute meetings has free times such as 09:45
+ * and 11:15.
+ */
+export function isClockTime(value: string) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value.trim());
 }
 
 /** Mirrors the backend's MeetingSlotTimes.MIN_BOOKING_LEAD. */
 export const MIN_BOOKING_LEAD_HOURS = 4;
 
 export function isValidPreferredSlot(slot: PreferredSlot) {
-  return Boolean(parseLocalDate(slot.date)) && isHalfOrFullHour(slot.time);
+  return Boolean(parseLocalDate(slot.date)) && isClockTime(slot.time);
 }
 
 /** Only for times being entered now; times already in a message stay readable. */
@@ -186,6 +187,11 @@ export function isTooSoonSlot(slot: PreferredSlot) {
   return isValidPreferredSlot(slot) && !isBookableSlot(slot);
 }
 
+/** A row with only its day or only its time, which a request would leave out. */
+function isUnfinishedSlot(slot: PreferredSlot) {
+  return Boolean(slot.date || slot.time) && !isValidPreferredSlot(slot);
+}
+
 /** The entered times, or none at all while any of them is too soon. */
 function enteredSlots(slots: readonly PreferredSlot[]) {
   const valid = slots.filter(isValidPreferredSlot);
@@ -195,7 +201,7 @@ function enteredSlots(slots: readonly PreferredSlot[]) {
 /** "12 Ekim Pazartesi · 10:30"; Turkish by default because message lines are saved with it. */
 export function formatPreferredSlot(slot: PreferredSlot, locale = "tr") {
   const date = parseLocalDate(slot.date);
-  if (!date || !isHalfOrFullHour(slot.time)) return "";
+  if (!date || !isClockTime(slot.time)) return "";
   const day = new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "long",
@@ -222,14 +228,14 @@ export enum PreferredSlotsIssue {
   Duplicate = "duplicate",
 }
 
-/** Null when the times can be sent; the same rule as `hasPreferredSlots`. */
+/** Null when the times can be sent: `hasPreferredSlots`, and no row is left half filled. */
 export function preferredSlotsIssue(
   slots: readonly PreferredSlot[],
 ): PreferredSlotsIssue | null {
   return slotsIssue(slots, hasPreferredSlots(slots));
 }
 
-/** Null when the mentor's proposed times can be sent; the same rule as `hasProposedSlots`. */
+/** Null when the mentor's proposed times can be sent: `hasProposedSlots`, and no row is left half filled. */
 export function proposedSlotsIssue(
   slots: readonly PreferredSlot[],
 ): PreferredSlotsIssue | null {
@@ -240,14 +246,13 @@ function slotsIssue(
   slots: readonly PreferredSlot[],
   sendable: boolean,
 ): PreferredSlotsIssue | null {
-  if (sendable) return null;
   if (slots.some(isTooSoonSlot)) return PreferredSlotsIssue.TooSoon;
-  const valid = slots.filter(isValidPreferredSlot);
-  if (valid.length > 0) return PreferredSlotsIssue.Duplicate;
-  if (slots.some((slot) => slot.date || slot.time)) {
-    return PreferredSlotsIssue.Incomplete;
-  }
-  return PreferredSlotsIssue.Missing;
+  // Also when another row is fine: the half-filled one would be left out of the request without a word.
+  if (slots.some(isUnfinishedSlot)) return PreferredSlotsIssue.Incomplete;
+  if (sendable) return null;
+  return slots.some(isValidPreferredSlot)
+    ? PreferredSlotsIssue.Duplicate
+    : PreferredSlotsIssue.Missing;
 }
 
 /**
@@ -343,7 +348,7 @@ export function hasProposedSlots(slots: readonly PreferredSlot[]) {
 
 export function preferredSlotStartsAt(slot: PreferredSlot) {
   const date = parseLocalDate(slot.date);
-  if (!date || !isHalfOrFullHour(slot.time)) return null;
+  if (!date || !isClockTime(slot.time)) return null;
   const [hours, minutes] = slot.time.split(":").map(Number);
   if (hours === undefined || minutes === undefined) return null;
   date.setHours(hours, minutes, 0, 0);

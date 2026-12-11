@@ -138,8 +138,11 @@ describe("MentorRequestDialog", () => {
     expect(send).toBeDisabled();
     expect(screen.getByLabelText("1. tercih günü")).toBeInTheDocument();
 
-    fillPreference(1, first, "10:15");
+    fillPreference(1, first, "");
     expect(send).toBeDisabled();
+    expect(send).toHaveAccessibleDescription(
+      "Başladığın her tercih için hem günü hem de saati gir ya da o satırı boş bırak.",
+    );
 
     fillPreference(1, first, "10:00");
     expect(send).toBeEnabled();
@@ -169,6 +172,71 @@ describe("MentorRequestDialog", () => {
       }),
     );
     expect(onSent).toHaveBeenCalledWith("req-1");
+  });
+
+  it("sends the free times of a mentor with 45-minute meetings that are off the half hour", async () => {
+    vi.mocked(submitMentorshipRequest).mockResolvedValue({
+      id: "req-1",
+      status: "PENDING",
+    });
+    const user = userEvent.setup();
+    const day = upcomingPreferenceDays()[1]?.value ?? "";
+    const { onSent } = renderDialog(
+      ["09:00", "09:45", "10:30", "11:15"].map((time) => ({
+        id: `slot-${time}`,
+        startsAt: `${day}T${time}:00`,
+        durationMinutes: 45,
+        booked: false,
+      })),
+    );
+
+    await user.click(screen.getByRole("button", { name: "09:45" }));
+    await user.click(screen.getByRole("button", { name: "11:15" }));
+    expect(screen.getByLabelText("1. tercih saati")).toHaveValue("09:45");
+    expect(screen.getByLabelText("2. tercih saati")).toHaveValue("11:15");
+    await user.click(screen.getByRole("button", { name: "Talebi gönder" }));
+
+    expect(submitMentorshipRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requesterMessage: expect.stringContaining(
+          `preferredSlots:${day}T09:45,${day}T11:15`,
+        ),
+      }),
+    );
+    expect(onSent).toHaveBeenCalledWith("req-1");
+  });
+
+  it("sends a typed time off the half hour", async () => {
+    vi.mocked(submitMentorshipRequest).mockResolvedValue({
+      id: "req-1",
+      status: "PENDING",
+    });
+    const user = userEvent.setup();
+    renderDialog();
+    const day = upcomingPreferenceDays()[1]?.value ?? "";
+
+    fillPreference(1, day, "11:15");
+    await user.click(screen.getByRole("button", { name: "Talebi gönder" }));
+
+    expect(submitMentorshipRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requesterMessage: expect.stringContaining(
+          `preferredSlots:${day}T11:15`,
+        ),
+      }),
+    );
+  });
+
+  it("asks to finish a second choice that has only its time", () => {
+    renderDialog();
+    fillPreference(1, upcomingPreferenceDays()[1]?.value ?? "", "10:00");
+    fillPreference(2, "", "11:15");
+
+    const send = screen.getByRole("button", { name: "Talebi gönder" });
+    expect(send).toBeDisabled();
+    expect(send).toHaveAccessibleDescription(
+      "Başladığın her tercih için hem günü hem de saati gir ya da o satırı boş bırak.",
+    );
   });
 
   it("shows the draft in English but saves the Turkish preset when it is left as is", async () => {

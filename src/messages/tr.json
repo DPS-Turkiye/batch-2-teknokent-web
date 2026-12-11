@@ -1681,7 +1681,7 @@
     "noSlots": "Mentörün şu an açık saati yok; yine de talep gönderebilirsin. Aşağıya en az bir tercih günü ve saati gir (en fazla üç).",
     "pickable": "Seçilebilir saat",
     "enterPreference": "Tercih günü ve saati gir",
-    "preferenceHint": "En az bir tercih yeterli; en fazla üç seçebilirsin. Saatler tam (10:00) veya buçuk (10:30) ve en erken 4 saat sonrası olmalı.",
+    "preferenceHint": "En az bir tercih yeterli; en fazla üç seçebilirsin. Saatler en erken 4 saat sonrası olmalı.",
     "preference": "{number}. tercih",
     "preferenceDay": "{number}. tercih günü",
     "preferenceTime": "{number}. tercih saati",
@@ -1693,10 +1693,10 @@
     "whenDetails": "{when} · {minutes} dk · {mode}",
     "onlineFallback": "Online",
     "outsideAvailability": "Şu saatler mentorun müsait saatleri dışında: {when}. Yine de gönderebilirsin; mentor başka bir saat önerebilir.",
-    "needSlots": "En az bir tercih için gün ve tam/buçuk saat seç; en erken 4 saat sonrası.",
+    "needSlots": "En az bir tercih için gün ve saat seç; en erken 4 saat sonrası.",
     "slotsIssue": {
       "missing": "Göndermek için en az bir tercih günü ve saati gir.",
-      "incomplete": "Tercihin için hem günü hem de tam (10:00) ya da buçuk (10:30) bir saati gir.",
+      "incomplete": "Başladığın her tercih için hem günü hem de saati gir ya da o satırı boş bırak.",
       "too-soon": "Tercih saatlerin en erken 4 saat sonrası olmalı.",
       "duplicate": "Aynı gün ve saati birden fazla kez seçtin."
     },
@@ -3278,7 +3278,7 @@
       "preferredTitle": "Mentee’nin tercih ettiği saatler",
       "noPreferred": "Bu talepte tercih saati belirtilmemiş.",
       "proposeTitle": "Saatler sana uymuyorsa kendi gün ve saatini öner",
-      "proposeHint": "En az bir öneri yeterli. Daha fazla ekleyebilirsin. Saatler tam (10:00) veya buçuk (10:30) ve en erken 4 saat sonrası olmalı.",
+      "proposeHint": "En az bir öneri yeterli. Daha fazla ekleyebilirsin. Saatler en erken 4 saat sonrası olmalı.",
       "backToMentee": "Mentee saatlerine dön",
       "proposeOwn": "Kendi saatimi öner",
       "slot": "{number}. öneri",
@@ -3303,7 +3303,7 @@
       "pickSlotHint": "Görüşme saatini seç ya da kendi saatini öner.",
       "slotsIssue": {
         "missing": "Göndermek için en az bir öneri günü ve saati gir.",
-        "incomplete": "Önerin için hem günü hem de tam (10:00) ya da buçuk (10:30) bir saati gir.",
+        "incomplete": "Başladığın her öneri için hem günü hem de saati gir ya da o satırı boş bırak.",
         "too-soon": "Öneri saatlerin en erken 4 saat sonrası olmalı.",
         "duplicate": "Aynı gün ve saati birden fazla kez önerdin."
       }
@@ -3330,7 +3330,7 @@
       "saved": "Görüşme planlandı.",
       "failed": "Görüşme planlanamadı. Lütfen tekrar dene.",
       "issue": {
-        "incomplete": "Bir gün ve tam (10:00) ya da buçuk (10:30) bir saat gir.",
+        "incomplete": "Hem günü hem de saati gir.",
         "past": "Geçmiş bir saate görüşme planlanamaz."
       }
     },
@@ -6984,7 +6984,7 @@
         "noSlots": "Akademisyenin açık saati yok. Aşağıdan en az bir tercih günü ve saati girebilirsin (en fazla üç).",
         "pickable": "Seçilebilir saat",
         "enterPreference": "Ya da tercih ettiğin saatleri gir",
-        "preferenceHint": "En fazla 3 saat. Saatler yarım ya da tam saat ve en erken 4 saat sonrası olmalı.",
+        "preferenceHint": "En fazla 3 saat. Saatler en erken 4 saat sonrası olmalı.",
         "preference": "{number}. tercih",
         "preferenceDay": "{number}. tercih günü",
         "preferenceTime": "{number}. tercih saati",

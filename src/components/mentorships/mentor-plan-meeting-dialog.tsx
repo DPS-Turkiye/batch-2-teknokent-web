@@ -81,7 +81,7 @@ export function MentorPlanMeetingDialog({
           </select>
           <input
             type="time"
-            step={1800}
+            step={900}
             value={plan.slot.time}
             aria-label={t("time")}
             aria-invalid={showIssue || undefined}

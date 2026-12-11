@@ -202,7 +202,7 @@ export function MentorRequestReviewDialog({
 
           {mode === MentorReviewMode.Propose ? (
             <div className="mt-4 grid gap-2">
-              {proposed.rows.map(({ slot, tooSoon, invalidTime }, index) => (
+              {proposed.rows.map(({ slot, tooSoon }, index) => (
                 <div
                   // eslint-disable-next-line react/no-array-index-key -- proposed slots are only ever appended, so a slot's position is its identity
                   key={index}
@@ -234,10 +234,10 @@ export function MentorRequestReviewDialog({
                   </select>
                   <input
                     type="time"
-                    step={1800}
+                    step={900}
                     value={slot.time}
                     aria-label={t("slotTime", { number: index + 1 })}
-                    aria-invalid={invalidTime || undefined}
+                    aria-invalid={tooSoon || undefined}
                     aria-describedby={
                       tooSoon ? "mentor-propose-slots-hint" : undefined
                     }
@@ -245,7 +245,7 @@ export function MentorRequestReviewDialog({
                       proposed.update(index, { time: event.target.value })
                     }
                     className={`min-h-9 min-w-[110px] flex-1 rounded-lg border px-2.5 text-sm text-[#22262b] outline-none ${
-                      invalidTime ? "border-red-400" : "border-[#d4d8dd]"
+                      tooSoon ? "border-red-400" : "border-[#d4d8dd]"
                     }`}
                   />
                 </div>
