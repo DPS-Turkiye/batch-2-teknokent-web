@@ -222,6 +222,30 @@ describe("ProgramMatchingView", () => {
     expect(screen.getByText("Vega ↔ Ayşe Demir")).toBeInTheDocument();
   });
 
+  it("shows which mentor paused new requests and still lets them be matched", async () => {
+    vi.mocked(getMatchSuggestions).mockResolvedValue({
+      method: "DETERMINISTIC",
+      recommended: [{ ...nihan, requestsPaused: true }],
+      pool: [],
+    });
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramMatchingView programId="program-1" />);
+
+    expect(await screen.findByText("Talepleri duraklattı")).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Nihan Öztürk ile eşleştir" }),
+    );
+
+    expect(
+      screen.getByText(
+        "Nihan Öztürk yeni talepleri duraklattı. Yine de eşleştirebilirsin.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Eşleşmeyi onayla" }),
+    ).toBeEnabled();
+  });
+
   it("proposes the introduction, saves a note and opens İlk adımlar after a match", async () => {
     const user = userEvent.setup();
     vi.mocked(createMatch).mockResolvedValue({

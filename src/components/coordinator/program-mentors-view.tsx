@@ -14,6 +14,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { PillSelect } from "@/components/coordinator/pill-select";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
+import { RequestsPausedBadge } from "@/components/coordinator/requests-paused-badge";
 import { MentorLabelChips } from "@/components/mentor-labels/mentor-label-chips";
 import { MentorLabelEditor } from "@/components/mentor-labels/mentor-label-editor";
 import { MentorLabelFilter } from "@/components/mentor-labels/mentor-label-filter";
@@ -277,6 +278,9 @@ function PoolRow({
         ) : (
           <span className="text-[12.5px] text-[#858c96]">{note}</span>
         )}
+        <span className="mt-1.5 block empty:hidden">
+          <RequestsPausedBadge paused={row.requestsPaused} />
+        </span>
       </td>
       <td className="px-6 py-4">
         <span className="flex justify-end gap-2">

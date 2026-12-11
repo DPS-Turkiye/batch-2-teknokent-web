@@ -75,7 +75,12 @@ export type MentorProgramRoleInput = { programId: string; role: string };
 export enum MentorRequestBlock {
   /** At their mentee limit. */
   Full = "FULL",
+  /** Turned new requests off themselves. */
+  Paused = "PAUSED",
 }
+
+/** Whether the signed-in mentor turned new requests off; a save sends and answers the same. */
+export type MentorRequestPause = { paused: boolean };
 
 export interface MentorProfile {
   id: string;
