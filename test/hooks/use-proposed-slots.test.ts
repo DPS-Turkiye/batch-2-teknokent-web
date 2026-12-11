@@ -21,7 +21,7 @@ describe("useProposedSlots", () => {
     const { result } = renderHook(() => useProposedSlots());
 
     expect(result.current.rows).toEqual([
-      { slot: { date: "", time: "" }, tooSoon: false, invalidTime: false },
+      { slot: { date: "", time: "" }, tooSoon: false },
     ]);
     expect(result.current.issue).toBe(PreferredSlotsIssue.Missing);
     expect(result.current.canPropose).toBe(false);
@@ -70,14 +70,26 @@ describe("useProposedSlots", () => {
     ]);
   });
 
-  it("flags a time off the half-hour grid", () => {
+  it("takes a time off the half-hour grid", () => {
     const { result } = renderHook(() => useProposedSlots());
 
     act(() => result.current.update(0, { date: "2026-11-20", time: "14:15" }));
 
-    expect(result.current.rows[0]?.invalidTime).toBe(true);
-    expect(result.current.rows[0]?.tooSoon).toBe(false);
+    expect(result.current.issue).toBeNull();
+    expect(result.current.validSlots()).toEqual([
+      { date: "2026-11-20", time: "14:15" },
+    ]);
+  });
+
+  it("asks to finish a half-filled row instead of leaving it out", () => {
+    const { result } = renderHook(() => useProposedSlots());
+
+    act(() => result.current.update(0, { date: "2026-11-20", time: "14:00" }));
+    act(() => result.current.add());
+    act(() => result.current.update(1, { time: "15:00" }));
+
     expect(result.current.issue).toBe(PreferredSlotsIssue.Incomplete);
+    expect(result.current.canPropose).toBe(false);
   });
 
   it("stops adding rows at the proposal limit", () => {

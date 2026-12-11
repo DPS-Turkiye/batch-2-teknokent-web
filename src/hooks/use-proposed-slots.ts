@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import {
   emptyPreferredSlot,
-  isHalfOrFullHour,
   isTooSoonSlot,
   isValidPreferredSlot,
   MAX_PROPOSED_SLOT_COUNT,
@@ -18,15 +17,7 @@ export function useProposedSlots() {
   const issue = proposedSlotsIssue(slots);
 
   return {
-    rows: slots.map((slot) => {
-      const tooSoon = isTooSoonSlot(slot);
-      return {
-        slot,
-        tooSoon,
-        invalidTime:
-          tooSoon || (Boolean(slot.time) && !isHalfOrFullHour(slot.time)),
-      };
-    }),
+    rows: slots.map((slot) => ({ slot, tooSoon: isTooSoonSlot(slot) })),
     issue,
     canPropose: issue === null,
     canAdd: slots.length < MAX_PROPOSED_SLOT_COUNT,
