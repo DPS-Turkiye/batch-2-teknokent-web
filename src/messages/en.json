@@ -2439,7 +2439,6 @@
     "loading": "Loading...",
     "noMentorships": "You don't have an active mentorship yet.",
     "contact": "Contact",
-    "fullName": "Full name",
     "role": "Role",
     "email": "Email",
     "account": "Account",
@@ -3455,6 +3454,13 @@
     "edit": "Edit",
     "editSection": "Edit {title}",
     "select": "Choose",
+    "personal": {
+      "title": "Personal details",
+      "email": "E-mail",
+      "emailHint": "Your e-mail is your sign-in address, so it can't be changed.",
+      "phoneHint": "Other mentors and startup teams can't see your phone number.",
+      "loading": "Loading your details…"
+    },
     "cv": {
       "whoSees": "Only you and the coordinators see this.",
       "filled": "We read your CV. Check About, title, company, expertise and past roles, then press Save."

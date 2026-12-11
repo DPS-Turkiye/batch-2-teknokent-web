@@ -2441,7 +2441,6 @@
     "loading": "Yükleniyor...",
     "noMentorships": "Henüz aktif bir mentorluğun yok.",
     "contact": "İletişim",
-    "fullName": "Ad soyad",
     "role": "Rol",
     "email": "E-posta",
     "account": "Hesap",
@@ -3457,6 +3456,13 @@
     "edit": "Düzenle",
     "editSection": "{title} düzenle",
     "select": "Seçin",
+    "personal": {
+      "title": "Kişisel bilgiler",
+      "email": "E-posta",
+      "emailHint": "E-posta, giriş adresin olduğu için değiştirilemez.",
+      "phoneHint": "Telefonunu diğer mentorlar ve girişim ekipleri göremez.",
+      "loading": "Bilgiler yükleniyor…"
+    },
     "cv": {
       "whoSees": "Sadece sen ve koordinatörler görür.",
       "filled": "CV okundu. Hakkında, ünvan, şirket, uzmanlıklar ve geçmiş rolleri kontrol edip Kaydet’e bas."
