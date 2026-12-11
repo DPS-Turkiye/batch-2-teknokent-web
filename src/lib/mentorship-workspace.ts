@@ -3,7 +3,7 @@ import {
   MentorshipRequestStatus,
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
-import { MENTORSHIPS_TABS } from "@/lib/const";
+import { MENTOR_MENTORSHIPS_TABS, MENTORSHIPS_TABS } from "@/lib/const";
 import { isOneOf } from "@/lib/enum";
 import { meetingCallHref as callHref } from "@/lib/meeting-context";
 import { isHeldMeeting } from "@/lib/meeting-status";
@@ -21,6 +21,15 @@ export function menteeWorkspaceTab(
   return isOneOf(MENTORSHIPS_TABS, value)
     ? value
     : MentorshipWorkspaceTab.MentorPool;
+}
+
+/** The mentor's Mentorluklarım tab from `?tab=`; without one it opens on Aktif. */
+export function mentorWorkspaceTab(
+  value: string | null,
+): MentorshipWorkspaceTab {
+  return isOneOf(MENTOR_MENTORSHIPS_TABS, value)
+    ? value
+    : MentorshipWorkspaceTab.Active;
 }
 
 export function meetingsForRequest(
@@ -128,6 +137,16 @@ export function menteeRequestStatusHref(id: string) {
 
 export function menteeRequestDetailHref(id: string) {
   return `/mentor-request/detail?id=${encodeURIComponent(id)}`;
+}
+
+/**
+ * Where the mentee opens a request. An open one needs the status page: picking a proposed time, answering a
+ * question, booking and withdrawing are only there, and the details page can only show a request.
+ */
+export function menteeRequestHref(request: MentorshipRequest) {
+  return mentorshipRequestAllowsMessaging(request.status)
+    ? menteeRequestStatusHref(request.id)
+    : menteeRequestDetailHref(request.id);
 }
 
 /** The request behind a mentorship, from the viewer's side. */
@@ -255,6 +274,14 @@ export function mentorshipRequestAllowsMessaging(
     status === MentorshipRequestStatus.MoreInfoRequested ||
     status === MentorshipRequestStatus.CounterProposed ||
     status === MentorshipRequestStatus.Accepted
+  );
+}
+
+/** The mentor asked something or proposed times, and the request waits for the mentee's answer. */
+export function awaitsMenteeAnswer(status: MentorshipRequestStatus) {
+  return (
+    status === MentorshipRequestStatus.MoreInfoRequested ||
+    status === MentorshipRequestStatus.CounterProposed
   );
 }
 

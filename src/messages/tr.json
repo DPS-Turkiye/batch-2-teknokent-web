@@ -1598,6 +1598,7 @@
     "proposedSlots": "Mentörün önerdiği saatler",
     "rejectionReason": "Uygun olmama gerekçesi",
     "mentorProfile": "Mentör profilini gör",
+    "answerMentor": "Mentöre yanıt ver",
     "sentAtLine": "Talep gönderildi: {when}",
     "fields": {
       "needTopic": "İhtiyacın",

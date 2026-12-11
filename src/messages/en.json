@@ -1596,6 +1596,7 @@
     "proposedSlots": "Times the mentor proposed",
     "rejectionReason": "Reason for declining",
     "mentorProfile": "View mentor profile",
+    "answerMentor": "Answer the mentor",
     "sentAtLine": "Request sent: {when}",
     "fields": {
       "needTopic": "Your need",

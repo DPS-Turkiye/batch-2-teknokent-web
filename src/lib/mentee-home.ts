@@ -14,6 +14,7 @@ import { HOME_TASK_DISMISS_STORAGE_KEY } from "@/lib/const/mentee-home";
 import { isMeetLinkPending } from "@/lib/meet-link";
 import { isOpenActionItem } from "@/lib/mentor-dashboard";
 import {
+  awaitsMenteeAnswer,
   meetingFeedbackHref,
   requestHasConfirmedMeeting,
 } from "@/lib/mentorship-workspace";
@@ -130,8 +131,7 @@ export function requestNeedsMenteeAction(
   meetings: MeetingItem[],
 ) {
   return (
-    request.status === MentorshipRequestStatus.MoreInfoRequested ||
-    request.status === MentorshipRequestStatus.CounterProposed ||
+    awaitsMenteeAnswer(request.status) ||
     (request.status === MentorshipRequestStatus.Accepted &&
       !requestHasConfirmedMeeting(meetings, request))
   );
