@@ -59,7 +59,7 @@ export function RegularMentorshipWeekChecksPanel({
                     completed: event.target.checked,
                   })
                 }
-                className="mt-0.5 h-4 w-4 accent-[#e86f22]"
+                className="mt-0.5 h-4 w-4 accent-[var(--ms-accent,#e86f22)]"
               />
               <span className="min-w-0">
                 <span className="block text-[13px] font-medium text-[#22262b]">

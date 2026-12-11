@@ -275,6 +275,17 @@ describe("CoordinatorMentorshipsView", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("says beside the mentor's load that they paused new requests", async () => {
+    vi.mocked(getCoordinatorMentorship).mockResolvedValue(
+      coordinatorMentorshipDetail({ mentorRequestsPaused: true }),
+    );
+    renderWithQueryClient(
+      <CoordinatorMentorshipsView initialSelectedId="mentorship-1" />,
+    );
+
+    expect(await screen.findByText("Talepleri duraklattı")).toBeInTheDocument();
+  });
+
   it("marks a meeting the startup missed, with the mentor's note", async () => {
     vi.mocked(getCoordinatorMentorship).mockResolvedValue(
       coordinatorMentorshipDetail({

@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { CoordinatorNotesSection } from "@/components/coordinator/coordinator-notes";
 import { MeetingProposalPanel } from "@/components/coordinator/meeting-proposal-panel";
+import { RequestsPausedBadge } from "@/components/coordinator/requests-paused-badge";
 import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import { ProposeMeetingDialog } from "@/components/propose-meeting-dialog";
 import { useCoordinatorMentorshipDrawer } from "@/hooks/use-coordinator-mentorships";
@@ -329,6 +330,7 @@ function SummaryTab({
             <p className="text-[12px] text-[#1583d6]">
               {mentorLoadLabel(detail, t)}
             </p>
+            <RequestsPausedBadge paused={detail.mentorRequestsPaused} />
           </div>
           <div className="rounded-2xl bg-[#fff1ec] px-4 py-3">
             <p className="text-[13.5px] font-medium text-[#22262b]">

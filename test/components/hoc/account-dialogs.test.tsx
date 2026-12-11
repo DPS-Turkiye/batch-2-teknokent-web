@@ -8,6 +8,10 @@ import {
 } from "@/components/hoc/account-dialogs";
 import { UserRole, type AppSession } from "@/interfaces/session";
 import {
+  getRequestPause,
+  updateRequestPause,
+} from "@/lib/client/mentor-profile";
+import {
   getNotificationPreferences,
   saveNotificationPreferences,
 } from "@/lib/client/notifications";
@@ -33,6 +37,10 @@ vi.mock("@/lib/firebase/auth", () => ({ requestPasswordReset: vi.fn() }));
 vi.mock("@/lib/client/notifications", () => ({
   getNotificationPreferences: vi.fn(),
   saveNotificationPreferences: vi.fn(),
+}));
+vi.mock("@/lib/client/mentor-profile", () => ({
+  getRequestPause: vi.fn(),
+  updateRequestPause: vi.fn(),
 }));
 
 const preferences = {
@@ -163,6 +171,7 @@ describe("NotificationPreferencesDialog", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     session = { email: "gulse@dongu.app", role: UserRole.Mentee };
+    vi.mocked(getRequestPause).mockResolvedValue(null);
   });
 
   it("lists the role's switches and saves a flipped one", async () => {
@@ -211,6 +220,21 @@ describe("NotificationPreferencesDialog", () => {
       { ...preferences, emails: false },
       expect.anything(),
     );
+  });
+
+  it("lets a mentor pause new requests", async () => {
+    const user = userEvent.setup();
+    session = { email: "mentor@example.com", role: UserRole.Mentor };
+    vi.mocked(getNotificationPreferences).mockResolvedValue(preferences);
+    vi.mocked(getRequestPause).mockResolvedValue({ paused: false });
+    vi.mocked(updateRequestPause).mockImplementation(async (next) => next);
+    renderWithQueryClient(<NotificationPreferencesDialog onClose={vi.fn()} />);
+
+    await user.click(
+      await screen.findByRole("switch", { name: "Yeni talepleri duraklat" }),
+    );
+
+    expect(updateRequestPause).toHaveBeenCalledWith({ paused: true });
   });
 
   it("names a mentor's switches and hints in English", async () => {

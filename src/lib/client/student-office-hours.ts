@@ -15,7 +15,7 @@ import type {
   StudentOfficeHoursRequestInput,
   StudentOfficeHoursSlot,
 } from "@/interfaces/student-office-hours";
-import { ClientApiError } from "@/lib/client/api";
+import { isNotFound } from "@/lib/client/api";
 import {
   answerOfficeHoursAlternative as answerAlternative,
   getAcademicianOpenSlots,
@@ -108,11 +108,6 @@ function toAppointment(request: OfficeHoursStudentRequest): Appointment {
       OfficeHoursStudentAction.Withdraw,
     ),
   };
-}
-
-/** A 404 here means "no such listed academician" or "no Office Hours for this account": nothing to show. */
-function isNotFound(error: unknown) {
-  return error instanceof ClientApiError && error.status === 404;
 }
 
 export async function getOfficeHoursAcademicians(): Promise<

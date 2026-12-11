@@ -44,7 +44,7 @@ function StartupCard({
     <label
       className={`flex cursor-pointer flex-col rounded-xl border px-3 py-2 transition ${
         selected
-          ? "border-[#e86f22] bg-[#fdebdd]"
+          ? "border-[var(--ms-accent,#e86f22)] bg-[var(--ms-accent-soft,#fdebdd)]"
           : "border-[#c7dcf3] bg-white hover:border-[#8fbdea]"
       }`}
     >
@@ -264,7 +264,9 @@ export function CreateMeetingDialog({
                               setOpenProgramId(group.program.id);
                             }}
                             className={`min-w-0 flex-1 py-2.5 text-left text-sm font-semibold ${
-                              selected ? "text-[#e86f22]" : "text-[#22262b]"
+                              selected
+                                ? "text-[var(--ms-accent,#e86f22)]"
+                                : "text-[#22262b]"
                             }`}
                           >
                             {group.program.name}
@@ -347,7 +349,7 @@ export function CreateMeetingDialog({
                                 aria-pressed={picked}
                                 className={`w-full rounded-md border py-1 text-[11px] font-medium transition ${
                                   picked
-                                    ? "border-[#e86f22] bg-[#e86f22] text-white"
+                                    ? "border-[var(--ms-accent,#e86f22)] bg-[var(--ms-accent,#e86f22)] text-white"
                                     : "border-[#c7dcf3] bg-white text-[#2f7ff0] hover:border-[#8fbdea]"
                                 }`}
                               >
@@ -360,7 +362,7 @@ export function CreateMeetingDialog({
                     ))}
                   </div>
                   <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[#858c96]">
-                    <span className="size-1.5 rounded-full bg-[#e86f22]" />
+                    <span className="size-1.5 rounded-full bg-[var(--ms-accent,#e86f22)]" />
                     {t("pickable")}
                   </p>
                 </div>
@@ -376,7 +378,7 @@ export function CreateMeetingDialog({
                   onChange={(event) =>
                     setChosenDuration(Number(event.target.value))
                   }
-                  className="mt-1 block w-full rounded-lg border border-[#e4e7ea] bg-white px-2 py-1.5 text-sm font-normal text-[#22262b] outline-none focus:border-[#e86f22]"
+                  className="mt-1 block w-full rounded-lg border border-[#e4e7ea] bg-white px-2 py-1.5 text-sm font-normal text-[#22262b] outline-none focus:border-[var(--ms-accent,#e86f22)]"
                 >
                   {meetingDurationOptions(durationMinutes).map((minutes) => (
                     <option key={minutes} value={minutes}>
@@ -394,7 +396,7 @@ export function CreateMeetingDialog({
                   value={agenda}
                   onChange={(event) => setAgenda(event.target.value)}
                   rows={3}
-                  className="mt-2 w-full resize-y rounded-lg border border-[#e4e7ea] px-2 py-1.5 text-sm font-normal text-[#22262b] outline-none focus:border-[#e86f22]"
+                  className="mt-2 w-full resize-y rounded-lg border border-[#e4e7ea] px-2 py-1.5 text-sm font-normal text-[#22262b] outline-none focus:border-[var(--ms-accent,#e86f22)]"
                 />
               </label>
             </div>
@@ -417,7 +419,7 @@ export function CreateMeetingDialog({
                       : "create-meeting-link-hint"
                   }
                   placeholder="https://meet.google.com/xxx-yyyy-zzz"
-                  className="mt-1 w-full rounded-lg border border-[#e4e7ea] px-2 py-1.5 text-sm font-normal text-[#22262b] outline-none focus:border-[#e86f22]"
+                  className="mt-1 w-full rounded-lg border border-[#e4e7ea] px-2 py-1.5 text-sm font-normal text-[#22262b] outline-none focus:border-[var(--ms-accent,#e86f22)]"
                 />
               </label>
               <p
@@ -471,7 +473,7 @@ export function CreateMeetingDialog({
               disabled={!canSubmit}
               onClick={handleSubmit}
               aria-busy={review.isChecking}
-              className="mt-4 w-full rounded-xl bg-[#e86f22] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#ce5e19] disabled:opacity-60"
+              className="mt-4 w-full rounded-xl bg-[var(--ms-accent,#e86f22)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--ms-accent-hover,#ce5e19)] disabled:opacity-60"
             >
               {review.isChecking ? t("review.checking") : t("send")}
             </button>

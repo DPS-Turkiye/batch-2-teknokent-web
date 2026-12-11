@@ -118,7 +118,7 @@ export function OrganizationStartupDetail({
         ) : (
           <>
             <header className="mt-6 flex items-center gap-3.5">
-              <div className="grid size-14 place-items-center rounded-xl bg-[#fdebdd] text-base font-semibold text-[#e86f22]">
+              <div className="grid size-14 place-items-center rounded-xl bg-[var(--ms-accent-soft,#fdebdd)] text-base font-semibold text-[var(--ms-accent,#e86f22)]">
                 {initials(profile.name)}
               </div>
               <div>
@@ -164,7 +164,7 @@ export function OrganizationStartupDetail({
                       <button
                         type="button"
                         onClick={() => void openDocument(canvas.id)}
-                        className="text-[12.5px] font-medium text-[#9e4400] hover:underline"
+                        className="text-[12.5px] font-medium text-[var(--ms-accent-strong,#9e4400)] hover:underline"
                       >
                         {t("view")}
                       </button>
@@ -189,7 +189,7 @@ export function OrganizationStartupDetail({
                           <button
                             type="button"
                             onClick={() => void openDocument(document.id)}
-                            className="flex w-full items-center justify-between gap-3 rounded-[14px] border border-[#e4e7ea] px-3.5 py-3 text-left hover:border-[#f2b78f]"
+                            className="flex w-full items-center justify-between gap-3 rounded-[14px] border border-[#e4e7ea] px-3.5 py-3 text-left hover:border-[var(--ms-accent-border,#f2b78f)]"
                           >
                             <span className="min-w-0">
                               <span className="block truncate text-[13px] font-medium text-[#22262b]">
@@ -243,7 +243,7 @@ export function OrganizationStartupDetail({
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[20px] border border-[#f2b78f] px-5 py-3">
+    <div className="rounded-[20px] border border-[var(--ms-accent-border,#f2b78f)] px-5 py-3">
       <p className="text-[11px] text-[#858c96]">{label}</p>
       <p className="mt-0.5 text-sm font-medium text-[#22262b]">{value}</p>
     </div>
@@ -265,7 +265,7 @@ function MemberRow({
       linked={linked}
       className="flex items-center gap-2.5 rounded-lg"
     >
-      <span className="grid size-9 place-items-center rounded-full bg-[#fdebdd] text-[11px] font-medium text-[#a8480e]">
+      <span className="grid size-9 place-items-center rounded-full bg-[var(--ms-accent-soft,#fdebdd)] text-[11px] font-medium text-[var(--ms-accent-strong,#a8480e)]">
         {initials(member.fullName)}
       </span>
       <span className="min-w-0">

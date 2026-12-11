@@ -1,4 +1,4 @@
-import { beforeEach, describe, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Weekday } from "@/interfaces/mentor";
 import { backendHttp } from "@/lib/client/backend-http";
@@ -10,8 +10,11 @@ import {
   getAvailabilityRules,
   getAvailabilitySettings,
   getAvailabilityWeek,
+  getRequestPause,
   updateAvailabilitySettings,
+  updateRequestPause,
 } from "@/lib/client/mentor-profile";
+import { createAxiosResponse } from "@test/fixtures/axios-response";
 import {
   itSendsEachClientCall,
   type ClientCall,
@@ -24,6 +27,7 @@ vi.mock("@/lib/client/backend-http", async () =>
 const RULES = "/api/mentors/user%2F1/availability-rules";
 const SETTINGS = "/api/mentors/user%2F1/availability-settings";
 const WEEK = "/api/mentors/user%2F1/availability-week";
+const PAUSE = "/api/mentors/user%2F1/request-pause";
 const rule = {
   dayOfWeek: Weekday.Monday,
   startTime: "09:00",
@@ -39,6 +43,18 @@ const settings = {
 };
 
 const calls: ClientCall[] = [
+  {
+    title: "getRequestPause reads whether new requests are paused",
+    call: () => getRequestPause(),
+    method: "get",
+    args: [PAUSE],
+  },
+  {
+    title: "updateRequestPause turns new requests off",
+    call: () => updateRequestPause({ paused: true }),
+    method: "put",
+    args: [PAUSE, { paused: true }],
+  },
   {
     title: "getAvailabilityRules lists the weekly rules",
     call: () => getAvailabilityRules(),
@@ -106,4 +122,12 @@ describe("mentor profile client (availability rules and settings)", () => {
   });
 
   itSendsEachClientCall(calls, backendHttp);
+});
+
+it("reads a missing request-pause setting as nothing to pause", async () => {
+  vi.mocked(backendHttp.get).mockResolvedValue(
+    createAxiosResponse({ message: "No static resource" }, 404),
+  );
+
+  await expect(getRequestPause()).resolves.toBeNull();
 });

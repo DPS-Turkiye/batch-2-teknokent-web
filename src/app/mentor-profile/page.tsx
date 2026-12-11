@@ -18,6 +18,7 @@ import { StudentProfileCard } from "@/components/mentor-onboarding/steps/student
 import { AvailabilityDialog } from "@/components/mentor-profile/availability-dialog";
 import { PersonalInfoCard } from "@/components/mentor-profile/personal-info-card";
 import { EducationListEditor } from "@/components/mentors/education-list-editor";
+import { MentorRequestPauseReminder } from "@/components/mentors/mentor-request-pause-reminder";
 import { MentorStudentProfile } from "@/components/mentors/mentor-student-profile";
 import { MentorAccent } from "@/components/mentorships/mentor-accent";
 import { CvFileSection } from "@/components/profile/cv-file-section";
@@ -465,6 +466,7 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
           </div>
         </header>
 
+        <MentorRequestPauseReminder />
         <MentorProgramLabels mentorId={profile.id} own />
         {form.saveError ? (
           <p role="alert" className="-mt-2 text-[12px] text-[#a65a15]">

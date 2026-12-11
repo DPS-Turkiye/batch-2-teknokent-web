@@ -11,6 +11,7 @@ import {
   useMentorProfileForm,
 } from "@/hooks/use-mentor-profile";
 import { useMentorProfileOverview } from "@/hooks/use-mentor-profile-overview";
+import { useMentorRequestPause } from "@/hooks/use-mentor-request-pause";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
 import {
   MeetingFrequency,
@@ -94,6 +95,16 @@ const profilePhoto: ReturnType<typeof useProfilePhoto> = {
   isUploading: false,
   upload: vi.fn(),
 };
+const requestPause: ReturnType<typeof useMentorRequestPause> = {
+  paused: false,
+  loadFailed: false,
+  saveFailed: false,
+  toggle: vi.fn(),
+  resume: vi.fn(),
+};
+vi.mock("@/hooks/use-mentor-request-pause", () => ({
+  useMentorRequestPause: vi.fn(() => requestPause),
+}));
 vi.mock("@/hooks/use-profile-photo", () => ({
   useProfilePhoto: vi.fn(() => profilePhoto),
 }));
@@ -698,6 +709,19 @@ describe("MentorProfilePage", () => {
     );
     expect(screen.getByText("Eş zamanlı mentorluk")).toBeInTheDocument();
     expect(screen.getByText("4 / 5")).toBeInTheDocument();
+  });
+
+  it("reminds a mentor who paused new requests", () => {
+    vi.mocked(useMentorRequestPause).mockReturnValueOnce({
+      ...requestPause,
+      paused: true,
+    });
+    mockAll();
+    render(<MentorProfilePage />);
+
+    expect(
+      screen.getByRole("region", { name: "Yeni talepleri duraklattın" }),
+    ).toBeInTheDocument();
   });
 
   it("notes what is still empty", () => {

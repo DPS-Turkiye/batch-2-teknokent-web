@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NotificationMenu } from "@/components/common/notification-menu";
+import { fixedOrangeClasses } from "@test/accent";
 import { InLocale } from "@test/test-utils";
 
 const markRead = vi.fn().mockResolvedValue(undefined);
@@ -63,6 +64,19 @@ describe("NotificationMenu", () => {
       screen.getByRole("button", { name: "Mark as read: Yeni mesaj" }),
     ).toBeInTheDocument();
   });
+
+  it.each([true, false])(
+    "follows the role accent on the unread marks, with the top-bar look %s",
+    async (minimal) => {
+      const user = userEvent.setup();
+      const { container } = render(<NotificationMenu minimal={minimal} />);
+
+      await user.click(screen.getByRole("button", { name: "Bildirimler" }));
+
+      expect(screen.getByText("Yeni mesaj")).toBeInTheDocument();
+      expect(fixedOrangeClasses(container)).toEqual([]);
+    },
+  );
 
   it("marks one notification read and can delete it", async () => {
     const user = userEvent.setup();

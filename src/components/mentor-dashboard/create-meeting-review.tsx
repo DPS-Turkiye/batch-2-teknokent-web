@@ -64,6 +64,7 @@ export function CreateMeetingReview({
                     checked={copyTo.includes(mentor.id)}
                     onChange={() => onToggleMentor(mentor.id)}
                     disabled={isSaving}
+                    className="accent-[var(--ms-accent,#e86f22)]"
                   />
                   {mentor.busy
                     ? t("review.busyMentor", { name: mentor.fullName })
@@ -95,7 +96,7 @@ export function CreateMeetingReview({
           type="button"
           onClick={onConfirm}
           disabled={isSaving}
-          className="flex-1 rounded-xl bg-[#e86f22] px-4 py-2.5 font-semibold text-white hover:bg-[#ce5e19] disabled:opacity-60"
+          className="flex-1 rounded-xl bg-[var(--ms-accent,#e86f22)] px-4 py-2.5 font-semibold text-white hover:bg-[var(--ms-accent-hover,#ce5e19)] disabled:opacity-60"
         >
           {isSaving ? t("sending") : t("review.confirm")}
         </button>

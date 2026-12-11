@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import MentorComparisonPage from "@/app/mentors/compare/page";
+import { MentorRequestBlock } from "@/interfaces/mentor";
 import { getMentors } from "@/lib/client/mentors";
 import { mentorProfileHref } from "@/lib/mentor-profile-request";
 import { mentorProfile } from "@test/fixtures/mentors";
@@ -58,5 +59,25 @@ describe("MentorComparisonPage", () => {
     expect(await screen.findByText("Meeting format")).toBeInTheDocument();
     expect(screen.getByText("In person")).toBeInTheDocument();
     expect(screen.getByText("Growth, MVP testi")).toBeInTheDocument();
+  });
+
+  it("puts mentors who can be asked first, and offers no request to a full one", async () => {
+    const full = { ...mentorProfile, requestBlock: MentorRequestBlock.Full };
+    vi.mocked(getMentors).mockResolvedValueOnce([
+      { ...full, id: "full-1", fullName: "Ada Er" },
+      { ...full, id: "full-2", fullName: "Ece Kaya" },
+      { ...full, id: "full-3", fullName: "Mert Can" },
+      { ...mentorProfile, id: "open-1", fullName: "Leyla Aksoy" },
+    ]);
+    renderWithQueryClient(<MentorComparisonPage />);
+
+    const [, first, second] = await screen.findAllByRole("columnheader");
+    expect(first).toHaveTextContent("Leyla Aksoy");
+    expect(first).not.toHaveTextContent("Kontenjanı dolu");
+    expect(second).toHaveTextContent(/Ada Er.*Kontenjanı dolu/);
+    expect(screen.queryByText("Mert Can")).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("link", { name: "Mentorluk talebi gönder" }),
+    ).toHaveLength(1);
   });
 });

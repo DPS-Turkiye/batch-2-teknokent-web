@@ -18,6 +18,8 @@ export type MentorPoolRow = {
   programs: string[];
   activeTeams: number;
   capacity: number;
+  /** The mentor turned new requests off; absent until the backend sends it. */
+  requestsPaused?: boolean;
   since: string | null;
   expiresAt: string | null;
   inviteCode: string | null;

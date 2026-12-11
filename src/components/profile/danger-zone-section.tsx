@@ -6,6 +6,7 @@ import { useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 
 import { AdminOverlay } from "@/components/admin/admin-ui";
+import { RoleAccent } from "@/components/mentorships/role-accent";
 import { ProfileCard } from "@/components/profile/profile-card";
 import {
   useAccountDeletion,
@@ -135,23 +136,28 @@ function DeletionDialog({ deletion, target }: StepProps) {
 
   // Portalled, so the card's layout can never trap the fixed overlay inside it.
   return createPortal(
-    <AdminOverlay label={t(`${target}.dialogTitle`)} onClose={deletion.cancel}>
-      <div
-        className="w-full max-w-md rounded-[28px] bg-white p-6 shadow-[0_16px_48px_rgba(33,38,43,0.14)]"
-        onClick={(event) => event.stopPropagation()}
+    <RoleAccent>
+      <AdminOverlay
+        label={t(`${target}.dialogTitle`)}
+        onClose={deletion.cancel}
       >
-        <h2 className="text-[18px] font-semibold text-[#22262b]">
-          {t(`${target}.dialogTitle`)}
-        </h2>
-        {step === DeletionStep.Explain ? (
-          <ExplainStep deletion={deletion} target={target} />
-        ) : step === DeletionStep.Confirm ? (
-          <ConfirmStep deletion={deletion} target={target} />
-        ) : (
-          <SignInAgainStep deletion={deletion} />
-        )}
-      </div>
-    </AdminOverlay>,
+        <div
+          className="w-full max-w-md rounded-[28px] bg-white p-6 shadow-[0_16px_48px_rgba(33,38,43,0.14)]"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <h2 className="text-[18px] font-semibold text-[#22262b]">
+            {t(`${target}.dialogTitle`)}
+          </h2>
+          {step === DeletionStep.Explain ? (
+            <ExplainStep deletion={deletion} target={target} />
+          ) : step === DeletionStep.Confirm ? (
+            <ConfirmStep deletion={deletion} target={target} />
+          ) : (
+            <SignInAgainStep deletion={deletion} />
+          )}
+        </div>
+      </AdminOverlay>
+    </RoleAccent>,
     document.body,
   );
 }
