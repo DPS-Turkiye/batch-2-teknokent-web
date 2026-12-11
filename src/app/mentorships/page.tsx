@@ -30,7 +30,7 @@ import { isMeetLinkPending } from "@/lib/meet-link";
 import {
   meetingAboutHref,
   meetingCallHref,
-  menteeRequestDetailHref,
+  menteeRequestHref,
   menteeRequestOwnerLabel,
   menteeRequestStatusHref,
   menteeWorkspaceTab,
@@ -48,7 +48,11 @@ export default function MentorshipsPage() {
     return <MentorshipsLoading />;
   }
   if (session?.role === UserRole.Mentor) {
-    return <MentorMentorshipsWorkspace />;
+    return (
+      <Suspense fallback={<MentorshipsLoading />}>
+        <MentorMentorshipsWorkspace />
+      </Suspense>
+    );
   }
 
   return (
@@ -181,7 +185,7 @@ function RequestsTab() {
           return (
             <Link
               key={request.id}
-              href={menteeRequestDetailHref(request.id)}
+              href={menteeRequestHref(request)}
               className="rounded-[20px] border border-[#e4e7ea] bg-white p-[18px] transition hover:border-[#f2b78f]"
             >
               <div className="flex items-start justify-between gap-3">

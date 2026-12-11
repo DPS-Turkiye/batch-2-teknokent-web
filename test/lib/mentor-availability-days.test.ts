@@ -283,6 +283,17 @@ describe("preferred day and time slots", () => {
     });
   });
 
+  it("leaves the machine-written chosen time out of the text, but not a time someone typed", () => {
+    expect(
+      requestOutcomeFromMessage(
+        chosenSlotDecisionMessage({ date: "2026-11-24", time: "10:00" }),
+      ),
+    ).toBe("");
+    expect(requestOutcomeFromMessage("Görüşme saati: öğleden sonra")).toBe(
+      "Görüşme saati: öğleden sonra",
+    );
+  });
+
   it("round-trips preferred slots through the request message", () => {
     const slots = [
       { date: "2026-09-10", time: "13:00" },

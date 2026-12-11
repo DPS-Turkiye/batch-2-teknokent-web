@@ -122,6 +122,29 @@ describe("MenteeRequestDetailPage", () => {
     expect(screen.queryByText("Startup")).not.toBeInTheDocument();
   });
 
+  it.each([
+    MentorshipRequestStatus.CounterProposed,
+    MentorshipRequestStatus.MoreInfoRequested,
+  ])("leads a %s request to the page where the mentee answers", (status) => {
+    mockRequest({ ...baseRequest, status });
+
+    renderWithQueryClient(<MenteeRequestDetailPage />);
+
+    expect(
+      screen.getByRole("link", { name: "Mentöre yanıt ver" }),
+    ).toHaveAttribute("href", "/mentor-request/status?id=request-1");
+  });
+
+  it("offers no answer on a request that does not wait for the mentee", () => {
+    mockRequest(baseRequest);
+
+    renderWithQueryClient(<MenteeRequestDetailPage />);
+
+    expect(
+      screen.queryByRole("link", { name: "Mentöre yanıt ver" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("asks to pick a request when no id is given", () => {
     searchParams.current = new URLSearchParams();
     mockRequest(undefined);
