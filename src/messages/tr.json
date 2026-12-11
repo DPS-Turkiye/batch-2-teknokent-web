@@ -7279,6 +7279,8 @@
       "REJECTED": "Reddedildi",
       "DELETED": "Silindi"
     },
+    "phone": "Telefon: {phone}",
+    "phoneNotGiven": "Belirtilmedi",
     "linkedin": "LinkedIn profili",
     "about": "Hakkında",
     "noAbout": "Henüz bir tanıtım yazısı eklenmemiş.",

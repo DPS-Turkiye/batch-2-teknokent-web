@@ -7277,6 +7277,8 @@
       "REJECTED": "Rejected",
       "DELETED": "Deleted"
     },
+    "phone": "Phone: {phone}",
+    "phoneNotGiven": "Not given",
     "linkedin": "LinkedIn profile",
     "about": "About",
     "noAbout": "No introduction yet.",
