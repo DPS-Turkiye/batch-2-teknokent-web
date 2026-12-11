@@ -1654,6 +1654,7 @@
     "availability": "Availability",
     "nextDays": "Next 7 days",
     "noSlots": "No times to pick right now. You can still send a mentorship request.",
+    "noSlotsClosed": "No times to pick right now.",
     "pickable": "Time you can pick",
     "workWith": "Would you like to work with {name}?",
     "workWithBody": "Send your request with your mentorship need. Once it's accepted, you can settle the time of the first meeting.",
@@ -1702,6 +1703,17 @@
     "cancel": "Cancel",
     "sending": "Sending…",
     "send": "Send request"
+  },
+  "mentorRequestBlock": {
+    "badge": {
+      "FULL": "At capacity"
+    },
+    "body": {
+      "FULL": "{name} is working with as many startups as they can take and can't accept a request from a new one right now. You can choose another mentor."
+    },
+    "otherMentors": "See other mentors",
+    "title": "Your request wasn't sent",
+    "close": "Close"
   },
   "mentorCompare": {
     "title": "Compare mentors",

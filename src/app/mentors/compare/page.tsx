@@ -6,10 +6,12 @@ import { Avatar } from "@/components/common/avatar";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { SecondaryButton } from "@/components/common/secondary-button";
 import { AppShell } from "@/components/hoc/app-shell";
+import { MentorRequestBlockBadge } from "@/components/mentors/mentor-request-block";
 import { MentorPictureLink } from "@/components/people/profile-picture-link";
 import { useMentors } from "@/hooks/use-mentors";
 import { useOptionLabel } from "@/hooks/use-option-label";
 import type { MentorProfile } from "@/interfaces/mentor";
+import { askableFirst } from "@/lib/mentor-directory";
 import { mentorProfileHref } from "@/lib/mentor-profile-request";
 
 type Mentor = MentorProfile;
@@ -41,7 +43,7 @@ export default function MentorComparisonPage() {
   const optionLabel: OptionLabel = useOptionLabel();
   const mentorsQuery = useMentors();
   const error = mentorsQuery.isError;
-  const visibleMentors = (mentorsQuery.data ?? []).slice(0, 3);
+  const visibleMentors = askableFirst(mentorsQuery.data ?? []).slice(0, 3);
 
   return (
     <AppShell title={t("title")} backHref="/mentor-request?step=4">
@@ -82,6 +84,7 @@ export default function MentorComparisonPage() {
                         {index === 0 ? t("bestMatch") : ""}
                         {mentor.professionalTitle} · {mentor.company}
                       </span>
+                      <MentorRequestBlockBadge block={mentor.requestBlock} />
                     </th>
                   ))}
                 </tr>
@@ -110,12 +113,14 @@ export default function MentorComparisonPage() {
                       >
                         {t("viewProfile")}
                       </SecondaryButton>
-                      <PrimaryButton
-                        href={mentorProfileHref(mentor.id)}
-                        className="w-full"
-                      >
-                        {t("sendRequest")}
-                      </PrimaryButton>
+                      {mentor.requestBlock ? null : (
+                        <PrimaryButton
+                          href={mentorProfileHref(mentor.id)}
+                          className="w-full"
+                        >
+                          {t("sendRequest")}
+                        </PrimaryButton>
+                      )}
                     </td>
                   ))}
                 </tr>

@@ -1,13 +1,19 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MentorRequestDialog } from "@/components/mentors/mentor-request-dialog";
-import type { MentorAvailabilitySlot } from "@/interfaces/mentor";
+import {
+  MentorRequestBlock,
+  type MentorAvailabilitySlot,
+} from "@/interfaces/mentor";
 import { UserRole } from "@/interfaces/session";
 import { upcomingPreferenceDays } from "@/lib/mentor-availability-days";
 import { writeNeedDraft } from "@/lib/mentor-request-need";
-import { submitMentorshipRequest } from "@/lib/mentorship-requests";
+import {
+  MentorshipRequestSubmissionError,
+  submitMentorshipRequest,
+} from "@/lib/mentorship-requests";
 import { mentorProfile } from "@test/fixtures/mentors";
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
 
@@ -23,7 +29,8 @@ vi.mock("@/components/providers/session-provider", () => ({
   }),
 }));
 
-vi.mock("@/lib/mentorship-requests", () => ({
+vi.mock("@/lib/mentorship-requests", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/mentorship-requests")>()),
   submitMentorshipRequest: vi.fn(),
 }));
 
@@ -40,7 +47,7 @@ const startup = {
 function renderDialog(slots: MentorAvailabilitySlot[] = []) {
   const onClose = vi.fn();
   const onSent = vi.fn();
-  renderWithQueryClient(
+  const { queryClient } = renderWithQueryClient(
     <MentorRequestDialog
       mentor={mentorProfile}
       slots={slots}
@@ -49,7 +56,7 @@ function renderDialog(slots: MentorAvailabilitySlot[] = []) {
       onSent={onSent}
     />,
   );
-  return { onClose, onSent };
+  return { onClose, onSent, queryClient };
 }
 
 function fillPreference(index: number, date: string, time: string) {
@@ -266,5 +273,56 @@ describe("MentorRequestDialog", () => {
       }),
     );
     expect(onSent).toHaveBeenCalledWith("req-1");
+  });
+
+  it("says the mentor filled up meanwhile, with the way to the others, and reads the lists again", async () => {
+    vi.mocked(submitMentorshipRequest).mockRejectedValue(
+      new MentorshipRequestSubmissionError(
+        "Bu mentorun kontenjanı dolu.",
+        MentorRequestBlock.Full,
+      ),
+    );
+    const user = userEvent.setup();
+    const { onClose, onSent, queryClient } = renderDialog();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+
+    fillPreference(1, upcomingPreferenceDays()[0]?.value ?? "", "10:00");
+    await user.click(screen.getByRole("button", { name: "Talebi gönder" }));
+
+    expect(
+      await screen.findByRole("dialog", { name: "Talebin gönderilmedi" }),
+    ).toHaveTextContent(/Kemal şu anda .*yeni bir girişimden talep alamıyor/);
+    expect(
+      screen.getByRole("link", { name: "Diğer mentorlara bak" }),
+    ).toHaveAttribute("href", "/mentorships?tab=mentor-pool");
+    expect(
+      screen.queryByRole("button", { name: "Talebi gönder" }),
+    ).not.toBeInTheDocument();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["mentors"] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["mentor-page"] });
+    expect(onSent).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Kapat" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("keeps the form and shows the message on any other failure, so it can be sent again", async () => {
+    vi.mocked(submitMentorshipRequest)
+      .mockRejectedValueOnce(
+        new MentorshipRequestSubmissionError("Sunucuya ulaşılamadı."),
+      )
+      .mockResolvedValueOnce({ id: "req-1", status: "PENDING" });
+    const user = userEvent.setup();
+    const { onSent } = renderDialog();
+
+    fillPreference(1, upcomingPreferenceDays()[0]?.value ?? "", "10:00");
+    await user.click(screen.getByRole("button", { name: "Talebi gönder" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Sunucuya ulaşılamadı.",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Talebi gönder" }));
+    await waitFor(() => expect(onSent).toHaveBeenCalledWith("req-1"));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

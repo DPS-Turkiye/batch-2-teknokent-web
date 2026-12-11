@@ -11,6 +11,7 @@ import { PrimaryButton } from "@/components/common/primary-button";
 import { SecondaryButton } from "@/components/common/secondary-button";
 import { AppShell } from "@/components/hoc/app-shell";
 import { SlotDayTimePicker } from "@/components/mentor-request/slot-day-time-picker";
+import { MentorRequestBlockBadge } from "@/components/mentors/mentor-request-block";
 import { ConversationThread } from "@/components/mentorship/conversation-thread";
 import { DocumentRequestChecklist } from "@/components/mentorships/document-request-checklist";
 import { RequestDetailsPanel } from "@/components/mentorships/request-details-panel";
@@ -464,6 +465,7 @@ function RequestStatusContent() {
                             {mentor.professionalTitle} · {mentor.company}
                           </p>
                         </div>
+                        <MentorRequestBlockBadge block={mentor.requestBlock} />
                         <PrimaryButton href={mentorProfileHref(mentor.id)}>
                           {t("viewProfile")}
                         </PrimaryButton>

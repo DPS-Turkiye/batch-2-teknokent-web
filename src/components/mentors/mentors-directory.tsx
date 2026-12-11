@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { Avatar } from "@/components/common/avatar";
 import { MentorLabelChips } from "@/components/mentor-labels/mentor-label-chips";
 import { MentorLabelFilter } from "@/components/mentor-labels/mentor-label-filter";
+import { MentorRequestBlockBadge } from "@/components/mentors/mentor-request-block";
 import { useIndividualProgram } from "@/hooks/use-individual-program";
 import { useMentorLabelFilter } from "@/hooks/use-mentor-labels";
 import { useMentors } from "@/hooks/use-mentors";
@@ -227,6 +228,7 @@ export function MentorsDirectory({
                     className="mt-1.5"
                   />
                 </span>
+                <MentorRequestBlockBadge block={mentor.requestBlock} />
                 <ChevronRight
                   className="size-5 shrink-0 text-[#c5c9ce]"
                   aria-hidden

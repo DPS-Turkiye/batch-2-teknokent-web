@@ -1656,6 +1656,7 @@
     "availability": "Uygunluk",
     "nextDays": "Önümüzdeki 7 gün",
     "noSlots": "Şu an seçilebilir bir saat yok. Yine de mentorluk talebi gönderebilirsin.",
+    "noSlotsClosed": "Şu an seçilebilir bir saat yok.",
     "pickable": "Seçilebilir saat",
     "workWith": "{name} ile çalışmak ister misin?",
     "workWithBody": "Mentorluk ihtiyacınla birlikte talebini gönder. Kabul edildiğinde ilk görüşme saatini netleştirebilirsin.",
@@ -1704,6 +1705,17 @@
     "cancel": "İptal",
     "sending": "Gönderiliyor…",
     "send": "Talebi gönder"
+  },
+  "mentorRequestBlock": {
+    "badge": {
+      "FULL": "Kontenjanı dolu"
+    },
+    "body": {
+      "FULL": "{name} şu anda alabileceği kadar girişimle çalışıyor ve yeni bir girişimden talep alamıyor. Başka bir mentor seçebilirsin."
+    },
+    "otherMentors": "Diğer mentorlara bak",
+    "title": "Talebin gönderilmedi",
+    "close": "Kapat"
   },
   "mentorCompare": {
     "title": "Mentor Karşılaştırması",
