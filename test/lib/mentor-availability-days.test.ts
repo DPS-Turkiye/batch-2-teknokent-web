@@ -11,7 +11,7 @@ import {
   hasPreferredSlots,
   hasProposedSlots,
   isBookableSlot,
-  isHalfOrFullHour,
+  isClockTime,
   isTooSoonSlot,
   isValidPreferredSlot,
   parsePreferredSlotsFromMessage,
@@ -93,20 +93,24 @@ describe("preferred day and time slots", () => {
     );
   });
 
-  it("accepts only full or half hours", () => {
-    expect(isHalfOrFullHour("10:00")).toBe(true);
-    expect(isHalfOrFullHour("10:30")).toBe(true);
-    expect(isHalfOrFullHour("10:15")).toBe(false);
-    expect(isHalfOrFullHour("09:45")).toBe(false);
+  it("accepts every minute of the day, as the backend does", () => {
+    expect(isClockTime("10:00")).toBe(true);
+    expect(isClockTime("09:45")).toBe(true);
+    expect(isClockTime("10:20")).toBe(true);
+    expect(isClockTime("")).toBe(false);
+    expect(isClockTime("24:00")).toBe(false);
+    expect(isClockTime("10:60")).toBe(false);
+    expect(isClockTime("10:00:30")).toBe(false);
   });
 
-  it("requires a date and a half-hour time", () => {
+  it("requires a date and a time", () => {
     expect(isValidPreferredSlot({ date: "2026-09-10", time: "13:00" })).toBe(
       true,
     );
     expect(isValidPreferredSlot({ date: "", time: "13:00" })).toBe(false);
+    expect(isValidPreferredSlot({ date: "2026-09-10", time: "" })).toBe(false);
     expect(isValidPreferredSlot({ date: "2026-09-10", time: "13:15" })).toBe(
-      false,
+      true,
     );
   });
 
@@ -169,6 +173,13 @@ describe("preferred day and time slots", () => {
         empty,
         empty,
       ]),
+    ).toBeNull();
+    expect(
+      preferredSlotsIssue([
+        { date: "2026-09-10", time: "10:00" },
+        { date: "", time: "11:00" },
+        empty,
+      ]),
     ).toBe(PreferredSlotsIssue.Incomplete);
     expect(
       preferredSlotsIssue([
@@ -197,7 +208,8 @@ describe("preferred day and time slots", () => {
     expect(isTooSoonSlot({ date: "2026-09-08", time: "08:30" })).toBe(true);
     expect(isTooSoonSlot({ date: "2026-09-08", time: "09:00" })).toBe(false);
     expect(isTooSoonSlot({ date: "2026-09-08", time: "" })).toBe(false);
-    expect(isTooSoonSlot({ date: "2026-09-08", time: "07:15" })).toBe(false);
+    expect(isTooSoonSlot({ date: "2026-09-08", time: "07:15" })).toBe(true);
+    expect(isTooSoonSlot({ date: "2026-09-08", time: "09:15" })).toBe(false);
   });
 
   it("names why the mentor's proposed times cannot be sent yet", () => {
@@ -423,6 +435,34 @@ describe("the mentor's time choice on accept", () => {
 
   it("offers nothing for a request without preferred times", () => {
     expect(decisionSlotOptions(null, 45, new Date())).toEqual([]);
+  });
+});
+
+describe("the free times of a mentor with 45-minute meetings", () => {
+  it("reach the mentor's accept and the booked time unchanged", () => {
+    const picked = [
+      "2026-11-24T09:45:00",
+      "2026-11-24T10:30:00",
+      "2026-11-24T11:15:00",
+    ].map(slotFromStartsAt);
+
+    const options = decisionSlotOptions(
+      preferredSlotsMessageLines(picked).join("\n"),
+      45,
+      new Date("2026-11-18T09:00:00"),
+    );
+
+    expect(
+      options.map(({ label, available, slot: option }) => [
+        label,
+        available,
+        chosenSlotDecisionMessage(option),
+      ]),
+    ).toEqual([
+      ["24 Kas 09:45–10:30", true, "Görüşme saati: 2026-11-24T09:45"],
+      ["24 Kas 10:30–11:15", true, "Görüşme saati: 2026-11-24T10:30"],
+      ["24 Kas 11:15–12:00", true, "Görüşme saati: 2026-11-24T11:15"],
+    ]);
   });
 });
 
