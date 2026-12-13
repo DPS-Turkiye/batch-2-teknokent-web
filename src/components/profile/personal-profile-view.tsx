@@ -3,19 +3,20 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
-import { PhotoAvatar } from "@/components/common/avatar";
 import { EditableChips } from "@/components/common/editable-chips";
 import {
   AccountDialog,
   AccountDialogs,
 } from "@/components/hoc/account-dialogs";
 import { AppShell } from "@/components/hoc/app-shell";
+import { ContactFields } from "@/components/profile/contact-fields";
 import { CvFileSection } from "@/components/profile/cv-file-section";
 import { DangerZoneSection } from "@/components/profile/danger-zone-section";
 import { PersonalAnalysisArchive } from "@/components/profile/personal-analysis-archive";
 import { ProfileCard as Card } from "@/components/profile/profile-card";
+import { ProfilePhotoPicker } from "@/components/profile/profile-photo-picker";
 import { usePersonalCv } from "@/hooks/use-personal-cv";
 import { usePersonalProfilePage } from "@/hooks/use-personal-profile-page";
 import {
@@ -26,7 +27,6 @@ import {
   PROFILE_LINK_CLASS as linkClass,
   PROFILE_ROW_CLASS as rowClass,
 } from "@/lib/const/profile";
-import { PROFILE_PHOTO_TYPES } from "@/lib/personal-profile";
 import { httpUrlOrNull } from "@/lib/utils";
 
 type PageData = ReturnType<typeof usePersonalProfilePage>;
@@ -54,47 +54,16 @@ function Header({
   onOpenSettings: () => void;
 }) {
   const t = useTranslations("personalProfile");
-  const fileRef = useRef<HTMLInputElement>(null);
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-5">
       <div className="flex min-w-0 items-center gap-[18px]">
-        <div className="relative shrink-0">
-          <PhotoAvatar
-            initials={page.initials}
-            photoUrl={page.photo.photoUrl}
-            className="size-[88px] text-[26px]"
-            label={t("photoLabel", { name: page.fullName })}
-          />
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            disabled={page.photo.isUploading}
-            aria-label={t("uploadPhoto")}
-            className="absolute bottom-0.5 right-[-4px] grid size-6 place-items-center rounded-full disabled:opacity-60"
-          >
-            <Image
-              src="/profile/add-photo.svg"
-              alt=""
-              width={24}
-              height={24}
-              className="size-6"
-            />
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept={PROFILE_PHOTO_TYPES.join(",")}
-            aria-label={t("photoFile")}
-            className="sr-only"
-            tabIndex={-1}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) page.photo.upload(file);
-              event.target.value = "";
-            }}
-          />
-        </div>
+        <ProfilePhotoPicker
+          name={page.fullName}
+          initials={page.initials}
+          photo={page.photo}
+          accent="orange"
+        />
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="break-words text-[28px] font-semibold leading-[1.5] text-[#22262b]">
             {page.fullName}
@@ -325,57 +294,11 @@ function ContactCard({ page }: { page: PageData }) {
     >
       {page.isEditing && page.draft ? (
         <div className="flex flex-col gap-3">
-          <label className="block text-[11.5px] text-[#676e78]">
-            {t("fullName")}
-            <input
-              value={page.draft.fullName}
-              maxLength={255}
-              aria-invalid={Boolean(page.fieldErrors.fullName)}
-              onChange={(event) =>
-                page.setField("fullName", event.target.value)
-              }
-              className={inputClass}
-            />
-          </label>
-          <label className="block text-[11.5px] text-[#676e78]">
-            {fields("phone")}
-            <input
-              type="tel"
-              autoComplete="tel"
-              value={page.draft.phone ?? ""}
-              maxLength={32}
-              aria-invalid={Boolean(page.fieldErrors.phone)}
-              onChange={(event) => page.setField("phone", event.target.value)}
-              className={inputClass}
-            />
-          </label>
-          {page.fieldErrors.phone ? (
-            <p role="alert" className="text-[11.5px] text-[#b3261e]">
-              {page.fieldErrors.phone}
-            </p>
-          ) : null}
-          <label className="block text-[11.5px] text-[#676e78]">
-            {fields("linkedin")}
-            <input
-              value={page.draft.linkedinUrl ?? ""}
-              maxLength={255}
-              aria-invalid={Boolean(page.fieldErrors.linkedinUrl)}
-              onChange={(event) =>
-                page.setField("linkedinUrl", event.target.value)
-              }
-              className={inputClass}
-            />
-          </label>
-          {page.fieldErrors.linkedinUrl ? (
-            <p role="alert" className="text-[11.5px] text-[#b3261e]">
-              {page.fieldErrors.linkedinUrl}
-            </p>
-          ) : null}
-          {page.fieldErrors.fullName ? (
-            <p role="alert" className="text-[11.5px] text-[#b3261e]">
-              {page.fieldErrors.fullName}
-            </p>
-          ) : null}
+          <ContactFields
+            draft={page.draft}
+            fieldErrors={page.fieldErrors}
+            setField={page.setField}
+          />
           <label className="block text-[11.5px] text-[#676e78]">
             {t("role")}
             <input

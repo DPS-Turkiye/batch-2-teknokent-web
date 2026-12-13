@@ -1,7 +1,6 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
 
 import { useAppSession } from "@/components/providers/session-provider";
 import { useIndividualProgram } from "@/hooks/use-individual-program";
@@ -9,7 +8,7 @@ import { useOpenActionCounts } from "@/hooks/use-open-action-counts";
 import { useOptionLabel } from "@/hooks/use-option-label";
 import { useOrganizationMembers } from "@/hooks/use-organization-members";
 import { usePasswordReset } from "@/hooks/use-password-reset";
-import { usePersonalProfile } from "@/hooks/use-personal-profile";
+import { usePersonalProfileEditor } from "@/hooks/use-personal-profile";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
 import { useStartupHeader } from "@/hooks/use-startup-header";
 import { useStartupOverview } from "@/hooks/use-startup-overview";
@@ -31,7 +30,7 @@ export function usePersonalProfilePage() {
   const texts = { t, locale: useLocale() };
   const optionLabel = useOptionLabel();
   const session = useAppSession();
-  const profile = usePersonalProfile();
+  const profile = usePersonalProfileEditor();
   const photo = useProfilePhoto();
   const header = useStartupHeader();
   const overview = useStartupOverview();
@@ -41,7 +40,6 @@ export function usePersonalProfilePage() {
   const openActions = useOpenActionCounts(
     overview.mentorships.map((row) => row.id),
   );
-  const [editing, setEditing] = useState(false);
   const { isSendingReset, sendPasswordReset } = usePasswordReset();
 
   const fullName = profile.draft?.fullName ?? session?.fullName ?? "";
@@ -66,16 +64,6 @@ export function usePersonalProfilePage() {
       : null,
   ].filter((chip): chip is ProfileChip => chip !== null);
 
-  // A successful save flips `saved`, which ends edit mode without an effect.
-  const startEditing = () => {
-    profile.discard();
-    setEditing(true);
-  };
-  const cancelEditing = () => {
-    profile.discard();
-    setEditing(false);
-  };
-
   return {
     isLoading: profile.isLoading,
     loadError: profile.loadError,
@@ -95,9 +83,9 @@ export function usePersonalProfilePage() {
     canSave: profile.canSave,
     isSaving: profile.isSaving,
     saveError: profile.saveError,
-    isEditing: editing && !profile.saved,
-    startEditing,
-    cancelEditing,
+    isEditing: profile.isEditing,
+    startEditing: profile.startEditing,
+    cancelEditing: profile.cancelEditing,
     save: profile.save,
     cvWhoSees: t(individual ? "cvWhoSeesStudent" : "cvWhoSees"),
     startup:
