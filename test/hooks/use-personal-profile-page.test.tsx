@@ -6,7 +6,7 @@ import { Toaster } from "@/components/common/toaster";
 import { useAppSession } from "@/components/providers/session-provider";
 import { useOpenActionCounts } from "@/hooks/use-open-action-counts";
 import { useOrganizationMembers } from "@/hooks/use-organization-members";
-import { usePersonalProfile } from "@/hooks/use-personal-profile";
+import { usePersonalProfileEditor } from "@/hooks/use-personal-profile";
 import { usePersonalProfilePage } from "@/hooks/use-personal-profile-page";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
 import { useStartupHeader } from "@/hooks/use-startup-header";
@@ -41,7 +41,7 @@ vi.mock("@/hooks/use-organization-members", () => ({
   useOrganizationMembers: vi.fn(),
 }));
 vi.mock("@/hooks/use-personal-profile", () => ({
-  usePersonalProfile: vi.fn(),
+  usePersonalProfileEditor: vi.fn(),
 }));
 vi.mock("@/hooks/use-profile-photo", () => ({ useProfilePhoto: vi.fn() }));
 vi.mock("@/hooks/use-startup-header", () => ({ useStartupHeader: vi.fn() }));
@@ -58,9 +58,6 @@ function Wrapper({ children }: { children: ReactNode }) {
     </>
   );
 }
-
-const discard = vi.fn();
-let saved = false;
 
 function session(overrides: Partial<AppSession> = {}): AppSession {
   return {
@@ -90,7 +87,7 @@ function mockAll({
   withSession = session(),
 }: { founder?: boolean; withSession?: AppSession } = {}) {
   vi.mocked(useAppSession).mockReturnValue(withSession);
-  vi.mocked(usePersonalProfile).mockImplementation(() => ({
+  vi.mocked(usePersonalProfileEditor).mockReturnValue({
     draft: {
       fullName: "Gülse Buran",
       jobTitle: "Product Designer",
@@ -101,8 +98,8 @@ function mockAll({
     },
     setField: vi.fn(),
     save: vi.fn(),
-    discard,
-    saved,
+    discard: vi.fn(),
+    saved: false,
     isDirty: false,
     isLoading: false,
     isSaving: false,
@@ -110,7 +107,10 @@ function mockAll({
     saveError: null,
     fieldErrors: {},
     canSave: true,
-  }));
+    isEditing: false,
+    startEditing: vi.fn(),
+    cancelEditing: vi.fn(),
+  });
   vi.mocked(useProfilePhoto).mockReturnValue({
     photoUrl: null,
     isUploading: false,
@@ -155,7 +155,6 @@ function mockAll({
 describe("usePersonalProfilePage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    saved = false;
   });
 
   it("describes the founder, their startup and their mentorships", () => {
@@ -215,34 +214,6 @@ describe("usePersonalProfilePage", () => {
     ]);
     expect(result.current.startup).toBeNull();
     expect(result.current.cvWhoSees).toBe("Sadece sen görürsün.");
-  });
-
-  it("enters edit mode from a clean draft and leaves it once saved", () => {
-    mockAll();
-    const { result, rerender } = renderHook(() => usePersonalProfilePage(), {
-      wrapper: Wrapper,
-    });
-
-    act(() => result.current.startEditing());
-    expect(discard).toHaveBeenCalledTimes(1);
-    expect(result.current.isEditing).toBe(true);
-
-    saved = true;
-    rerender();
-    expect(result.current.isEditing).toBe(false);
-  });
-
-  it("cancels an edit by discarding it", () => {
-    mockAll();
-    const { result } = renderHook(() => usePersonalProfilePage(), {
-      wrapper: Wrapper,
-    });
-
-    act(() => result.current.startEditing());
-    act(() => result.current.cancelEditing());
-
-    expect(discard).toHaveBeenCalledTimes(2);
-    expect(result.current.isEditing).toBe(false);
   });
 
   it("sends a password reset e-mail and reports the outcome", async () => {
