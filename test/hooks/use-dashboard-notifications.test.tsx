@@ -52,6 +52,23 @@ describe("useDashboardNotifications", () => {
     expect(result.current.unreadCount).toBe(1);
   });
 
+  it("hides the machine-readable times in a counter-proposal saved before they were left out", async () => {
+    vi.mocked(getNotifications).mockResolvedValue([
+      {
+        ...unread,
+        body: "Şu saatler uygun.\nMentörün önerdiği saatler: 14 Aralık Pazartesi · 11:00\nproposedSlots:2026-12-14T11:00",
+      },
+    ]);
+    const { result } = renderHook(() => useDashboardNotifications(), {
+      wrapper: wrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.notifications.map(({ body }) => body)).toEqual([
+      "Şu saatler uygun.\nMentörün önerdiği saatler: 14 Aralık Pazartesi · 11:00",
+    ]);
+  });
+
   it("updates the cached item after marking it read", async () => {
     vi.mocked(markNotificationRead).mockResolvedValue({
       ...unread,

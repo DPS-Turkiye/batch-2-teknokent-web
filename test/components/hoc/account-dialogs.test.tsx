@@ -187,8 +187,8 @@ describe("NotificationPreferencesDialog", () => {
     });
     expect(screen.getAllByRole("switch")).toHaveLength(4);
     expect(tasks).toHaveAttribute("aria-checked", "false");
-    // The backend reminds an hour ahead (NotificationReminderService.MEETING_LEAD).
-    expect(screen.getByText("1 saat önce")).toBeInTheDocument();
+    // The backend reminds a day and an hour ahead (NotificationReminderService.DAY_LEAD and MEETING_LEAD).
+    expect(screen.getByText("1 gün ve 1 saat önce")).toBeInTheDocument();
 
     await user.click(tasks);
 
@@ -253,7 +253,7 @@ describe("NotificationPreferencesDialog", () => {
       screen.getByText("file uploads, completed tasks"),
     ).toBeInTheDocument();
     expect(screen.getByText("Meeting changes")).toBeInTheDocument();
-    expect(screen.getByText("1 hour before")).toBeInTheDocument();
+    expect(screen.getByText("1 day and 1 hour before")).toBeInTheDocument();
   });
 
   it("says when the switches cannot be loaded", async () => {

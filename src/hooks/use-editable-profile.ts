@@ -16,12 +16,15 @@ export function useEditableProfile<TLoaded, TDraft extends object>({
   save,
   toDraft,
   validate,
+  onSaved,
 }: {
   queryKey: readonly unknown[];
   load: () => Promise<TLoaded>;
   save: (draft: TDraft) => Promise<TLoaded>;
   toDraft: (loaded: TLoaded) => TDraft;
   validate: (draft: TDraft) => Partial<Record<keyof TDraft, string>>;
+  /** For refreshing what else shows this record; the save does not wait for it. */
+  onSaved?: () => void;
 }) {
   const t = useTranslations("profileSections");
   const queryClient = useQueryClient();
@@ -48,6 +51,7 @@ export function useEditableProfile<TLoaded, TDraft extends object>({
       queryClient.setQueryData(queryKey, loaded);
       setEdits({});
       setSaved(true);
+      onSaved?.();
       showToast({ message: t("savedToast"), tone: ToastTone.Success });
     },
     onError: () =>

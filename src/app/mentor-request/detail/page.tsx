@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { Avatar } from "@/components/common/avatar";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { SecondaryButton } from "@/components/common/secondary-button";
 import { AppShell } from "@/components/hoc/app-shell";
 import { RequestDetailsPanel } from "@/components/mentorships/request-details-panel";
@@ -21,7 +22,11 @@ import {
   requestOutcomeFromMessage,
 } from "@/lib/mentor-availability-days";
 import { mentorProfileHref } from "@/lib/mentor-profile-request";
-import { menteeRequestOwnerLabel } from "@/lib/mentorship-workspace";
+import {
+  awaitsMenteeAnswer,
+  menteeRequestHref,
+  menteeRequestOwnerLabel,
+} from "@/lib/mentorship-workspace";
 import { formatDateTime, initials } from "@/lib/utils";
 import { AppArea } from "@/types/app-area";
 
@@ -162,6 +167,11 @@ function RequestDetailContent() {
         <SecondaryButton href={mentorProfileHref(request.mentorId)}>
           {t("mentorProfile")}
         </SecondaryButton>
+        {awaitsMenteeAnswer(request.status) ? (
+          <PrimaryButton href={menteeRequestHref(request)}>
+            {t("answerMentor")}
+          </PrimaryButton>
+        ) : null}
       </section>
 
       <section className="mt-3 rounded-lg border border-[#e5e7eb] bg-white p-4">

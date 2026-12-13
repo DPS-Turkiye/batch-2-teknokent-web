@@ -11,18 +11,19 @@ import {
   type ReactNode,
 } from "react";
 
-import { PhotoAvatar } from "@/components/common/avatar";
 import { ListPagination } from "@/components/common/list-pagination";
 import { AppShell } from "@/components/hoc/app-shell";
 import { MentorProgramLabels } from "@/components/mentor-labels/mentor-program-labels";
 import { StudentProfileCard } from "@/components/mentor-onboarding/steps/student-profile-card";
 import { AvailabilityDialog } from "@/components/mentor-profile/availability-dialog";
+import { PersonalInfoCard } from "@/components/mentor-profile/personal-info-card";
 import { EducationListEditor } from "@/components/mentors/education-list-editor";
 import { MentorRequestPauseReminder } from "@/components/mentors/mentor-request-pause-reminder";
 import { MentorStudentProfile } from "@/components/mentors/mentor-student-profile";
 import { MentorAccent } from "@/components/mentorships/mentor-accent";
 import { CvFileSection } from "@/components/profile/cv-file-section";
 import { DangerZoneSection } from "@/components/profile/danger-zone-section";
+import { ProfilePhotoPicker } from "@/components/profile/profile-photo-picker";
 import { useAvailabilityEditor } from "@/hooks/use-availability-week";
 import { useClientPagination } from "@/hooks/use-client-pagination";
 import { useMentorCv } from "@/hooks/use-mentor-cv";
@@ -390,12 +391,12 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
       <main className="mx-auto flex w-full max-w-[1276px] flex-col gap-[22px] px-4 pb-[72px] pt-3 sm:px-6">
         <header className="flex flex-wrap items-center justify-between gap-6">
           <div className="flex min-w-0 items-center gap-[18px]">
-            <PhotoAvatar
-              initials={profile.initials || toInitials(profile.fullName)}
-              photoUrl={photo.photoUrl}
-              className="size-[88px] text-[26px] leading-10"
-              colors="bg-[#e6f1f8] text-[#26a4ff]"
-              label={t("photoLabel", { name: profile.fullName })}
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            <ProfilePhotoPicker
+              name={profile.fullName}
+              initials={toInitials(profile.fullName)}
+              photo={photo}
+              accent="blue"
             />
             <div className="flex min-w-0 flex-col gap-2">
               <h1 className="break-words text-[28px] font-semibold leading-[43px] text-[#22262b]">
@@ -742,6 +743,7 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
           </div>
 
           <aside className="flex flex-col gap-[18px]">
+            <PersonalInfoCard email={profile.email} />
             <Card
               title={t("availability.title")}
               onEdit={availabilityEditor.open}

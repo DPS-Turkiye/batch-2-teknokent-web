@@ -21,7 +21,7 @@ import {
   availabilityColumns,
   emptyPreferredSlots,
   formatPreferredSlot,
-  isHalfOrFullHour,
+  isTooSoonSlot,
   isValidPreferredSlot,
   preferredSlotKey,
   preferredSlotsIssue,
@@ -248,12 +248,11 @@ export function MentorRequestDialog({
                           <button
                             key={slot.id}
                             type="button"
-                            onClick={() => {
-                              if (!isHalfOrFullHour(preference.time)) return;
+                            onClick={() =>
                               setPreferredSlots((current) =>
                                 assignPreferredSlot(current, preference),
-                              );
-                            }}
+                              )
+                            }
                             className={`min-h-7 rounded-full px-1 text-[11px] font-medium ${
                               selected
                                 ? "bg-[#e86f22] text-white"
@@ -307,14 +306,14 @@ export function MentorRequestDialog({
                     </select>
                     <input
                       type="time"
-                      step={1800}
+                      step={900}
                       value={slot.time}
                       aria-label={t("preferenceTime", { number: index + 1 })}
                       onChange={(event) =>
                         updateSlot(index, { time: event.target.value })
                       }
                       className={`min-h-9 min-w-[110px] flex-1 rounded-lg border px-2.5 text-sm text-[#22262b] outline-none ${
-                        slot.time && !isHalfOrFullHour(slot.time)
+                        isTooSoonSlot(slot)
                           ? "border-red-400"
                           : "border-[#d4d8dd]"
                       }`}
