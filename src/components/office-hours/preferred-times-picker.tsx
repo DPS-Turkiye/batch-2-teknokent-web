@@ -6,7 +6,6 @@ import type { MentorAvailabilitySlot } from "@/interfaces/mentor";
 import {
   assignPreferredSlot,
   availabilityColumns,
-  isHalfOrFullHour,
   preferredSlotKey,
   slotFromStartsAt,
   slotTimeLabel,
@@ -67,10 +66,9 @@ export function PreferredTimesPicker({
                       key={slot.id}
                       type="button"
                       aria-pressed={selected}
-                      onClick={() => {
-                        if (!isHalfOrFullHour(preference.time)) return;
-                        onChange(assignPreferredSlot(value, preference));
-                      }}
+                      onClick={() =>
+                        onChange(assignPreferredSlot(value, preference))
+                      }
                       className={`min-h-7 rounded-full px-1 text-[11px] font-medium ${selected ? "bg-[#e86f22] text-white" : "border border-[#e86f22] bg-white text-[#e86f22]"}`}
                     >
                       {slotTimeLabel(slot.startsAt, locale)}
@@ -114,7 +112,7 @@ export function PreferredTimesPicker({
               </select>
               <input
                 type="time"
-                step={1800}
+                step={900}
                 value={slot.time}
                 aria-label={t("preferenceTime", { number: index + 1 })}
                 onChange={(event) =>
