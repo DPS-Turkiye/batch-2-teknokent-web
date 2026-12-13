@@ -8,18 +8,21 @@ import {
 import {
   activeMentorshipLink,
   assistantMeetingHref,
+  awaitsMenteeAnswer,
   formatRequestSentAt,
   isMeetingEnded,
   meetingAboutHref,
   meetingCallHref,
   meetingFeedbackHref,
   menteeRequestDetailHref,
+  menteeRequestHref,
   menteeRequestStatusHref,
   menteeWorkspaceTab,
   mentorRequestMessagesHref,
   mentorRequestProposeHref,
   mentorRequestStartupHref,
   mentorshipRequestAllowsMessaging,
+  mentorWorkspaceTab,
   pickRequestMeeting,
   requestHasConfirmedMeeting,
   requestHasEndedMeeting,
@@ -269,6 +272,56 @@ describe("mentorship workspace helpers", () => {
     expect(
       mentorshipRequestAllowsMessaging(MentorshipRequestStatus.Declined),
     ).toBe(false);
+  });
+});
+
+describe("menteeRequestHref", () => {
+  it.each([
+    MentorshipRequestStatus.Pending,
+    MentorshipRequestStatus.MoreInfoRequested,
+    MentorshipRequestStatus.CounterProposed,
+    MentorshipRequestStatus.Accepted,
+  ])("opens a %s request where the mentee can still act on it", (status) => {
+    expect(menteeRequestHref({ ...request, status })).toBe(
+      "/mentor-request/status?id=req-1",
+    );
+  });
+
+  it.each([
+    MentorshipRequestStatus.Declined,
+    MentorshipRequestStatus.Withdrawn,
+  ])("opens a %s request on its details", (status) => {
+    expect(menteeRequestHref({ ...request, status })).toBe(
+      "/mentor-request/detail?id=req-1",
+    );
+  });
+});
+
+describe("awaitsMenteeAnswer", () => {
+  it("is true only while the mentor's question or proposed times are open", () => {
+    expect(
+      Object.values(MentorshipRequestStatus)
+        .filter(awaitsMenteeAnswer)
+        .toSorted(),
+    ).toEqual([
+      MentorshipRequestStatus.CounterProposed,
+      MentorshipRequestStatus.MoreInfoRequested,
+    ]);
+  });
+});
+
+describe("mentorWorkspaceTab", () => {
+  it("opens on Aktif without a tab, or with one the mentor does not have", () => {
+    expect(mentorWorkspaceTab(null)).toBe(MentorshipWorkspaceTab.Active);
+    expect(mentorWorkspaceTab("mentor-pool")).toBe(
+      MentorshipWorkspaceTab.Active,
+    );
+  });
+
+  it("keeps a tab the link names", () => {
+    expect(mentorWorkspaceTab("requests")).toBe(
+      MentorshipWorkspaceTab.Requests,
+    );
   });
 });
 

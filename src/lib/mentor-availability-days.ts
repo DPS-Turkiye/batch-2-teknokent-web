@@ -497,6 +497,16 @@ export function parseProposedSlotsFromMessage(
     });
 }
 
+/** "Görüşme saati: 2026-11-24T10:00", which the backend books from; people read the time on the meeting. */
+function isChosenSlotLine(line: string) {
+  return (
+    line.startsWith(CHOSEN_SLOT_MESSAGE_PREFIX) &&
+    parsePreferredSlotMachineValue(
+      line.slice(CHOSEN_SLOT_MESSAGE_PREFIX.length),
+    ) !== null
+  );
+}
+
 export function requestOutcomeFromMessage(message: string | null | undefined) {
   if (!message) return "";
   return message
@@ -506,7 +516,8 @@ export function requestOutcomeFromMessage(message: string | null | undefined) {
         !line.startsWith(PREFERRED_TIMES_LINE_PREFIX) &&
         !line.startsWith(PREFERRED_SLOTS_LINE_PREFIX) &&
         !line.startsWith(PROPOSED_TIMES_LINE_PREFIX) &&
-        !line.startsWith(PROPOSED_SLOTS_LINE_PREFIX),
+        !line.startsWith(PROPOSED_SLOTS_LINE_PREFIX) &&
+        !isChosenSlotLine(line),
     )
     .join("\n")
     .trim();

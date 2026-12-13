@@ -27,6 +27,12 @@ const pagesByTab = vi.hoisted(() => ({
   history: [] as MentorshipRequest[],
 }));
 
+const navigation = vi.hoisted(() => ({ search: "" }));
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(navigation.search),
+}));
+
 vi.mock("@/components/hoc/app-shell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
@@ -144,6 +150,7 @@ describe("MentorMentorshipsWorkspace", () => {
   beforeEach(() => {
     // The fixture's preferred times (10–11 Sep) must still be ahead to be picked.
     freezeDate("2026-09-08T09:00:00");
+    navigation.search = "";
     mutateAsync.mockReset();
     vi.mocked(logMentorshipMeeting).mockReset();
     vi.mocked(updateMeeting).mockReset();
@@ -155,6 +162,23 @@ describe("MentorMentorshipsWorkspace", () => {
       minutes: 45,
       ready: true,
     });
+  });
+
+  it("opens on the tab the link names, and on Aktif without one", () => {
+    navigation.search = "tab=requests";
+    const { unmount } = renderWithQueryClient(<MentorMentorshipsWorkspace />);
+    expect(screen.getByRole("tab", { name: "Talepler" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    unmount();
+
+    navigation.search = "";
+    renderWithQueryClient(<MentorMentorshipsWorkspace />);
+    expect(screen.getByRole("tab", { name: "Aktif" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   it("hides capacity and create actions, and keeps completed mentorships on Geçmiş", async () => {

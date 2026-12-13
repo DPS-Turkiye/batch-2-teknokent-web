@@ -347,8 +347,25 @@ describe("MentorshipsPage", () => {
     expect(await screen.findByText("Ece Demir")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Ece Demir/ })).toHaveAttribute(
       "href",
-      "/mentor-request/detail?id=pending-1",
+      "/mentor-request/status?id=pending-1",
     );
+  });
+
+  it("opens a request with proposed times where one can be picked", async () => {
+    navigation.search = "tab=requests";
+    mockPage("requests", [
+      request({
+        id: "proposed-1",
+        mentorName: "Ece Demir",
+        status: MentorshipRequestStatus.CounterProposed,
+      }),
+    ]);
+
+    renderWithQueryClient(<MentorshipsPage />);
+
+    expect(
+      await screen.findByRole("link", { name: /Mentör saat önerdi/ }),
+    ).toHaveAttribute("href", "/mentor-request/status?id=proposed-1");
   });
 
   it("tells the team the mentor plans the time of an accepted request with no meeting", async () => {

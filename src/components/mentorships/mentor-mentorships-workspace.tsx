@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/common/empty-state";
@@ -61,6 +62,7 @@ import {
   mentorshipTopics,
   mentorWorkspaceName,
   mentorWorkspacePerson,
+  mentorWorkspaceTab,
   pickRequestMeeting,
   requestProgressPercent,
 } from "@/lib/mentorship-workspace";
@@ -71,8 +73,9 @@ import { MentorshipWorkspaceTab } from "@/types/mentorship";
 export function MentorMentorshipsWorkspace() {
   const t = useTranslations("mentorMentorships");
   const tTabs = useTranslations("mentorships.tabs");
+  const searchParams = useSearchParams();
   const { meetings, meetingsError, meetingsLoading, setTab, tab } =
-    useMentorshipWorkspace();
+    useMentorshipWorkspace(mentorWorkspaceTab(searchParams.get("tab")));
   const queryClient = useQueryClient();
   const decisionMutation = useMentorRequestDecision();
   const { minutes: meetingMinutes } = useMentorMeetingDuration();
