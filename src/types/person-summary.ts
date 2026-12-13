@@ -69,6 +69,8 @@ export type PersonSummaryModel = {
   fullName: string;
   initials: string;
   email: string;
+  /** null: the person gave none. undefined: the backend does not send it yet, so the page says nothing. */
+  phone: string | null | undefined;
   roleLabel: SummaryRoleLabel | null;
   status: { tone: SummaryStatusTone; label: SummaryStatusLabel };
   headline: string | null;

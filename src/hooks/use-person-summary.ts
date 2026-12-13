@@ -80,6 +80,8 @@ export function usePersonSummary(userId: string) {
       fullName: model.fullName,
       initials: model.initials,
       email: model.email,
+      phone:
+        model.phone === undefined ? null : (model.phone ?? t("phoneNotGiven")),
       roleLabel: model.roleLabel ? t(model.roleLabel) : null,
       status: { tone: model.status.tone, label: t(model.status.label) },
       headline: model.headline,

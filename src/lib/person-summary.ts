@@ -230,6 +230,7 @@ export function personSummaryModel(summary: PersonSummary): PersonSummaryModel {
     fullName: summary.fullName,
     initials: initials(summary.fullName),
     email: summary.email,
+    phone: summary.phone,
     roleLabel: roleLabel(summary.role),
     status: accountStatus(summary.status),
     headline: headline || null,

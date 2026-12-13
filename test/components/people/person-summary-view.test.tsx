@@ -66,6 +66,55 @@ describe("PersonSummaryView", () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["an admin", "a mentor", "/admin/users/person-1", mentorSummary],
+    ["an admin", "a mentee", "/admin/users/person-1", menteeSummary],
+    [
+      "a coordinator",
+      "a mentor",
+      "/coordinator/people/person-1",
+      mentorSummary,
+    ],
+    [
+      "a coordinator",
+      "a mentee",
+      "/coordinator/people/person-1",
+      menteeSummary,
+    ],
+  ])(
+    "shows %s the phone number of %s",
+    async (_viewer, _person, pathname, summary) => {
+      navigation.pathname = pathname;
+      vi.mocked(getPersonSummary).mockResolvedValue(
+        summary({ phone: "+905550000106" }),
+      );
+      renderWithQueryClient(<PersonSummaryView userId="person-1" />);
+
+      expect(
+        await screen.findByText("Telefon: +905550000106"),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it("says when the person gave no phone number", async () => {
+    vi.mocked(getPersonSummary).mockResolvedValue(
+      menteeSummary({ phone: null }),
+    );
+    renderWithQueryClient(<PersonSummaryView userId="mentee-1" />);
+
+    expect(
+      await screen.findByText("Telefon: Belirtilmedi"),
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing about the phone while the backend does not send it", async () => {
+    vi.mocked(getPersonSummary).mockResolvedValue(menteeSummary());
+    renderWithQueryClient(<PersonSummaryView userId="mentee-1" />);
+
+    await screen.findByRole("heading", { name: "Ece Kaya" });
+    expect(screen.queryByText(/Telefon/)).not.toBeInTheDocument();
+  });
+
   it("says when a mentor paused new requests", async () => {
     const summary = mentorSummary();
     vi.mocked(getPersonSummary).mockResolvedValue({

@@ -221,6 +221,14 @@ describe("personSummaryModel", () => {
     ]);
   });
 
+  it("tells a person without a phone from a backend that does not send it yet", () => {
+    expect(
+      personSummaryModel(mentorSummary({ phone: "+905550000106" })).phone,
+    ).toBe("+905550000106");
+    expect(personSummaryModel(mentorSummary({ phone: null })).phone).toBeNull();
+    expect(personSummaryModel(mentorSummary()).phone).toBeUndefined();
+  });
+
   it("labels a deleted account as deleted", () => {
     const model = personSummaryModel(
       mentorSummary({ status: UserAccountStatus.Deleted }),

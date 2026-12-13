@@ -156,6 +156,11 @@ function ProfileHeader({ view }: { view: SummaryView }) {
             >
               {view.email}
             </a>
+            {view.phone ? (
+              <span className="text-[#676e78]">
+                {t("phone", { phone: view.phone })}
+              </span>
+            ) : null}
             {view.linkedinUrl ? (
               <a
                 href={view.linkedinUrl}
