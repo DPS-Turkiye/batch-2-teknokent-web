@@ -929,7 +929,7 @@
       },
       "meetingReminders": {
         "label": "Görüşme hatırlatmaları",
-        "hint": "1 saat önce"
+        "hint": "1 gün ve 1 saat önce"
       },
       "meetingChanges": {
         "label": "Görüşme değişiklikleri",
