@@ -20,12 +20,17 @@ import {
   adminProgram,
   adminStartup,
 } from "@test/fixtures/admin-programs";
+import { odtuTeknokent } from "@test/fixtures/program-institution";
 import {
   meetingFeedbackState,
   programMeetingRatings,
 } from "@test/fixtures/program-report";
 import { successQuery } from "@test/mocks/query-results";
 import { freezeDate, renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: () => Promise.resolve([odtuTeknokent]),
+}));
 
 vi.mock("@/hooks/use-program-report", () => ({
   useProgramMeetingRatings: vi.fn(),
@@ -610,7 +615,7 @@ describe("ProgramReporting CSV exports", () => {
     expect(await downloaded(0)).toEqual({
       name: "program-ozeti.csv",
       bom: true,
-      text: '"Program","Koordinatör","Takım","Mentor","Bekleyen davet"\n"ODTÜ Stars 2026","Deniz Acar","2","1","0"',
+      text: '"Program","Kurum","Koordinatör","Takım","Mentor","Bekleyen davet"\n"ODTÜ Stars 2026","ODTÜ Teknokent","Deniz Acar","2","1","0"',
     });
   });
 
@@ -665,6 +670,6 @@ describe("ProgramReporting CSV exports", () => {
     await user.click(headerExportButton());
 
     const { text } = await downloaded(0);
-    expect(text.split("\n")[1]).toBe('"","","0","0","0"');
+    expect(text.split("\n")[1]).toBe('"","","","0","0","0"');
   });
 });

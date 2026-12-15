@@ -21,6 +21,7 @@ import {
 } from "@/lib/client/program-institutions";
 import { isEnumValue } from "@/lib/enum";
 import {
+  ALL_INSTITUTIONS,
   institutionInput,
   institutionLogoUrl,
 } from "@/lib/program-institution";
@@ -30,12 +31,40 @@ import { useToast } from "@/stores/toast-store";
 
 export const ADMIN_INSTITUTIONS_QUERY_KEY = ["admin-institutions"] as const;
 
-/** Every institution, for the Kurumlar page and the program wizard. */
-export function useInstitutionList() {
+/** Every institution, for the Kurumlar page, the program wizard and the admin's filters. Admins only. */
+export function useInstitutionList(enabled = true) {
   return useQuery({
     queryKey: ADMIN_INSTITUTIONS_QUERY_KEY,
     queryFn: getInstitutions,
+    enabled,
   });
+}
+
+/**
+ * The admin's "Kurum" filter, which narrows the program choice. Shown only once there is more than one institution,
+ * so a deployment with ODTÜ Teknokent alone sees no change. Off (`enabled` false) on a coordinator's screen.
+ */
+export function useInstitutionFilter(enabled = true) {
+  const query = useInstitutionList(enabled);
+  const institutions = enabled ? (query.data ?? []) : [];
+  const shown = institutions.length > 1;
+  const [chosen, setChosen] = useState(ALL_INSTITUTIONS);
+  // One deleted meanwhile no longer narrows anything: the screen falls back to every institution.
+  const listed = institutions.some((institution) => institution.id === chosen);
+  return {
+    institutions,
+    shown,
+    institutionId: shown && listed ? chosen : ALL_INSTITUTIONS,
+    /** The select's value; anything that is not "all" or a listed institution is ignored. */
+    choose: (value: string) => {
+      if (
+        value === ALL_INSTITUTIONS ||
+        institutions.some((institution) => institution.id === value)
+      ) {
+        setChosen(value);
+      }
+    },
+  };
 }
 
 /** The Kurumlar page: the list, and which dialog is open over it. */

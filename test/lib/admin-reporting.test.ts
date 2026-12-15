@@ -622,11 +622,18 @@ describe("formatting and exports", () => {
       acceptedMentorCount: 2,
       pendingMentorCount: 1,
     });
-    expect(programSummaryRows(program, t)).toEqual([
-      ["Program", "Koordinatör", "Takım", "Mentor", "Bekleyen davet"],
-      ["ODTÜ Stars", "Deniz Acar", "3", "2", "1"],
+    expect(programSummaryRows(program, t, "ODTÜ Teknokent")).toEqual([
+      ["Program", "Kurum", "Koordinatör", "Takım", "Mentor", "Bekleyen davet"],
+      ["ODTÜ Stars", "ODTÜ Teknokent", "Deniz Acar", "3", "2", "1"],
     ]);
-    expect(programSummaryRows(null, t)[1]).toEqual(["", "", "0", "0", "0"]);
+    expect(programSummaryRows(null, t, "")[1]).toEqual([
+      "",
+      "",
+      "",
+      "0",
+      "0",
+      "0",
+    ]);
   });
 
   it("writes one meeting row per pair and the counts", () => {

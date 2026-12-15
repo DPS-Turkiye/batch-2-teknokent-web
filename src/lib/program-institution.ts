@@ -42,6 +42,30 @@ export function chosenInstitution<T extends ProgramInstitution>(
   );
 }
 
+/** "Tüm kurumlar": the filter value that keeps every program. */
+export const ALL_INSTITUTIONS = "";
+
+/** The programs of one institution, or all of them for ALL_INSTITUTIONS. */
+export function programsOfInstitution<T extends { institutionId: string }>(
+  programs: readonly T[],
+  institutionId: string,
+): T[] {
+  return institutionId === ALL_INSTITUTIONS
+    ? [...programs]
+    : programs.filter((program) => program.institutionId === institutionId);
+}
+
+/** The institution's name for an export cell; empty while the list is not read. */
+export function institutionNameOf(
+  institutions: readonly ProgramInstitution[],
+  institutionId: string | null | undefined,
+) {
+  return (
+    institutions.find((institution) => institution.id === institutionId)
+      ?.name ?? ""
+  );
+}
+
 /** Why Sil is not offered: ODTÜ Teknokent always stays, and an institution with programs keeps them. */
 export enum InstitutionDeleteBlock {
   Default = "default",

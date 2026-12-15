@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { InstitutionKind } from "@/interfaces/program-institution";
 import {
+  ALL_INSTITUTIONS,
   chosenInstitution,
   INSTITUTION_KINDS,
   INSTITUTION_NAME_MAX,
@@ -9,6 +10,8 @@ import {
   institutionDeleteBlock,
   institutionInput,
   institutionLogoUrl,
+  institutionNameOf,
+  programsOfInstitution,
 } from "@/lib/program-institution";
 import {
   adminInstitution,
@@ -78,5 +81,25 @@ describe("program institution rules", () => {
     expect(chosenInstitution(list, "inst-2")).toBe(bilkent);
     expect(chosenInstitution(list, "gone")).toBeNull();
     expect(chosenInstitution([], null)).toBeNull();
+  });
+
+  it("narrows programs to one institution, or keeps them all", () => {
+    const programs = [
+      { id: "p1", institutionId: "odtu" },
+      { id: "p2", institutionId: "bilkent" },
+    ];
+
+    expect(programsOfInstitution(programs, ALL_INSTITUTIONS)).toEqual(programs);
+    expect(programsOfInstitution(programs, "bilkent")).toEqual([
+      { id: "p2", institutionId: "bilkent" },
+    ]);
+  });
+
+  it("names an institution for an export, blank when unknown", () => {
+    expect(institutionNameOf([odtuTeknokent], odtuTeknokent.id)).toBe(
+      "ODTÜ Teknokent",
+    );
+    expect(institutionNameOf([], odtuTeknokent.id)).toBe("");
+    expect(institutionNameOf([odtuTeknokent], undefined)).toBe("");
   });
 });

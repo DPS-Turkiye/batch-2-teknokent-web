@@ -5866,6 +5866,7 @@
     },
     "csv": {
       "program": "Program",
+      "institution": "Institution",
       "coordinator": "Coordinator",
       "teams": "Teams",
       "mentors": "Mentors",
@@ -7768,5 +7769,9 @@
     "logoFailed": "The logo could not be saved.",
     "logoAlt": "{name} logo",
     "empty": "No institutions yet."
+  },
+  "institutionFilter": {
+    "label": "Institution",
+    "all": "All institutions"
   }
 }
