@@ -1,0 +1,189 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import { useUploadCheck } from "@/hooks/use-upload-check";
+import {
+  InstitutionKind,
+  type AdminInstitution,
+} from "@/interfaces/program-institution";
+import { ToastTone } from "@/interfaces/toast";
+import {
+  createInstitution,
+  deleteInstitution,
+  getInstitutions,
+  removeInstitutionLogo,
+  updateInstitution,
+  uploadInstitutionLogo,
+} from "@/lib/client/program-institutions";
+import { isEnumValue } from "@/lib/enum";
+import {
+  institutionInput,
+  institutionLogoUrl,
+} from "@/lib/program-institution";
+import { INSTITUTION_LOGO_RULE } from "@/lib/upload-rules";
+import { errorMessage } from "@/lib/utils";
+import { useToast } from "@/stores/toast-store";
+
+export const ADMIN_INSTITUTIONS_QUERY_KEY = ["admin-institutions"] as const;
+
+/** The Kurumlar page: the list, and which dialog is open over it. */
+export function useAdminInstitutions() {
+  const query = useQuery({
+    queryKey: ADMIN_INSTITUTIONS_QUERY_KEY,
+    queryFn: getInstitutions,
+  });
+  // `institution: null` is the "Kurum ekle" form; an institution is its "Düzenle" form.
+  const [form, setForm] = useState<{
+    institution: AdminInstitution | null;
+  } | null>(null);
+  const [deleting, setDeleting] = useState<AdminInstitution | null>(null);
+
+  return {
+    institutions: query.data ?? [],
+    isLoading: query.isLoading,
+    error: query.error,
+    form,
+    openAdd: () => setForm({ institution: null }),
+    openEdit: (institution: AdminInstitution) => setForm({ institution }),
+    closeForm: () => setForm(null),
+    deleting,
+    askDelete: setDeleting,
+    closeDelete: () => setDeleting(null),
+  };
+}
+
+/**
+ * "Kurum ekle" / "Kurumu düzenle": name and kind, then the logo. A new institution stays open after it is saved, so
+ * its logo can be added straight away.
+ */
+export function useInstitutionForm(
+  initial: AdminInstitution | null,
+  onClose: () => void,
+) {
+  const t = useTranslations("adminInstitutions");
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const [institution, setInstitution] = useState(initial);
+  const [name, setName] = useState(initial?.name ?? "");
+  const [kind, setKind] = useState(initial?.kind ?? InstitutionKind.Technopark);
+  const logoCheck = useUploadCheck(INSTITUTION_LOGO_RULE);
+  const input = institutionInput(name, kind);
+
+  const refresh = () =>
+    void queryClient.invalidateQueries({
+      queryKey: ADMIN_INSTITUTIONS_QUERY_KEY,
+    });
+  const failed = (fallback: string) => (error: Error) =>
+    showToast({
+      message: errorMessage(error, fallback),
+      tone: ToastTone.Error,
+    });
+
+  const save = useMutation({
+    mutationFn: () => {
+      if (!input) throw new Error(t("saveFailed"));
+      return institution
+        ? updateInstitution(institution.id, input)
+        : createInstitution(input);
+    },
+    onSuccess: (saved) => {
+      refresh();
+      if (institution) {
+        showToast({
+          message: t("updated", { name: saved.name }),
+          tone: ToastTone.Success,
+        });
+        onClose();
+        return;
+      }
+      setInstitution(saved);
+      showToast({
+        message: t("created", { name: saved.name }),
+        tone: ToastTone.Success,
+      });
+    },
+    onError: failed(t("saveFailed")),
+  });
+
+  const uploadLogo = useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) =>
+      uploadInstitutionLogo(id, file),
+    onSuccess: (saved) => {
+      setInstitution(saved);
+      refresh();
+      showToast({ message: t("logoSaved"), tone: ToastTone.Success });
+    },
+    onError: failed(t("logoFailed")),
+  });
+
+  const removeLogo = useMutation({
+    mutationFn: (id: string) => removeInstitutionLogo(id),
+    onSuccess: (saved) => {
+      setInstitution(saved);
+      refresh();
+      showToast({ message: t("logoRemoved"), tone: ToastTone.Success });
+    },
+    onError: failed(t("logoFailed")),
+  });
+
+  const logoBusy = uploadLogo.isPending || removeLogo.isPending;
+
+  return {
+    isNew: initial === null,
+    /** Saved at least once, so the logo can be set. */
+    institution,
+    name,
+    setName,
+    kind,
+    /** The select's value; anything that is not a kind is ignored. */
+    pickKind: (value: string) => {
+      if (isEnumValue(InstitutionKind, value)) setKind(value);
+    },
+    canSave: input !== null && !save.isPending,
+    saving: save.isPending,
+    save: () => save.mutate(),
+    logoUrl: institutionLogoUrl(institution?.logoPath ?? null),
+    logoCheck,
+    logoBusy,
+    pickLogo: (file: File | undefined) => {
+      if (!file || !logoCheck.take(file) || !institution || logoBusy) return;
+      uploadLogo.mutate({ id: institution.id, file });
+    },
+    removeLogo: () => {
+      if (institution && !logoBusy) removeLogo.mutate(institution.id);
+    },
+  };
+}
+
+/** Sil, after the confirm: refused by the backend for ODTÜ Teknokent and for an institution with programs. */
+export function useDeleteInstitution(onDone: () => void) {
+  const t = useTranslations("adminInstitutions");
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const mutation = useMutation({
+    mutationFn: (institution: AdminInstitution) =>
+      deleteInstitution(institution.id),
+    onSuccess: (_, institution) => {
+      void queryClient.invalidateQueries({
+        queryKey: ADMIN_INSTITUTIONS_QUERY_KEY,
+      });
+      showToast({
+        message: t("deleted", { name: institution.name }),
+        tone: ToastTone.Success,
+      });
+      onDone();
+    },
+    onError: (error) =>
+      showToast({
+        message: errorMessage(error, t("deleteFailed")),
+        tone: ToastTone.Error,
+      }),
+  });
+  return {
+    confirm: (institution: AdminInstitution) => mutation.mutate(institution),
+    pending: mutation.isPending,
+  };
+}

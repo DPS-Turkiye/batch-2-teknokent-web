@@ -71,9 +71,21 @@ export type OnboardingUploadKind =
   | DocumentKind.Logo
   | DocumentKind.Avatar;
 
+const IMAGE_TYPES = [
+  UploadFileType.Png,
+  UploadFileType.Jpeg,
+  UploadFileType.Webp,
+] as const;
+
 const IMAGE_RULE: UploadRule = {
-  types: [UploadFileType.Png, UploadFileType.Jpeg, UploadFileType.Webp],
+  types: IMAGE_TYPES,
   maxBytes: PROFILE_PHOTO_MAX_BYTES,
+};
+
+/** An institution's logo: served to anyone, so the backend keeps it smaller than a profile photo. */
+export const INSTITUTION_LOGO_RULE: UploadRule = {
+  types: IMAGE_TYPES,
+  maxBytes: 2 * 1024 * 1024,
 };
 
 /**
