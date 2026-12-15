@@ -1,6 +1,7 @@
 import type { NewCoordinatorInput } from "@/interfaces/admin-coordinator";
 import type { CoordinatorMentorship } from "@/interfaces/coordinator-mentorship";
 import type { ProgramStatus, ProgramType } from "@/interfaces/program";
+import type { ProgramInstitution } from "@/interfaces/program-institution";
 import type { DocumentKind } from "@/interfaces/startup-document";
 
 export enum ProgramLifecycle {
@@ -54,6 +55,8 @@ export type CoordinatorProgram = {
   phases: ProgramPhase[];
   currentWeek: number | null;
   totalWeeks: number | null;
+  /** The institution that runs it; null on an older backend, shown as before. */
+  institution: ProgramInstitution | null;
 };
 
 export enum ProgramEventKind {

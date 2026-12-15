@@ -75,6 +75,18 @@ export function institutionNameOf(
   );
 }
 
+/**
+ * What a program page shows of its institution: nothing for ODTÜ Teknokent (its pages stay as they were), else the
+ * institution's name and its logo's address.
+ */
+export function programBrand(institution: ProgramInstitution | null) {
+  if (!institution || institution.isDefault) return null;
+  return {
+    name: institution.name,
+    logoUrl: institutionLogoUrl(institution.logoPath),
+  };
+}
+
 /** Why Sil is not offered: ODTÜ Teknokent always stays, and an institution with programs keeps them. */
 export enum InstitutionDeleteBlock {
   Default = "default",

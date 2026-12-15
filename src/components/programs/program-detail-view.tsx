@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { PersonLink } from "@/components/common/person-link";
 import { StartupNameLink } from "@/components/common/startup-name-link";
 import { AppShell } from "@/components/hoc/app-shell";
+import { ProgramInstitutionLine } from "@/components/programs/program-institution-line";
 import { useAppSession } from "@/components/providers/session-provider";
 import { useIndividualProgram } from "@/hooks/use-individual-program";
 import { useMemberProfileLinks } from "@/hooks/use-member-profile-links";
@@ -71,6 +72,7 @@ export function ProgramDetailView() {
               <h1 className="mt-1 text-[28px] font-semibold leading-tight text-[#22262b]">
                 {query.data.name}
               </h1>
+              <ProgramInstitutionLine institution={query.data.institution} />
             </header>
 
             <section className={`mt-6 ${PROGRAM_CARD_CLASS}`}>

@@ -7773,5 +7773,8 @@
   "institutionFilter": {
     "label": "Institution",
     "all": "All institutions"
+  },
+  "programInstitution": {
+    "brand": "Menton · {name}"
   }
 }

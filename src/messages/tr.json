@@ -7775,5 +7775,8 @@
   "institutionFilter": {
     "label": "Kurum",
     "all": "Tüm kurumlar"
+  },
+  "programInstitution": {
+    "brand": "Menton · {name}"
   }
 }
