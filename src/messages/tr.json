@@ -4640,7 +4640,12 @@
     "adminViewNote": "Program ayarlarını programın koordinatörleri yapılandırır; yönetici olarak yalnızca görüntülersin. Koordinatörleri buradan atayabilirsin.",
     "coordinatorsByAdmin": "Koordinatörleri yönetici atar.",
     "type": "Program türü",
-    "peerCategoriesNote": "Öğrenciler ve akran mentorları yalnızca burada etkinleştirdiğin kategorileri görür. Başlangıçta hiçbiri etkin değildir."
+    "peerCategoriesNote": "Öğrenciler ve akran mentorları yalnızca burada etkinleştirdiğin kategorileri görür. Başlangıçta hiçbiri etkin değildir.",
+    "institution": "Kurum",
+    "institutionNote": "Program sayfaları ve program e-postaları bu kurumun adını taşır.",
+    "moveInstitution": "Kurumu değiştir",
+    "movingInstitution": "Taşınıyor…",
+    "institutionsFailed": "Kurumlar okunamadı."
   },
   "programTeams": {
     "people": {
@@ -7770,7 +7775,9 @@
     "logoRemoved": "Logo kaldırıldı.",
     "logoFailed": "Logo kaydedilemedi.",
     "logoAlt": "{name} logosu",
-    "empty": "Henüz kurum yok."
+    "empty": "Henüz kurum yok.",
+    "moved": "Program {name} altına taşındı.",
+    "moveFailed": "Program taşınamadı."
   },
   "institutionFilter": {
     "label": "Kurum",

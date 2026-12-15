@@ -34,8 +34,10 @@ import {
 import { errorMessage } from "@/lib/utils";
 import { useToast } from "@/stores/toast-store";
 
+export const COORDINATOR_PROGRAM_QUERY_PREFIX = "coordinator-program";
+
 export const coordinatorProgramQueryKey = (programId: string) =>
-  ["coordinator-program", programId] as const;
+  [COORDINATOR_PROGRAM_QUERY_PREFIX, programId] as const;
 
 export function useCoordinatorProgram(programId: string) {
   return useQuery({

@@ -7,6 +7,7 @@ import {
   createInstitution,
   deleteInstitution,
   getInstitutions,
+  moveProgramToInstitution,
   removeInstitutionLogo,
   updateInstitution,
   uploadInstitutionLogo,
@@ -50,6 +51,15 @@ const calls: ClientCall[] = [
     method: "delete",
     args: ["/api/admin/institutions/inst%2F1"],
     returnsNothing: true,
+  },
+  {
+    title: "moveProgramToInstitution puts a program under another institution",
+    call: () => moveProgramToInstitution("prog/1", "inst-2"),
+    method: "put",
+    args: [
+      "/api/admin/programs/prog%2F1/institution",
+      { institutionId: "inst-2" },
+    ],
   },
   {
     title: "removeInstitutionLogo drops its logo",

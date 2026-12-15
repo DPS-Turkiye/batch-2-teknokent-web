@@ -1,6 +1,7 @@
 import type {
   AdminInstitution,
   InstitutionInput,
+  ProgramInstitution,
 } from "@/interfaces/program-institution";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
@@ -40,5 +41,18 @@ export async function uploadInstitutionLogo(id: string, file: File) {
 export async function removeInstitutionLogo(id: string) {
   return requireSuccess(
     await backendHttp.delete<AdminInstitution>(`${institutionUrl(id)}/logo`),
+  );
+}
+
+/** Puts the program under another institution; its pages and mails carry that name from then on. */
+export async function moveProgramToInstitution(
+  programId: string,
+  institutionId: string,
+) {
+  return requireSuccess(
+    await backendHttp.put<ProgramInstitution>(
+      `/api/admin/programs/${encodeURIComponent(programId)}/institution`,
+      { institutionId },
+    ),
   );
 }
