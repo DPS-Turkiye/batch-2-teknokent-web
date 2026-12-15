@@ -6786,6 +6786,12 @@
     "newProgram": "Yeni Program Oluştur",
     "stepOf": "Adım {current} / {total}",
     "steps": {
+      "INSTITUTION": {
+        "label": "Kurum",
+        "hint": "Programı yürüten kurum",
+        "title": "Kurumu seç",
+        "note": "Program bu kurumun adıyla görünür. ODTÜ Teknokent seçili gelir."
+      },
       "TYPE": {
         "label": "Program türü",
         "hint": "Girişim, Akran veya Office Hours",
@@ -6823,6 +6829,12 @@
     "start": "Başlangıç",
     "end": "Bitiş",
     "coordinatorsLabel": "Koordinatörler",
+    "institutionLabel": "Programı yürüten kurum",
+    "institutionsLoading": "Kurumlar yükleniyor…",
+    "institutionsFailed": "Kurumlar okunamadı; program ODTÜ Teknokent altında açılır.",
+    "addInstitution": "Yeni kurum ekle",
+    "defaultInstitution": "ODTÜ Teknokent",
+    "summaryInstitution": "Kurum",
     "summaryType": "Program türü",
     "summaryName": "Program adı",
     "summaryDates": "Tarihler",

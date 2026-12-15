@@ -3,6 +3,7 @@ import type { ProgramType } from "@/interfaces/program";
 import { splitChoices, type CoordinatorChoice } from "@/lib/coordinator-picker";
 
 export enum WizardStep {
+  Institution = "INSTITUTION",
   Type = "TYPE",
   Info = "INFO",
   Coordinators = "COORDINATORS",
@@ -19,6 +20,8 @@ export enum WizardProblem {
 }
 
 export type ProgramWizardDraft = {
+  /** The institution that runs the program; null keeps the default, ODTÜ Teknokent. */
+  institutionId: string | null;
   type: ProgramType | null;
   name: string;
   description: string;
@@ -32,6 +35,7 @@ export function emptyWizardDraft(
   programTypes: readonly ProgramType[],
 ): ProgramWizardDraft {
   return {
+    institutionId: null,
     type: programTypes.length === 1 ? (programTypes[0] ?? null) : null,
     name: "",
     description: "",
@@ -67,6 +71,7 @@ export function createProgramInput(
 ): CreateProgramInput {
   return {
     type,
+    institutionId: draft.institutionId,
     name: draft.name.trim(),
     description: draft.description.trim() || null,
     startDate: draft.startDate || null,

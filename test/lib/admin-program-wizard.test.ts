@@ -89,6 +89,7 @@ describe("admin program wizard", () => {
       ),
     ).toEqual({
       type: ProgramType.PeerMentoring,
+      institutionId: null,
       name: "ODTÜ Akran 2027",
       description: null,
       startDate: null,

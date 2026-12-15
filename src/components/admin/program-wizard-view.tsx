@@ -6,10 +6,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { CoordinatorPicker } from "@/components/admin/coordinator-picker";
+import {
+  InstitutionDialog,
+  InstitutionLogo,
+} from "@/components/admin/institution-dialog";
 import { ProgramTypeChip } from "@/components/coordinator/program-type-chip";
 import { useAdminProgramWizard } from "@/hooks/use-admin-program-wizard";
 import { WIZARD_STEPS, WizardStep } from "@/lib/admin-program-wizard";
 import { choiceKey, CoordinatorChoiceKind } from "@/lib/coordinator-picker";
+import { institutionLogoUrl } from "@/lib/program-institution";
 import { formatLongDate } from "@/lib/utils";
 
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
@@ -100,7 +105,9 @@ export function ProgramWizardView() {
           </header>
 
           <section className="rounded-[28px] border border-[#e9ecef] bg-white p-6">
-            {wizard.step === WizardStep.Type ? (
+            {wizard.step === WizardStep.Institution ? (
+              <InstitutionStep wizard={wizard} />
+            ) : wizard.step === WizardStep.Type ? (
               <TypeStep wizard={wizard} />
             ) : wizard.step === WizardStep.Info ? (
               <InfoStep wizard={wizard} />
@@ -156,6 +163,69 @@ export function ProgramWizardView() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function InstitutionStep({ wizard }: { wizard: Wizard }) {
+  const t = useTranslations("adminProgramWizard");
+  const tKind = useTranslations("adminInstitutions.kind");
+  return (
+    <div className="space-y-4">
+      {wizard.institutionsLoading ? (
+        <p className="text-[13px] text-[#858c96]">{t("institutionsLoading")}</p>
+      ) : wizard.institutionsError ? (
+        <p className="text-[13px] text-[#d9464b]">{t("institutionsFailed")}</p>
+      ) : (
+        <fieldset className="grid gap-3">
+          <legend className="sr-only">{t("institutionLabel")}</legend>
+          {wizard.institutions.map((institution) => {
+            const chosen = wizard.institution?.id === institution.id;
+            return (
+              <label
+                key={institution.id}
+                className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 ${
+                  chosen ? "border-[#22262b] bg-[#f7f8f9]" : "border-[#e9ecef]"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="program-institution"
+                  value={institution.id}
+                  checked={chosen}
+                  onChange={() => wizard.chooseInstitution(institution.id)}
+                />
+                <InstitutionLogo
+                  name={institution.name}
+                  url={institutionLogoUrl(institution.logoPath)}
+                />
+                <span>
+                  <span className="block text-[14.5px] font-medium text-[#22262b]">
+                    {institution.name}
+                  </span>
+                  <span className="mt-0.5 block text-[12.5px] text-[#676e78]">
+                    {tKind(institution.kind)}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
+      )}
+      <button
+        type="button"
+        onClick={wizard.openAddInstitution}
+        className="rounded-full border border-[#e9ecef] px-4 py-2 text-[13px] font-medium text-[#22262b]"
+      >
+        {t("addInstitution")}
+      </button>
+      {wizard.addingInstitution ? (
+        <InstitutionDialog
+          institution={null}
+          onClose={wizard.closeAddInstitution}
+          onCreated={wizard.institutionAdded}
+        />
+      ) : null}
     </div>
   );
 }
@@ -301,6 +371,10 @@ function SummaryStep({ wizard }: { wizard: Wizard }) {
     .join(" – ");
   return (
     <dl className="grid gap-4 text-[13.5px] sm:grid-cols-[160px_minmax(0,1fr)]">
+      <dt className="text-[#858c96]">{t("summaryInstitution")}</dt>
+      <dd className="text-[#22262b]">
+        {wizard.institution?.name ?? t("defaultInstitution")}
+      </dd>
       <dt className="text-[#858c96]">{t("summaryType")}</dt>
       <dd>{draft.type ? <ProgramTypeChip type={draft.type} /> : null}</dd>
       <dt className="text-[#858c96]">{t("summaryName")}</dt>

@@ -6784,6 +6784,12 @@
     "newProgram": "Create a new program",
     "stepOf": "Step {current} of {total}",
     "steps": {
+      "INSTITUTION": {
+        "label": "Institution",
+        "hint": "Who runs the program",
+        "title": "Choose the institution",
+        "note": "The program shows under this institution's name. ODTÜ Teknokent is chosen to start with."
+      },
       "TYPE": {
         "label": "Program type",
         "hint": "Startup, peer or office hours",
@@ -6821,6 +6827,12 @@
     "start": "Start",
     "end": "End",
     "coordinatorsLabel": "Coordinators",
+    "institutionLabel": "Institution that runs the program",
+    "institutionsLoading": "Loading institutions…",
+    "institutionsFailed": "Institutions could not be read; the program opens under ODTÜ Teknokent.",
+    "addInstitution": "Add a new institution",
+    "defaultInstitution": "ODTÜ Teknokent",
+    "summaryInstitution": "Institution",
     "summaryType": "Program type",
     "summaryName": "Program name",
     "summaryDates": "Dates",
