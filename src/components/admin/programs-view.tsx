@@ -6,7 +6,9 @@ import { useMemo, useState } from "react";
 
 import { AdminIcon, EmptyNote, QueryNotice } from "@/components/admin/admin-ui";
 import { AssignCoordinatorDialog } from "@/components/admin/assign-coordinator-dialog";
+import { InstitutionFilter } from "@/components/admin/institution-filter";
 import { ProgramTypeChip } from "@/components/coordinator/program-type-chip";
+import { useInstitutionFilter } from "@/hooks/use-admin-institutions";
 import { useAdminOverview } from "@/hooks/use-admin-overview";
 import type { AdminOverview, AdminProgram } from "@/interfaces/admin-overview";
 import { ProgramStatus } from "@/interfaces/program";
@@ -14,6 +16,7 @@ import { UserAccountStatus } from "@/interfaces/session";
 import { programCoordinatorLabel } from "@/lib/admin-coordinators";
 import { activeMentorshipFor, needsAttention } from "@/lib/admin-model";
 import { isEnumValue } from "@/lib/enum";
+import { inInstitution } from "@/lib/program-institution";
 import {
   ALL_PROGRAM_TYPES,
   isProgramTypeFilter,
@@ -47,6 +50,7 @@ export function ProgramsView() {
   const [coordinator, setCoordinator] = useState("");
   const [sort, setSort] = useState(Sort.Issues);
   const [search, setSearch] = useState("");
+  const institutions = useInstitutionFilter();
 
   const data = query.data;
   const rows = useMemo(() => {
@@ -55,6 +59,7 @@ export function ProgramsView() {
       if (filter === Filter.Draft && program.status !== ProgramStatus.Draft)
         return false;
       if (!matchesProgramType(program.type, type)) return false;
+      if (!inInstitution(program, institutions.institutionId)) return false;
       if (filter === Filter.Active && program.status !== ProgramStatus.Active)
         return false;
       if (
@@ -77,7 +82,16 @@ export function ProgramsView() {
       if (sort === Sort.Name) return left.name.localeCompare(right.name, "tr");
       return issueCount(right, data) - issueCount(left, data);
     });
-  }, [coordinator, data, filter, search, sort, type, unassigned]);
+  }, [
+    coordinator,
+    data,
+    filter,
+    institutions.institutionId,
+    search,
+    sort,
+    type,
+    unassigned,
+  ]);
 
   if (!data) {
     return <QueryNotice isLoading={query.isLoading} error={query.error} />;
@@ -140,6 +154,7 @@ export function ProgramsView() {
             />
           </label>
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <InstitutionFilter filter={institutions} />
           <SelectPill
             label={tType("label")}
             value={type}

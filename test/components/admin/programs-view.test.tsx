@@ -5,7 +5,15 @@ import { describe, expect, it, vi } from "vitest";
 import { ProgramsView } from "@/components/admin/programs-view";
 import type { AdminOverview, AdminProgram } from "@/interfaces/admin-overview";
 import { ProgramStatus, ProgramType } from "@/interfaces/program";
+import {
+  adminInstitution,
+  odtuTeknokent,
+} from "@test/fixtures/program-institution";
 import { renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: vi.fn(() => Promise.resolve([odtuTeknokent, bilkent])),
+}));
 
 function program(overrides: Partial<AdminProgram>): AdminProgram {
   return {
@@ -26,6 +34,8 @@ function program(overrides: Partial<AdminProgram>): AdminProgram {
   };
 }
 
+const bilkent = adminInstitution({ id: "inst-2", name: "Bilkent Cyberpark" });
+
 const overview: AdminOverview = {
   programs: [
     program({}),
@@ -40,6 +50,7 @@ const overview: AdminOverview = {
     program({
       id: "program-3",
       name: "Mentör Havuzu 2027",
+      institutionId: "inst-2",
       startupCount: 0,
       acceptedMentorCount: 7,
     }),
@@ -108,5 +119,17 @@ describe("admin Programlar", () => {
       .closest("div[class*='border-b']");
     if (!(row instanceof HTMLElement)) throw new Error("program row missing");
     expect(within(row).getByText("7")).toBeInTheDocument();
+  });
+
+  it("narrows the list to one institution's programs", async () => {
+    renderWithQueryClient(<ProgramsView />);
+    const filter = await screen.findByRole("combobox", { name: "Kurum" });
+    expect(screen.getByText("Mentör Havuzu 2027")).toBeInTheDocument();
+
+    await userEvent.selectOptions(filter, "inst-2");
+
+    expect(screen.getByText("Mentör Havuzu 2027")).toBeInTheDocument();
+    expect(screen.queryByText("BİGG Ankara 2027")).not.toBeInTheDocument();
+    expect(screen.queryByText("ODTÜ Akran 2027")).not.toBeInTheDocument();
   });
 });

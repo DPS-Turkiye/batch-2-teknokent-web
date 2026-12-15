@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { useInstitutionFilter } from "@/hooks/use-admin-institutions";
 import { useAdminInterventions } from "@/hooks/use-admin-interventions";
 import { useAdminOverview } from "@/hooks/use-admin-overview";
 import type { AdminOverview, AdminProgram } from "@/interfaces/admin-overview";
@@ -25,6 +26,7 @@ import {
   type MentorshipsT,
 } from "@/lib/admin-mentorships";
 import { isEnumValue } from "@/lib/enum";
+import { programsOfInstitution } from "@/lib/program-institution";
 import { ALL_PROGRAM_TYPES, type ProgramTypeFilter } from "@/lib/program-types";
 import { useToast } from "@/stores/toast-store";
 import {
@@ -39,22 +41,45 @@ export function useAdminMentorships() {
   const query = useAdminOverview();
   const [scope, setScope] = useState(ALL_PROGRAMS);
   const [type, setType] = useState<ProgramTypeFilter>(ALL_PROGRAM_TYPES);
+  const institutionFilter = useInstitutionFilter();
   const selectType = (value: ProgramTypeFilter) => {
     setType(value);
     setScope(ALL_PROGRAMS);
   };
+  /** A new institution starts over on every one of its programs, as a type change does. */
+  const selectInstitution = (value: string) => {
+    institutionFilter.choose(value);
+    setScope(ALL_PROGRAMS);
+  };
   const data = query.data;
-  const screen = data ? scopedPrograms(data, type, scope, t) : null;
-  return { query, data, screen, type, selectType, scope, setScope };
+  const screen = data
+    ? scopedPrograms(data, institutionFilter.institutionId, type, scope, t)
+    : null;
+  return {
+    query,
+    data,
+    screen,
+    institutionFilter,
+    selectInstitution,
+    type,
+    selectType,
+    scope,
+    setScope,
+  };
 }
 
 function scopedPrograms(
   data: AdminOverview,
+  institutionId: string,
   type: ProgramTypeFilter,
   scope: string,
   t: MentorshipsT,
 ) {
-  const { typed, programs } = programsInScope(data.programs, type, scope);
+  const { typed, programs } = programsInScope(
+    programsOfInstitution(data.programs, institutionId),
+    type,
+    scope,
+  );
   const live = livePrograms(programs);
   return {
     typedNames: typed.map((program) => program.name),

@@ -8,11 +8,16 @@ import type { AdminOverview } from "@/interfaces/admin-overview";
 import { ProgramType } from "@/interfaces/program";
 import { MentorshipTab } from "@/types/admin-mentorships";
 import { adminProgram } from "@test/fixtures/admin-programs";
+import { odtuTeknokent } from "@test/fixtures/program-institution";
 import {
   meetingFeedbackState,
   reportOverview,
 } from "@test/fixtures/program-report";
 import { renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: vi.fn(() => Promise.resolve([odtuTeknokent])),
+}));
 
 const state = vi.hoisted(() => ({ overview: null as AdminOverview | null }));
 

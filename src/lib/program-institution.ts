@@ -45,14 +45,23 @@ export function chosenInstitution<T extends ProgramInstitution>(
 /** "Tüm kurumlar": the filter value that keeps every program. */
 export const ALL_INSTITUTIONS = "";
 
+/** Whether the program is the chosen institution's; every program is, for ALL_INSTITUTIONS. */
+export function inInstitution(
+  program: { institutionId: string },
+  institutionId: string,
+) {
+  return (
+    institutionId === ALL_INSTITUTIONS ||
+    program.institutionId === institutionId
+  );
+}
+
 /** The programs of one institution, or all of them for ALL_INSTITUTIONS. */
 export function programsOfInstitution<T extends { institutionId: string }>(
   programs: readonly T[],
   institutionId: string,
 ): T[] {
-  return institutionId === ALL_INSTITUTIONS
-    ? [...programs]
-    : programs.filter((program) => program.institutionId === institutionId);
+  return programs.filter((program) => inInstitution(program, institutionId));
 }
 
 /** The institution's name for an export cell; empty while the list is not read. */

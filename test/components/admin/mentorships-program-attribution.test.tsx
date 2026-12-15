@@ -9,7 +9,12 @@ import {
   adminProgram,
   adminStartup,
 } from "@test/fixtures/admin-programs";
+import { odtuTeknokent } from "@test/fixtures/program-institution";
 import { renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: vi.fn(() => Promise.resolve([odtuTeknokent])),
+}));
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),

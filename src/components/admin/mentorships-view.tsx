@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AdminIcon, EmptyNote, QueryNotice } from "@/components/admin/admin-ui";
+import { InstitutionFilter } from "@/components/admin/institution-filter";
 import {
   InterventionDrawer,
   NotifyInterventionDialog,
@@ -45,8 +46,17 @@ import {
 
 export function MentorshipsView({ tab }: { tab: MentorshipTab }) {
   const t = useTranslations("adminMentorships");
-  const { query, data, screen, type, selectType, scope, setScope } =
-    useAdminMentorships();
+  const {
+    query,
+    data,
+    screen,
+    institutionFilter,
+    selectInstitution,
+    type,
+    selectType,
+    scope,
+    setScope,
+  } = useAdminMentorships();
   if (!data || !screen) {
     return <QueryNotice isLoading={query.isLoading} error={query.error} />;
   }
@@ -77,6 +87,10 @@ export function MentorshipsView({ tab }: { tab: MentorshipTab }) {
     <div className="space-y-6">
       <div className="flex flex-wrap justify-end gap-2.5">
         {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        <InstitutionFilter
+          filter={institutionFilter}
+          onChoose={selectInstitution}
+        />
         <TypeSelect value={type} onChange={selectType} />
         <ScopeSelect
           value={scope}
