@@ -138,6 +138,72 @@ describe("InstitutionsView", () => {
       await dialog.findByRole("img", { name: "Ar-Ge Merkezi logosu" }),
     ).toBeInTheDocument();
     expect(dialog.getByText("Logoyu değiştir")).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Kurumu düzenle" }),
+    ).toBeInTheDocument();
+  });
+
+  it("edits a just-added institution on the next save, then closes", async () => {
+    const created = adminInstitution({ id: "inst-9", name: "Ar-Ge" });
+    vi.mocked(createInstitution).mockResolvedValue(created);
+    vi.mocked(updateInstitution).mockResolvedValue({
+      ...created,
+      name: "Ar-Ge Merkezi",
+    });
+    const user = show();
+    await screen.findByText("Bilkent Cyberpark");
+
+    await user.click(screen.getByRole("button", { name: "Kurum ekle" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Kurum ekle" }));
+    await user.type(dialog.getByLabelText("Kurum adı"), "Ar-Ge");
+    await user.click(dialog.getByRole("button", { name: "Kaydet" }));
+    await screen.findByRole("dialog", { name: "Kurumu düzenle" });
+    await user.type(dialog.getByLabelText("Kurum adı"), " Merkezi");
+    await user.click(dialog.getByRole("button", { name: "Kaydet" }));
+
+    await waitFor(() =>
+      expect(updateInstitution).toHaveBeenCalledWith("inst-9", {
+        name: "Ar-Ge Merkezi",
+        kind: InstitutionKind.Technopark,
+      }),
+    );
+    expect(createInstitution).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("shows the backend's reason when a logo is refused", async () => {
+    vi.mocked(uploadInstitutionLogo).mockRejectedValue(
+      new ClientApiError("Logo okunamadı.", 400),
+    );
+    const user = show();
+    await user.click(
+      (await rowOf("Bilkent Cyberpark")).getByRole("button", {
+        name: "Düzenle",
+      }),
+    );
+    const dialog = within(
+      screen.getByRole("dialog", { name: "Kurumu düzenle" }),
+    );
+
+    await user.upload(
+      dialog.getByLabelText("Logo yükle"),
+      new File(["png"], "logo.png", { type: "image/png" }),
+    );
+
+    expect(await screen.findByText("Logo okunamadı.")).toBeInTheDocument();
+    expect(dialog.getByText("Logo yükle")).toBeInTheDocument();
+  });
+
+  it("says why the list could not be read", async () => {
+    vi.mocked(getInstitutions).mockRejectedValue(
+      new ClientApiError("Kurumlar okunamadı.", 500),
+    );
+    show();
+
+    expect(await screen.findByText("Kurumlar okunamadı.")).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
   it("refuses a logo the backend would refuse, before sending it", async () => {

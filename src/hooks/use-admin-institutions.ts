@@ -8,6 +8,7 @@ import { useUploadCheck } from "@/hooks/use-upload-check";
 import {
   InstitutionKind,
   type AdminInstitution,
+  type InstitutionInput,
 } from "@/interfaces/program-institution";
 import { ToastTone } from "@/interfaces/toast";
 import {
@@ -62,6 +63,7 @@ export function useAdminInstitutions() {
 export function useInstitutionForm(
   initial: AdminInstitution | null,
   onClose: () => void,
+  onCreated?: (institution: AdminInstitution) => void,
 ) {
   const t = useTranslations("adminInstitutions");
   const queryClient = useQueryClient();
@@ -83,12 +85,10 @@ export function useInstitutionForm(
     });
 
   const save = useMutation({
-    mutationFn: () => {
-      if (!input) throw new Error(t("saveFailed"));
-      return institution
-        ? updateInstitution(institution.id, input)
-        : createInstitution(input);
-    },
+    mutationFn: (values: InstitutionInput) =>
+      institution
+        ? updateInstitution(institution.id, values)
+        : createInstitution(values),
     onSuccess: (saved) => {
       refresh();
       if (institution) {
@@ -100,6 +100,7 @@ export function useInstitutionForm(
         return;
       }
       setInstitution(saved);
+      onCreated?.(saved);
       showToast({
         message: t("created", { name: saved.name }),
         tone: ToastTone.Success,
@@ -113,6 +114,7 @@ export function useInstitutionForm(
       uploadInstitutionLogo(id, file),
     onSuccess: (saved) => {
       setInstitution(saved);
+      logoCheck.clear();
       refresh();
       showToast({ message: t("logoSaved"), tone: ToastTone.Success });
     },
@@ -123,6 +125,7 @@ export function useInstitutionForm(
     mutationFn: (id: string) => removeInstitutionLogo(id),
     onSuccess: (saved) => {
       setInstitution(saved);
+      logoCheck.clear();
       refresh();
       showToast({ message: t("logoRemoved"), tone: ToastTone.Success });
     },
@@ -132,7 +135,8 @@ export function useInstitutionForm(
   const logoBusy = uploadLogo.isPending || removeLogo.isPending;
 
   return {
-    isNew: initial === null,
+    /** Not saved yet; once a new institution is saved, the form edits it. */
+    isNew: institution === null,
     /** Saved at least once, so the logo can be set. */
     institution,
     name,
@@ -144,7 +148,9 @@ export function useInstitutionForm(
     },
     canSave: input !== null && !save.isPending,
     saving: save.isPending,
-    save: () => save.mutate(),
+    save: () => {
+      if (input && !save.isPending) save.mutate(input);
+    },
     logoUrl: institutionLogoUrl(institution?.logoPath ?? null),
     logoCheck,
     logoBusy,
@@ -183,7 +189,9 @@ export function useDeleteInstitution(onDone: () => void) {
       }),
   });
   return {
-    confirm: (institution: AdminInstitution) => mutation.mutate(institution),
+    confirm: (institution: AdminInstitution) => {
+      if (!mutation.isPending) mutation.mutate(institution);
+    },
     pending: mutation.isPending,
   };
 }
