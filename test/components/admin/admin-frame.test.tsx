@@ -57,6 +57,7 @@ describe("AdminFrame", () => {
     ).toEqual([
       "/admin",
       "/admin/programs",
+      "/admin/institutions",
       "/admin/users",
       "/admin/mentorships",
       "/admin/meetings",

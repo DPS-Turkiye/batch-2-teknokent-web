@@ -10,21 +10,23 @@ import {
   uploadProblem,
   uploadTypesLabel,
   type OnboardingUploadKind,
+  type UploadRule,
 } from "@/lib/upload-rules";
 import { formatFileSize } from "@/lib/utils";
 import { UploadProblem } from "@/types/upload";
 
 /**
  * Checks a picked file against what the backend takes for its kind, before anything is sent, and words the refusal.
- * Gives the field its `accept` filter and the "PDF veya DOCX · en fazla 25 MB" hint from the same rule.
+ * Gives the field its `accept` filter and the "PDF veya DOCX · en fazla 25 MB" hint from the same rule. Takes an
+ * onboarding document kind, or a rule of its own for an upload outside onboarding.
  */
-export function useUploadCheck(kind: OnboardingUploadKind) {
+export function useUploadCheck(kind: OnboardingUploadKind | UploadRule) {
   const t = useTranslations("uploadCheck");
   const locale = useLocale();
   const [problem, setProblem] = useState<UploadProblem | null>(null);
   const hintId = useId();
   const errorId = useId();
-  const rule = ONBOARDING_UPLOAD_RULES[kind];
+  const rule = typeof kind === "string" ? ONBOARDING_UPLOAD_RULES[kind] : kind;
   const types = uploadTypesLabel(rule, locale);
   const max = formatFileSize(rule.maxBytes);
 
