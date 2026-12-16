@@ -86,6 +86,7 @@ const DETAILS: UpdateProgramDetailsInput = {
   autoMatchSuggestions: false,
 };
 const NEW_PROGRAM: CreateProgramInput = {
+  institutionId: null,
   type: ProgramType.StartupMentoring,
   name: "Bahar",
   description: null,

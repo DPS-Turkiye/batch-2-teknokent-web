@@ -246,6 +246,8 @@ export type ProgramCoordinatorTarget =
 /** The admin's "Yeni Program Oluştur", sent in one request; the program starts as a draft. */
 export type CreateProgramInput = {
   type: ProgramType;
+  /** Null puts the program under the default institution, ODTÜ Teknokent. */
+  institutionId: string | null;
   name: string;
   description: string | null;
   startDate: string | null;

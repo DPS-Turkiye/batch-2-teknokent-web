@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { InstitutionKind } from "@/interfaces/program-institution";
 import {
+  chosenInstitution,
   INSTITUTION_KINDS,
   INSTITUTION_NAME_MAX,
   InstitutionDeleteBlock,
@@ -67,5 +68,15 @@ describe("program institution rules", () => {
       InstitutionDeleteBlock.HasPrograms,
     );
     expect(institutionDeleteBlock(adminInstitution())).toBeNull();
+  });
+
+  it("finds the draft's institution, or the default one when it names none", () => {
+    const bilkent = adminInstitution({ id: "inst-2" });
+    const list = [odtuTeknokent, bilkent];
+
+    expect(chosenInstitution(list, null)).toBe(odtuTeknokent);
+    expect(chosenInstitution(list, "inst-2")).toBe(bilkent);
+    expect(chosenInstitution(list, "gone")).toBeNull();
+    expect(chosenInstitution([], null)).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ProgramWizardView } from "@/components/admin/program-wizard-view";
@@ -10,8 +10,16 @@ import {
   searchCoordinators,
 } from "@/lib/client/admin-coordinators";
 import { createCoordinatorProgram } from "@/lib/client/coordinator-programs";
+import {
+  createInstitution,
+  getInstitutions,
+} from "@/lib/client/program-institutions";
 import { pickerUser, settleSearch } from "@test/fixtures/coordinator-picker";
 import { coordinatorProgramDetail } from "@test/fixtures/coordinator-programs";
+import {
+  adminInstitution,
+  odtuTeknokent,
+} from "@test/fixtures/program-institution";
 import { renderWithQueryClient } from "@test/test-utils";
 
 const push = vi.fn();
@@ -22,6 +30,10 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/client/coordinator-programs", () => ({
   createCoordinatorProgram: vi.fn(),
+}));
+vi.mock("@/lib/client/program-institutions", () => ({
+  createInstitution: vi.fn(),
+  getInstitutions: vi.fn(),
 }));
 vi.mock("@/lib/client/admin-coordinators", () => ({
   searchCoordinators: vi.fn(),
@@ -40,7 +52,18 @@ vi.mock("@/hooks/use-edition", () => ({
   useEdition: () => editionState.current,
 }));
 
+const bilkent = adminInstitution({ id: "inst-2", name: "Bilkent Cyberpark" });
+
+/** Leaves the Kurum step on what it starts with: ODTÜ Teknokent. */
+async function keepInstitution(clicker: ReturnType<typeof pickerUser>) {
+  expect(
+    await screen.findByRole("radio", { name: /ODTÜ Teknokent/ }),
+  ).toBeChecked();
+  await clicker.click(screen.getByRole("button", { name: /Devam/ }));
+}
+
 async function reachSummary(clicker: ReturnType<typeof pickerUser>) {
+  await keepInstitution(clicker);
   await clicker.click(screen.getByRole("radio", { name: /Office Hours/ }));
   await clicker.click(screen.getByRole("button", { name: /Devam/ }));
   await clicker.type(screen.getByLabelText("Program adı"), "ODTÜ OH 2027");
@@ -57,11 +80,14 @@ describe("admin Yeni Program Oluştur", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(searchCoordinators).mockResolvedValue([elif]);
+    vi.mocked(getInstitutions).mockResolvedValue([odtuTeknokent, bilkent]);
     editionState.current = Edition.Odtu;
   });
 
-  it("offers ODTÜ only peer mentoring and Office Hours", () => {
+  it("offers ODTÜ only peer mentoring and Office Hours", async () => {
+    const clicker = pickerUser();
     renderWithQueryClient(<ProgramWizardView />);
+    await keepInstitution(clicker);
 
     expect(
       screen.getAllByRole("radio").map((radio) => radio.getAttribute("value")),
@@ -76,6 +102,7 @@ describe("admin Yeni Program Oluştur", () => {
     editionState.current = Edition.Teknokent;
     const clicker = pickerUser();
     renderWithQueryClient(<ProgramWizardView />);
+    await keepInstitution(clicker);
 
     expect(
       screen.getByRole("radio", { name: /Girişim Mentörlüğü/ }),
@@ -100,6 +127,7 @@ describe("admin Yeni Program Oluştur", () => {
     const clicker = pickerUser();
     renderWithQueryClient(<ProgramWizardView />);
 
+    await keepInstitution(clicker);
     await clicker.click(screen.getByRole("button", { name: /Devam/ }));
     await clicker.type(screen.getByLabelText("Program adı"), "Teknokent 2027");
     await clicker.click(screen.getByRole("button", { name: /Devam/ }));
@@ -114,6 +142,7 @@ describe("admin Yeni Program Oluştur", () => {
     );
 
     expect(createCoordinatorProgram).toHaveBeenCalledWith({
+      institutionId: null,
       type: ProgramType.StartupMentoring,
       name: "Teknokent 2027",
       description: null,
@@ -133,6 +162,7 @@ describe("admin Yeni Program Oluştur", () => {
     const clicker = pickerUser();
     renderWithQueryClient(<ProgramWizardView />);
 
+    await keepInstitution(clicker);
     await clicker.click(screen.getByRole("button", { name: /Devam/ }));
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Bir program türü seç.",
@@ -167,6 +197,7 @@ describe("admin Yeni Program Oluştur", () => {
     );
 
     expect(createCoordinatorProgram).toHaveBeenCalledWith({
+      institutionId: null,
       type: ProgramType.PeerMentoring,
       name: "ODTÜ Akran 2027",
       description: null,
@@ -234,6 +265,7 @@ describe("admin Yeni Program Oluştur", () => {
     vi.mocked(createCoordinatorProgram).mockResolvedValue(detail);
     const clicker = pickerUser();
     renderWithQueryClient(<ProgramWizardView />);
+    await keepInstitution(clicker);
     await clicker.click(screen.getByRole("radio", { name: /Office Hours/ }));
     await clicker.click(screen.getByRole("button", { name: /Devam/ }));
     await clicker.type(screen.getByLabelText("Program adı"), "ODTÜ OH 2027");
@@ -253,6 +285,7 @@ describe("admin Yeni Program Oluştur", () => {
       screen.getByRole("button", { name: "Taslak olarak kaydet" }),
     );
     expect(createCoordinatorProgram).toHaveBeenCalledWith({
+      institutionId: null,
       type: ProgramType.OfficeHours,
       name: "ODTÜ OH 2027",
       description: null,
@@ -260,6 +293,150 @@ describe("admin Yeni Program Oluştur", () => {
       endDate: null,
       coordinatorIds: [],
       newCoordinators: [{ fullName: "Yeni Kişi", email: "yeni@odtu.test" }],
+    });
+  });
+
+  describe("Kurum", () => {
+    async function finishTeknokentDraft(
+      clicker: ReturnType<typeof pickerUser>,
+    ) {
+      await clicker.click(screen.getByRole("button", { name: /Devam/ }));
+      await clicker.click(screen.getByRole("button", { name: /Devam/ }));
+      await clicker.type(screen.getByLabelText("Program adı"), "Siber 2027");
+      await clicker.click(screen.getByRole("button", { name: /Devam/ }));
+      await clicker.type(screen.getByLabelText("Koordinatör e-postası"), "eli");
+      await settleSearch();
+      await clicker.click(
+        await screen.findByRole("button", { name: "Elif Demir ekle" }),
+      );
+      await clicker.click(screen.getByRole("button", { name: /Devam/ }));
+    }
+
+    beforeEach(() => {
+      editionState.current = Edition.Teknokent;
+      vi.mocked(createCoordinatorProgram).mockResolvedValue(
+        coordinatorProgramDetail(),
+      );
+    });
+
+    it("puts the program under the institution the admin picks", async () => {
+      const clicker = pickerUser();
+      renderWithQueryClient(<ProgramWizardView />);
+
+      expect(
+        (await screen.findAllByRole("radio")).map((radio) =>
+          radio.getAttribute("value"),
+        ),
+      ).toEqual([odtuTeknokent.id, "inst-2"]);
+      await clicker.click(
+        screen.getByRole("radio", { name: /Bilkent Cyberpark/ }),
+      );
+      await finishTeknokentDraft(clicker);
+
+      expect(screen.getByText("Bilkent Cyberpark")).toBeInTheDocument();
+      await clicker.click(
+        screen.getByRole("button", { name: "Taslak olarak kaydet" }),
+      );
+      expect(createCoordinatorProgram).toHaveBeenCalledWith(
+        expect.objectContaining({
+          institutionId: "inst-2",
+          name: "Siber 2027",
+        }),
+      );
+    });
+
+    it("names ODTÜ Teknokent in the summary when the admin keeps it", async () => {
+      const clicker = pickerUser();
+      renderWithQueryClient(<ProgramWizardView />);
+      await screen.findByRole("radio", { name: /ODTÜ Teknokent/ });
+
+      await finishTeknokentDraft(clicker);
+
+      expect(screen.getByText("ODTÜ Teknokent")).toBeInTheDocument();
+    });
+
+    it("adds a new institution on the spot and picks it", async () => {
+      const added = adminInstitution({ id: "inst-7", name: "Ar-Ge Merkezi" });
+      vi.mocked(createInstitution).mockImplementation(() => {
+        vi.mocked(getInstitutions).mockResolvedValue([
+          odtuTeknokent,
+          bilkent,
+          added,
+        ]);
+        return Promise.resolve(added);
+      });
+      const clicker = pickerUser();
+      renderWithQueryClient(<ProgramWizardView />);
+      await screen.findByRole("radio", { name: /ODTÜ Teknokent/ });
+
+      await clicker.click(
+        screen.getByRole("button", { name: "Yeni kurum ekle" }),
+      );
+      const dialog = within(screen.getByRole("dialog", { name: "Kurum ekle" }));
+      await clicker.type(dialog.getByLabelText("Kurum adı"), "Ar-Ge Merkezi");
+      await clicker.click(dialog.getByRole("button", { name: "Kaydet" }));
+      await screen.findByRole("dialog", { name: "Kurumu düzenle" });
+      await clicker.click(dialog.getByRole("button", { name: "Kapat" }));
+
+      expect(
+        await screen.findByRole("radio", { name: /Ar-Ge Merkezi/ }),
+      ).toBeChecked();
+      await finishTeknokentDraft(clicker);
+      await clicker.click(
+        screen.getByRole("button", { name: "Taslak olarak kaydet" }),
+      );
+      expect(createCoordinatorProgram).toHaveBeenCalledWith(
+        expect.objectContaining({ institutionId: "inst-7" }),
+      );
+    });
+
+    it("names and sends an institution added while the list cannot be read", async () => {
+      vi.mocked(getInstitutions).mockRejectedValue(new Error("down"));
+      const added = adminInstitution({ id: "inst-8", name: "Ar-Ge Merkezi" });
+      vi.mocked(createInstitution).mockResolvedValue(added);
+      const clicker = pickerUser();
+      renderWithQueryClient(<ProgramWizardView />);
+      await screen.findByText(
+        "Kurumlar okunamadı; program ODTÜ Teknokent altında açılır.",
+      );
+
+      await clicker.click(
+        screen.getByRole("button", { name: "Yeni kurum ekle" }),
+      );
+      const dialog = within(screen.getByRole("dialog", { name: "Kurum ekle" }));
+      await clicker.type(dialog.getByLabelText("Kurum adı"), "Ar-Ge Merkezi");
+      await clicker.click(dialog.getByRole("button", { name: "Kaydet" }));
+      await screen.findByRole("dialog", { name: "Kurumu düzenle" });
+      await clicker.click(dialog.getByRole("button", { name: "Kapat" }));
+      await finishTeknokentDraft(clicker);
+
+      expect(screen.getByText("Ar-Ge Merkezi")).toBeInTheDocument();
+      await clicker.click(
+        screen.getByRole("button", { name: "Taslak olarak kaydet" }),
+      );
+      expect(createCoordinatorProgram).toHaveBeenCalledWith(
+        expect.objectContaining({ institutionId: "inst-8" }),
+      );
+    });
+
+    it("still opens the program under ODTÜ Teknokent when the list cannot be read", async () => {
+      vi.mocked(getInstitutions).mockRejectedValue(new Error("down"));
+      const clicker = pickerUser();
+      renderWithQueryClient(<ProgramWizardView />);
+
+      expect(
+        await screen.findByText(
+          "Kurumlar okunamadı; program ODTÜ Teknokent altında açılır.",
+        ),
+      ).toBeInTheDocument();
+      await finishTeknokentDraft(clicker);
+      expect(screen.getByText("ODTÜ Teknokent")).toBeInTheDocument();
+      await clicker.click(
+        screen.getByRole("button", { name: "Taslak olarak kaydet" }),
+      );
+      expect(createCoordinatorProgram).toHaveBeenCalledWith(
+        expect.objectContaining({ institutionId: null }),
+      );
     });
   });
 });

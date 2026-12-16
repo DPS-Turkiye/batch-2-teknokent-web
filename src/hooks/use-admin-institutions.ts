@@ -30,12 +30,17 @@ import { useToast } from "@/stores/toast-store";
 
 export const ADMIN_INSTITUTIONS_QUERY_KEY = ["admin-institutions"] as const;
 
-/** The Kurumlar page: the list, and which dialog is open over it. */
-export function useAdminInstitutions() {
-  const query = useQuery({
+/** Every institution, for the Kurumlar page and the program wizard. */
+export function useInstitutionList() {
+  return useQuery({
     queryKey: ADMIN_INSTITUTIONS_QUERY_KEY,
     queryFn: getInstitutions,
   });
+}
+
+/** The Kurumlar page: the list, and which dialog is open over it. */
+export function useAdminInstitutions() {
+  const query = useInstitutionList();
   // `institution: null` is the "Kurum ekle" form; an institution is its "Düzenle" form.
   const [form, setForm] = useState<{
     institution: AdminInstitution | null;
@@ -99,6 +104,11 @@ export function useInstitutionForm(
         onClose();
         return;
       }
+      // Listed at once, so a wizard that picks it can name it before the list is read again.
+      queryClient.setQueryData<AdminInstitution[]>(
+        ADMIN_INSTITUTIONS_QUERY_KEY,
+        (list) => (list ? [...list, saved] : list),
+      );
       setInstitution(saved);
       onCreated?.(saved);
       showToast({

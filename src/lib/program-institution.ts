@@ -2,6 +2,7 @@ import {
   InstitutionKind,
   type AdminInstitution,
   type InstitutionInput,
+  type ProgramInstitution,
 } from "@/interfaces/program-institution";
 import { getPublicBackendUrl } from "@/lib/const";
 
@@ -25,6 +26,20 @@ export function institutionInput(
   const trimmed = name.trim();
   if (!trimmed || trimmed.length > INSTITUTION_NAME_MAX) return null;
   return { name: trimmed, kind };
+}
+
+/** The institution a draft names, or the default one when it names none; null until the list is read. */
+export function chosenInstitution<T extends ProgramInstitution>(
+  institutions: readonly T[],
+  institutionId: string | null,
+): T | null {
+  return (
+    institutions.find((institution) =>
+      institutionId === null
+        ? institution.isDefault
+        : institution.id === institutionId,
+    ) ?? null
+  );
 }
 
 /** Why Sil is not offered: ODTÜ Teknokent always stays, and an institution with programs keeps them. */
