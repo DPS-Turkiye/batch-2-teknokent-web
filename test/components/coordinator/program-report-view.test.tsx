@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 
 import { ProgramReportView } from "@/components/coordinator/program-report-view";
+import { getInstitutions } from "@/lib/client/program-institutions";
 import {
   meetingFeedbackState,
   programMeetingRatings,
@@ -18,6 +19,10 @@ vi.mock("@/components/coordinator/program-sessions-section", () => ({
   ProgramSessionsSection: ({ programId }: { programId: string }) => (
     <div data-testid="program-sessions">{programId}</div>
   ),
+}));
+
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: vi.fn(),
 }));
 
 vi.mock("@/hooks/use-program-report", () => ({
@@ -54,6 +59,9 @@ describe("coordinator Program raporu", () => {
     expect(screen.getByTestId("program-sessions")).toHaveTextContent(
       "program-1",
     );
+    // The institution list is the admin's; a coordinator's report never asks for it.
+    expect(getInstitutions).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText("Kurum")).not.toBeInTheDocument();
   });
 
   it("keeps an admin's breadcrumbs in the admin workspace", () => {

@@ -5868,6 +5868,7 @@
     },
     "csv": {
       "program": "Program",
+      "institution": "Kurum",
       "coordinator": "Koordinatör",
       "teams": "Takım",
       "mentors": "Mentor",
@@ -7770,5 +7771,9 @@
     "logoFailed": "Logo kaydedilemedi.",
     "logoAlt": "{name} logosu",
     "empty": "Henüz kurum yok."
+  },
+  "institutionFilter": {
+    "label": "Kurum",
+    "all": "Tüm kurumlar"
   }
 }

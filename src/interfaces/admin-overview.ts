@@ -23,6 +23,8 @@ export type AdminProgram = {
   coordinatorName: string | null;
   /** Every coordinator, first one first. Absent from a backend older than v1.6.53, so read it through `programsForCoordinator`. */
   coordinatorIds?: string[];
+  /** The institution that runs the program (ODTÜ Teknokent for every older one). */
+  institutionId: string;
   startupCount: number;
   acceptedMentorCount: number;
   pendingMentorCount: number;

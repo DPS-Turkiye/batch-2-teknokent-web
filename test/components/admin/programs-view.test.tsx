@@ -16,6 +16,7 @@ function program(overrides: Partial<AdminProgram>): AdminProgram {
     createdAt: "2026-01-01T00:00:00Z",
     coordinatorId: "coordinator-1",
     coordinatorName: "Elif Demir",
+    institutionId: "a1650000-0000-4000-8000-000000000001",
     startupCount: 0,
     acceptedMentorCount: 0,
     pendingMentorCount: 0,

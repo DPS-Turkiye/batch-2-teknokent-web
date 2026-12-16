@@ -395,10 +395,12 @@ export function formatPercent(value: number, locale: string) {
 export function programSummaryRows(
   program: AdminProgram | null,
   t: ReportingT,
+  institutionName: string,
 ): string[][] {
   return [
     [
       t("csv.program"),
+      t("csv.institution"),
       t("csv.coordinator"),
       t("csv.teams"),
       t("csv.mentors"),
@@ -406,6 +408,7 @@ export function programSummaryRows(
     ],
     [
       program?.name ?? "",
+      institutionName,
       program?.coordinatorName ?? "",
       String(program?.startupCount ?? 0),
       String(program?.acceptedMentorCount ?? 0),

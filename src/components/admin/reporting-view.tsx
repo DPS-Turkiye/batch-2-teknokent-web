@@ -23,6 +23,7 @@ import {
   EmptyNote,
   QueryNotice,
 } from "@/components/admin/admin-ui";
+import { InstitutionFilter } from "@/components/admin/institution-filter";
 import { MeetingFeedbackList } from "@/components/admin/meeting-feedback-list";
 import { MeetingRatingsSection } from "@/components/admin/meeting-ratings-section";
 import { ProgramTypeChip } from "@/components/coordinator/program-type-chip";
@@ -100,7 +101,10 @@ export function ProgramReporting({
     selectPair,
     ratingsFrom,
     ratingsQuery,
-  } = useAdminReporting(data);
+    institutionFilter,
+    chooseInstitution,
+    institutionName,
+  } = useAdminReporting(data, !fixedProgram);
   const [notice, setNotice] = useState<{ title: string; body: string } | null>(
     null,
   );
@@ -121,6 +125,10 @@ export function ProgramReporting({
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <InstitutionFilter
+            filter={institutionFilter}
+            onChoose={chooseInstitution}
+          />
           <label
             className={`${fixedProgram ? "hidden" : "flex"} h-[42px] items-center gap-2 rounded-full border border-[#e9ecef] bg-white px-4 text-[13px]`}
           >
@@ -187,7 +195,10 @@ export function ProgramReporting({
           <button
             type="button"
             onClick={() =>
-              downloadCsv("program-ozeti.csv", programSummaryRows(program, t))
+              downloadCsv(
+                "program-ozeti.csv",
+                programSummaryRows(program, t, institutionName),
+              )
             }
             className="rounded-full border border-[#e9ecef] bg-white px-4 py-[10px] text-[13px] font-medium text-[#22262b]"
           >
@@ -283,7 +294,11 @@ export function ProgramReporting({
           {tab === ReportTab.Program ? (
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)]">
               <Flags pairs={pairs} />
-              <Exports program={program} pairs={pairs} />
+              <Exports
+                program={program}
+                pairs={pairs}
+                institutionName={institutionName}
+              />
             </div>
           ) : null}
         </>
@@ -800,16 +815,18 @@ function Flags({ pairs }: { pairs: ReportPair[] }) {
 function Exports({
   program,
   pairs,
+  institutionName,
 }: {
   program: AdminProgram | null;
   pairs: ReportPair[];
+  institutionName: string;
 }) {
   const t = useTranslations("adminReporting");
   const items = [
     {
       label: t("exports.summary"),
       file: "program-ozeti.csv",
-      rows: programSummaryRows(program, t),
+      rows: programSummaryRows(program, t, institutionName),
     },
     {
       label: t("exports.meetings"),

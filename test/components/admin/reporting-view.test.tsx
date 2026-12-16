@@ -1,8 +1,14 @@
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ReportingView } from "@/components/admin/reporting-view";
 import { useProgramMeetingRatings } from "@/hooks/use-program-report";
+import { getInstitutions } from "@/lib/client/program-institutions";
+import {
+  adminInstitution,
+  odtuTeknokent,
+} from "@test/fixtures/program-institution";
 import {
   meetingFeedbackState,
   programMeetingRatings,
@@ -19,6 +25,10 @@ vi.mock("@/hooks/use-admin-overview", () => ({
   }),
 }));
 
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: vi.fn(),
+}));
+
 vi.mock("@/hooks/use-program-report", () => ({
   useProgramMeetingRatings: vi.fn(),
   useProgramMeetingFeedback: () => meetingFeedbackState(),
@@ -29,6 +39,7 @@ describe("admin Raporlama", () => {
     vi.mocked(useProgramMeetingRatings).mockReturnValue(
       successQuery(programMeetingRatings()),
     );
+    vi.mocked(getInstitutions).mockResolvedValue([odtuTeknokent]);
   });
 
   it("fills Memnuniyet from the post-meeting ratings and shows them in detail", () => {
@@ -72,5 +83,33 @@ describe("admin Raporlama", () => {
     expect(
       screen.getByRole("button", { name: "Sistem Aktivitesi" }),
     ).toBeInTheDocument();
+  });
+
+  it("shows no Kurum filter while ODTÜ Teknokent is the only institution", async () => {
+    renderWithQueryClient(<ReportingView />);
+
+    await vi.waitFor(() => expect(getInstitutions).toHaveBeenCalled());
+    expect(screen.queryByLabelText("Kurum")).not.toBeInTheDocument();
+  });
+
+  it("narrows the program choice to the chosen institution", async () => {
+    const overview = reportOverview();
+    const first = overview.programs[0];
+    if (!first) throw new Error("no program in the fixture");
+    vi.mocked(getInstitutions).mockResolvedValue([
+      odtuTeknokent,
+      adminInstitution({ id: "inst-2", name: "Bilkent Cyberpark" }),
+    ]);
+    const user = userEvent.setup();
+    renderWithQueryClient(<ReportingView />);
+
+    const filter = await screen.findByLabelText("Kurum");
+    expect(screen.getByLabelText("Program")).toHaveDisplayValue(first.name);
+    await user.selectOptions(filter, "inst-2");
+
+    expect(screen.getByLabelText("Program")).not.toHaveDisplayValue(first.name);
+    expect(screen.getByText("Program yok")).toBeInTheDocument();
+    await user.selectOptions(filter, "");
+    expect(screen.getByLabelText("Program")).toHaveDisplayValue(first.name);
   });
 });

@@ -32,6 +32,7 @@ export function reportOverview(overrides: Partial<AdminOverview> = {}) {
         createdAt: "2026-01-01T00:00:00Z",
         coordinatorId: "coord-1",
         coordinatorName: "Deniz Acar",
+        institutionId: "a1650000-0000-4000-8000-000000000001",
         startupCount: 1,
         acceptedMentorCount: 1,
         pendingMentorCount: 0,
