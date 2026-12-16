@@ -4638,7 +4638,12 @@
     "adminViewNote": "The program’s coordinators set up its settings; as an admin you only view them. You can assign coordinators here.",
     "coordinatorsByAdmin": "The admin assigns coordinators.",
     "type": "Program type",
-    "peerCategoriesNote": "Students and peer mentors only see the categories you turn on here. None is on to begin with."
+    "peerCategoriesNote": "Students and peer mentors only see the categories you turn on here. None is on to begin with.",
+    "institution": "Institution",
+    "institutionNote": "The program's pages and program emails carry this institution's name.",
+    "moveInstitution": "Change institution",
+    "movingInstitution": "Moving…",
+    "institutionsFailed": "Institutions could not be read."
   },
   "programTeams": {
     "people": {
@@ -7768,7 +7773,9 @@
     "logoRemoved": "Logo removed.",
     "logoFailed": "The logo could not be saved.",
     "logoAlt": "{name} logo",
-    "empty": "No institutions yet."
+    "empty": "No institutions yet.",
+    "moved": "The program now sits under {name}.",
+    "moveFailed": "The program could not be moved."
   },
   "institutionFilter": {
     "label": "Institution",

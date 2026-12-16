@@ -4,17 +4,24 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { ADMIN_OVERVIEW_QUERY_KEY } from "@/hooks/use-admin-overview";
+import {
+  COORDINATOR_PROGRAM_QUERY_PREFIX,
+  coordinatorProgramQueryKey,
+} from "@/hooks/use-coordinator-program";
 import { useUploadCheck } from "@/hooks/use-upload-check";
 import {
   InstitutionKind,
   type AdminInstitution,
   type InstitutionInput,
+  type ProgramInstitution,
 } from "@/interfaces/program-institution";
 import { ToastTone } from "@/interfaces/toast";
 import {
   createInstitution,
   deleteInstitution,
   getInstitutions,
+  moveProgramToInstitution,
   removeInstitutionLogo,
   updateInstitution,
   uploadInstitutionLogo,
@@ -22,6 +29,7 @@ import {
 import { isEnumValue } from "@/lib/enum";
 import {
   ALL_INSTITUTIONS,
+  chosenInstitution,
   institutionInput,
   institutionLogoUrl,
 } from "@/lib/program-institution";
@@ -108,10 +116,15 @@ export function useInstitutionForm(
   const logoCheck = useUploadCheck(INSTITUTION_LOGO_RULE);
   const input = institutionInput(name, kind);
 
-  const refresh = () =>
+  const refresh = () => {
     void queryClient.invalidateQueries({
       queryKey: ADMIN_INSTITUTIONS_QUERY_KEY,
     });
+    // Program pages carry the institution's name and logo.
+    void queryClient.invalidateQueries({
+      queryKey: [COORDINATOR_PROGRAM_QUERY_PREFIX],
+    });
+  };
   const failed = (fallback: string) => (error: Error) =>
     showToast({
       message: errorMessage(error, fallback),
@@ -232,5 +245,68 @@ export function useDeleteInstitution(onDone: () => void) {
       if (!mutation.isPending) mutation.mutate(institution);
     },
     pending: mutation.isPending,
+  };
+}
+
+/** The admin's "Kurum" row in a program's settings: pick another institution and move the program there. */
+export function useMoveProgramInstitution(
+  programId: string,
+  current: ProgramInstitution | null,
+) {
+  const t = useTranslations("adminInstitutions");
+  const queryClient = useQueryClient();
+  const { showToast } = useToast();
+  const list = useInstitutionList();
+  const institutions = list.data ?? [];
+  // An older backend sends no institution: the program is then ODTÜ Teknokent's.
+  const currentId = current?.id ?? chosenInstitution(institutions, null)?.id;
+  const [picked, setPicked] = useState<string | null>(null);
+  // The pick stays shown until the program, read again after a move, names it as its own.
+  const value = picked ?? currentId ?? "";
+  const mutation = useMutation({
+    mutationFn: (institutionId: string) =>
+      moveProgramToInstitution(programId, institutionId),
+    onSuccess: (moved) => {
+      void queryClient.invalidateQueries({
+        queryKey: coordinatorProgramQueryKey(programId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ADMIN_OVERVIEW_QUERY_KEY,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ADMIN_INSTITUTIONS_QUERY_KEY,
+      });
+      showToast({
+        message: t("moved", { name: moved.name }),
+        tone: ToastTone.Success,
+      });
+    },
+    onError: (error) =>
+      showToast({
+        message: errorMessage(error, t("moveFailed")),
+        tone: ToastTone.Error,
+      }),
+  });
+  // Done once the move went through, until another institution is picked.
+  const moved = mutation.isSuccess && mutation.variables === value;
+  const canMove =
+    value !== "" && value !== currentId && !mutation.isPending && !moved;
+  return {
+    institutions,
+    isLoading: list.isLoading,
+    error: list.error,
+    value,
+    /** The select's value; anything that is not a listed institution is ignored. */
+    choose: (id: string) => {
+      if (institutions.some((institution) => institution.id === id)) {
+        setPicked(id);
+        mutation.reset();
+      }
+    },
+    canMove,
+    moving: mutation.isPending,
+    move: () => {
+      if (canMove) mutation.mutate(value);
+    },
   };
 }

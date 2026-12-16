@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { CoordinatorPicker } from "@/components/admin/coordinator-picker";
+import { MoveProgramInstitution } from "@/components/admin/move-program-institution";
 import { ProgramCurriculumSection } from "@/components/coordinator/program-curriculum-section";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
 import { ProgramPeerCategories } from "@/components/coordinator/program-peer-categories-section";
@@ -118,6 +119,15 @@ function SettingsBody({
               <ProgramTypeChip type={detail.program.type} />
             </p>
           </Row>
+          {navigation.admin ? (
+            <Row>
+              <MoveProgramInstitution
+                programId={programId}
+                current={detail.program.institution}
+                disabled={archived}
+              />
+            </Row>
+          ) : null}
           <Row>
             <label className="block text-[12.5px] font-medium text-[#676e78]">
               {t("name")}
