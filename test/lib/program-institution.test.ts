@@ -11,6 +11,7 @@ import {
   institutionInput,
   institutionLogoUrl,
   institutionNameOf,
+  programBrand,
   programsOfInstitution,
 } from "@/lib/program-institution";
 import {
@@ -101,5 +102,22 @@ describe("program institution rules", () => {
     );
     expect(institutionNameOf([], odtuTeknokent.id)).toBe("");
     expect(institutionNameOf([odtuTeknokent], undefined)).toBe("");
+  });
+
+  it("brands a program page only outside ODTÜ Teknokent", () => {
+    expect(programBrand(null)).toBeNull();
+    expect(programBrand(odtuTeknokent)).toBeNull();
+    expect(
+      programBrand(
+        adminInstitution({ name: "Bilkent Cyberpark", logoPath: "/logo?v=1" }),
+      ),
+    ).toEqual({
+      name: "Bilkent Cyberpark",
+      logoUrl: "https://api.example.test/logo?v=1",
+    });
+    expect(programBrand(adminInstitution({ name: "Ar-Ge" }))).toEqual({
+      name: "Ar-Ge",
+      logoUrl: null,
+    });
   });
 });

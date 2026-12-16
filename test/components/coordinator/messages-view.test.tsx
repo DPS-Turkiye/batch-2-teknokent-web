@@ -218,6 +218,7 @@ describe("CoordinatorMessagesView", () => {
     vi.mocked(getProgramDetail).mockResolvedValue({
       id: "program-1",
       name: "METU Stars 2026",
+      institution: null,
       coordinatorId: "coordinator-1",
       coordinatorName: "Elif Demir",
       createdAt: "2026-02-01T09:00:00Z",

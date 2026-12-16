@@ -41,6 +41,7 @@ export function coordinatorProgram(
     phases: [],
     currentWeek: 6,
     totalWeeks: 16,
+    institution: null,
     ...overrides,
   };
 }

@@ -9,6 +9,7 @@ import { QueryNotice, StatusChip } from "@/components/admin/admin-ui";
 import { ProgramGlyph } from "@/components/coordinator/program-glyph";
 import { ProgramTabRedirect } from "@/components/coordinator/program-tab-redirect";
 import { ProgramTypeChip } from "@/components/coordinator/program-type-chip";
+import { ProgramInstitutionLine } from "@/components/programs/program-institution-line";
 import {
   useCoordinatorProgram,
   useLaunchProgram,
@@ -96,6 +97,7 @@ export function ProgramDetailFrame({
             </StatusChip>
             <ProgramTypeChip type={program.type} />
           </h1>
+          <ProgramInstitutionLine institution={program.institution} />
           <p className="mt-1 text-[13.5px] text-[#676e78]">
             {programHeaderLine(detail, t, locale)}
           </p>

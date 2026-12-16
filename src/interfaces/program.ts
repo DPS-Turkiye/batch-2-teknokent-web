@@ -1,3 +1,5 @@
+import type { ProgramInstitution } from "@/interfaces/program-institution";
+
 export enum ProgramMentorStatus {
   Pending = "PENDING",
   Accepted = "ACCEPTED",
@@ -79,6 +81,8 @@ export type ProgramDetail = {
   coordinatorId: string;
   coordinatorName: string;
   createdAt: string;
+  /** The institution that runs it; null on an older backend, shown as before. */
+  institution: ProgramInstitution | null;
   startups: ProgramStartupRoster[];
   mentors: ProgramMentor[];
 };

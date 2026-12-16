@@ -27,6 +27,10 @@ import {
   coordinatorProgramDetail,
   phase,
 } from "@test/fixtures/coordinator-programs";
+import {
+  adminInstitution,
+  odtuTeknokent,
+} from "@test/fixtures/program-institution";
 import { weekPlan } from "@test/fixtures/program-week";
 import { weeklyProgramProposal } from "@test/fixtures/weekly-program";
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
@@ -88,6 +92,34 @@ describe("coordinator program detail", () => {
     expect(
       screen.queryByRole("link", { name: /Takvim/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("names the program's institution under its title, but not ODTÜ Teknokent", async () => {
+    const detail = coordinatorProgramDetail();
+    vi.mocked(getCoordinatorProgram).mockResolvedValue({
+      ...detail,
+      program: {
+        ...detail.program,
+        institution: adminInstitution({ name: "Bilkent Cyberpark" }),
+      },
+    });
+    const { unmount } = renderWithQueryClient(
+      <ProgramOverviewView programId="program-1" />,
+    );
+    expect(
+      await screen.findByText("Menton · Bilkent Cyberpark"),
+    ).toBeInTheDocument();
+    unmount();
+
+    vi.mocked(getCoordinatorProgram).mockResolvedValue({
+      ...detail,
+      program: { ...detail.program, institution: odtuTeknokent },
+    });
+    renderWithQueryClient(<ProgramOverviewView programId="program-1" />);
+    expect(
+      await screen.findByRole("heading", { name: /METU Stars 2026/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Menton ·/)).not.toBeInTheDocument();
   });
 
   it("does not send admins to a Takvim they lack when no dates are coming up", async () => {
