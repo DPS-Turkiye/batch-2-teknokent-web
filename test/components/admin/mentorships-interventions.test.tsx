@@ -11,7 +11,12 @@ import {
   adminProgram,
   adminStartup,
 } from "@test/fixtures/admin-programs";
+import { odtuTeknokent } from "@test/fixtures/program-institution";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: vi.fn(() => Promise.resolve([odtuTeknokent])),
+}));
 
 const harness = vi.hoisted(() => ({
   follow: [] as AdminIntervention[],

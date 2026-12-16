@@ -10,6 +10,8 @@ import {
   EmptyNote,
   QueryNotice,
 } from "@/components/admin/admin-ui";
+import { InstitutionFilter } from "@/components/admin/institution-filter";
+import { useInstitutionFilter } from "@/hooks/use-admin-institutions";
 import { useAdminOverview } from "@/hooks/use-admin-overview";
 import { useAdminUserTabs } from "@/hooks/use-admin-users";
 import type { AdminOverview, AdminProgram } from "@/interfaces/admin-overview";
@@ -31,6 +33,7 @@ import {
 } from "@/lib/admin-model";
 import { USER_TAB_HREFS, withoutClosedTabLinks } from "@/lib/admin-users";
 import { isEnumValue } from "@/lib/enum";
+import { programsOfInstitution } from "@/lib/program-institution";
 import { initials } from "@/lib/utils";
 import {
   HomeInterventionKind,
@@ -270,7 +273,11 @@ function InterventionRow({
 function ProgramsSection({ data }: { data: AdminOverview }) {
   const t = useTranslations("adminHome");
   const [scope, setScope] = useState(HomeProgramScope.All);
-  const programs = programsInScope(data.programs, scope);
+  const institutions = useInstitutionFilter();
+  const programs = programsInScope(
+    programsOfInstitution(data.programs, institutions.institutionId),
+    scope,
+  );
 
   return (
     <section className="space-y-4">
@@ -279,6 +286,8 @@ function ProgramsSection({ data }: { data: AdminOverview }) {
           {t("programs")}
         </h2>
         <div className="flex flex-wrap items-center gap-3">
+          {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+          <InstitutionFilter filter={institutions} />
           <label className="flex items-center gap-2 rounded-full border border-[#e9ecef] bg-white py-2.5 pr-3.5 pl-4">
             <span className="text-[13px] leading-[1.3] text-[#858c96]">
               {t("scope")}

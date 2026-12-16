@@ -17,7 +17,12 @@ import {
   adminProgram,
   adminStartup,
 } from "@test/fixtures/admin-programs";
+import { odtuTeknokent } from "@test/fixtures/program-institution";
 import { freezeDate, renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: vi.fn(() => Promise.resolve([odtuTeknokent])),
+}));
 
 const overviewState = vi.hoisted(() => {
   const state: { current: AdminOverview | undefined } = { current: undefined };

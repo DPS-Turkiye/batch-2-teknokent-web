@@ -15,12 +15,21 @@ import { Edition } from "@/interfaces/edition";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { ProgramMentorStatus, ProgramStatus } from "@/interfaces/program";
 import { UserAccountStatus, UserRole } from "@/interfaces/session";
+import { getInstitutions } from "@/lib/client/program-institutions";
 import {
   adminMentorship,
   adminProgram,
   adminStartup,
 } from "@test/fixtures/admin-programs";
+import {
+  adminInstitution,
+  odtuTeknokent,
+} from "@test/fixtures/program-institution";
 import { freezeDate, renderWithQueryClient } from "@test/test-utils";
+
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: vi.fn(() => Promise.resolve([odtuTeknokent])),
+}));
 
 type OverviewState = {
   data: AdminOverview | undefined;
@@ -445,6 +454,38 @@ describe("AdminHomeView", () => {
       expect(
         programRow("Taslak Program").getByText("Kurulum · 5 Mar"),
       ).toBeInTheDocument();
+    });
+
+    it("narrows the programs to one institution once there are several", async () => {
+      vi.mocked(getInstitutions).mockResolvedValueOnce([
+        odtuTeknokent,
+        adminInstitution({ id: "inst-2", name: "Bilkent Cyberpark" }),
+      ]);
+      const user = userEvent.setup();
+      show(
+        overview({
+          programs: [stars, { ...growth, institutionId: "inst-2" }, draft],
+        }),
+      );
+
+      await user.selectOptions(
+        await screen.findByRole("combobox", { name: "Kurum" }),
+        "inst-2",
+      );
+
+      expect(
+        screen.getByRole("link", { name: /Growth 2025/ }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /ODTÜ Stars 2026/ }),
+      ).toBeNull();
+    });
+
+    it("shows no Kurum filter with ODTÜ Teknokent alone", async () => {
+      show(overview());
+
+      await vi.waitFor(() => expect(getInstitutions).toHaveBeenCalled());
+      expect(screen.queryByRole("combobox", { name: "Kurum" })).toBeNull();
     });
 
     it("filters the programs by scope", async () => {

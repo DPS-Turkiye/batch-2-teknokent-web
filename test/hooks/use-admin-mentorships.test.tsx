@@ -20,6 +20,7 @@ import { ProgramStatus, ProgramType } from "@/interfaces/program";
 import { ToastTone } from "@/interfaces/toast";
 import { listAdminInterventions } from "@/lib/client/admin-interventions";
 import { getAdminOverview } from "@/lib/client/admin-overview";
+import { getInstitutions } from "@/lib/client/program-institutions";
 import { ALL_PROGRAM_TYPES } from "@/lib/program-types";
 import type { ToastInput } from "@/stores/toast-store";
 import {
@@ -33,7 +34,15 @@ import {
   adminStartup,
 } from "@test/fixtures/admin-programs";
 import { itemAt } from "@test/fixtures/list-assertions";
+import {
+  adminInstitution,
+  odtuTeknokent,
+} from "@test/fixtures/program-institution";
 import { createTestQueryClient, freezeDate, InLocale } from "@test/test-utils";
+
+vi.mock("@/lib/client/program-institutions", () => ({
+  getInstitutions: vi.fn(),
+}));
 
 const navigation = vi.hoisted(() => {
   const state: { params: URLSearchParams } = {
@@ -134,6 +143,7 @@ function wrapperFor(queryClient: QueryClient) {
 beforeEach(() => {
   freezeDate(NOW);
   vi.clearAllMocks();
+  vi.mocked(getInstitutions).mockResolvedValue([odtuTeknokent]);
   navigation.params = new URLSearchParams();
 });
 
@@ -258,6 +268,61 @@ describe("useAdminMentorships", () => {
       interventionCount: 0,
       waitingCount: 0,
     });
+  });
+
+  it("narrows to one institution's programs and starts over on all of them", async () => {
+    vi.mocked(getInstitutions).mockResolvedValue([
+      odtuTeknokent,
+      adminInstitution({ id: "inst-2", name: "Bilkent Cyberpark" }),
+    ]);
+    const bilkentBeta = { ...beta, institutionId: "inst-2" };
+    const split = { ...data, programs: [alpha, bilkentBeta, gamma] };
+    vi.mocked(getAdminOverview).mockResolvedValue(split);
+    const { result } = renderScreen();
+    await waitFor(() =>
+      expect(result.current.institutionFilter.shown).toBe(true),
+    );
+    act(() => result.current.setScope("Alpha"));
+
+    act(() => result.current.selectInstitution("inst-2"));
+
+    expect(result.current.scope).toBe("");
+    expect(result.current.screen?.typedNames).toEqual(["Beta"]);
+    expect(result.current.screen?.programs).toEqual([bilkentBeta]);
+
+    act(() => result.current.selectInstitution("no-such-institution"));
+    expect(result.current.institutionFilter.institutionId).toBe("inst-2");
+  });
+
+  it("falls back to every institution once the chosen one is gone", async () => {
+    vi.mocked(getInstitutions).mockResolvedValue([
+      odtuTeknokent,
+      adminInstitution({ id: "inst-2", name: "Bilkent Cyberpark" }),
+      adminInstitution({ id: "inst-3", name: "Hacettepe Teknokent" }),
+    ]);
+    vi.mocked(getAdminOverview).mockResolvedValue(data);
+    const queryClient = createTestQueryClient();
+    const { result } = renderHook(() => useAdminMentorships(), {
+      wrapper: wrapperFor(queryClient),
+    });
+    await waitFor(() =>
+      expect(result.current.institutionFilter.shown).toBe(true),
+    );
+    act(() => result.current.selectInstitution("inst-2"));
+    expect(result.current.screen?.programs).toEqual([]);
+
+    vi.mocked(getInstitutions).mockResolvedValue([
+      odtuTeknokent,
+      adminInstitution({ id: "inst-3", name: "Hacettepe Teknokent" }),
+    ]);
+    await act(() =>
+      queryClient.invalidateQueries({ queryKey: ["admin-institutions"] }),
+    );
+
+    await waitFor(() =>
+      expect(result.current.institutionFilter.institutionId).toBe(""),
+    );
+    expect(result.current.screen?.programs).toEqual([alpha, beta, gamma]);
   });
 
   it("starts over on every program of a newly chosen type", async () => {
