@@ -2,11 +2,13 @@
 
 import type { ReactNode } from "react";
 
-import { RoleFrame, type RoleNavItem } from "@/components/common/role-frame";
+import { RoleFrame } from "@/components/common/role-frame";
 import { UserRole } from "@/interfaces/session";
 import { EMAIL_CENTER_ENABLED, EmailCenterPath } from "@/lib/email-center";
+import type { RoleNavEntry } from "@/types/role-nav";
 
-const NAV: RoleNavItem[] = [
+/** Five sections stay on the bar; the rarer admin pages sit under "Yönetim". */
+const NAV: RoleNavEntry[] = [
   {
     href: "/admin",
     label: "home",
@@ -18,18 +20,6 @@ const NAV: RoleNavItem[] = [
     label: "programs",
     icon: "/admin/nav-folder.svg",
     match: (path) => path.startsWith("/admin/programs"),
-  },
-  {
-    href: "/admin/institutions",
-    label: "institutions",
-    icon: "/admin/nav-building.svg",
-    match: (path) => path.startsWith("/admin/institutions"),
-  },
-  {
-    href: "/admin/users",
-    label: "users",
-    icon: "/admin/nav-users.svg",
-    match: (path) => path.startsWith("/admin/users"),
   },
   {
     href: "/admin/mentorships",
@@ -44,27 +34,44 @@ const NAV: RoleNavItem[] = [
     match: (path) => path.startsWith("/admin/meetings"),
   },
   {
-    href: "/admin/feedback",
-    label: "feedback",
-    icon: "/admin/nav-mail.svg",
-    match: (path) => path.startsWith("/admin/feedback"),
-  },
-  {
     href: "/admin/reporting",
     label: "reporting",
     icon: "/admin/nav-chart.svg",
     match: (path) => path.startsWith("/admin/reporting"),
   },
-  ...(EMAIL_CENTER_ENABLED
-    ? [
-        {
-          href: EmailCenterPath.Admin,
-          label: "emails" as const,
-          icon: "/admin/nav-mail.svg",
-          match: (path: string) => path.startsWith(EmailCenterPath.Admin),
-        },
-      ]
-    : []),
+  {
+    label: "management",
+    items: [
+      {
+        href: "/admin/users",
+        label: "users",
+        icon: "/admin/nav-users.svg",
+        match: (path) => path.startsWith("/admin/users"),
+      },
+      {
+        href: "/admin/institutions",
+        label: "institutions",
+        icon: "/admin/nav-building.svg",
+        match: (path) => path.startsWith("/admin/institutions"),
+      },
+      {
+        href: "/admin/feedback",
+        label: "feedback",
+        icon: "/admin/nav-mail.svg",
+        match: (path) => path.startsWith("/admin/feedback"),
+      },
+      ...(EMAIL_CENTER_ENABLED
+        ? [
+            {
+              href: EmailCenterPath.Admin,
+              label: "emails" as const,
+              icon: "/admin/nav-mail.svg",
+              match: (path: string) => path.startsWith(EmailCenterPath.Admin),
+            },
+          ]
+        : []),
+    ],
+  },
 ];
 
 const ADMIN_ONLY = [UserRole.Admin];

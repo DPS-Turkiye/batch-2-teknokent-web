@@ -3759,7 +3759,8 @@
       "appointmentRequests": "Randevu Talepleri",
       "advisees": "Danışan Öğrencilerim",
       "emails": "E-postalar",
-      "meetings": "Görüşmeler"
+      "meetings": "Görüşmeler",
+      "management": "Yönetim"
     },
     "workspace": {
       "student": "Öğrenci",

@@ -1,10 +1,17 @@
 "use client";
 
-import { LogOut, Menu, Settings, X } from "lucide-react";
+import {
+  ChevronDown,
+  LogOut,
+  Menu,
+  Settings,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { AdminIcon } from "@/components/admin/admin-ui";
 import { MentonWordmark } from "@/components/common/menton-wordmark";
@@ -18,14 +25,19 @@ import {
   useSession,
 } from "@/components/providers/session-provider";
 import { useEdition } from "@/hooks/use-edition";
+import { useNavGroupMenu } from "@/hooks/use-nav-group-menu";
 import { useRoleGate } from "@/hooks/use-role-gate";
 import { UserRole } from "@/interfaces/session";
 import { Workspace } from "@/interfaces/workspace";
-import { openNavItems } from "@/lib/edition-nav";
+import { openNavEntries } from "@/lib/edition-nav";
+import { isNavGroup, isNavGroupActive } from "@/lib/role-nav";
 import { initials } from "@/lib/utils";
 import type messages from "@/messages/tr.json";
 import { FeedbackTone } from "@/types/feedback-tone";
 import { IaAccent } from "@/types/ia-theme";
+import type { RoleNavEntry, RoleNavGroup, RoleNavItem } from "@/types/role-nav";
+
+export type { RoleNavEntry, RoleNavGroup, RoleNavItem };
 
 /** ODTÜ red for the ODTÜ workspaces (Figma "Nav / Öğrenci" and "Nav / Akademisyen"); the neutral theme otherwise. */
 const WORKSPACE_ACCENT: Record<Workspace, IaAccent | null> = {
@@ -41,17 +53,6 @@ export type RoleMenuLabel = Extract<
   keyof (typeof messages)["roleFrame"],
   `${string}Menu`
 >;
-
-export type RoleNavItem = {
-  href: string;
-  label: keyof (typeof messages)["roleFrame"]["nav"];
-  icon: string;
-  match: (path: string) => boolean;
-  /** Shown but not yet clickable: the screen has a design but no page yet. */
-  disabled?: boolean;
-  /** Clickable, with a "Yakında" chip: the page says what is coming and when it isn't here yet. */
-  soon?: boolean;
-};
 
 /**
  * The white menton frame shared by the staff and ODTÜ workspaces: logo, pill menu,
@@ -72,7 +73,7 @@ export function RoleFrame({
   workspace?: Workspace;
   homeHref: string;
   menuLabel: RoleMenuLabel;
-  nav: RoleNavItem[];
+  nav: RoleNavEntry[];
   roleLabel?: string | undefined;
   children: ReactNode;
 }) {
@@ -115,13 +116,13 @@ function RoleShell({
   accent?: IaAccent | undefined;
   homeHref: string;
   menuLabel: RoleMenuLabel;
-  nav: RoleNavItem[];
+  nav: RoleNavEntry[];
   roleLabel?: string | undefined;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const session = useAppSession();
-  const shownNav = openNavItems(useEdition(), nav);
+  const shownNav = openNavEntries(useEdition(), nav);
   const { logout } = useSession();
   const t = useTranslations("appShell");
   const tFrame = useTranslations("roleFrame");
@@ -151,13 +152,21 @@ function RoleShell({
             aria-label={tFrame(menuLabel)}
             className="hidden items-center gap-0.5 rounded-full border border-border-subtle bg-background-surface p-1.5 shadow-hover lg:flex"
           >
-            {shownNav.map((item) => (
-              <NavLink
-                key={item.href}
-                item={item}
-                active={item.match(pathname)}
-              />
-            ))}
+            {shownNav.map((entry) =>
+              isNavGroup(entry) ? (
+                <NavGroupMenu
+                  key={`group-${entry.label}`}
+                  group={entry}
+                  pathname={pathname}
+                />
+              ) : (
+                <NavLink
+                  key={entry.href}
+                  item={entry}
+                  active={entry.match(pathname)}
+                />
+              ),
+            )}
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             <NotificationMenu appearance="admin" />
@@ -241,33 +250,21 @@ function RoleShell({
             aria-label={tFrame(menuLabel)}
             className="space-y-1 border-t border-[#f0f2f4] px-4 py-3 lg:hidden"
           >
-            {shownNav.map((item) =>
-              item.disabled ? (
-                <span
-                  key={item.href}
-                  aria-disabled="true"
-                  className="flex items-center gap-2 rounded-2xl px-3 py-3 text-sm text-[#cfd4da]"
-                >
-                  <NavGlyph src={item.icon} />
-                  {tFrame(`nav.${item.label}`)}
-                  <SoonBadge />
-                </span>
+            {shownNav.map((entry) =>
+              isNavGroup(entry) ? (
+                <MobileNavGroup
+                  key={`group-${entry.label}`}
+                  group={entry}
+                  pathname={pathname}
+                  onNavigate={() => setMenuOpen(false)}
+                />
               ) : (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={item.match(pathname) ? "page" : undefined}
-                  className={`flex items-center gap-2 rounded-2xl px-3 py-3 text-sm ${
-                    item.match(pathname)
-                      ? "bg-action-accent text-text-inverse"
-                      : "text-text-muted"
-                  }`}
-                >
-                  <NavGlyph src={item.icon} />
-                  {tFrame(`nav.${item.label}`)}
-                  {item.soon ? <SoonBadge /> : null}
-                </Link>
+                <MenuRow
+                  key={entry.href}
+                  item={entry}
+                  active={entry.match(pathname)}
+                  onNavigate={() => setMenuOpen(false)}
+                />
               ),
             )}
           </nav>
@@ -284,6 +281,14 @@ function RoleShell({
       ) : null}
     </div>
   );
+}
+
+function pillClassName(active: boolean) {
+  return `flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-[11px] type-label xl:px-4 ${
+    active
+      ? "bg-action-accent text-text-inverse"
+      : "text-text-muted hover:text-text-primary"
+  }`;
 }
 
 const MENU_ITEM_CLASS =
@@ -309,11 +314,7 @@ function NavLink({ item, active }: { item: RoleNavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       data-tour={`nav-${item.label}`}
-      className={`flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-[11px] type-label xl:px-4 ${
-        active
-          ? "bg-action-accent text-text-inverse"
-          : "text-text-muted hover:text-text-primary"
-      }`}
+      className={pillClassName(active)}
     >
       <NavGlyph src={item.icon} className="hidden xl:block" />
       {t(`nav.${item.label}`)}
@@ -326,6 +327,132 @@ function NavLink({ item, active }: { item: RoleNavItem; active: boolean }) {
           {t("soon")}
         </span>
       ) : null}
+    </Link>
+  );
+}
+
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+function NavGroupMenu({
+  group,
+  pathname,
+}: {
+  group: RoleNavGroup;
+  pathname: string;
+}) {
+  const t = useTranslations("roleFrame");
+  const { rootRef, buttonRef, open, toggle, close } = useNavGroupMenu(pathname);
+  const listId = useId();
+  const active = isNavGroupActive(group, pathname);
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-current={active ? "true" : undefined}
+        data-tour={`nav-${group.label}`}
+        onClick={toggle}
+        className={pillClassName(active)}
+      >
+        <SlidersHorizontal
+          aria-hidden
+          className="hidden size-5 shrink-0 xl:block"
+        />
+        {t(`nav.${group.label}`)}
+        <ChevronDown
+          aria-hidden
+          className={`size-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open ? (
+        <ul
+          id={listId}
+          className="absolute right-0 top-[calc(100%+12px)] z-50 w-56 space-y-1 rounded-2xl border border-[#e9ecef] bg-white p-1.5 shadow-lg"
+        >
+          {group.items.map((item) => (
+            <li key={item.href}>
+              <MenuRow
+                item={item}
+                active={item.match(pathname)}
+                onNavigate={close}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+/** Below lg the menu stays one flat list; a group's pages follow its name as a small heading. */
+function MobileNavGroup({
+  group,
+  pathname,
+  onNavigate,
+}: {
+  group: RoleNavGroup;
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const t = useTranslations("roleFrame");
+  const headingId = useId();
+  return (
+    <div role="group" aria-labelledby={headingId} className="space-y-1">
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      <p
+        id={headingId}
+        className="px-3 pb-1 pt-3 type-label-sm text-text-muted"
+      >
+        {t(`nav.${group.label}`)}
+      </p>
+      {group.items.map((item) => (
+        <MenuRow
+          key={item.href}
+          item={item}
+          active={item.match(pathname)}
+          onNavigate={onNavigate}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** A page in the mobile menu or in a group's list. */
+function MenuRow({
+  item,
+  active,
+  onNavigate,
+}: {
+  item: RoleNavItem;
+  active: boolean;
+  onNavigate: () => void;
+}) {
+  const t = useTranslations("roleFrame");
+  if (item.disabled) {
+    return (
+      <span
+        aria-disabled="true"
+        className="flex items-center gap-2 rounded-2xl px-3 py-3 text-sm text-[#cfd4da]"
+      >
+        <NavGlyph src={item.icon} />
+        {t(`nav.${item.label}`)}
+        <SoonBadge />
+      </span>
+    );
+  }
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={`flex items-center gap-2 rounded-2xl px-3 py-3 text-sm ${
+        active ? "bg-action-accent text-text-inverse" : "text-text-muted"
+      }`}
+    >
+      <NavGlyph src={item.icon} />
+      {t(`nav.${item.label}`)}
+      {item.soon ? <SoonBadge /> : null}
     </Link>
   );
 }
