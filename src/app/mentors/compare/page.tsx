@@ -6,6 +6,7 @@ import { Avatar } from "@/components/common/avatar";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { SecondaryButton } from "@/components/common/secondary-button";
 import { AppShell } from "@/components/hoc/app-shell";
+import { MentorMeetingsFullBadge } from "@/components/mentors/mentor-meetings-full-badge";
 import { MentorRequestBlockBadge } from "@/components/mentors/mentor-request-block";
 import { MentorPictureLink } from "@/components/people/profile-picture-link";
 import { useMentors } from "@/hooks/use-mentors";
@@ -85,6 +86,7 @@ export default function MentorComparisonPage() {
                         {mentor.professionalTitle} · {mentor.company}
                       </span>
                       <MentorRequestBlockBadge block={mentor.requestBlock} />
+                      <MentorMeetingsFullBadge full={mentor.meetingsFull} />
                     </th>
                   ))}
                 </tr>

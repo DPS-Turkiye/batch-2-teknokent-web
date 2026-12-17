@@ -9,6 +9,7 @@ import {
   MentorshipSource,
   MentorshipStatus,
 } from "@/interfaces/coordinator-mentorship";
+import { MeetingCapPeriod } from "@/interfaces/mentor";
 import {
   MatchNeedSource,
   type MatchCandidate,
@@ -239,6 +240,30 @@ describe("ProgramMatchingView", () => {
     expect(
       screen.getByText(
         "Nihan Öztürk yeni talepleri duraklattı. Yine de eşleştirebilirsin.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Eşleşmeyi onayla" }),
+    ).toBeEnabled();
+  });
+
+  it("warns which mentor's week of meetings is full and still lets them be matched", async () => {
+    vi.mocked(getMatchSuggestions).mockResolvedValue({
+      method: "DETERMINISTIC",
+      recommended: [{ ...nihan, meetingsFull: MeetingCapPeriod.Week }],
+      pool: [],
+    });
+    const user = userEvent.setup();
+    renderWithQueryClient(<ProgramMatchingView programId="program-1" />);
+
+    expect(await screen.findByText("Bu hafta dolu")).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Nihan Öztürk ile eşleştir" }),
+    );
+
+    expect(
+      screen.getByText(
+        "Nihan Öztürk bu haftaki görüşme sınırına ulaştı. Yine de eşleştirebilir ve planlayabilirsin.",
       ),
     ).toBeInTheDocument();
     expect(

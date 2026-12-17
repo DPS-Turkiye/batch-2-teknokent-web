@@ -92,6 +92,7 @@ export function usePersonSummary(userId: string) {
         ? {
             facts: model.mentor.facts.map(factText),
             requestsPaused: model.mentor.requestsPaused,
+            meetingsFull: model.mentor.meetingsFull,
             offerings: model.mentor.offerings,
             experiences: model.mentor.experiences,
             educations: model.mentor.educations,

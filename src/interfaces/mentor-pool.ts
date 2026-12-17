@@ -1,3 +1,5 @@
+import type { MeetingCapPeriod } from "@/interfaces/mentor";
+
 export enum MentorPoolStatus {
   Active = "ACTIVE",
   Full = "FULL",
@@ -20,6 +22,8 @@ export type MentorPoolRow = {
   capacity: number;
   /** The mentor turned new requests off; absent until the backend sends it. */
   requestsPaused?: boolean;
+  /** The mentor's current week or month of meetings is full; a warning only. Absent until the backend sends it. */
+  meetingsFull?: MeetingCapPeriod | null;
   since: string | null;
   expiresAt: string | null;
   inviteCode: string | null;

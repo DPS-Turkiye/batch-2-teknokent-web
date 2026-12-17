@@ -20,6 +20,7 @@ import {
   StatusChip,
 } from "@/components/admin/admin-ui";
 import { FirstStepsDrawer } from "@/components/coordinator/first-steps-drawer";
+import { MeetingsFullBadge } from "@/components/coordinator/meetings-full-badge";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
 import { RequestsPausedBadge } from "@/components/coordinator/requests-paused-badge";
 import { StaffPictureLink } from "@/components/people/profile-picture-link";
@@ -403,6 +404,7 @@ function CandidateCard({
           </span>
           <span className="mt-1.5 block empty:hidden">
             <RequestsPausedBadge paused={candidate.requestsPaused} />
+            <MeetingsFullBadge period={candidate.meetingsFull} />
           </span>
         </div>
         <button
@@ -461,6 +463,7 @@ function ConfirmDialog({
   candidate: MatchCandidate;
 }) {
   const t = useTranslations("programMatching");
+  const tCap = useTranslations("mentorMeetingCap");
   const needLabel = useNeedLabel();
   const full = isFull(candidate);
   const fillsUp = candidate.activeTeams + 1 === candidate.capacity;
@@ -539,6 +542,17 @@ function ConfirmDialog({
             className="mt-4 rounded-2xl bg-[#fff6e5] px-4 py-3 text-[13px] text-[#6b4a12]"
           >
             {t("requestsPaused", { name: candidate.fullName })}
+          </p>
+        ) : null}
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {candidate.meetingsFull ? (
+          <p
+            role="alert"
+            className="mt-4 rounded-2xl bg-[#fff6e5] px-4 py-3 text-[13px] text-[#6b4a12]"
+          >
+            {tCap(`coordinatorWarning.${candidate.meetingsFull}`, {
+              name: candidate.fullName,
+            })}
           </p>
         ) : null}
         <fieldset className="mt-5 space-y-3 rounded-2xl border border-[#e9ecef] p-4">

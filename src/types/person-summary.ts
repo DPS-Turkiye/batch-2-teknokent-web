@@ -1,5 +1,9 @@
 import type { OptionGroup } from "@/hooks/use-option-label";
-import type { MentorLanguage, Weekday } from "@/interfaces/mentor";
+import type {
+  MeetingCapPeriod,
+  MentorLanguage,
+  Weekday,
+} from "@/interfaces/mentor";
 
 /** How a profile-page fact turns into text: as typed, through an option list, as languages, or as a date. */
 export enum SummaryFactKind {
@@ -84,6 +88,7 @@ export type PersonSummaryModel = {
     educations: KeyedText[];
     availability: SummaryAvailability;
     requestsPaused: boolean;
+    meetingsFull: MeetingCapPeriod | null;
   } | null;
   /** Shown for mentees even without a startup, so the empty state explains it. */
   showStartup: boolean;

@@ -20,9 +20,9 @@ export function MentorRequestPauseSetting({
 
   return (
     <section aria-labelledby={titleId} className={className}>
-      <h2 id={titleId} className="text-sm font-semibold text-[#22262b]">
+      <h3 id={titleId} className="text-sm font-semibold text-[#22262b]">
         {t("title")}
-      </h2>
+      </h3>
       {pause.paused === null ? (
         <p className="mt-2 text-sm text-[#d9464b]">{t("loadFailed")}</p>
       ) : (

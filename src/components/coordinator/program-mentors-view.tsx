@@ -12,6 +12,7 @@ import {
   SearchField,
   StatusChip,
 } from "@/components/admin/admin-ui";
+import { MeetingsFullBadge } from "@/components/coordinator/meetings-full-badge";
 import { PillSelect } from "@/components/coordinator/pill-select";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
 import { RequestsPausedBadge } from "@/components/coordinator/requests-paused-badge";
@@ -280,6 +281,7 @@ function PoolRow({
         )}
         <span className="mt-1.5 block empty:hidden">
           <RequestsPausedBadge paused={row.requestsPaused} />
+          <MeetingsFullBadge period={row.meetingsFull} />
         </span>
       </td>
       <td className="px-6 py-4">

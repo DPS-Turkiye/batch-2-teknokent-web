@@ -3,6 +3,8 @@ import type {
   MentorAvailabilitySettings,
   MentorAvailabilitySlot,
   MentorAvailabilityWeek,
+  MentorMeetingCap,
+  MentorMeetingCapPayload,
   MentorProfile,
   MentorRequestPause,
   UpdateMentorAvailabilitySettingsPayload,
@@ -58,6 +60,28 @@ export async function updateRequestPause(payload: MentorRequestPause) {
   return requireSuccess(
     await backendHttp.put<MentorRequestPause>(
       await ownMentorPath("/request-pause"),
+      payload,
+    ),
+  );
+}
+
+export async function getMeetingCap(): Promise<MentorMeetingCap | null> {
+  try {
+    return requireSuccess(
+      await backendHttp.get<MentorMeetingCap>(
+        await ownMentorPath("/meeting-cap"),
+      ),
+    );
+  } catch (error) {
+    if (isNotFound(error)) return null;
+    throw error;
+  }
+}
+
+export async function updateMeetingCap(payload: MentorMeetingCapPayload) {
+  return requireSuccess(
+    await backendHttp.put<MentorMeetingCap>(
+      await ownMentorPath("/meeting-cap"),
       payload,
     ),
   );
