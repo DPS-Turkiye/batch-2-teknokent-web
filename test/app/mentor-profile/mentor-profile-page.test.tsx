@@ -48,6 +48,12 @@ vi.mock("@/components/profile/danger-zone-section", () => ({
 vi.mock("@/components/mentor-profile/personal-info-card", () => ({
   PersonalInfoCard: ({ email }: { email: string | null }) => <p>{email}</p>,
 }));
+// The program memberships card has its own tests; it loads the programs through its own query.
+vi.mock("@/components/mentor-profile/mentor-program-join-card", () => ({
+  MentorProgramJoinCard: ({ mentorId }: { mentorId: string }) => (
+    <p>program-join:{mentorId}</p>
+  ),
+}));
 vi.mock("@/components/hoc/app-shell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
@@ -440,6 +446,15 @@ describe("MentorProfilePage", () => {
     await user.upload(screen.getByLabelText("Profil fotoğrafı dosyası"), file);
 
     expect(profilePhoto.upload).toHaveBeenCalledWith(file);
+  });
+
+  it("shows the mentor's own program memberships beside the profile", () => {
+    mockAll();
+    render(<MentorProfilePage />);
+
+    expect(
+      screen.getByText(`program-join:${profile().id}`),
+    ).toBeInTheDocument();
   });
 
   it("takes the initials from the name, so a renamed mentor does not keep the old ones", () => {

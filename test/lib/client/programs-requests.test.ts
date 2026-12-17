@@ -1,4 +1,4 @@
-import { beforeEach, describe, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { backendHttp } from "@/lib/client/backend-http";
 import {
@@ -10,12 +10,15 @@ import {
   getProgramInvitations,
   getProgramNames,
   getPrograms,
+  requestToJoinProgram,
+  requestToJoinPrograms,
   setActiveProgram,
 } from "@/lib/client/programs";
 import {
   itSendsEachClientCall,
   type ClientCall,
 } from "@test/fixtures/client-calls";
+import { createMentorResponse } from "@test/fixtures/mentors";
 
 vi.mock("@/lib/client/backend-http", async () =>
   (await import("@test/mocks/backend-http")).backendHttpMock(),
@@ -94,6 +97,13 @@ const calls: ClientCall[] = [
     method: "post",
     args: ["/api/programs/prog%2F1/invitations/decide", { accepted: false }],
   },
+  {
+    title:
+      "requestToJoinProgram asks to join the encoded program, with no body",
+    call: () => requestToJoinProgram("prog/1"),
+    method: "post",
+    args: ["/api/programs/prog%2F1/mentor-requests"],
+  },
 ];
 
 describe("programs client", () => {
@@ -102,4 +112,32 @@ describe("programs client", () => {
   });
 
   itSendsEachClientCall(calls, backendHttp);
+
+  it("asks to join each program in turn and returns only the refused ones", async () => {
+    vi.mocked(backendHttp.post)
+      .mockResolvedValueOnce(createMentorResponse({ id: "prog-1" }))
+      .mockResolvedValueOnce(
+        createMentorResponse({ message: "Bu adres kabul edilmiyor." }, 400),
+      )
+      .mockResolvedValueOnce(createMentorResponse({ id: "prog-3" }));
+
+    const refused = await requestToJoinPrograms(["prog-1", "prog-2", "prog-3"]);
+
+    expect(backendHttp.post).toHaveBeenNthCalledWith(
+      1,
+      "/api/programs/prog-1/mentor-requests",
+    );
+    expect(backendHttp.post).toHaveBeenNthCalledWith(
+      2,
+      "/api/programs/prog-2/mentor-requests",
+    );
+    expect(backendHttp.post).toHaveBeenNthCalledWith(
+      3,
+      "/api/programs/prog-3/mentor-requests",
+    );
+    expect(refused.map((refusal) => refusal.programId)).toEqual(["prog-2"]);
+    expect(refused[0]?.error).toMatchObject({
+      message: "Bu adres kabul edilmiyor.",
+    });
+  });
 });
