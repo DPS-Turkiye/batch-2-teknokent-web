@@ -114,6 +114,33 @@ describe("MentorProgramJoinCard", () => {
     expect(actions.closePicker).toHaveBeenCalledTimes(1);
   });
 
+  it("moves focus into the picker when it opens and back to the button when it closes", () => {
+    vi.mocked(useMentorProgramJoin).mockReturnValue(join());
+    const { rerender } = render(
+      <InLocale locale="tr">
+        <MentorProgramJoinCard mentorId="mentor-1" />
+      </InLocale>,
+    );
+
+    vi.mocked(useMentorProgramJoin).mockReturnValue(join({ isPicking: true }));
+    rerender(
+      <InLocale locale="tr">
+        <MentorProgramJoinCard mentorId="mentor-1" />
+      </InLocale>,
+    );
+    expect(screen.getByRole("checkbox", { name: "Kuluçka" })).toHaveFocus();
+
+    vi.mocked(useMentorProgramJoin).mockReturnValue(join());
+    rerender(
+      <InLocale locale="tr">
+        <MentorProgramJoinCard mentorId="mentor-1" />
+      </InLocale>,
+    );
+    expect(
+      screen.getByRole("button", { name: "Başka bir programa katıl" }),
+    ).toHaveFocus();
+  });
+
   it("holds Talep gönder until a program is ticked", () => {
     renderCard({ isPicking: true });
 
@@ -153,7 +180,7 @@ describe("MentorProgramJoinCard", () => {
 
   it("shows loading, then a load failure", () => {
     const { unmount } = renderCard({ isLoading: true });
-    expect(screen.getByText("Yükleniyor...")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Yükleniyor...");
     unmount();
 
     renderCard({ isError: true });

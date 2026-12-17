@@ -23,7 +23,7 @@ function ownRow(program: Program, mentorId: string): ProgramMentor | undefined {
 /**
  * The mentor's own requests and memberships, as the backend's application list has them. A coordinator's
  * invitation is not the mentor's request: an open one is answered on the invitation screen, and a declined one is
- * not a rejection of the mentor.
+ * not a rejection of the mentor. A finished program stays on the list: the mentor was in it.
  */
 export function mentorProgramMemberships(
   programs: readonly Program[],

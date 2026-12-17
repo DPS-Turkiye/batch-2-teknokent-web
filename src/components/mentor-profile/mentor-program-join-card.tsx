@@ -2,7 +2,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import { ProgramMentorStatusChip } from "@/components/common/program-mentor-status-chip";
 import { useMentorProgramJoin } from "@/hooks/use-mentor-program-join";
@@ -11,12 +11,29 @@ const BUTTON_TEXT = "text-[12.5px] font-medium leading-[19px]";
 const OUTLINE_BUTTON = `rounded-full border border-[#d4d8dd] bg-white px-4 py-2 text-[#4a5059] disabled:opacity-50 ${BUTTON_TEXT}`;
 const PRIMARY_BUTTON = `rounded-full bg-[#26a4ff] px-4 py-2 text-white disabled:bg-[#c9cdd2] ${BUTTON_TEXT}`;
 
-/** The mentor's programs with each coordinator's decision, and a way to ask to join more of them. */
+/**
+ * The mentor's programs with each coordinator's decision, and a way to ask to join more of them. `mentorId` is the
+ * mentor's account id, which their mentor profile shares.
+ */
 export function MentorProgramJoinCard({ mentorId }: { mentorId: string }) {
   const t = useTranslations("mentorProgramJoin");
   const join = useMentorProgramJoin(mentorId);
   const headingId = useId();
-  const legendId = useId();
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const wasPicking = useRef(join.isPicking);
+
+  // The button and the picker replace each other, so focus would fall back to the page; it moves to whichever
+  // one just appeared.
+  useEffect(() => {
+    if (wasPicking.current === join.isPicking) return;
+    wasPicking.current = join.isPicking;
+    if (join.isPicking) {
+      pickerRef.current?.querySelector<HTMLElement>("input, button")?.focus();
+    } else {
+      openButtonRef.current?.focus();
+    }
+  }, [join.isPicking]);
 
   return (
     <section
@@ -30,7 +47,9 @@ export function MentorProgramJoinCard({ mentorId }: { mentorId: string }) {
         {t("title")}
       </h2>
       {join.isLoading ? (
-        <p className="text-xs text-[#858c96]">{t("loading")}</p>
+        <p role="status" className="text-xs text-[#858c96]">
+          {t("loading")}
+        </p>
       ) : join.isError ? (
         <p role="alert" className="text-xs text-[#a65a15]">
           {t("loadFailed")}
@@ -58,18 +77,15 @@ export function MentorProgramJoinCard({ mentorId }: { mentorId: string }) {
           )}
 
           {join.isPicking ? (
-            <div className="flex flex-col gap-3 rounded-lg bg-[#f8f9fa] p-3">
+            <div
+              ref={pickerRef}
+              className="flex flex-col gap-3 rounded-lg bg-[#f8f9fa] p-3"
+            >
               {join.joinable.length === 0 ? (
                 <p className="text-xs text-[#858c96]">{t("noneOpen")}</p>
               ) : (
-                <fieldset
-                  aria-labelledby={legendId}
-                  className="flex flex-col gap-2"
-                >
-                  <legend
-                    id={legendId}
-                    className="text-[12.5px] font-medium text-[#22262b]"
-                  >
+                <fieldset className="flex flex-col gap-2">
+                  <legend className="text-[12.5px] font-medium text-[#22262b]">
                     {t("pickLegend")}
                   </legend>
                   {join.joinable.map((program) => (
@@ -114,6 +130,7 @@ export function MentorProgramJoinCard({ mentorId }: { mentorId: string }) {
             </div>
           ) : (
             <button
+              ref={openButtonRef}
               type="button"
               onClick={join.openPicker}
               className={`self-start ${OUTLINE_BUTTON}`}

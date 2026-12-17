@@ -56,6 +56,13 @@ export function useMentorProgramJoin(mentorId: string) {
         setPicks([]);
         return;
       }
+      const sent = programIds.length - refused.length;
+      if (sent > 0) {
+        showToast({
+          message: t("sent", { count: sent }),
+          tone: ToastTone.Success,
+        });
+      }
       setPicks(refused.map((refusal) => refusal.programId));
       showToast({
         message: errorMessage(firstRefusal.error, t("failed")),

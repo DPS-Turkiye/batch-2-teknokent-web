@@ -134,6 +134,10 @@ describe("useMentorProgramJoin", () => {
         tone: ToastTone.Error,
       }),
     );
+    expect(showToast).toHaveBeenCalledWith({
+      message: "Talebin koordinatöre gönderildi.",
+      tone: ToastTone.Success,
+    });
     expect(result.current.isPicking).toBe(true);
     expect(result.current.picked).toEqual(["growth"]);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: PROGRAMS_QUERY_KEY });
@@ -153,6 +157,7 @@ describe("useMentorProgramJoin", () => {
         tone: ToastTone.Error,
       }),
     );
+    expect(showToast).toHaveBeenCalledTimes(1);
     expect(result.current.picked).toEqual(["stars"]);
   });
 
