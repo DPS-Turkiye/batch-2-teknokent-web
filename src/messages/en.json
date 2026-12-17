@@ -3757,7 +3757,8 @@
       "appointmentRequests": "Appointment requests",
       "advisees": "My advisees",
       "emails": "E-mails",
-      "meetings": "Meetings"
+      "meetings": "Meetings",
+      "management": "Management"
     },
     "workspace": {
       "student": "Student",
