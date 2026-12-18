@@ -7,6 +7,7 @@ import Link from "next/link";
 import { SyncMeetingActions } from "@/components/calendar/sync-meeting-actions";
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
+import { InstantBookingDetails } from "@/components/mentors/instant-booking-details";
 import type { MeetingItem } from "@/interfaces/meeting";
 import { isMeetLinkPending } from "@/lib/meet-link";
 import { meetingNotebookHref } from "@/lib/startup-meetings";
@@ -63,6 +64,8 @@ export function MeetingDetailModal({
           </p>
         ) : null}
       </div>
+
+      <InstantBookingDetails meeting={meeting} />
 
       {meetLink ? (
         <MeetingJoinLink

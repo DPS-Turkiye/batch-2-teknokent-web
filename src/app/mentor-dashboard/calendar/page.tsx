@@ -13,6 +13,7 @@ import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { CancelMeetingConfirm } from "@/components/mentor-dashboard/cancel-meeting-confirm";
 import { CreateMeetingDialog } from "@/components/mentor-dashboard/create-meeting-dialog";
 import { RegularMentorshipWeekChecksPanel } from "@/components/mentor-dashboard/regular-mentorship-week-checks";
+import { InstantBookingDetails } from "@/components/mentors/instant-booking-details";
 import { useAppSession } from "@/components/providers/session-provider";
 import { RescheduleMeetingButton } from "@/components/reschedule-meeting-button";
 import { CALENDAR_HOURS, useMentorCalendar } from "@/hooks/use-mentor-calendar";
@@ -121,6 +122,7 @@ function MeetingModal({
               </Link>
             </p>
           ) : null}
+          <InstantBookingDetails meeting={meeting} />
           {meeting.agenda ? (
             <section>
               <p className="mb-1 text-[10px] font-semibold uppercase text-[#858c96]">
