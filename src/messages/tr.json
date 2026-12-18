@@ -2815,6 +2815,26 @@
       "REJECTED": "Kabul edilmedi"
     }
   },
+  "mentorProgramJoin": {
+    "title": "Program üyeliklerin",
+    "loading": "Yükleniyor...",
+    "loadFailed": "Programların yüklenemedi.",
+    "empty": "Henüz bir programda değilsin.",
+    "status": {
+      "PENDING": "Koordinatör onayı bekleniyor",
+      "ACCEPTED": "Onaylandı",
+      "REJECTED": "Reddedildi"
+    },
+    "open": "Başka bir programa katıl",
+    "pickLegend": "Katılmak istediğin programları seç",
+    "pickHint": "Her programın koordinatörü talebini ayrıca onaylar.",
+    "noneOpen": "Şu an katılabileceğin başka açık program yok.",
+    "cancel": "Vazgeç",
+    "send": "Talep gönder",
+    "sending": "Gönderiliyor...",
+    "sent": "{count, plural, one {Talebin koordinatöre gönderildi.} other {Taleplerin koordinatörlere gönderildi.}}",
+    "failed": "Talep gönderilemedi."
+  },
   "workspace": {
     "opening": "Çalışma alanınız açılıyor…"
   },

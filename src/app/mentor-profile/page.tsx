@@ -16,6 +16,7 @@ import { AppShell } from "@/components/hoc/app-shell";
 import { MentorProgramLabels } from "@/components/mentor-labels/mentor-program-labels";
 import { StudentProfileCard } from "@/components/mentor-onboarding/steps/student-profile-card";
 import { AvailabilityDialog } from "@/components/mentor-profile/availability-dialog";
+import { MentorProgramJoinCard } from "@/components/mentor-profile/mentor-program-join-card";
 import { PersonalInfoCard } from "@/components/mentor-profile/personal-info-card";
 import { EducationListEditor } from "@/components/mentors/education-list-editor";
 import { MentorRequestPauseReminder } from "@/components/mentors/mentor-request-pause-reminder";
@@ -848,6 +849,7 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
                 </ul>
               )}
             </Card>
+            <MentorProgramJoinCard mentorId={profile.id} />
           </aside>
         </div>
         {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}

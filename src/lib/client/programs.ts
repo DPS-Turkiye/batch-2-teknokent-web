@@ -21,6 +21,36 @@ export async function getProgramDetail(programId: string) {
   );
 }
 
+/** A mentor asks to join one more program; the backend refuses one they are already in or waiting for. */
+export async function requestToJoinProgram(programId: string) {
+  return requireSuccess(
+    await backendHttp.post<Program>(
+      `/api/programs/${encodeURIComponent(programId)}/mentor-requests`,
+    ),
+  );
+}
+
+/** A refused request and the backend's reason, so the mentor can be told which program said no. */
+export type RefusedJoinRequest = { programId: string; error: unknown };
+
+/**
+ * Asks to join each program in turn. One refusal (an address the program does not admit, say) does not stop the
+ * others; the refused ones come back with their reasons.
+ */
+export async function requestToJoinPrograms(
+  programIds: readonly string[],
+): Promise<RefusedJoinRequest[]> {
+  const refused: RefusedJoinRequest[] = [];
+  for (const programId of programIds) {
+    try {
+      await requestToJoinProgram(programId);
+    } catch (error) {
+      refused.push({ programId, error });
+    }
+  }
+  return refused;
+}
+
 export async function getProgramNames() {
   return requireSuccess(
     await backendHttp.get<ProgramName[]>("/api/programs/names"),

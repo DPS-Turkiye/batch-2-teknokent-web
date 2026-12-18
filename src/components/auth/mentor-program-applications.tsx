@@ -3,15 +3,8 @@
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 import { useTranslations } from "next-intl";
 
+import { ProgramMentorStatusChip } from "@/components/common/program-mentor-status-chip";
 import { useMentorProgramApplications } from "@/hooks/use-mentor-program-applications";
-import { ProgramMentorStatus } from "@/interfaces/program";
-
-const STATUS_TONE: Record<ProgramMentorStatus, string> = {
-  [ProgramMentorStatus.Pending]:
-    "bg-[var(--ms-accent-soft,#fdebdd)] text-[var(--ms-accent-strong,#c85816)]",
-  [ProgramMentorStatus.Accepted]: "bg-[#e3f4ea] text-[#1f7a45]",
-  [ProgramMentorStatus.Rejected]: "bg-[#f1f2f4] text-[#676e78]",
-};
 
 /** Each program a mentor chose, with that program coordinator's own decision. */
 export function MentorProgramApplications() {
@@ -48,11 +41,9 @@ export function MentorProgramApplications() {
               <span className="min-w-0 truncate text-sm font-medium text-[#2b303a]">
                 {application.programName}
               </span>
-              <span
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${STATUS_TONE[application.status]}`}
-              >
+              <ProgramMentorStatusChip status={application.status}>
                 {t(`status.${application.status}`)}
-              </span>
+              </ProgramMentorStatusChip>
             </li>
           ))}
         </ul>
