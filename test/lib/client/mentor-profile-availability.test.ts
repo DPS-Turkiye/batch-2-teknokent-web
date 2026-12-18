@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Weekday } from "@/interfaces/mentor";
+import { MeetingCapPeriod, Weekday } from "@/interfaces/mentor";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
   confirmAvailabilityWeek,
@@ -10,8 +10,10 @@ import {
   getAvailabilityRules,
   getAvailabilitySettings,
   getAvailabilityWeek,
+  getMeetingCap,
   getRequestPause,
   updateAvailabilitySettings,
+  updateMeetingCap,
   updateRequestPause,
 } from "@/lib/client/mentor-profile";
 import { createAxiosResponse } from "@test/fixtures/axios-response";
@@ -28,6 +30,7 @@ const RULES = "/api/mentors/user%2F1/availability-rules";
 const SETTINGS = "/api/mentors/user%2F1/availability-settings";
 const WEEK = "/api/mentors/user%2F1/availability-week";
 const PAUSE = "/api/mentors/user%2F1/request-pause";
+const CAP = "/api/mentors/user%2F1/meeting-cap";
 const rule = {
   dayOfWeek: Weekday.Monday,
   startTime: "09:00",
@@ -54,6 +57,18 @@ const calls: ClientCall[] = [
     call: () => updateRequestPause({ paused: true }),
     method: "put",
     args: [PAUSE, { paused: true }],
+  },
+  {
+    title: "getMeetingCap reads the mentor's own meeting cap",
+    call: () => getMeetingCap(),
+    method: "get",
+    args: [CAP],
+  },
+  {
+    title: "updateMeetingCap sets at most two meetings a week",
+    call: () => updateMeetingCap({ limit: 2, period: MeetingCapPeriod.Week }),
+    method: "put",
+    args: [CAP, { limit: 2, period: MeetingCapPeriod.Week }],
   },
   {
     title: "getAvailabilityRules lists the weekly rules",
@@ -130,4 +145,12 @@ it("reads a missing request-pause setting as nothing to pause", async () => {
   );
 
   await expect(getRequestPause()).resolves.toBeNull();
+});
+
+it("reads a meeting cap the backend does not know yet as nothing to show", async () => {
+  vi.mocked(backendHttp.get).mockResolvedValue(
+    createAxiosResponse({ message: "No static resource" }, 404),
+  );
+
+  await expect(getMeetingCap()).resolves.toBeNull();
 });

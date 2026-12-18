@@ -1703,16 +1703,19 @@
     "sendFailed": "Couldn't send the request. Please try again.",
     "cancel": "Cancel",
     "sending": "Sending…",
-    "send": "Send request"
+    "send": "Send request",
+    "meetingCapFull": "The mentor's week or month for the time you chose is full. Pick another day and time."
   },
   "mentorRequestBlock": {
     "badge": {
       "FULL": "At capacity",
-      "PAUSED": "Not taking requests right now"
+      "PAUSED": "Not taking requests right now",
+      "MEETING_CAP": "Meeting limit reached"
     },
     "body": {
       "FULL": "{name} is working with as many startups as they can take and can't accept a request from a new one right now. You can choose another mentor.",
-      "PAUSED": "{name} isn't taking requests from new startups right now. You can choose another mentor."
+      "PAUSED": "{name} isn't taking requests from new startups right now. You can choose another mentor.",
+      "MEETING_CAP": "{name} can't take another meeting in the week or month of the time you chose. You can choose another time."
     },
     "otherMentors": "See other mentors",
     "title": "Your request wasn't sent",
@@ -1730,7 +1733,40 @@
       "resume": "Resume requests",
       "resumed": "New requests are no longer paused."
     },
-    "coordinatorBadge": "Requests paused"
+    "coordinatorBadge": "Requests paused",
+    "movedHint": "Pausing new requests and the meeting limit now sit in the Meeting preferences card on your Profile page.",
+    "movedLink": "Go to meeting preferences"
+  },
+  "mentorMeetingCap": {
+    "title": "Meeting limit",
+    "label": "Limit my meetings",
+    "hint": "While this is on, you hold at most this many meetings a week or a month. Every meeting that isn't cancelled counts, from requests and with startups you already work with (Turkey time, weeks start on Monday). Startups aren't shown the times of a full week or month and can't send a request for them. Coordinators only see a warning and can still plan. Meetings already planned stay.",
+    "atMost": "At most",
+    "count": "Number of meetings",
+    "period": "Period",
+    "per": {
+      "WEEK": "week",
+      "MONTH": "month"
+    },
+    "used": {
+      "WEEK": "{used}/{limit} meetings this week",
+      "MONTH": "{used}/{limit} meetings this month"
+    },
+    "invalid": "Enter a whole number from {min} to {max}.",
+    "save": "Save limit",
+    "saving": "Saving…",
+    "saved": "Meeting limit saved.",
+    "saveFailed": "The meeting limit couldn't be saved. Try again.",
+    "loadFailed": "This setting couldn't be loaded.",
+    "full": {
+      "WEEK": "Full this week",
+      "MONTH": "Full this month"
+    },
+    "fullUntil": "{full} · first opening: {day}",
+    "coordinatorWarning": {
+      "WEEK": "{name} has reached their meeting limit for this week. You can still match and plan.",
+      "MONTH": "{name} has reached their meeting limit for this month. You can still match and plan."
+    }
   },
   "mentorCompare": {
     "title": "Compare mentors",

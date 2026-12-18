@@ -59,6 +59,7 @@ export class MentorshipRequestSubmissionError extends Error {
 const BLOCK_BY_CODE = new Map([
   ["MENTOR_FULL", MentorRequestBlock.Full],
   ["MENTOR_PAUSED", MentorRequestBlock.Paused],
+  ["MENTOR_MEETING_CAP", MentorRequestBlock.MeetingCap],
 ]);
 
 function blockOf(error: unknown) {

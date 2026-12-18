@@ -8,10 +8,6 @@ import {
 } from "@/components/hoc/account-dialogs";
 import { UserRole, type AppSession } from "@/interfaces/session";
 import {
-  getRequestPause,
-  updateRequestPause,
-} from "@/lib/client/mentor-profile";
-import {
   getNotificationPreferences,
   saveNotificationPreferences,
 } from "@/lib/client/notifications";
@@ -37,10 +33,6 @@ vi.mock("@/lib/firebase/auth", () => ({ requestPasswordReset: vi.fn() }));
 vi.mock("@/lib/client/notifications", () => ({
   getNotificationPreferences: vi.fn(),
   saveNotificationPreferences: vi.fn(),
-}));
-vi.mock("@/lib/client/mentor-profile", () => ({
-  getRequestPause: vi.fn(),
-  updateRequestPause: vi.fn(),
 }));
 
 const preferences = {
@@ -171,7 +163,6 @@ describe("NotificationPreferencesDialog", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     session = { email: "gulse@dongu.app", role: UserRole.Mentee };
-    vi.mocked(getRequestPause).mockResolvedValue(null);
   });
 
   it("lists the role's switches and saves a flipped one", async () => {
@@ -222,19 +213,21 @@ describe("NotificationPreferencesDialog", () => {
     );
   });
 
-  it("lets a mentor pause new requests", async () => {
+  it("sends a mentor to Görüşme tercihleri on Profilim to pause requests, closing itself", async () => {
     const user = userEvent.setup();
+    const onClose = vi.fn();
     session = { email: "mentor@example.com", role: UserRole.Mentor };
     vi.mocked(getNotificationPreferences).mockResolvedValue(preferences);
-    vi.mocked(getRequestPause).mockResolvedValue({ paused: false });
-    vi.mocked(updateRequestPause).mockImplementation(async (next) => next);
-    renderWithQueryClient(<NotificationPreferencesDialog onClose={vi.fn()} />);
+    renderWithQueryClient(<NotificationPreferencesDialog onClose={onClose} />);
 
-    await user.click(
-      await screen.findByRole("switch", { name: "Yeni talepleri duraklat" }),
-    );
+    const link = screen.getByRole("link", { name: "Görüşme tercihlerine git" });
+    expect(link).toHaveAttribute("href", "/mentor-profile#meeting-preferences");
+    expect(
+      screen.queryByRole("switch", { name: "Yeni talepleri duraklat" }),
+    ).not.toBeInTheDocument();
+    await user.click(link);
 
-    expect(updateRequestPause).toHaveBeenCalledWith({ paused: true });
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("names a mentor's switches and hints in English", async () => {

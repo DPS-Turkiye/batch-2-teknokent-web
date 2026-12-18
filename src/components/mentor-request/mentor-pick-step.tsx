@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/common/avatar";
 import { Badge } from "@/components/common/badge";
 import { MenteeMentorLabels } from "@/components/mentor-labels/mentee-mentor-labels";
+import { MentorMeetingsFullBadge } from "@/components/mentors/mentor-meetings-full-badge";
 import { MentorRequestBlockBadge } from "@/components/mentors/mentor-request-block";
 import { useOptionLabel } from "@/hooks/use-option-label";
 import type { MentorProfile } from "@/interfaces/mentor";
@@ -111,6 +112,7 @@ export function MentorPickStep({
                   </div>
                 </div>
                 <MentorRequestBlockBadge block={item.requestBlock} />
+                <MentorMeetingsFullBadge full={item.meetingsFull} />
                 <Badge>{item.availabilityLabel}</Badge>
               </div>
               <div className="mt-4 grid gap-2 border-t border-[#f0f0f0] py-3 text-xs text-[#777] md:grid-cols-3">

@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { MENTOR_PAGE_QUERY_KEY } from "@/hooks/use-mentor-pages";
 import { MENTORS_QUERY_KEY } from "@/hooks/use-mentors";
-import type { MentorRequestBlock } from "@/interfaces/mentor";
+import { MentorRequestBlock } from "@/interfaces/mentor";
 import {
   MentorshipRequestSubmissionError,
   submitMentorshipRequest,
@@ -32,8 +32,13 @@ export function useSendMentorRequest(onSent: (requestId: string) => void) {
         setError(caught.message || t("sendFailed"));
         return;
       }
-      setBlock(reason);
-      // The lists were read before the mentor stopped taking requests.
+      // A full week or month refuses the times, not the mentor: the form stays open to pick others.
+      if (reason === MentorRequestBlock.MeetingCap) {
+        setError(t("meetingCapFull"));
+      } else {
+        setBlock(reason);
+      }
+      // The lists and times were read before the mentor stopped taking requests or filled up.
       void queryClient.invalidateQueries({ queryKey: MENTORS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: MENTOR_PAGE_QUERY_KEY });
     },

@@ -19,12 +19,14 @@ import { AvailabilityDialog } from "@/components/mentor-profile/availability-dia
 import { MentorProgramJoinCard } from "@/components/mentor-profile/mentor-program-join-card";
 import { PersonalInfoCard } from "@/components/mentor-profile/personal-info-card";
 import { EducationListEditor } from "@/components/mentors/education-list-editor";
+import { MentorMeetingCapSetting } from "@/components/mentors/mentor-meeting-cap-setting";
 import { MentorRequestPauseReminder } from "@/components/mentors/mentor-request-pause-reminder";
 import { MentorStudentProfile } from "@/components/mentors/mentor-student-profile";
 import { MentorAccent } from "@/components/mentorships/mentor-accent";
 import { CvFileSection } from "@/components/profile/cv-file-section";
 import { DangerZoneSection } from "@/components/profile/danger-zone-section";
 import { ProfilePhotoPicker } from "@/components/profile/profile-photo-picker";
+import { MentorRequestPauseSetting } from "@/components/settings/mentor-request-pause-setting";
 import { useAvailabilityEditor } from "@/hooks/use-availability-week";
 import { useClientPagination } from "@/hooks/use-client-pagination";
 import { useMentorCv } from "@/hooks/use-mentor-cv";
@@ -35,6 +37,7 @@ import {
 import { useMentorProfileOverview } from "@/hooks/use-mentor-profile-overview";
 import { useOptionLabel } from "@/hooks/use-option-label";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
+import { useScrollToHash } from "@/hooks/use-scroll-to-hash";
 import {
   MeetingFrequency,
   MentorLanguage,
@@ -44,6 +47,7 @@ import {
 } from "@/interfaces/mentor";
 import { MENTOR_PROFILE_HISTORY_PAGE_SIZE } from "@/lib/const/mentorships";
 import { educationLine } from "@/lib/mentor-detail";
+import { MEETING_PREFERENCES_ID } from "@/lib/mentor-meeting-cap";
 import {
   alwaysCountsExperiencePart,
   MENTOR_PROFILE_LIMITS,
@@ -143,11 +147,15 @@ function Card({
   title,
   onEdit,
   focusFirstField = false,
+  id,
+  sectionRef,
   children,
 }: {
   title: string;
   onEdit?: (() => void) | undefined;
   focusFirstField?: boolean;
+  id?: string | undefined;
+  sectionRef?: ((element: HTMLElement | null) => void) | undefined;
   children: ReactNode;
 }) {
   const t = useTranslations("mentorProfile");
@@ -163,7 +171,11 @@ function Card({
   }, [focusFirstField]);
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-[#e4e7ea] bg-white px-5 py-[18px]">
+    <section
+      id={id}
+      ref={sectionRef}
+      className="flex scroll-mt-4 flex-col gap-3 rounded-xl border border-[#e4e7ea] bg-white px-5 py-[18px]"
+    >
       <header className="flex items-center justify-between gap-3">
         <h2 className="text-[15px] font-semibold leading-[23px] text-[#22262b]">
           {title}
@@ -375,6 +387,7 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
   const form = useMentorProfileForm(profile);
   const overview = useMentorProfileOverview(profile);
   const photo = useProfilePhoto();
+  const scrollToPreferences = useScrollToHash(MEETING_PREFERENCES_ID);
   const [editedSection, setEditedSection] = useState<string | null>(null);
   const primaryButtonRef = useRef<HTMLButtonElement>(null);
   const editing = form.isEditing;
@@ -771,7 +784,11 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
               ) : null}
             </Card>
 
-            <Card title={t("prefs.title")}>
+            <Card
+              title={t("prefs.title")}
+              id={MEETING_PREFERENCES_ID}
+              sectionRef={scrollToPreferences}
+            >
               {editing ? (
                 <>
                   <TextInput
@@ -811,6 +828,11 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
               ) : (
                 <Rows rows={overview.preferences} />
               )}
+              {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+              <div className="flex flex-col gap-4 border-t border-[#e4e7ea] pt-4">
+                <MentorRequestPauseSetting className="" />
+                <MentorMeetingCapSetting />
+              </div>
             </Card>
 
             <Card title={t("programs.title")}>

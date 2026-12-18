@@ -2,6 +2,7 @@ import type {
   MentorshipSource,
   MentorshipStatus,
 } from "@/interfaces/coordinator-mentorship";
+import type { MeetingCapPeriod } from "@/interfaces/mentor";
 
 /** Where a waiting team's "İhtiyaç" comes from: their open request, their startup profile, or nothing yet. */
 export enum MatchNeedSource {
@@ -52,6 +53,8 @@ export type MatchCandidate = {
   capacity: number;
   /** The mentor turned new requests off; absent until the backend sends it. */
   requestsPaused?: boolean;
+  /** The mentor's current week or month of meetings is full; a warning only. Absent until the backend sends it. */
+  meetingsFull?: MeetingCapPeriod | null;
   reasons: string[];
 };
 

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { MentorProgramLabels } from "@/components/mentor-labels/mentor-program-labels";
+import { MentorMeetingsFullBadge } from "@/components/mentors/mentor-meetings-full-badge";
 import { MentorRequestBlockNotice } from "@/components/mentors/mentor-request-block";
 import { MentorRequestDialog } from "@/components/mentors/mentor-request-dialog";
 import { MentorStudentProfile } from "@/components/mentors/mentor-student-profile";
@@ -310,6 +311,7 @@ export function MentorDetailView({
             <div className="space-y-2.5">
               <h2 className={cardHeadingClass}>{t("availability")}</h2>
               <p className="text-xs text-[#858c96]">{t("nextDays")}</p>
+              <MentorMeetingsFullBadge full={mentor.meetingsFull} />
             </div>
             {columns.length === 0 ? (
               <p className="text-[13px] text-[#676e78]">

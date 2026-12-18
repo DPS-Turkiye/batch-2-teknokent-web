@@ -374,6 +374,33 @@ describe("MentorRequestDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("keeps the form when the mentor's week or month for those times is full, so other times can be picked", async () => {
+    vi.mocked(submitMentorshipRequest).mockRejectedValue(
+      new MentorshipRequestSubmissionError(
+        "Görüşme sınırı doldu.",
+        MentorRequestBlock.MeetingCap,
+      ),
+    );
+    const user = userEvent.setup();
+    const { onSent, queryClient } = renderDialog();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+
+    fillPreference(1, upcomingPreferenceDays()[0]?.value ?? "", "10:00");
+    await user.click(screen.getByRole("button", { name: "Talebi gönder" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Mentorun seçtiğin zamana denk gelen haftası ya da ayı dolu. Başka bir gün ve saat seç.",
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "Talebin gönderilmedi" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Talebi gönder" }),
+    ).toBeInTheDocument();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["mentor-page"] });
+    expect(onSent).not.toHaveBeenCalled();
+  });
+
   it("keeps the form and shows the message on any other failure, so it can be sent again", async () => {
     vi.mocked(submitMentorshipRequest)
       .mockRejectedValueOnce(

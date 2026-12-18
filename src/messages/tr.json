@@ -1705,16 +1705,19 @@
     "sendFailed": "Talep gönderilemedi. Lütfen tekrar dene.",
     "cancel": "İptal",
     "sending": "Gönderiliyor…",
-    "send": "Talebi gönder"
+    "send": "Talebi gönder",
+    "meetingCapFull": "Mentorun seçtiğin zamana denk gelen haftası ya da ayı dolu. Başka bir gün ve saat seç."
   },
   "mentorRequestBlock": {
     "badge": {
       "FULL": "Kontenjanı dolu",
-      "PAUSED": "Şu anda talep almıyor"
+      "PAUSED": "Şu anda talep almıyor",
+      "MEETING_CAP": "Görüşme sınırı dolu"
     },
     "body": {
       "FULL": "{name} şu anda alabileceği kadar girişimle çalışıyor ve yeni bir girişimden talep alamıyor. Başka bir mentor seçebilirsin.",
-      "PAUSED": "{name} şu anda yeni girişimlerden talep almıyor. Başka bir mentor seçebilirsin."
+      "PAUSED": "{name} şu anda yeni girişimlerden talep almıyor. Başka bir mentor seçebilirsin.",
+      "MEETING_CAP": "{name} seçtiğin zamanın haftasında ya da ayında yeni görüşme alamıyor. Başka bir zaman seçebilirsin."
     },
     "otherMentors": "Diğer mentorlara bak",
     "title": "Talebin gönderilmedi",
@@ -1732,7 +1735,40 @@
       "resume": "Talepleri yeniden aç",
       "resumed": "Yeni talepler yeniden açık."
     },
-    "coordinatorBadge": "Talepleri duraklattı"
+    "coordinatorBadge": "Talepleri duraklattı",
+    "movedHint": "Yeni talepleri duraklatma ve görüşme sınırı artık Profilim sayfasındaki Görüşme tercihleri kartında.",
+    "movedLink": "Görüşme tercihlerine git"
+  },
+  "mentorMeetingCap": {
+    "title": "Görüşme sınırı",
+    "label": "Görüşmelerimi sınırla",
+    "hint": "Açıkken bir haftada ya da ayda en fazla bu kadar görüşme yaparsın. Taleplerden gelenler ve birlikte çalıştığın girişimlerle olanlar dahil, iptal edilmeyen her görüşme sayılır (Türkiye saati, hafta pazartesi başlar). Dolu bir haftanın ya da ayın saatleri girişimlere gösterilmez ve o zamana talep gönderilemez. Koordinatörler yalnızca bir uyarı görür, yine de planlayabilir. Planlanmış görüşmeler yerinde kalır.",
+    "atMost": "En fazla",
+    "count": "Görüşme sayısı",
+    "period": "Dönem",
+    "per": {
+      "WEEK": "hafta",
+      "MONTH": "ay"
+    },
+    "used": {
+      "WEEK": "Bu hafta {used}/{limit} görüşme",
+      "MONTH": "Bu ay {used}/{limit} görüşme"
+    },
+    "invalid": "{min} ile {max} arasında bir tam sayı gir.",
+    "save": "Sınırı kaydet",
+    "saving": "Kaydediliyor…",
+    "saved": "Görüşme sınırı kaydedildi.",
+    "saveFailed": "Görüşme sınırı kaydedilemedi. Tekrar dene.",
+    "loadFailed": "Bu ayar yüklenemedi.",
+    "full": {
+      "WEEK": "Bu hafta dolu",
+      "MONTH": "Bu ay dolu"
+    },
+    "fullUntil": "{full} · ilk uygun: {day}",
+    "coordinatorWarning": {
+      "WEEK": "{name} bu haftaki görüşme sınırına ulaştı. Yine de eşleştirebilir ve planlayabilirsin.",
+      "MONTH": "{name} bu ayki görüşme sınırına ulaştı. Yine de eşleştirebilir ve planlayabilirsin."
+    }
   },
   "mentorCompare": {
     "title": "Mentor Karşılaştırması",

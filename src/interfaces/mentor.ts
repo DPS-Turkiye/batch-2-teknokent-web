@@ -77,10 +77,34 @@ export enum MentorRequestBlock {
   Full = "FULL",
   /** Turned new requests off themselves. */
   Paused = "PAUSED",
+  /** The week or month of the time asked for already holds as many meetings as their cap. */
+  MeetingCap = "MEETING_CAP",
 }
 
 /** Whether the signed-in mentor turned new requests off; a save sends and answers the same. */
 export type MentorRequestPause = { paused: boolean };
+
+/** The stretch of time a mentor's meeting cap counts over, in Turkey time; a week starts on Monday. */
+export enum MeetingCapPeriod {
+  Week = "WEEK",
+  Month = "MONTH",
+}
+
+/** At most `limit` meetings each `period`; both null for no cap. */
+export type MentorMeetingCapPayload = {
+  limit: number | null;
+  period: MeetingCapPeriod | null;
+};
+
+/** The signed-in mentor's cap, with the meetings the current period already holds. */
+export type MentorMeetingCap = MentorMeetingCapPayload & { used: number };
+
+/** A mentor whose current week or month is full, and the first day a startup can meet them again. */
+export type MentorMeetingsFull = {
+  period: MeetingCapPeriod;
+  /** A calendar day ("2026-12-21"); null when none is in sight. */
+  firstOpen: string | null;
+};
 
 export interface MentorProfile {
   id: string;
@@ -120,6 +144,8 @@ export interface MentorProfile {
   studentProfile?: StudentProfile | null;
   /** For a mentee: set while the mentor takes no new request from their startup. */
   requestBlock?: MentorRequestBlock | null;
+  /** For a mentee: set while the mentor's current week or month of meetings is full. */
+  meetingsFull?: MentorMeetingsFull | null;
 }
 
 /** A student mentor's studies, shown to mentees. */

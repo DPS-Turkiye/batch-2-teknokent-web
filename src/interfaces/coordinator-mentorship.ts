@@ -1,4 +1,5 @@
 import type { MeetingStatus } from "@/interfaces/meeting";
+import type { MeetingCapPeriod } from "@/interfaces/mentor";
 
 export enum MentorshipStatus {
   Planned = "PLANNED",
@@ -76,6 +77,8 @@ export type CoordinatorMentorshipDetail = {
   mentorCapacity: number | null;
   /** The mentor turned new requests off; absent until the backend sends it. */
   mentorRequestsPaused?: boolean;
+  /** The mentor's current week or month of meetings is full; a warning only. Absent until the backend sends it. */
+  mentorMeetingsFull?: MeetingCapPeriod | null;
   founderName: string | null;
   memberCount: number;
   meetings: CoordinatorMentorshipMeeting[];

@@ -126,6 +126,7 @@ function mentorModel(mentor: PersonSummaryMentor) {
     })),
     availability: availabilityModel(mentor.availability),
     requestsPaused: mentor.requestsPaused ?? false,
+    meetingsFull: mentor.meetingsFull ?? null,
   };
 }
 

@@ -1,4 +1,5 @@
 import type {
+  MeetingCapPeriod,
   MentorEducation,
   MentorExperience,
   MentorLanguage,
@@ -28,6 +29,8 @@ export interface PersonSummaryMentor {
   menteeCapacity: number | null;
   /** The mentor turned new requests off; absent until the backend sends it. */
   requestsPaused?: boolean;
+  /** The mentor's current week or month of meetings is full; a warning only. Absent until the backend sends it. */
+  meetingsFull?: MeetingCapPeriod | null;
   meetingMode: string | null;
   activeMenteeCount: number;
   completedMentorshipCount: number;

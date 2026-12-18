@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import MentorProfilePage from "@/app/mentor-profile/page";
 import { useMentorCv } from "@/hooks/use-mentor-cv";
 import { useMentorProgramLabels } from "@/hooks/use-mentor-labels";
+import type { useMentorMeetingCap } from "@/hooks/use-mentor-meeting-cap";
 import {
   useAvailabilitySettingsForm,
   useMentorProfile,
@@ -14,6 +15,7 @@ import { useMentorProfileOverview } from "@/hooks/use-mentor-profile-overview";
 import { useMentorRequestPause } from "@/hooks/use-mentor-request-pause";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
 import {
+  MeetingCapPeriod,
   MeetingFrequency,
   MentorLanguage,
   PrepFileRequirement,
@@ -110,6 +112,24 @@ const requestPause: ReturnType<typeof useMentorRequestPause> = {
 };
 vi.mock("@/hooks/use-mentor-request-pause", () => ({
   useMentorRequestPause: vi.fn(() => requestPause),
+}));
+const meetingCap: ReturnType<typeof useMentorMeetingCap> = {
+  cap: { limit: 2, period: MeetingCapPeriod.Week, used: 1 },
+  usage: { period: MeetingCapPeriod.Week, used: 1, limit: 2 },
+  loadFailed: false,
+  draft: { on: true, limit: "2", period: MeetingCapPeriod.Week },
+  invalid: false,
+  changed: false,
+  isSaving: false,
+  saveFailed: false,
+  toggle: vi.fn(),
+  setLimit: vi.fn(),
+  stepLimit: vi.fn(),
+  setPeriod: vi.fn(),
+  save: vi.fn(),
+};
+vi.mock("@/hooks/use-mentor-meeting-cap", () => ({
+  useMentorMeetingCap: vi.fn(() => meetingCap),
 }));
 vi.mock("@/hooks/use-profile-photo", () => ({
   useProfilePhoto: vi.fn(() => profilePhoto),
@@ -737,6 +757,24 @@ describe("MentorProfilePage", () => {
     expect(
       screen.getByRole("region", { name: "Yeni talepleri duraklattın" }),
     ).toBeInTheDocument();
+  });
+
+  it("keeps the request pause and the meeting limit in the Görüşme tercihleri card", () => {
+    mockAll();
+    render(<MentorProfilePage />);
+
+    const card = screen
+      .getByRole("heading", { name: "Görüşme tercihleri" })
+      .closest("section");
+    if (!card) throw new Error("the Görüşme tercihleri card is missing");
+    expect(card).toHaveAttribute("id", "meeting-preferences");
+    expect(
+      within(card).getByRole("switch", { name: "Yeni talepleri duraklat" }),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByRole("heading", { name: "Görüşme sınırı" }),
+    ).toBeInTheDocument();
+    expect(within(card).getByText("Bu hafta 1/2 görüşme")).toBeInTheDocument();
   });
 
   it("notes what is still empty", () => {
