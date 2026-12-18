@@ -1809,6 +1809,11 @@
       "badge": "Instant booking",
       "note": "Startup's note"
     },
+    "refused": {
+      "off": "This mentor has just turned off instant booking. You can send a mentorship request instead.",
+      "tooSoon": "This time is less than 24 hours away; pick a later one.",
+      "held": "You already have an upcoming booking with this mentor. You can book another after that meeting."
+    },
     "failed": "The booking could not be made. Try again."
   },
   "mentorCompare": {

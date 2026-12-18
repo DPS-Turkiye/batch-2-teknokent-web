@@ -15,6 +15,7 @@ import type {
 import { formatSlotDateTime } from "@/lib/format";
 import {
   INSTANT_BOOKING_NOTE_MAX,
+  INSTANT_BOOKING_TOPIC_MAX,
   InstantBookingIssue,
 } from "@/lib/instant-booking";
 
@@ -42,11 +43,13 @@ export function InstantBookingDialog({
   const titleId = useId();
   const noteId = useId();
   const issueId = useId();
+  const countId = useId();
   const when = formatSlotDateTime(slot.startsAt, locale);
 
+  // Each state is its own dialog (key), so the confirmation takes focus when the form's button goes away.
   if (booking.booked) {
     return (
-      <ModalDialog labelledBy={titleId} onClose={booking.close}>
+      <ModalDialog key="done" labelledBy={titleId} onClose={booking.close}>
         <h2 id={titleId} className="text-lg font-semibold text-[#22262b]">
           {t("done.title")}
         </h2>
@@ -67,8 +70,11 @@ export function InstantBookingDialog({
   }
 
   const { draft, issue } = booking;
+  const noteIssue =
+    issue === InstantBookingIssue.Note ||
+    issue === InstantBookingIssue.NoteTooLong;
   return (
-    <ModalDialog labelledBy={titleId} onClose={booking.close}>
+    <ModalDialog key="form" labelledBy={titleId} onClose={booking.close}>
       <div>
         <h2 id={titleId} className="text-lg font-semibold text-[#22262b]">
           {t("dialog.title")}
@@ -107,7 +113,7 @@ export function InstantBookingDialog({
             value={draft.otherSummary}
             onChange={(event) => booking.setOtherSummary(event.target.value)}
             placeholder={t("dialog.otherPlaceholder")}
-            maxLength={255}
+            maxLength={INSTANT_BOOKING_TOPIC_MAX}
             className="w-full rounded-lg border border-[#e4e7ea] px-3 py-2 text-sm outline-none focus:border-[#e86f22]"
           />
         ) : null}
@@ -125,10 +131,12 @@ export function InstantBookingDialog({
           value={draft.note}
           onChange={(event) => booking.setNote(event.target.value)}
           placeholder={t("dialog.notePlaceholder")}
+          aria-describedby={noteIssue ? `${countId} ${issueId}` : countId}
+          aria-invalid={issue === InstantBookingIssue.NoteTooLong}
           rows={4}
           className="w-full resize-none rounded-lg border border-[#e4e7ea] px-3 py-2 text-sm outline-none focus:border-[#e86f22]"
         />
-        <p className="text-right text-[11px] text-[#858c96]">
+        <p id={countId} className="text-right text-[11px] text-[#858c96]">
           {t("dialog.noteCount", {
             count: booking.noteLength,
             max: INSTANT_BOOKING_NOTE_MAX,
@@ -139,6 +147,7 @@ export function InstantBookingDialog({
       {issue === null ? null : (
         <p
           id={issueId}
+          aria-live="polite"
           className={`text-xs ${
             issue === InstantBookingIssue.NoteTooLong
               ? "text-[#d9464b]"

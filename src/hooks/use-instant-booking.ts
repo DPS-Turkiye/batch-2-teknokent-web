@@ -9,10 +9,11 @@ import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
 import { MENTOR_PAGE_QUERY_KEY } from "@/hooks/use-mentor-pages";
 import { useNeedChoices } from "@/hooks/use-need-choices";
 import type { MeetingItem } from "@/interfaces/meeting";
-import type {
-  InstantBookingPayload,
-  MentorAvailabilitySlot,
-  MentorProfile,
+import {
+  InstantBookingRefusal,
+  type InstantBookingPayload,
+  type MentorAvailabilitySlot,
+  type MentorProfile,
 } from "@/interfaces/mentor";
 import { UserRole } from "@/interfaces/session";
 import { getMeetings } from "@/lib/client/meetings";
@@ -20,11 +21,22 @@ import { bookMentorSlot } from "@/lib/client/mentors";
 import {
   instantBookingIssue,
   instantBookingPayload,
+  instantBookingRefusal,
   isInstantBookable,
   upcomingInstantBooking,
   type InstantBookingDraft,
 } from "@/lib/instant-booking";
 import type { MentorRequestNeedTopicId } from "@/lib/mentor-request-need";
+
+const REFUSAL_KEYS = {
+  [InstantBookingRefusal.Off]: "refused.off",
+  [InstantBookingRefusal.TooSoon]: "refused.tooSoon",
+  [InstantBookingRefusal.Held]: "refused.held",
+} as const;
+
+function emptyDraft(topicId: MentorRequestNeedTopicId): InstantBookingDraft {
+  return { topicId, otherSummary: "", note: "" };
+}
 
 /**
  * A startup member's instant booking of a mentor's open time, for a mentor who turned it on and still takes the
@@ -52,22 +64,30 @@ export function useInstantBooking(mentor: MentorProfile, viewOnly: boolean) {
   const [slot, setSlot] = useState<MentorAvailabilitySlot | null>(null);
   const [booked, setBooked] = useState<MeetingItem | null>(null);
   const [error, setError] = useState("");
-  const [draft, setDraft] = useState<InstantBookingDraft>({
-    topicId: choices.defaultTopicId,
-    otherSummary: "",
-    note: "",
-  });
+  const [typed, setTyped] = useState<InstantBookingDraft>(() =>
+    emptyDraft(choices.defaultTopicId),
+  );
+  // The topic list can change once the startup's programs load; a topic it no longer offers falls back.
+  const draft: InstantBookingDraft = choices.topics.some(
+    (topic) => topic.id === typed.topicId,
+  )
+    ? typed
+    : { ...typed, topicId: choices.defaultTopicId };
 
   const book = useMutation({
     mutationFn: (payload: InstantBookingPayload) =>
       bookMentorSlot(mentor.id, payload),
     onSuccess: (meeting) => {
       setBooked(meeting);
+      setTyped(emptyDraft(choices.defaultTopicId));
       void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: MENTOR_PAGE_QUERY_KEY });
     },
     onError: (caught) => {
-      setError(caught.message || t("failed"));
+      const refusal = instantBookingRefusal(caught);
+      setError(
+        refusal ? t(REFUSAL_KEYS[refusal]) : caught.message || t("failed"),
+      );
       // Every refusal means what the page shows is out of date: the time went, the mentor closed, or the
       // startup booked from another tab.
       void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
@@ -79,9 +99,12 @@ export function useInstantBooking(mentor: MentorProfile, viewOnly: boolean) {
   const held = available
     ? upcomingInstantBooking(meetings.data ?? [], mentor.id, now)
     : null;
+  // Until the startup's meetings are read, a booking it already holds is unknown. If they cannot be read, the
+  // backend still refuses a second one.
+  const meetingsKnown = !meetings.isPending;
   const change = (next: Partial<InstantBookingDraft>) => {
     setError("");
-    setDraft((current) => ({ ...current, ...next }));
+    setTyped((current) => ({ ...current, ...draft, ...next }));
   };
 
   return {
@@ -89,7 +112,10 @@ export function useInstantBooking(mentor: MentorProfile, viewOnly: boolean) {
     held,
     topics: choices.topics,
     canPick: (candidate: MentorAvailabilitySlot) =>
-      available && held === null && isInstantBookable(candidate, now),
+      available &&
+      meetingsKnown &&
+      held === null &&
+      isInstantBookable(candidate, now),
     slot,
     booked,
     draft,
@@ -102,7 +128,9 @@ export function useInstantBooking(mentor: MentorProfile, viewOnly: boolean) {
       setBooked(null);
       setSlot(candidate);
     },
+    // A booking on its way cannot be walked away from: its answer would land in no dialog, or another time's.
     close: () => {
+      if (book.isPending) return;
       setSlot(null);
       setBooked(null);
       setError("");

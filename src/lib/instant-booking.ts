@@ -1,8 +1,10 @@
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
-import type {
-  InstantBookingPayload,
-  MentorAvailabilitySlot,
+import {
+  InstantBookingRefusal,
+  type InstantBookingPayload,
+  type MentorAvailabilitySlot,
 } from "@/interfaces/mentor";
+import { ClientApiError } from "@/lib/client/api";
 import {
   supportAreaForNeedTopic,
   type MentorRequestNeedTopicId,
@@ -90,4 +92,16 @@ export function instantBookingPayload(
     topic: instantBookingTopic(draft),
     note: draft.note.trim(),
   };
+}
+
+/** Which of its booking rules the backend named in refusing; null for any other failure. */
+export function instantBookingRefusal(
+  error: unknown,
+): InstantBookingRefusal | null {
+  if (!(error instanceof ClientApiError)) return null;
+  return (
+    Object.values(InstantBookingRefusal).find(
+      (refusal) => refusal === error.code,
+    ) ?? null
+  );
 }

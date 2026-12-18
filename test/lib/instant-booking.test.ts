@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
-import type { MentorAvailabilitySlot } from "@/interfaces/mentor";
+import {
+  InstantBookingRefusal,
+  type MentorAvailabilitySlot,
+} from "@/interfaces/mentor";
+import { ClientApiError } from "@/lib/client/api";
 import {
   INSTANT_BOOKING_NOTE_MAX,
   InstantBookingIssue,
   instantBookingIssue,
   instantBookingPayload,
+  instantBookingRefusal,
   instantBookingTopic,
   isInstantBookable,
   upcomingInstantBooking,
@@ -112,5 +117,24 @@ describe("instant booking draft", () => {
       }),
     ).toBeNull();
     expect(instantBookingPayload("slot-1", { ...draft, note: "" })).toBeNull();
+  });
+
+  it("names the booking rule the backend refused on, and nothing else", () => {
+    expect(
+      instantBookingRefusal(
+        new ClientApiError("Kapalı", 409, "INSTANT_BOOKING_OFF"),
+      ),
+    ).toBe(InstantBookingRefusal.Off);
+    expect(
+      instantBookingRefusal(
+        new ClientApiError("Erken", 400, "INSTANT_BOOKING_TOO_SOON"),
+      ),
+    ).toBe(InstantBookingRefusal.TooSoon);
+    expect(
+      instantBookingRefusal(
+        new ClientApiError("Dolu", 409, "MENTOR_REQUESTS_FULL"),
+      ),
+    ).toBeNull();
+    expect(instantBookingRefusal(new Error("down"))).toBeNull();
   });
 });

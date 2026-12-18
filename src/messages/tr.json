@@ -1811,6 +1811,11 @@
       "badge": "Doğrudan rezervasyon",
       "note": "Girişimin notu"
     },
+    "refused": {
+      "off": "Bu mentor doğrudan rezervasyonu az önce kapattı. Bir mentorluk talebi gönderebilirsin.",
+      "tooSoon": "Bu saate 24 saatten az kaldı; daha ileri bir saat seç.",
+      "held": "Bu mentorla zaten yaklaşan bir rezervasyonun var. Yenisini o görüşmeden sonra yapabilirsin."
+    },
     "failed": "Rezervasyon yapılamadı. Tekrar dene."
   },
   "mentorCompare": {

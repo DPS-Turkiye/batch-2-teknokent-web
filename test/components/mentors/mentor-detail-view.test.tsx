@@ -385,7 +385,7 @@ describe("MentorDetailView", () => {
         await screen.findByText(/doğrudan rezervasyon yapabilirsin/),
       ).toBeInTheDocument();
       await user.click(
-        screen.getByRole("button", { name: /için rezervasyon yap$/ }),
+        await screen.findByRole("button", { name: /için rezervasyon yap$/ }),
       );
       const confirm = screen.getByRole("button", {
         name: "Rezervasyonu onayla",
@@ -439,6 +439,92 @@ describe("MentorDetailView", () => {
         topic: "Fiyatlandırma",
         note: "Kısa not",
       });
+    });
+
+    it("moves focus to the confirmation and starts the next booking from a clean form", async () => {
+      const user = userEvent.setup();
+      const slot = slotIn(48, "slot-48");
+      vi.mocked(bookMentorSlot).mockResolvedValue(bookedMeeting(slot));
+      renderView([slot]);
+
+      await user.click(
+        await screen.findByRole("button", { name: /için rezervasyon yap$/ }),
+      );
+      await user.type(screen.getByLabelText("Mentora kısa not"), "İlk not");
+      await user.click(
+        screen.getByRole("button", { name: "Rezervasyonu onayla" }),
+      );
+
+      await screen.findByRole("heading", { name: "Görüşmen onaylandı" });
+      expect(screen.getByRole("dialog")).toContainElement(
+        document.activeElement as HTMLElement,
+      );
+      await user.click(screen.getByRole("button", { name: "Kapat" }));
+      vi.mocked(getMeetings).mockResolvedValue([]);
+      await user.click(
+        await screen.findByRole("button", { name: /için rezervasyon yap$/ }),
+      );
+      expect(screen.getByLabelText("Mentora kısa not")).toHaveValue("");
+    });
+
+    it("cannot be closed while the booking is on its way", async () => {
+      const user = userEvent.setup();
+      const slot = slotIn(48, "slot-48");
+      let answer: (meeting: MeetingItem) => void = () => {};
+      vi.mocked(bookMentorSlot).mockReturnValue(
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+      );
+      renderView([slot]);
+
+      await user.click(
+        await screen.findByRole("button", { name: /için rezervasyon yap$/ }),
+      );
+      await user.type(screen.getByLabelText("Mentora kısa not"), "Not");
+      await user.click(
+        screen.getByRole("button", { name: "Rezervasyonu onayla" }),
+      );
+      await user.click(screen.getByRole("button", { name: "Vazgeç" }));
+      await user.keyboard("{Escape}");
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      answer(bookedMeeting(slot));
+      expect(
+        await screen.findByRole("heading", { name: "Görüşmen onaylandı" }),
+      ).toBeInTheDocument();
+    });
+
+    it("offers no time until it knows whether the startup already holds a booking", async () => {
+      vi.mocked(getMeetings).mockReturnValue(new Promise(() => {}));
+      renderView([slotIn(48, "slot-48")]);
+
+      expect(
+        await screen.findByText(/doğrudan rezervasyon yapabilirsin/),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /için rezervasyon yap$/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("explains in its own words when the mentor turned booking off meanwhile", async () => {
+      const user = userEvent.setup();
+      vi.mocked(bookMentorSlot).mockRejectedValue(
+        new ClientApiError("Conflict", 409, "INSTANT_BOOKING_OFF"),
+      );
+      renderView([slotIn(48, "slot-48")]);
+
+      await user.click(
+        await screen.findByRole("button", { name: /için rezervasyon yap$/ }),
+      );
+      await user.type(screen.getByLabelText("Mentora kısa not"), "Not");
+      await user.click(
+        screen.getByRole("button", { name: "Rezervasyonu onayla" }),
+      );
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Bu mentor doğrudan rezervasyonu az önce kapattı.",
+      );
     });
 
     it("does not offer a time less than a day away", async () => {
