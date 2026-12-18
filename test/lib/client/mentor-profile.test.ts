@@ -5,8 +5,10 @@ import { backendHttp, signedInUserId } from "@/lib/client/backend-http";
 import {
   createAvailabilitySlot,
   deleteAvailabilitySlot,
+  getInstantBooking,
   getMentorAvailability,
   getMentorProfile,
+  updateInstantBooking,
   updateMentorProfile,
 } from "@/lib/client/mentor-profile";
 
@@ -112,5 +114,34 @@ describe("mentor profile client, straight to the backend", () => {
     expect(backendHttp.delete).toHaveBeenCalledWith(
       `${OWN}/availability/slot-1`,
     );
+  });
+
+  it("reads and sets the mentor's own instant booking switch", async () => {
+    vi.mocked(backendHttp.get).mockResolvedValue({
+      status: 200,
+      data: { enabled: false },
+    });
+    vi.mocked(backendHttp.put).mockResolvedValue({
+      status: 200,
+      data: { enabled: true },
+    });
+
+    await expect(getInstantBooking()).resolves.toEqual({ enabled: false });
+    await expect(updateInstantBooking({ enabled: true })).resolves.toEqual({
+      enabled: true,
+    });
+    expect(backendHttp.get).toHaveBeenCalledWith(`${OWN}/instant-booking`);
+    expect(backendHttp.put).toHaveBeenCalledWith(`${OWN}/instant-booking`, {
+      enabled: true,
+    });
+  });
+
+  it("has no instant booking switch without a mentor profile", async () => {
+    vi.mocked(backendHttp.get).mockResolvedValue({
+      status: 404,
+      data: { message: "Mentor profile not found" },
+    });
+
+    await expect(getInstantBooking()).resolves.toBeNull();
   });
 });

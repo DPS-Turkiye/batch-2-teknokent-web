@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { MentorProgramLabels } from "@/components/mentor-labels/mentor-program-labels";
+import { InstantBookingDialog } from "@/components/mentors/instant-booking-dialog";
 import { MentorMeetingsFullBadge } from "@/components/mentors/mentor-meetings-full-badge";
 import { MentorRequestBlockNotice } from "@/components/mentors/mentor-request-block";
 import { MentorRequestDialog } from "@/components/mentors/mentor-request-dialog";
 import { MentorStudentProfile } from "@/components/mentors/mentor-student-profile";
 import { useAppSession } from "@/components/providers/session-provider";
+import { useInstantBooking } from "@/hooks/use-instant-booking";
 import { useMentorshipRequests } from "@/hooks/use-mentorship-requests";
 import { useOptionLabel } from "@/hooks/use-option-label";
 import type {
@@ -20,6 +22,7 @@ import type {
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import type { StartupContext } from "@/interfaces/startup";
+import { formatSlotDateTime } from "@/lib/format";
 import { mentorMeetingDurationMinutes } from "@/lib/meeting-duration";
 import {
   availabilityColumns,
@@ -60,6 +63,8 @@ export function MentorDetailView({
   const session = useAppSession();
   const mentorshipsQuery = useMentorshipRequests(UserRole.Mentee);
   const [requestOpen, setRequestOpen] = useState(false);
+  const booking = useInstantBooking(mentor, Boolean(viewOnlyPrograms));
+  const tBooking = useTranslations("instantBooking.detail");
   const firstName = mentorFirstName(mentor.fullName);
   const columns = availabilityColumns(slots, new Date(), 5, locale);
   const durationMinutes = mentorMeetingDurationMinutes(
@@ -330,14 +335,28 @@ export function MentorDetailView({
                       {column.label}
                     </p>
                     <div className="flex flex-col items-center gap-1.5 pb-2">
-                      {column.slots.map((slot) => (
-                        <span
-                          key={slot.id}
-                          className="rounded-[14px] bg-[#fdebdd] px-2.5 py-1.5 text-xs font-medium text-[#e86f22]"
-                        >
-                          {slotTimeLabel(slot.startsAt, locale)}
-                        </span>
-                      ))}
+                      {column.slots.map((slot) =>
+                        booking.canPick(slot) ? (
+                          <button
+                            key={slot.id}
+                            type="button"
+                            onClick={() => booking.open(slot)}
+                            aria-label={tBooking("pick", {
+                              time: formatSlotDateTime(slot.startsAt, locale),
+                            })}
+                            className="rounded-[14px] border border-[#e86f22] bg-[#fdebdd] px-2.5 py-1.5 text-xs font-medium text-[#e86f22] transition hover:bg-[#e86f22] hover:text-white"
+                          >
+                            {slotTimeLabel(slot.startsAt, locale)}
+                          </button>
+                        ) : (
+                          <span
+                            key={slot.id}
+                            className="rounded-[14px] bg-[#fdebdd] px-2.5 py-1.5 text-xs font-medium text-[#e86f22]"
+                          >
+                            {slotTimeLabel(slot.startsAt, locale)}
+                          </span>
+                        ),
+                      )}
                     </div>
                   </div>
                 ))}
@@ -349,6 +368,27 @@ export function MentorDetailView({
               </span>
               {t("pickable")}
             </p>
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            {booking.held ? (
+              <p
+                role="note"
+                className="rounded-lg bg-[#fff4ec] px-3 py-2.5 text-xs leading-[18px] text-[#9e4400]"
+              >
+                {tBooking("held", {
+                  when: formatSlotDateTime(booking.held.scheduledAt, locale),
+                })}{" "}
+                <Link
+                  href="/mentorships?tab=active"
+                  className="font-semibold underline"
+                >
+                  {tBooking("heldLink")}
+                </Link>
+              </p>
+            ) : booking.available && columns.length > 0 ? (
+              <p className="text-[11px] leading-4 text-[#676e78]">
+                {tBooking("hint")}
+              </p>
+            ) : null}
           </section>
 
           <section className="space-y-2.5 rounded-[10px] border border-[#e4e7ea] bg-[#fdebdd] p-4">
@@ -396,6 +436,14 @@ export function MentorDetailView({
           </section>
         </aside>
       </div>
+
+      {booking.slot ? (
+        <InstantBookingDialog
+          mentor={mentor}
+          slot={booking.slot}
+          booking={booking}
+        />
+      ) : null}
 
       {requestOpen ? (
         <MentorRequestDialog

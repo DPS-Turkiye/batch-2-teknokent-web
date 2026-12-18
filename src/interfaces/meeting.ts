@@ -85,4 +85,7 @@ export type MeetingItem = {
   cancelNote?: string | null;
   /** Cancelled less than 24 hours before the start. */
   cancelledLate?: boolean;
+  /** A startup booked one of the mentor's open times outright, with `bookingNote` for the mentor. */
+  instantBooking?: boolean;
+  bookingNote?: string | null;
 };
