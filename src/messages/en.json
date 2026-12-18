@@ -2849,6 +2849,26 @@
       "REJECTED": "Not accepted"
     }
   },
+  "mentorProgramJoin": {
+    "title": "Your program memberships",
+    "loading": "Loading...",
+    "loadFailed": "Your programs could not be loaded.",
+    "empty": "You are not in a program yet.",
+    "status": {
+      "PENDING": "Awaiting coordinator approval",
+      "ACCEPTED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "open": "Join another program",
+    "pickLegend": "Choose the programs you want to join",
+    "pickHint": "Each program's coordinator approves your request separately.",
+    "noneOpen": "There is no other open program you can join right now.",
+    "cancel": "Cancel",
+    "send": "Send request",
+    "sending": "Sending...",
+    "sent": "{count, plural, one {Your request was sent to the coordinator.} other {Your requests were sent to the coordinators.}}",
+    "failed": "The request could not be sent."
+  },
   "workspace": {
     "opening": "Opening your workspace…"
   },
