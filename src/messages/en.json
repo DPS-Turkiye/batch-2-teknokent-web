@@ -1768,6 +1768,54 @@
       "MONTH": "{name} has reached their meeting limit for this month. You can still match and plan."
     }
   },
+  "instantBooking": {
+    "setting": {
+      "title": "Instant booking",
+      "label": "Let startups book my open times directly",
+      "hint": "When on, startups book one of your open times with a topic and a short note, and the meeting is confirmed without waiting for you. A time is booked at least 24 hours ahead, and a startup can hold one upcoming booking with you at a time. Pausing, your mentee limit and your meeting cap still apply; bookings count toward the cap. You get the same notification and email as for a new request, and you can cancel a booking from your calendar with a reason, which opens the time again. Requests already waiting stay as they are.",
+      "loadFailed": "This setting could not be loaded.",
+      "saveFailed": "The setting could not be saved. Try again."
+    },
+    "detail": {
+      "hint": "Click a time to book it directly; the meeting is confirmed at once. A time is booked at least 24 hours ahead.",
+      "pick": "Book {time}",
+      "held": "You have a booking with this mentor on {when}. You can book again after that meeting.",
+      "heldLink": "Go to my meetings"
+    },
+    "dialog": {
+      "title": "Instant booking",
+      "with": "With {name}",
+      "when": "{when} · {minutes} min",
+      "topic": "Topic",
+      "otherPlaceholder": "Describe the topic in a few words",
+      "note": "Short note for the mentor",
+      "notePlaceholder": "Briefly say what you want to talk about and what the mentor should prepare.",
+      "noteCount": "{count}/{max}",
+      "confirmHint": "When you confirm, the meeting is booked and the mentor gets a notification and an email.",
+      "cancel": "Cancel",
+      "confirm": "Confirm booking",
+      "submitting": "Booking…",
+      "close": "Close",
+      "issueTopic": "Describe the topic in a few words.",
+      "issueNote": "Write a short note for the mentor.",
+      "issueNoteTooLong": "The note can be at most 500 characters."
+    },
+    "done": {
+      "title": "Your meeting is confirmed",
+      "body": "Your meeting with {name} on {when} is booked. The mentor got a notification and an email.",
+      "link": "Go to my meetings"
+    },
+    "meeting": {
+      "badge": "Instant booking",
+      "note": "Startup's note"
+    },
+    "refused": {
+      "off": "This mentor has just turned off instant booking. You can send a mentorship request instead.",
+      "tooSoon": "This time is less than 24 hours away; pick a later one.",
+      "held": "You already have an upcoming booking with this mentor. You can book another after that meeting."
+    },
+    "failed": "The booking could not be made. Try again."
+  },
   "mentorCompare": {
     "title": "Compare mentors",
     "loadFailed": "Couldn't load mentors.",

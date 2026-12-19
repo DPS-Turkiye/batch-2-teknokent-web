@@ -3,6 +3,7 @@ import type {
   MentorAvailabilitySettings,
   MentorAvailabilitySlot,
   MentorAvailabilityWeek,
+  MentorInstantBooking,
   MentorMeetingCap,
   MentorMeetingCapPayload,
   MentorProfile,
@@ -82,6 +83,29 @@ export async function updateMeetingCap(payload: MentorMeetingCapPayload) {
   return requireSuccess(
     await backendHttp.put<MentorMeetingCap>(
       await ownMentorPath("/meeting-cap"),
+      payload,
+    ),
+  );
+}
+
+/** Null while there is nothing to switch: no mentor profile yet, or a backend released before this setting. */
+export async function getInstantBooking(): Promise<MentorInstantBooking | null> {
+  try {
+    return requireSuccess(
+      await backendHttp.get<MentorInstantBooking>(
+        await ownMentorPath("/instant-booking"),
+      ),
+    );
+  } catch (error) {
+    if (isNotFound(error)) return null;
+    throw error;
+  }
+}
+
+export async function updateInstantBooking(payload: MentorInstantBooking) {
+  return requireSuccess(
+    await backendHttp.put<MentorInstantBooking>(
+      await ownMentorPath("/instant-booking"),
       payload,
     ),
   );

@@ -99,6 +99,28 @@ export type MentorMeetingCapPayload = {
 /** The signed-in mentor's cap, with the meetings the current period already holds. */
 export type MentorMeetingCap = MentorMeetingCapPayload & { used: number };
 
+/** Whether the signed-in mentor lets startups book their open times outright; a save sends and answers the same. */
+export type MentorInstantBooking = { enabled: boolean };
+
+/** A startup member's booking of one of a mentor's open times; the startup is the caller's own. */
+export type InstantBookingPayload = {
+  slotId: string;
+  /** What the meeting is about, as the request form names it. */
+  topic: string;
+  /** A short note for the mentor, at most 500 characters. */
+  note: string;
+};
+
+/** The backend's codes for a booking it refuses; the pause, mentee limit and meeting cap have their own. */
+export enum InstantBookingRefusal {
+  /** The mentor turned instant booking off. */
+  Off = "INSTANT_BOOKING_OFF",
+  /** The time is less than 24 hours away. */
+  TooSoon = "INSTANT_BOOKING_TOO_SOON",
+  /** The startup already holds an upcoming booking with this mentor. */
+  Held = "INSTANT_BOOKING_HELD",
+}
+
 /** A mentor whose current week or month is full, and the first day a startup can meet them again. */
 export type MentorMeetingsFull = {
   period: MeetingCapPeriod;
@@ -146,6 +168,8 @@ export interface MentorProfile {
   requestBlock?: MentorRequestBlock | null;
   /** For a mentee: set while the mentor's current week or month of meetings is full. */
   meetingsFull?: MentorMeetingsFull | null;
+  /** Startups may book the mentor's open times outright; absent from a backend released before it. */
+  instantBooking?: boolean;
 }
 
 /** A student mentor's studies, shown to mentees. */

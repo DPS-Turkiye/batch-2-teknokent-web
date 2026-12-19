@@ -1770,6 +1770,54 @@
       "MONTH": "{name} bu ayki görüşme sınırına ulaştı. Yine de eşleştirebilir ve planlayabilirsin."
     }
   },
+  "instantBooking": {
+    "setting": {
+      "title": "Doğrudan rezervasyon",
+      "label": "Girişimler açık saatlerimi doğrudan ayırabilsin",
+      "hint": "Açıkken girişimler açık saatlerinden birini bir konu ve kısa bir notla ayırır; görüşme senin onayını beklemeden kesinleşir. En az 24 saat önceden ayrılır ve bir girişim seninle aynı anda tek bir yaklaşan rezervasyon tutabilir. Duraklatma, mentee sınırı ve görüşme sınırı geçerlidir; rezervasyonlar görüşme sınırına sayılır. Her rezervasyonda yeni talepteki gibi bildirim ve e-posta alırsın; gerekirse görüşmeyi takviminden bir nedenle iptal edebilirsin ve saat yeniden açılır. Bekleyen talepler olduğu gibi kalır.",
+      "loadFailed": "Bu ayar yüklenemedi.",
+      "saveFailed": "Ayar kaydedilemedi. Tekrar dene."
+    },
+    "detail": {
+      "hint": "Bir saate tıklayarak doğrudan rezervasyon yapabilirsin; görüşme hemen kesinleşir. Rezervasyon en az 24 saat önceden yapılır.",
+      "pick": "{time} için rezervasyon yap",
+      "held": "Bu mentorla {when} için bir rezervasyonun var. Yenisini o görüşmeden sonra yapabilirsin.",
+      "heldLink": "Görüşmelerime git"
+    },
+    "dialog": {
+      "title": "Doğrudan rezervasyon",
+      "with": "{name} ile",
+      "when": "{when} · {minutes} dk",
+      "topic": "Konu",
+      "otherPlaceholder": "Konuyu birkaç kelimeyle yaz",
+      "note": "Mentora kısa not",
+      "notePlaceholder": "Neyi konuşmak istediğini ve neye hazırlanmasını istediğini kısaca yaz.",
+      "noteCount": "{count}/{max}",
+      "confirmHint": "Onayladığında görüşme kesinleşir ve mentora bildirim ile e-posta gider.",
+      "cancel": "Vazgeç",
+      "confirm": "Rezervasyonu onayla",
+      "submitting": "Ayrılıyor…",
+      "close": "Kapat",
+      "issueTopic": "Konuyu birkaç kelimeyle yaz.",
+      "issueNote": "Mentora kısa bir not yaz.",
+      "issueNoteTooLong": "Not en fazla 500 karakter olabilir."
+    },
+    "done": {
+      "title": "Görüşmen onaylandı",
+      "body": "{name} ile {when} görüşmen kesinleşti. Mentora bildirim ve e-posta gitti.",
+      "link": "Görüşmelerime git"
+    },
+    "meeting": {
+      "badge": "Doğrudan rezervasyon",
+      "note": "Girişimin notu"
+    },
+    "refused": {
+      "off": "Bu mentor doğrudan rezervasyonu az önce kapattı. Bir mentorluk talebi gönderebilirsin.",
+      "tooSoon": "Bu saate 24 saatten az kaldı; daha ileri bir saat seç.",
+      "held": "Bu mentorla zaten yaklaşan bir rezervasyonun var. Yenisini o görüşmeden sonra yapabilirsin."
+    },
+    "failed": "Rezervasyon yapılamadı. Tekrar dene."
+  },
   "mentorCompare": {
     "title": "Mentor Karşılaştırması",
     "loadFailed": "Mentorlar yüklenemedi.",

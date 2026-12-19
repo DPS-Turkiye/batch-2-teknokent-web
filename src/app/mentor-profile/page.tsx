@@ -19,6 +19,7 @@ import { AvailabilityDialog } from "@/components/mentor-profile/availability-dia
 import { MentorProgramJoinCard } from "@/components/mentor-profile/mentor-program-join-card";
 import { PersonalInfoCard } from "@/components/mentor-profile/personal-info-card";
 import { EducationListEditor } from "@/components/mentors/education-list-editor";
+import { MentorInstantBookingSetting } from "@/components/mentors/mentor-instant-booking-setting";
 import { MentorMeetingCapSetting } from "@/components/mentors/mentor-meeting-cap-setting";
 import { MentorRequestPauseReminder } from "@/components/mentors/mentor-request-pause-reminder";
 import { MentorStudentProfile } from "@/components/mentors/mentor-student-profile";
@@ -832,6 +833,7 @@ function ProfileBody({ profile }: { profile: MentorProfile }) {
               <div className="flex flex-col gap-4 border-t border-[#e4e7ea] pt-4">
                 <MentorRequestPauseSetting className="" />
                 <MentorMeetingCapSetting />
+                <MentorInstantBookingSetting />
               </div>
             </Card>
 

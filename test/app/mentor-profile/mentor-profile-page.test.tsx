@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import MentorProfilePage from "@/app/mentor-profile/page";
 import { useMentorCv } from "@/hooks/use-mentor-cv";
+import type { useMentorInstantBooking } from "@/hooks/use-mentor-instant-booking";
 import { useMentorProgramLabels } from "@/hooks/use-mentor-labels";
 import type { useMentorMeetingCap } from "@/hooks/use-mentor-meeting-cap";
 import {
@@ -130,6 +131,15 @@ const meetingCap: ReturnType<typeof useMentorMeetingCap> = {
 };
 vi.mock("@/hooks/use-mentor-meeting-cap", () => ({
   useMentorMeetingCap: vi.fn(() => meetingCap),
+}));
+const instantBooking: ReturnType<typeof useMentorInstantBooking> = {
+  enabled: false,
+  loadFailed: false,
+  saveFailed: false,
+  toggle: vi.fn(),
+};
+vi.mock("@/hooks/use-mentor-instant-booking", () => ({
+  useMentorInstantBooking: vi.fn(() => instantBooking),
 }));
 vi.mock("@/hooks/use-profile-photo", () => ({
   useProfilePhoto: vi.fn(() => profilePhoto),
@@ -759,7 +769,7 @@ describe("MentorProfilePage", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps the request pause and the meeting limit in the Görüşme tercihleri card", () => {
+  it("keeps the request pause, the meeting limit and instant booking in the Görüşme tercihleri card", () => {
     mockAll();
     render(<MentorProfilePage />);
 
@@ -775,6 +785,11 @@ describe("MentorProfilePage", () => {
       within(card).getByRole("heading", { name: "Görüşme sınırı" }),
     ).toBeInTheDocument();
     expect(within(card).getByText("Bu hafta 1/2 görüşme")).toBeInTheDocument();
+    expect(
+      within(card).getByRole("switch", {
+        name: "Girişimler açık saatlerimi doğrudan ayırabilsin",
+      }),
+    ).toHaveAttribute("aria-checked", "false");
   });
 
   it("notes what is still empty", () => {
