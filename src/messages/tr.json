@@ -5894,6 +5894,53 @@
     "saving": "Kaydediliyor…",
     "resolve": "Çözüldü olarak işaretle"
   },
+  "adminReports": {
+    "title": "Resmî raporlar",
+    "description": "Seçtiğin programlar için PDF ve Excel raporu oluştur. Kayıtlı raporları tüm yöneticiler görebilir.",
+    "make": "Rapor oluştur",
+    "none": "Henüz oluşturulmuş rapor yok.",
+    "showAll": "Tümünü göster ({count})",
+    "period": "{from} – {to}",
+    "madeBy": "{name} · {at}",
+    "unknownPerson": "Silinmiş kullanıcı",
+    "file": {
+      "pdf": "PDF",
+      "xlsx": "Excel"
+    },
+    "downloadFor": {
+      "pdf": "PDF indir: {report}",
+      "xlsx": "Excel indir: {report}"
+    },
+    "downloadFailed": "Dosya indirilemedi. Tekrar dene.",
+    "delete": "Sil",
+    "deleteFor": "Raporu sil: {report}",
+    "deleteTitle": "Rapor silinsin mi?",
+    "deleteBody": "{programs} için oluşturulan rapor, PDF ve Excel dosyalarıyla birlikte tüm yöneticiler için kalıcı olarak silinir.",
+    "deleteConfirm": "Raporu sil",
+    "deleting": "Siliniyor…",
+    "deleted": "Rapor silindi.",
+    "deleteFailed": "Rapor silinemedi. Tekrar dene.",
+    "cancel": "Vazgeç",
+    "programs": "Programlar",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "datesHint": "Başlangıç, seçtiğin programların en erken başlangıç günüyle dolar; değiştirebilirsin.",
+    "note": "Rapor notu (isteğe bağlı)",
+    "scores": "Mentor puanları",
+    "scoresHint": "Mentor, konu ve etiket başına ortalama puanlar.",
+    "comments": "Yorumlar",
+    "commentsHint": "Değerlendirme formlarındaki yorumlar; yazanın adı olmadan, yalnızca ayıyla.",
+    "problem": {
+      "programs": "En az bir program seç.",
+      "tooMany": "Bir rapora en fazla 20 program ekleyebilirsin.",
+      "dates": "Başlangıç ve bitiş gününü seç.",
+      "order": "Bitiş, başlangıçtan önce olamaz."
+    },
+    "create": "Oluştur",
+    "making": "Oluşturuluyor…",
+    "created": "Rapor oluşturuldu.",
+    "createFailed": "Rapor oluşturulamadı. Tekrar dene."
+  },
   "adminReporting": {
     "ranges": {
       "8": "Son 8 hafta",

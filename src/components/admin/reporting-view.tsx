@@ -17,6 +17,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { AdminReportsCard } from "@/components/admin/admin-reports-card";
 import {
   AdminIcon,
   AdminOverlay,
@@ -69,7 +70,12 @@ export function ReportingView() {
   if (!query.data) {
     return <QueryNotice isLoading={query.isLoading} error={query.error} />;
   }
-  return <ProgramReporting data={query.data} />;
+  return (
+    <div className="space-y-5">
+      <AdminReportsCard programs={query.data.programs} />
+      <ProgramReporting data={query.data} />
+    </div>
+  );
 }
 
 /**
