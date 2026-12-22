@@ -9,10 +9,12 @@ import {
 } from "@/interfaces/coordinator-meetings";
 import { MeetingFeedbackSide } from "@/interfaces/program-report";
 import {
+  downloadCoordinatorMeetings,
   getCoordinatorMeeting,
   getCoordinatorMeetings,
 } from "@/lib/client/coordinator-meetings";
 import { EMPTY_MEETING_FILTERS } from "@/lib/coordinator-meetings";
+import { useToastStore } from "@/stores/toast-store";
 import { MentorMeetingMode } from "@/types/mentor-request";
 import {
   meetingDetail,
@@ -24,6 +26,7 @@ import { renderWithQueryClient } from "@test/test-utils";
 vi.mock("@/lib/client/coordinator-meetings", () => ({
   getCoordinatorMeetings: vi.fn(),
   getCoordinatorMeeting: vi.fn(),
+  downloadCoordinatorMeetings: vi.fn(),
 }));
 
 describe("CoordinatorMeetingsView", () => {
@@ -56,6 +59,46 @@ describe("CoordinatorMeetingsView", () => {
       }),
     );
     vi.mocked(getCoordinatorMeeting).mockResolvedValue(meetingDetail());
+  });
+
+  it("downloads the list and shows why when it cannot", async () => {
+    const user = userEvent.setup();
+    vi.mocked(downloadCoordinatorMeetings).mockRejectedValueOnce(
+      new Error("Sunucuya ulaşılamadı."),
+    );
+    renderWithQueryClient(<CoordinatorMeetingsView />);
+    const button = screen.getByRole("button", { name: "Excel (.xlsx) indir" });
+    expect(button).toBeDisabled();
+    await screen.findByText("Nova Robotics");
+
+    await user.click(button);
+
+    expect(downloadCoordinatorMeetings).toHaveBeenCalledOnce();
+    await waitFor(() =>
+      expect(
+        useToastStore.getState().toasts.map((toast) => toast.message),
+      ).toContain("Sunucuya ulaşılamadı."),
+    );
+  });
+
+  it("cannot download an empty list", async () => {
+    vi.mocked(getCoordinatorMeetings).mockResolvedValue(
+      meetingList({
+        meetings: {
+          content: [],
+          page: 0,
+          size: 25,
+          totalElements: 0,
+          totalPages: 0,
+        },
+      }),
+    );
+    renderWithQueryClient(<CoordinatorMeetingsView />);
+
+    await screen.findByText("Bu filtrelere uyan görüşme yok.");
+    expect(
+      screen.getByRole("button", { name: "Excel (.xlsx) indir" }),
+    ).toBeDisabled();
   });
 
   it("lists every meeting with its program, people, topic, type, length and status", async () => {
