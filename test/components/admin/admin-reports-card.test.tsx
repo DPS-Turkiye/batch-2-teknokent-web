@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AdminReportsCard } from "@/components/admin/admin-reports-card";
-import { AdminReportFile } from "@/interfaces/admin-report";
+import { AdminReportFile, type AdminReport } from "@/interfaces/admin-report";
 import {
   createAdminReport,
   deleteAdminReport,
@@ -99,7 +99,7 @@ describe("Raporlama → Resmî raporlar", () => {
 
   it("keeps the form open with the backend's reason when the report cannot be made", async () => {
     vi.mocked(createAdminReport).mockRejectedValue(
-      new ClientApiError("Dosya depolama ayarlanmamış.", 503),
+      new ClientApiError("Sunucu şu an yanıt vermiyor.", 503),
     );
     const { user, dialog } = await openForm();
 
@@ -107,15 +107,51 @@ describe("Raporlama → Resmî raporlar", () => {
     await user.click(dialog.getByRole("button", { name: "Oluştur" }));
 
     expect(await dialog.findByRole("alert")).toHaveTextContent(
-      "Dosya depolama ayarlanmamış.",
+      "Sunucu şu an yanıt vermiyor.",
     );
+    // The report may have been made all the same, as after a timeout.
+    await waitFor(() => expect(getAdminReports).toHaveBeenCalledTimes(2));
+  });
+
+  it("stays open until the report is made, so its answer cannot close a newer form", async () => {
+    let finish: (report: AdminReport) => void = () => undefined;
+    vi.mocked(createAdminReport).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { user, dialog } = await openForm();
+
+    await user.click(dialog.getByRole("checkbox", { name: "Atlas" }));
+    await user.click(dialog.getByRole("button", { name: "Oluştur" }));
+    expect(dialog.getByRole("button", { name: "Vazgeç" })).toBeDisabled();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    finish(adminReport());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(createAdminReport).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives the focus back to the button when the form is closed", async () => {
+    const { user, dialog } = await openForm();
+
+    expect(dialog.getByRole("checkbox", { name: "Atlas" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Rapor oluştur" })).toHaveFocus();
   });
 
   it("downloads either file of a saved report", async () => {
     const user = userEvent.setup();
     renderWithQueryClient(<AdminReportsCard programs={programs} />);
 
-    await user.click(await screen.findByRole("button", { name: /^PDF indir/ }));
+    expect(
+      await screen.findByText("1 Eki 2026 – 22 Ara 2026"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^PDF indir/ }));
     expect(downloadAdminReport).toHaveBeenLastCalledWith(
       adminReport(),
       AdminReportFile.Pdf,

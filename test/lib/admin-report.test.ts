@@ -44,11 +44,18 @@ describe("official report form", () => {
   });
 
   it("starts from the earliest chosen program, or the day one was added without a start date", () => {
-    expect(defaultReportStart(programs, [])).toBe("");
-    expect(defaultReportStart(programs, ["atlas"])).toBe("2026-10-01");
-    expect(defaultReportStart(programs, ["atlas", "kuzey"])).toBe("2026-09-15");
-    expect(defaultReportStart(programs, ["atlas", "undated"])).toBe(
-      "2026-09-01",
+    const start = (...ids: string[]) =>
+      defaultReportStart(programs, ids, "2026-12-22");
+
+    expect(start()).toBe("");
+    expect(start("atlas")).toBe("2026-10-01");
+    expect(start("atlas", "kuzey")).toBe("2026-09-15");
+    expect(start("atlas", "undated")).toBe("2026-09-01");
+  });
+
+  it("starts today for a program that has not started yet", () => {
+    expect(defaultReportStart(programs, ["atlas"], "2026-09-20")).toBe(
+      "2026-09-20",
     );
   });
 
@@ -72,6 +79,7 @@ describe("official report form", () => {
     expect(adminReportProblem({ ...chosen, to: "" }, "2026-10-01")).toBe(
       "dates",
     );
+    expect(adminReportProblem(chosen, "0202-10-01")).toBe("dates");
     expect(adminReportProblem(chosen, "2026-12-23")).toBe("order");
     expect(adminReportProblem(chosen, "2026-12-22")).toBeNull();
   });

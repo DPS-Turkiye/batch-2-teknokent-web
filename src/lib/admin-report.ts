@@ -9,6 +9,7 @@ import { isoDay } from "@/lib/coordinator-calendar";
 /** The backend's limits. */
 export const ADMIN_REPORT_NOTE_MAX = 2000;
 export const ADMIN_REPORT_PROGRAMS_MAX = 20;
+const ADMIN_REPORT_FIRST_DAY = "2000-01-01";
 
 export type AdminReportForm = {
   programIds: string[];
@@ -39,15 +40,22 @@ export function emptyAdminReportForm(today: string): AdminReportForm {
   };
 }
 
-/** The earliest start of the chosen programs, or the day one was added when it has no start date. */
+/**
+ * The earliest start of the chosen programs, or the day one was added when it has no start date. Never after today, so
+ * a program that has not started yet still gives days in order.
+ */
 export function defaultReportStart(
   programs: readonly ReportProgram[],
   programIds: readonly string[],
+  today: string,
 ) {
   return programs
     .filter((program) => programIds.includes(program.id))
     .map((program) => program.startDate ?? isoDay(new Date(program.createdAt)))
-    .reduce((first, day) => (first === "" || day < first ? day : first), "");
+    .reduce(
+      (first, day) => (day < first ? day : first),
+      programIds.length === 0 ? "" : today,
+    );
 }
 
 export function toggleReportProgram(
@@ -66,7 +74,8 @@ export function adminReportProblem(
 ): AdminReportProblem | null {
   if (form.programIds.length === 0) return "programs";
   if (form.programIds.length > ADMIN_REPORT_PROGRAMS_MAX) return "tooMany";
-  if (!from || !form.to) return "dates";
+  // A half-typed year ("0202") counts as no day yet.
+  if (from < ADMIN_REPORT_FIRST_DAY || !form.to) return "dates";
   return from > form.to ? "order" : null;
 }
 

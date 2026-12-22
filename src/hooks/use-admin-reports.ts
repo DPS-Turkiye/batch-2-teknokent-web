@@ -87,7 +87,10 @@ export function useAdminReports() {
     isDownloading: download.isPending,
     deleting,
     askDelete: setDeleting,
-    cancelDelete: () => setDeleting(null),
+    // Not while it is being deleted: the answer would then close a confirm opened since.
+    cancelDelete: () => {
+      if (!remove.isPending) setDeleting(null);
+    },
     confirmDelete: () => {
       if (deleting) remove.mutate(deleting);
     },
@@ -100,23 +103,26 @@ export type AdminReportsState = ReturnType<typeof useAdminReports>;
 /** The "make a report" form. The start day follows the chosen programs until the admin sets one. */
 export function useAdminReportForm(
   programs: readonly AdminProgram[],
-  onDone: () => void,
+  onClose: () => void,
 ) {
   const t = useTranslations("adminReports");
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const [form, setForm] = useState(() =>
-    emptyAdminReportForm(isoDay(new Date())),
-  );
-  const from = form.from ?? defaultReportStart(programs, form.programIds);
+  const [today] = useState(() => isoDay(new Date()));
+  const [form, setForm] = useState(() => emptyAdminReportForm(today));
+  const from =
+    form.from ?? defaultReportStart(programs, form.programIds, today);
   const problem = adminReportProblem(form, from);
 
   const create = useMutation({
     mutationFn: createAdminReport,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ADMIN_REPORTS_QUERY_KEY });
       showToast({ message: t("created"), tone: ToastTone.Success });
-      onDone();
+      onClose();
+    },
+    // After a failure too: a request that timed out may still have made its report.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_REPORTS_QUERY_KEY });
     },
   });
 
@@ -137,6 +143,10 @@ export function useAdminReportForm(
       if (!problem && !create.isPending) {
         create.mutate(adminReportPayload(form, from));
       }
+    },
+    /** Not while the report is being made: its answer, good or bad, belongs to this form. */
+    close: () => {
+      if (!create.isPending) onClose();
     },
     isSaving: create.isPending,
     saveError: create.error

@@ -17,7 +17,7 @@ import {
 } from "@/hooks/use-admin-reports";
 import type { AdminProgram } from "@/interfaces/admin-overview";
 import { AdminReportFile, type AdminReport } from "@/interfaces/admin-report";
-import { formatDateTime, formatLongDate } from "@/lib/utils";
+import { formatCalendarDay, formatDateTime } from "@/lib/utils";
 
 /** Raporlama → Resmî raporlar: make an official report, and open or delete the saved ones. Admins only. */
 export function AdminReportsCard({
@@ -90,8 +90,8 @@ function ReportRow({
   const t = useTranslations("adminReports");
   const locale = useLocale();
   const period = t("period", {
-    from: formatLongDate(report.from, locale),
-    to: formatLongDate(report.to, locale),
+    from: formatCalendarDay(report.from, locale),
+    to: formatCalendarDay(report.to, locale),
   });
   // Every row has the same buttons, so their names say which report they act on.
   const name = `${report.programNames}, ${period}`;
