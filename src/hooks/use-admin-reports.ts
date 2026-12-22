@@ -70,8 +70,9 @@ export function useAdminReports() {
         tone: ToastTone.Error,
       }),
     // After a failure too: another admin may have deleted it first.
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: ADMIN_REPORTS_QUERY_KEY }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ADMIN_REPORTS_QUERY_KEY });
+    },
   });
 
   return {
