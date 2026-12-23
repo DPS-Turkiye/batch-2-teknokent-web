@@ -25,6 +25,8 @@ export type AdminProgram = {
   coordinatorIds?: string[];
   /** The institution that runs the program (ODTÜ Teknokent for every older one). */
   institutionId: string;
+  /** yyyy-mm-dd; null when the program has none, and absent from a backend without official reports. */
+  startDate?: string | null;
   startupCount: number;
   acceptedMentorCount: number;
   pendingMentorCount: number;

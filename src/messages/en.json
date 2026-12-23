@@ -5894,6 +5894,53 @@
     "saving": "Saving…",
     "resolve": "Mark as resolved"
   },
+  "adminReports": {
+    "title": "Official reports",
+    "description": "Make a PDF and Excel report for the programs you choose. Every admin can see the saved reports.",
+    "make": "Make a report",
+    "none": "No reports yet.",
+    "showAll": "Show all ({count})",
+    "period": "{from} – {to}",
+    "madeBy": "{name} · {at}",
+    "unknownPerson": "Deleted user",
+    "file": {
+      "pdf": "PDF",
+      "xlsx": "Excel"
+    },
+    "downloadFor": {
+      "pdf": "Download PDF: {report}",
+      "xlsx": "Download Excel: {report}"
+    },
+    "downloadFailed": "The file could not be downloaded. Try again.",
+    "delete": "Delete",
+    "deleteFor": "Delete report: {report}",
+    "deleteTitle": "Delete this report?",
+    "deleteBody": "The report for {programs} and its PDF and Excel files will be permanently deleted for every admin.",
+    "deleteConfirm": "Delete report",
+    "deleting": "Deleting…",
+    "deleted": "Report deleted.",
+    "deleteFailed": "The report could not be deleted. Try again.",
+    "cancel": "Cancel",
+    "programs": "Programs",
+    "from": "Start",
+    "to": "End",
+    "datesHint": "The start is filled with the earliest start of the programs you choose; you can change it.",
+    "note": "Report note (optional)",
+    "scores": "Mentor scores",
+    "scoresHint": "Average scores per mentor, topic and label.",
+    "comments": "Comments",
+    "commentsHint": "The comments on the feedback forms, without the writer’s name and with only the month.",
+    "problem": {
+      "programs": "Choose at least one program.",
+      "tooMany": "A report can cover at most 20 programs.",
+      "dates": "Choose the start and end day.",
+      "order": "The end cannot be before the start."
+    },
+    "create": "Create",
+    "making": "Creating…",
+    "created": "Report created.",
+    "createFailed": "The report could not be created. Try again."
+  },
   "adminReporting": {
     "ranges": {
       "8": "Last 8 weeks",

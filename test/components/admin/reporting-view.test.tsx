@@ -29,6 +29,10 @@ vi.mock("@/lib/client/program-institutions", () => ({
   getInstitutions: vi.fn(),
 }));
 
+vi.mock("@/lib/client/admin-reports", () => ({
+  getAdminReports: vi.fn(() => Promise.resolve([])),
+}));
+
 vi.mock("@/hooks/use-program-report", () => ({
   useProgramMeetingRatings: vi.fn(),
   useProgramMeetingFeedback: () => meetingFeedbackState(),
@@ -40,6 +44,14 @@ describe("admin Raporlama", () => {
       successQuery(programMeetingRatings()),
     );
     vi.mocked(getInstitutions).mockResolvedValue([odtuTeknokent]);
+  });
+
+  it("offers the official report above the figures of one program", () => {
+    renderWithQueryClient(<ReportingView />);
+
+    expect(
+      screen.getByRole("region", { name: "Resmî raporlar" }),
+    ).toBeInTheDocument();
   });
 
   it("fills Memnuniyet from the post-meeting ratings and shows them in detail", () => {

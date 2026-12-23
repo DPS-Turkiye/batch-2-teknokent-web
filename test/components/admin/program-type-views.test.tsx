@@ -19,6 +19,10 @@ vi.mock("@/lib/client/program-institutions", () => ({
   getInstitutions: vi.fn(() => Promise.resolve([odtuTeknokent])),
 }));
 
+vi.mock("@/lib/client/admin-reports", () => ({
+  getAdminReports: vi.fn(() => Promise.resolve([])),
+}));
+
 const state = vi.hoisted(() => ({ overview: null as AdminOverview | null }));
 
 vi.mock("next/navigation", () => ({
