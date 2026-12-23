@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCoordinatorMeetings } from "@/hooks/use-coordinator-meetings";
 import { MeetingListStatus } from "@/interfaces/coordinator-meetings";
 import {
+  downloadCoordinatorMeetings,
   getCoordinatorMeeting,
   getCoordinatorMeetings,
 } from "@/lib/client/coordinator-meetings";
@@ -19,6 +20,7 @@ import { createTestQueryClient } from "@test/test-utils";
 vi.mock("@/lib/client/coordinator-meetings", () => ({
   getCoordinatorMeetings: vi.fn(),
   getCoordinatorMeeting: vi.fn(),
+  downloadCoordinatorMeetings: vi.fn(),
 }));
 
 function renderMeetings() {
@@ -188,6 +190,39 @@ describe("useCoordinatorMeetings", () => {
 
     expect(result.current.selectedId).toBeNull();
     expect(result.current.detail).toBeNull();
+  });
+
+  it("asks for the file with the filters and the days on screen", async () => {
+    const { result } = renderMeetings();
+    await waitFor(() => expect(result.current.canExport).toBe(true));
+
+    act(() => result.current.setMentor("mentor-1"));
+    // The rows on screen still belong to the old filters.
+    expect(result.current.canExport).toBe(false);
+    await waitFor(() => expect(result.current.canExport).toBe(true));
+    act(() => result.current.exportFile());
+
+    await waitFor(() =>
+      expect(vi.mocked(downloadCoordinatorMeetings).mock.calls[0]?.[0]).toEqual(
+        {
+          ...EMPTY_MEETING_FILTERS,
+          mentorId: "mentor-1",
+          from: "2026-10-08",
+          to: "2026-12-07",
+        },
+      ),
+    );
+  });
+
+  it("has no file to offer for an invalid range", async () => {
+    const { result } = renderMeetings();
+    await waitFor(() => expect(result.current.canExport).toBe(true));
+
+    act(() => result.current.setTo("2026-10-01"));
+    act(() => result.current.exportFile());
+
+    expect(result.current.canExport).toBe(false);
+    expect(downloadCoordinatorMeetings).not.toHaveBeenCalled();
   });
 
   it("resets every filter", async () => {

@@ -1,13 +1,21 @@
 "use client";
 
-import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  skipToken,
+  useMutation,
+  useQuery,
+} from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
   MeetingListStatus,
   type CoordinatorMeetingFilters,
 } from "@/interfaces/coordinator-meetings";
+import { ToastTone } from "@/interfaces/toast";
 import {
+  downloadCoordinatorMeetings,
   getCoordinatorMeeting,
   getCoordinatorMeetings,
 } from "@/lib/client/coordinator-meetings";
@@ -18,6 +26,8 @@ import {
   meetingStatusCount,
 } from "@/lib/coordinator-meetings";
 import { isEnumValue } from "@/lib/enum";
+import { errorMessage } from "@/lib/utils";
+import { useToast } from "@/stores/toast-store";
 
 export const COORDINATOR_MEETINGS_QUERY_KEY = ["coordinator-meetings"] as const;
 
@@ -26,6 +36,8 @@ export const COORDINATOR_MEETINGS_QUERY_KEY = ["coordinator-meetings"] as const;
  * detail. The backend picks the programs the caller may see and the default range (the last and next 30 days).
  */
 export function useCoordinatorMeetings() {
+  const t = useTranslations("coordinatorMeetings");
+  const { showToast } = useToast();
   const [filters, setFilters] = useState<CoordinatorMeetingFilters>(
     EMPTY_MEETING_FILTERS,
   );
@@ -62,10 +74,26 @@ export function useCoordinatorMeetings() {
       page: 0,
     }));
   const statusCounts = data?.statusCounts ?? [];
+  const total = data?.meetings.totalElements ?? 0;
+  const download = useMutation({
+    mutationFn: downloadCoordinatorMeetings,
+    onError: (error: Error) =>
+      showToast({
+        message: errorMessage(error, t("exportFailed")),
+        tone: ToastTone.Error,
+      }),
+  });
+  // Only for a list that is on screen, so the file never holds other rows than the ones shown.
+  const canExport =
+    rangeValid &&
+    query.isSuccess &&
+    !query.isPlaceholderData &&
+    total > 0 &&
+    !download.isPending;
 
   return {
     meetings: data?.meetings.content ?? [],
-    total: data?.meetings.totalElements ?? 0,
+    total,
     page: filters.page + 1,
     totalPages: data?.meetings.totalPages ?? 0,
     programs: data?.programs ?? [],
@@ -105,6 +133,10 @@ export function useCoordinatorMeetings() {
     setPage: (page: number) =>
       setFilters((current) => ({ ...current, page: Math.max(0, page - 1) })),
     resetFilters: () => setFilters(EMPTY_MEETING_FILTERS),
+    canExport,
+    exportFile: () => {
+      if (canExport) download.mutate({ ...filters, from, to });
+    },
     selectedId,
     open: (meetingId: string) => setSelectedId(meetingId),
     close: () => setSelectedId(null),

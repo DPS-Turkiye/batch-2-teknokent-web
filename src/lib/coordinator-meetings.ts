@@ -28,18 +28,24 @@ export const EMPTY_MEETING_FILTERS: CoordinatorMeetingFilters = {
   page: 0,
 };
 
-/** The query string for the list: only the filters that are set, and the page with its fixed size. */
-export function meetingListParams(filters: CoordinatorMeetingFilters) {
-  const params: Record<string, string | number> = {
-    page: filters.page,
-    size: MEETING_LIST_PAGE_SIZE,
-  };
+/** The filters that are set, as the list and its Excel both send them. */
+export function meetingFilterParams(filters: CoordinatorMeetingFilters) {
+  const params: Record<string, string> = {};
   if (filters.from) params.from = filters.from;
   if (filters.to) params.to = filters.to;
   if (filters.programId) params.programId = filters.programId;
   if (filters.mentorId) params.mentorId = filters.mentorId;
   if (filters.status) params.status = filters.status;
   return params;
+}
+
+/** The query string for the list: the filters, and the page with its fixed size. */
+export function meetingListParams(filters: CoordinatorMeetingFilters) {
+  return {
+    page: filters.page,
+    size: MEETING_LIST_PAGE_SIZE,
+    ...meetingFilterParams(filters),
+  };
 }
 
 // The backend refuses days outside these years with a 400.

@@ -276,6 +276,9 @@ export function CoordinatorMeetingsView() {
         <OutlineButton onClick={list.resetFilters}>
           {t("filters.reset")}
         </OutlineButton>
+        <OutlineButton onClick={list.exportFile} disabled={!list.canExport}>
+          {t("downloadXlsx")}
+        </OutlineButton>
       </div>
 
       {list.rangeValid ? null : (

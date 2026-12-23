@@ -4352,6 +4352,8 @@
     },
     "count": "{count, plural, =0 {No meetings} one {# meeting} other {# meetings}}",
     "empty": "No meetings match these filters.",
+    "downloadXlsx": "Download Excel (.xlsx)",
+    "exportFailed": "Could not download the meeting list.",
     "tableLabel": "Meeting list",
     "columns": {
       "date": "Date and time",

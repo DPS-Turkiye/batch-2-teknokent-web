@@ -1,11 +1,13 @@
-import { beforeEach, describe, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MeetingListStatus } from "@/interfaces/coordinator-meetings";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
+  downloadCoordinatorMeetings,
   getCoordinatorMeeting,
   getCoordinatorMeetings,
 } from "@/lib/client/coordinator-meetings";
+import { downloadBackendFile } from "@/lib/client/download";
 import { EMPTY_MEETING_FILTERS } from "@/lib/coordinator-meetings";
 import {
   itSendsEachClientCall,
@@ -15,6 +17,8 @@ import {
 vi.mock("@/lib/client/backend-http", async () =>
   (await import("@test/mocks/backend-http")).backendHttpMock(),
 );
+
+vi.mock("@/lib/client/download", () => ({ downloadBackendFile: vi.fn() }));
 
 const calls: ClientCall[] = [
   {
@@ -61,4 +65,20 @@ describe("coordinator meetings client", () => {
   });
 
   itSendsEachClientCall(calls, backendHttp);
+
+  it("asks for the Excel with the filters but no page", async () => {
+    await downloadCoordinatorMeetings({
+      ...EMPTY_MEETING_FILTERS,
+      from: "2026-11-01",
+      to: "2026-11-30",
+      programId: "program-1",
+      page: 3,
+    });
+
+    expect(downloadBackendFile).toHaveBeenCalledWith(
+      "/api/coordinator/meetings/export",
+      { from: "2026-11-01", to: "2026-11-30", programId: "program-1" },
+      "gorusme-listesi-2026-11-01-2026-11-30.xlsx",
+    );
+  });
 });
