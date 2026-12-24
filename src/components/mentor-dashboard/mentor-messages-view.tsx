@@ -77,6 +77,7 @@ function clockLabel(iso: string, locale: string) {
 function ConversationList({
   threads,
   activeKey,
+  openId,
   isLoading,
   onSelect,
   programThreads,
@@ -88,6 +89,7 @@ function ConversationList({
   className: string;
   threads: MentorshipThread[];
   activeKey: string | null;
+  openId: string | null;
   isLoading: boolean;
   onSelect: (id: string) => void;
   programThreads: ProgramThreads;
@@ -101,9 +103,8 @@ function ConversationList({
   const [search, setSearch] = useState("");
   const topicLabel = useTopicLabel();
   const shown = useMemo(
-    () =>
-      searchThreads(threads, search, UserRole.Mentor, { locale, topicLabel }),
-    [threads, search, locale, topicLabel],
+    () => searchThreads(threads, search, UserRole.Mentor, topicLabel, openId),
+    [threads, search, topicLabel, openId],
   );
   return (
     <aside className={`${PANEL} ${className}`}>
@@ -135,7 +136,7 @@ function ConversationList({
           </p>
         ) : (
           <ul>
-            {shown.map(({ thread, topic: request }) => {
+            {shown.map(({ thread, topic: request, opensId }) => {
               const last = lastMessageOf(request);
               const selected = activeKey === thread.key;
               const team = teamOf(request, fallback);
@@ -144,7 +145,7 @@ function ConversationList({
                   <button
                     type="button"
                     aria-current={selected ? "true" : undefined}
-                    onClick={() => onSelect(request.id)}
+                    onClick={() => onSelect(opensId)}
                     className={`flex h-[85px] w-full gap-3 px-4 py-3 text-left ${selected ? "bg-[#f2f8fc]" : "hover:bg-[#fafbfc]"}`}
                   >
                     <span
@@ -500,6 +501,7 @@ export function MentorMessagesView() {
                 ? null
                 : (messages.activeThread?.key ?? null)
             }
+            openId={messages.activeId}
             isLoading={messages.isLoading}
             onSelect={messages.select}
             programThreads={messages.programThreads}

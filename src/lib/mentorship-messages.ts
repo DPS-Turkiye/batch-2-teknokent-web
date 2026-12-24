@@ -5,7 +5,7 @@ import type {
 import { UserRole } from "@/interfaces/session";
 import { withoutSlotLines } from "@/lib/mentor-availability-days";
 import { mentorshipRequestAllowsMessaging } from "@/lib/mentorship-workspace";
-import { formatDayMonth } from "@/lib/utils";
+import { foldSearchText, formatDayMonth, formatTime } from "@/lib/utils";
 
 export type MessagingRole = UserRole.Mentee | UserRole.Mentor;
 
@@ -95,19 +95,19 @@ export function mentorshipThreads(
   return [...threads.values()];
 }
 
-type TopicTexts = { locale: string; topicLabel: (value: string) => string };
-
 /**
  * The threads a search finds by the other side's names, a topic or a message. `topic` is the newest one that
- * matched, so opening the row lands on what was searched for; without a search it is the thread's newest.
+ * matched, or the thread's newest without a search. `opensId` is what clicking the row opens: that topic, unless
+ * `openId` is already open there, so clicking the open row again does not move the reader to another topic.
  */
 export function searchThreads(
   threads: MentorshipThread[],
   query: string,
   role: MessagingRole,
-  { locale, topicLabel }: TopicTexts,
+  topicLabel: (value: string) => string,
+  openId: string | null,
 ) {
-  const needle = query.trim().toLocaleLowerCase(locale);
+  const needle = foldSearchText(query.trim());
   const matches = (request: MentorshipRequest) =>
     [
       ...(role === UserRole.Mentor
@@ -117,10 +117,16 @@ export function searchThreads(
       topicLabel(request.supportArea),
       request.summary,
       ...request.messages.map((message) => withoutSlotLines(message.body)),
-    ].some((text) => text?.toLocaleLowerCase(locale).includes(needle));
+    ].some((text) => text && foldSearchText(text).includes(needle));
   return threads.flatMap((thread) => {
-    const topic = needle ? thread.topics.find(matches) : thread.newest;
-    return topic ? [{ thread, topic }] : [];
+    if (!needle) {
+      const open = thread.topics.find((topic) => topic.id === openId);
+      return [
+        { thread, topic: thread.newest, opensId: (open ?? thread.newest).id },
+      ];
+    }
+    const topic = thread.topics.find(matches);
+    return topic ? [{ thread, topic, opensId: topic.id }] : [];
   });
 }
 
@@ -131,22 +137,33 @@ export type TopicTab = {
   isCurrent: boolean;
 };
 
-/** A thread's topics as tabs. Topics asked for more than once carry their request's date to tell them apart. */
+/** A thread's topics as tabs. Topics asked for more than once carry their request's date, or time, to tell them apart. */
 export function topicTabs(
   topics: MentorshipRequest[],
   currentId: string,
   role: MessagingRole,
-  { locale, topicLabel }: TopicTexts,
+  {
+    locale,
+    topicLabel,
+  }: { locale: string; topicLabel: (value: string) => string },
 ): TopicTab[] {
-  const labels = topics.map((request) => topicLabel(request.supportArea));
-  return topics.map((request) => {
-    const label = topicLabel(request.supportArea);
-    const isRepeated = labels.filter((other) => other === label).length > 1;
+  const labelled = topics.map((request) => {
+    const topic = topicLabel(request.supportArea);
+    const dated = `${topic} · ${formatDayMonth(new Date(request.createdAt), locale)}`;
+    return {
+      request,
+      topic,
+      dated,
+      timed: `${dated} ${formatTime(request.createdAt, locale)}`,
+    };
+  });
+  return labelled.map(({ request, topic, dated, timed }) => {
+    const sameTopic = labelled.filter((other) => other.topic === topic);
+    const sameDay = sameTopic.filter((other) => other.dated === dated);
     return {
       id: request.id,
-      label: isRepeated
-        ? `${label} · ${formatDayMonth(new Date(request.createdAt), locale)}`
-        : label,
+      label:
+        sameTopic.length === 1 ? topic : sameDay.length === 1 ? dated : timed,
       unreadCount: mentorshipUnreadCount(request, role),
       isCurrent: request.id === currentId,
     };

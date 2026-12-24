@@ -67,12 +67,15 @@ export function useAlternativeMentors(id: string | null, enabled: boolean) {
   });
 }
 
-export function useReplyToMentorRequest(id: string | null) {
+// The chat travels with the message: a send held back (offline, say) must not follow the viewer to another chat.
+type ChatMessage = { id: string; message: string };
+
+function useReplyToMentorRequest() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (message: string) => replyToMentorRequest({ id: id!, message }),
+    mutationFn: (reply: ChatMessage) => replyToMentorRequest(reply),
     onSuccess: (request) => {
-      queryClient.setQueryData(["mentorship-request", id], request);
+      queryClient.setQueryData(["mentorship-request", request.id], request);
       return queryClient.invalidateQueries({
         queryKey: mentorshipRequestsQueryKey(UserRole.Mentee),
       });
@@ -80,12 +83,12 @@ export function useReplyToMentorRequest(id: string | null) {
   });
 }
 
-export function usePostMentorMessage(id: string | null) {
+function usePostMentorMessage() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (message: string) => postMentorMessage({ id: id!, message }),
+    mutationFn: (message: ChatMessage) => postMentorMessage(message),
     onSuccess: (request) => {
-      queryClient.setQueryData(["mentorship-request", id], request);
+      queryClient.setQueryData(["mentorship-request", request.id], request);
       return queryClient.invalidateQueries({
         queryKey: mentorshipRequestsQueryKey(UserRole.Mentor),
       });
@@ -147,14 +150,28 @@ export function useScheduleMeeting(id: string | null) {
   });
 }
 
+/** What is being typed in each chat, by request, so a draft never moves to another chat or topic. */
+function useDrafts(id: string | null) {
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const setDraftOf = (chat: string | null, text: string) => {
+    if (chat) setDrafts((current) => ({ ...current, [chat]: text }));
+  };
+  return {
+    draft: (id && drafts[id]) ?? "",
+    setDraft: (text: string) => setDraftOf(id, text),
+    // The chat it was sent from, which may no longer be the open one.
+    clearDraft: () => setDraftOf(id, ""),
+  };
+}
+
 export function useReplyForm(id: string | null) {
-  const replyMutation = useReplyToMentorRequest(id);
-  const [reply, setReply] = useState("");
+  const replyMutation = useReplyToMentorRequest();
+  const { draft: reply, setDraft: setReply, clearDraft } = useDrafts(id);
 
   const sendReply = async () => {
-    if (!reply.trim()) return;
-    await replyMutation.mutateAsync(reply.trim());
-    setReply("");
+    if (!id || !reply.trim()) return;
+    await replyMutation.mutateAsync({ id, message: reply.trim() });
+    clearDraft();
   };
 
   return {
@@ -167,13 +184,13 @@ export function useReplyForm(id: string | null) {
 }
 
 export function useMentorMessageForm(id: string | null) {
-  const postMessageMutation = usePostMentorMessage(id);
-  const [message, setMessage] = useState("");
+  const postMessageMutation = usePostMentorMessage();
+  const { draft: message, setDraft: setMessage, clearDraft } = useDrafts(id);
 
   const sendMessage = async () => {
-    if (!message.trim()) return;
-    await postMessageMutation.mutateAsync(message.trim());
-    setMessage("");
+    if (!id || !message.trim()) return;
+    await postMessageMutation.mutateAsync({ id, message: message.trim() });
+    clearDraft();
   };
 
   return {
@@ -193,6 +210,8 @@ export function useRequestFileUpload(
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   return useMutation({
+    // Starts, or fails, at once: held back while offline, the file would go to whichever chat is open later.
+    networkMode: "always",
     mutationFn: async (file: File) => {
       const stored = await uploadDocument(file, DocumentKind.Other);
       const sendFileMessage =
@@ -204,7 +223,7 @@ export function useRequestFileUpload(
       return { request, stored };
     },
     onSuccess: ({ request }) => {
-      queryClient.setQueryData(["mentorship-request", id], request);
+      queryClient.setQueryData(["mentorship-request", request.id], request);
       return queryClient.invalidateQueries({
         queryKey: mentorshipRequestsQueryKey(role),
       });

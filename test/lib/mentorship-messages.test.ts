@@ -145,7 +145,13 @@ describe("searchThreads", () => {
   const found = (
     query: string,
     role: UserRole.Mentor | UserRole.Mentee = UserRole.Mentor,
-  ) => searchThreads(threads, query, role, TEXTS).map(({ topic }) => topic.id);
+  ) =>
+    searchThreads(threads, query, role, TEXTS.topicLabel, null).map(
+      ({ topic, opensId }) => {
+        expect(opensId).toBe(topic.id);
+        return topic.id;
+      },
+    );
 
   it("shows every thread on its newest topic without a search", () => {
     expect(found("  ")).toEqual(["funding"]);
@@ -162,15 +168,38 @@ describe("searchThreads", () => {
   });
 
   it("finds a topic by its name in the page's language", () => {
-    const english = {
-      locale: "en",
-      topicLabel: (value: string) =>
-        value === "Yatırım" ? "Investment" : value,
-    };
+    const inEnglish = (value: string) =>
+      value === "Yatırım" ? "Investment" : value;
 
     expect(
-      searchThreads(threads, "invest", UserRole.Mentor, english),
+      searchThreads(threads, "invest", UserRole.Mentor, inEnglish, null),
     ).toHaveLength(1);
+  });
+
+  it.each(["ipek", "İPEK", "IPEK"])("finds İpek by %s", (query) => {
+    const ipek = mentorshipThreads(
+      [chat("i", { mentorName: "İpek Işık" })],
+      UserRole.Mentee,
+    );
+
+    expect(
+      searchThreads(ipek, query, UserRole.Mentee, TEXTS.topicLabel, null),
+    ).toHaveLength(1);
+  });
+
+  it("keeps the open topic when its row is clicked again, unless a search asks for another", () => {
+    const opens = (query: string, openId: string) =>
+      searchThreads(
+        threads,
+        query,
+        UserRole.Mentor,
+        TEXTS.topicLabel,
+        openId,
+      ).map((row) => [row.topic.id, row.opensId]);
+
+    expect(opens("", "strategy")).toEqual([["funding", "strategy"]]);
+    expect(opens("", "elsewhere")).toEqual([["funding", "funding"]]);
+    expect(opens("sunum", "strategy")).toEqual([["funding", "funding"]]);
   });
 
   it("does not match the viewer's own name or the machine-readable slot line", () => {
@@ -205,6 +234,27 @@ describe("topicTabs", () => {
       { id: "a", label: "Strateji · 12 Eyl", unreadCount: 1, isCurrent: false },
       { id: "b", label: "Yatırım", unreadCount: 0, isCurrent: true },
       { id: "c", label: "Strateji · 3 Eyl", unreadCount: 0, isCurrent: false },
+    ]);
+  });
+
+  it("adds the time when a topic was asked for twice on one day", () => {
+    const tabs = topicTabs(
+      [
+        "2026-09-12T09:00:00Z",
+        "2026-09-12T11:30:00Z",
+        "2026-09-03T09:00:00Z",
+      ].map((createdAt) =>
+        chat(createdAt, { supportArea: "Strateji", createdAt }),
+      ),
+      "",
+      UserRole.Mentor,
+      TEXTS,
+    );
+
+    expect(tabs.map((tab) => tab.label)).toEqual([
+      "Strateji · 12 Eyl 12:00",
+      "Strateji · 12 Eyl 14:30",
+      "Strateji · 3 Eyl",
     ]);
   });
 });

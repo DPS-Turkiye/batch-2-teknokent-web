@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,7 @@ import {
   useRequestFileUpload,
   useSlotBooking,
 } from "@/hooks/use-mentorship-requests";
+import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import { DocumentKind } from "@/interfaces/startup-document";
 import { ToastTone } from "@/interfaces/toast";
@@ -63,6 +64,51 @@ function wrapperFor(queryClient: ReturnType<typeof createTestQueryClient>) {
 describe("useReplyForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("keeps each chat's draft to itself, and clears the one that was sent", async () => {
+    let finish: (request: MentorshipRequest) => void = () => undefined;
+    vi.mocked(replyToMentorRequest).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const queryClient = createTestQueryClient();
+    const { result, rerender } = renderHook(({ id }) => useReplyForm(id), {
+      wrapper: wrapperFor(queryClient),
+      initialProps: { id: "request-1" },
+    });
+    act(() => {
+      result.current.setReply("Birinci konu");
+    });
+
+    rerender({ id: "request-2" });
+    expect(result.current.reply).toBe("");
+    act(() => {
+      result.current.setReply("İkinci konu");
+    });
+
+    rerender({ id: "request-1" });
+    let sending: Promise<void> = Promise.resolve();
+    act(() => {
+      sending = result.current.sendReply();
+    });
+    rerender({ id: "request-2" });
+    await act(async () => {
+      finish(mentorshipRequest({ id: "request-1" }));
+      await sending;
+    });
+
+    expect(replyToMentorRequest).toHaveBeenCalledWith({
+      id: "request-1",
+      message: "Birinci konu",
+    });
+    expect(result.current.reply).toBe("İkinci konu");
+    expect(
+      queryClient.getQueryData(["mentorship-request", "request-2"]),
+    ).toBeUndefined();
+    rerender({ id: "request-1" });
+    expect(result.current.reply).toBe("");
   });
 
   it("does nothing when the reply is empty or whitespace", async () => {
@@ -177,6 +223,54 @@ describe("useMentorMessageForm", () => {
     vi.clearAllMocks();
   });
 
+  it("keeps each chat's draft to itself, and clears the one that was sent", async () => {
+    let finish: (request: MentorshipRequest) => void = () => undefined;
+    vi.mocked(postMentorMessage).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const queryClient = createTestQueryClient();
+    const { result, rerender } = renderHook(
+      ({ id }) => useMentorMessageForm(id),
+      {
+        wrapper: wrapperFor(queryClient),
+        initialProps: { id: "request-1" },
+      },
+    );
+    act(() => {
+      result.current.setMessage("Birinci konu");
+    });
+
+    rerender({ id: "request-2" });
+    expect(result.current.message).toBe("");
+    act(() => {
+      result.current.setMessage("İkinci konu");
+    });
+
+    rerender({ id: "request-1" });
+    let sending: Promise<void> = Promise.resolve();
+    act(() => {
+      sending = result.current.sendMessage();
+    });
+    rerender({ id: "request-2" });
+    await act(async () => {
+      finish(mentorshipRequest({ id: "request-1" }));
+      await sending;
+    });
+
+    expect(postMentorMessage).toHaveBeenCalledWith({
+      id: "request-1",
+      message: "Birinci konu",
+    });
+    expect(result.current.message).toBe("İkinci konu");
+    expect(
+      queryClient.getQueryData(["mentorship-request", "request-2"]),
+    ).toBeUndefined();
+    rerender({ id: "request-1" });
+    expect(result.current.message).toBe("");
+  });
+
   it("does nothing when the message is empty or whitespace", async () => {
     const { result } = renderHook(() => useMentorMessageForm("request-1"), {
       wrapper: wrapperFor(createTestQueryClient()),
@@ -239,6 +333,23 @@ describe("useMentorMessageForm", () => {
 describe("useRequestFileUpload", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("does not hold a file back while offline, when another chat could be opened", async () => {
+    vi.mocked(uploadDocument).mockRejectedValue(new Error("offline"));
+    onlineManager.setOnline(false);
+    try {
+      const { result } = renderHook(() => useRequestFileUpload("request-1"), {
+        wrapper: wrapperFor(createTestQueryClient()),
+      });
+      act(() => {
+        result.current.mutate(new File(["x"], "plan.pdf"));
+      });
+
+      await waitFor(() => expect(result.current.isError).toBe(true));
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it("stores the document and posts its filename to the conversation", async () => {

@@ -60,6 +60,7 @@ function timeLabel(value: string, locale: string) {
 function ConversationList({
   threads,
   activeKey,
+  openId,
   isLoading,
   onSelect,
   programThreads,
@@ -69,6 +70,7 @@ function ConversationList({
 }: {
   threads: MentorshipThread[];
   activeKey: string | null;
+  openId: string | null;
   isLoading: boolean;
   onSelect: (id: string) => void;
   programThreads: ProgramThreads;
@@ -81,9 +83,8 @@ function ConversationList({
   const [search, setSearch] = useState("");
   const topicLabel = useTopicLabel();
   const shown = useMemo(
-    () =>
-      searchThreads(threads, search, UserRole.Mentee, { locale, topicLabel }),
-    [threads, search, locale, topicLabel],
+    () => searchThreads(threads, search, UserRole.Mentee, topicLabel, openId),
+    [threads, search, topicLabel, openId],
   );
 
   return (
@@ -103,7 +104,7 @@ function ConversationList({
         <p className="px-6 py-5 text-xs text-[#666b75]">{t("loading")}</p>
       ) : shown.length ? (
         <ul>
-          {shown.map(({ thread, topic: request }) => {
+          {shown.map(({ thread, topic: request, opensId }) => {
             const last = lastMessage(request);
             const selected = thread.key === activeKey;
             return (
@@ -111,7 +112,7 @@ function ConversationList({
                 <button
                   type="button"
                   aria-current={selected ? "true" : undefined}
-                  onClick={() => onSelect(request.id)}
+                  onClick={() => onSelect(opensId)}
                   className={`flex h-[79px] w-full items-center gap-3 px-6 py-3.5 text-left ${selected ? "bg-[#fdebdd]" : "hover:bg-[#fafafa]"}`}
                 >
                   <span
@@ -350,6 +351,7 @@ export function MenteeMessagesView() {
               ? null
               : (messages.activeThread?.key ?? null)
           }
+          openId={messages.activeId}
           isLoading={messages.isLoading}
           onSelect={messages.select}
           programThreads={messages.programThreads}
