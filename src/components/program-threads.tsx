@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 
+import { UnreadBadge } from "@/components/common/unread-badge";
 import type { ProgramThreads } from "@/hooks/use-program-threads";
 import {
   conversationTime,
@@ -70,15 +71,7 @@ export function ProgramThreadList({
                     {thread.lastMessagePreview ?? t("noMessages")}
                   </span>
                 </span>
-                {unread ? (
-                  <span
-                    className="grid min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-semibold text-white"
-                    style={{ backgroundColor: accent.strong }}
-                    aria-label={t("unread", { count: unread })}
-                  >
-                    {unread}
-                  </span>
-                ) : null}
+                <UnreadBadge count={unread} color={accent.strong} />
               </button>
             </li>
           );

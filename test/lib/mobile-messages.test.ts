@@ -11,12 +11,12 @@ import {
 } from "@/interfaces/mentorship-request";
 import { MobileChatItemKind } from "@/interfaces/mobile";
 import { UserRole } from "@/interfaces/session";
+import { mentorshipUnreadCount } from "@/lib/mentorship-messages";
 import {
   groupedMentorshipConversations,
   mentorshipChatItems,
   mentorshipChatSubtitle,
   mentorshipConversation,
-  mentorshipUnreadCount,
   newestFirst,
   nextMeetingStrip,
   programChatItems,

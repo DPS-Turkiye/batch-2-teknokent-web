@@ -12,6 +12,7 @@ import { UserRole } from "@/interfaces/session";
 import { getCoordinatorConversations } from "@/lib/client/coordinator-conversations";
 import { getMentorRequests } from "@/lib/client/mentor-requests";
 import { getMyAnnouncements } from "@/lib/client/program-announcements";
+import type { MessagingRole } from "@/lib/mentorship-messages";
 import { hasMobileApp } from "@/lib/mobile";
 import {
   announcementConversation,
@@ -19,7 +20,6 @@ import {
   newestFirst,
   programConversation,
   searchConversations,
-  type MessagingRole,
 } from "@/lib/mobile-messages";
 import { POLL_INTERVAL, polling } from "@/lib/poll";
 import { announcementThreads } from "@/lib/program-announcements";

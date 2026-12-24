@@ -6,13 +6,18 @@ import {
   mentorshipRequestsQueryKey,
   useAcceptProposedSlot,
   useAlternativeMentors,
+  useMarkRequestRead,
   useMentorAvailability,
   useMentorRequestDecision,
   useMentorshipRequest,
   useScheduleMeeting,
   useWithdrawMentorRequest,
 } from "@/hooks/use-mentorship-requests";
-import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
+import {
+  MentorshipRequestMessageType,
+  MentorshipRequestStatus,
+  type MentorshipRequest,
+} from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import {
   acceptProposedMentorSlot,
@@ -20,6 +25,7 @@ import {
   getAlternativeMentors,
   getMentorAvailability,
   getMentorRequest,
+  markMentorRequestRead,
   scheduleMeeting,
   withdrawMentorRequest,
 } from "@/lib/client/mentor-requests";
@@ -34,6 +40,7 @@ vi.mock("@/lib/client/mentor-requests", () => ({
   getMentorAvailability: vi.fn(),
   getMentorRequest: vi.fn(),
   getMentorRequests: vi.fn(),
+  markMentorRequestRead: vi.fn(),
   postMentorMessage: vi.fn(),
   replyToMentorRequest: vi.fn(),
   scheduleMeeting: vi.fn(),
@@ -186,5 +193,70 @@ describe("mentorship request mutations", () => {
       queryKey: mentorshipRequestsQueryKey(UserRole.Mentee),
     });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: MEETINGS_QUERY_KEY });
+  });
+});
+
+describe("useMarkRequestRead", () => {
+  const unread = (id: string) =>
+    menteeRequestFixture({
+      id,
+      messages: [
+        {
+          id: `${id}-m`,
+          authorId: "mentor-1",
+          authorName: "Barış Öztürk",
+          messageType: MentorshipRequestMessageType.MentorMessage,
+          body: "Merhaba",
+          createdAt: "2026-09-24T10:00:00Z",
+        },
+      ],
+    });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(markMentorRequestRead).mockImplementation((id) =>
+      Promise.resolve({ ...unread(id), menteeReadAt: "2026-09-24T11:00:00Z" }),
+    );
+  });
+
+  it("marks each unread chat once when it comes on screen, and refreshes the list", async () => {
+    const wrapped = queryWrapper();
+    const invalidate = vi.spyOn(wrapped.queryClient, "invalidateQueries");
+    const initialProps: { shown: MentorshipRequest | null } = { shown: null };
+    const { rerender } = renderHook(
+      ({ shown }: { shown: MentorshipRequest | null }) =>
+        useMarkRequestRead(shown, UserRole.Mentee),
+      { wrapper: wrapped.wrapper, initialProps },
+    );
+    expect(markMentorRequestRead).not.toHaveBeenCalled();
+
+    rerender({ shown: unread("a") });
+    rerender({ shown: unread("a") });
+    // Another topic with the same number of unread messages is still another chat.
+    rerender({ shown: unread("b") });
+
+    await waitFor(() =>
+      expect(vi.mocked(markMentorRequestRead).mock.calls).toEqual([
+        ["a"],
+        ["b"],
+      ]),
+    );
+    await waitFor(() =>
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: mentorshipRequestsQueryKey(UserRole.Mentee),
+      }),
+    );
+    expect(
+      wrapped.queryClient.getQueryData(["mentorship-request", "b"]),
+    ).toMatchObject({ id: "b", menteeReadAt: "2026-09-24T11:00:00Z" });
+  });
+
+  it("leaves a chat with nothing new alone", () => {
+    renderHook(
+      () => useMarkRequestRead(request, UserRole.Mentee),
+      queryWrapper(),
+    );
+
+    expect(markMentorRequestRead).not.toHaveBeenCalled();
   });
 });

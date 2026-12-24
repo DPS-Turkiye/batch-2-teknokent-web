@@ -10,19 +10,28 @@ import {
   AnnouncementPane,
   AnnouncementThreadList,
 } from "@/components/announcements";
+import { UnreadBadge } from "@/components/common/unread-badge";
 import { AppShell } from "@/components/hoc/app-shell";
 import { MenteePictureLink } from "@/components/people/profile-picture-link";
 import {
   ProgramThreadList,
   ProgramThreadPane,
 } from "@/components/program-threads";
+import { RequestTopicTabs } from "@/components/request-topic-tabs";
 import { useFollowLatest } from "@/hooks/use-follow-latest";
 import { useMentorMessages } from "@/hooks/use-mentor-messages";
+import { useTopicLabel } from "@/hooks/use-option-label";
 import type { MyAnnouncements } from "@/hooks/use-program-announcements";
 import type { ProgramThreads } from "@/hooks/use-program-threads";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
+import { UserRole } from "@/interfaces/session";
 import { DOCUMENT_UPLOAD_ACCEPT } from "@/lib/const";
 import { withoutSlotLines } from "@/lib/mentor-availability-days";
+import {
+  searchThreads,
+  type MentorshipThread,
+  type TopicTab,
+} from "@/lib/mentorship-messages";
 import {
   awaitsMentorDecision,
   mentorRequestProposeHref,
@@ -44,10 +53,12 @@ function participantOf(request: MentorshipRequest, fallback: string) {
   return request.requesterName ?? request.organizationName ?? fallback;
 }
 
-function contextOf(request: MentorshipRequest) {
-  return [request.organizationName, request.supportArea]
-    .filter(Boolean)
-    .join(" · ");
+function teamOf(request: MentorshipRequest, fallback: string) {
+  return request.organizationName ?? participantOf(request, fallback);
+}
+
+function joined(...parts: (string | null | undefined)[]) {
+  return parts.filter(Boolean).join(" · ");
 }
 
 function lastMessageOf(request: MentorshipRequest) {
@@ -64,8 +75,9 @@ function clockLabel(iso: string, locale: string) {
 }
 
 function ConversationList({
-  conversations,
-  activeId,
+  threads,
+  activeKey,
+  openId,
   isLoading,
   onSelect,
   programThreads,
@@ -75,8 +87,9 @@ function ConversationList({
   className,
 }: {
   className: string;
-  conversations: MentorshipRequest[];
-  activeId: string | null;
+  threads: MentorshipThread[];
+  activeKey: string | null;
+  openId: string | null;
   isLoading: boolean;
   onSelect: (id: string) => void;
   programThreads: ProgramThreads;
@@ -88,19 +101,10 @@ function ConversationList({
   const locale = useLocale();
   const fallback = t("menteeFallback");
   const [search, setSearch] = useState("");
+  const topicLabel = useTopicLabel();
   const shown = useMemo(
-    () =>
-      conversations.filter((request) =>
-        [
-          participantOf(request, fallback),
-          contextOf(request),
-          request.summary ?? "",
-        ]
-          .join(" ")
-          .toLocaleLowerCase(locale)
-          .includes(search.toLocaleLowerCase(locale)),
-      ),
-    [conversations, search, fallback, locale],
+    () => searchThreads(threads, search, UserRole.Mentor, topicLabel, openId),
+    [threads, search, topicLabel, openId],
   );
   return (
     <aside className={`${PANEL} ${className}`}>
@@ -128,39 +132,54 @@ function ConversationList({
           </p>
         ) : shown.length === 0 ? (
           <p className="border-t border-[#eef0f3] p-4 text-xs text-[#858c96]">
-            {conversations.length === 0 ? t("noConversations") : t("noMatch")}
+            {threads.length === 0 ? t("noConversations") : t("noMatch")}
           </p>
         ) : (
           <ul>
-            {shown.map((request) => {
+            {shown.map(({ thread, topic: request, opensId }) => {
               const last = lastMessageOf(request);
+              const selected = activeKey === thread.key;
+              const team = teamOf(request, fallback);
               return (
-                <li key={request.id} className="border-t border-[#eef0f3]">
+                <li key={thread.key} className="border-t border-[#eef0f3]">
                   <button
-                    onClick={() => onSelect(request.id)}
-                    className={`flex h-[85px] w-full gap-3 px-4 py-3 text-left ${activeId === request.id ? "bg-[#f2f8fc]" : "hover:bg-[#fafbfc]"}`}
+                    type="button"
+                    aria-current={selected ? "true" : undefined}
+                    onClick={() => onSelect(opensId)}
+                    className={`flex h-[85px] w-full gap-3 px-4 py-3 text-left ${selected ? "bg-[#f2f8fc]" : "hover:bg-[#fafbfc]"}`}
                   >
                     <span
-                      className={`grid size-[34px] shrink-0 place-items-center rounded-full text-[10px] font-medium ${activeId === request.id ? "bg-[#e7f5ff] text-[#26a4ff]" : "bg-[#f3f4f6] text-[#676e78]"}`}
+                      className={`grid size-[34px] shrink-0 place-items-center rounded-full text-[10px] font-medium ${selected ? "bg-[#e7f5ff] text-[#26a4ff]" : "bg-[#f3f4f6] text-[#676e78]"}`}
                     >
-                      {initials(participantOf(request, fallback)) || "MN"}
+                      {initials(team) || "MN"}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="flex justify-between">
-                        <b className="text-[13px] font-semibold">
-                          {participantOf(request, fallback)}
+                      <span className="flex justify-between gap-2">
+                        <b className="truncate text-[13px] font-semibold">
+                          {team}
                         </b>
                         {last ? (
-                          <span className="text-[10px] text-[#858c96]">
+                          <span className="shrink-0 text-[10px] text-[#858c96]">
                             {clockLabel(last.createdAt, locale)}
                           </span>
                         ) : null}
                       </span>
                       <span className="mt-0.5 block truncate text-[10.5px] text-[#676e78]">
-                        {contextOf(request)}
+                        {joined(
+                          request.organizationName && request.requesterName,
+                          topicLabel(request.supportArea),
+                        )}
                       </span>
-                      <span className="mt-1 block truncate text-[10.5px] text-[#858c96]">
-                        {last ? withoutSlotLines(last.body) : t("noMessageYet")}
+                      <span className="mt-1 flex items-center gap-2">
+                        <span className="min-w-0 flex-1 truncate text-[10.5px] text-[#858c96]">
+                          {last
+                            ? withoutSlotLines(last.body)
+                            : t("noMessageYet")}
+                        </span>
+                        <UnreadBadge
+                          count={thread.unreadCount}
+                          color={ACCENT.strong}
+                        />
                       </span>
                     </span>
                   </button>
@@ -249,6 +268,8 @@ function EmptyConversation({
 
 function ActiveConversation({
   request,
+  topics,
+  onSelectTopic,
   meetingLabel,
   viewerUserId,
   messageForm,
@@ -262,6 +283,8 @@ function ActiveConversation({
   shownOnPhone: boolean;
   className: string;
   request: MentorshipRequest;
+  topics: TopicTab[];
+  onSelectTopic: (id: string) => void;
   meetingLabel: string | null;
   viewerUserId: string;
   messageForm: ReturnType<typeof useMentorMessages>["messageForm"];
@@ -270,6 +293,7 @@ function ActiveConversation({
 }) {
   const t = useTranslations("mentorMessages");
   const locale = useLocale();
+  const topicLabel = useTopicLabel();
   const participant = participantOf(request, t("menteeFallback"));
   const fileInput = useRef<HTMLInputElement>(null);
   const newest = request.messages.at(-1);
@@ -300,7 +324,10 @@ function ActiveConversation({
               {participant}
             </h2>
             <p className="mt-0.5 truncate text-[11px] text-[#676e78]">
-              {contextOf(request)}
+              {joined(
+                request.organizationName,
+                topicLabel(request.supportArea),
+              )}
             </p>
           </div>
         </div>
@@ -324,6 +351,12 @@ function ActiveConversation({
           />
         </div>
       </header>
+      <RequestTopicTabs
+        topics={topics}
+        accent={ACCENT}
+        onSelect={onSelectTopic}
+        className="px-3 sm:px-5"
+      />
       <div className="shrink-0 border-t border-[#eef0f3] px-3 pt-[18px] sm:px-5">
         <div className="flex min-h-[62px] items-center justify-between gap-3 rounded-lg bg-[#f2f8fc] px-4 py-2">
           <div className="min-w-0">
@@ -462,12 +495,13 @@ export function MentorMessagesView() {
         <div className="mt-5 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-5 max-lg:mt-3 lg:grid-cols-[340px_minmax(0,868px)]">
           <ConversationList
             className={listVisibility}
-            conversations={messages.conversations}
-            activeId={
+            threads={messages.threads}
+            activeKey={
               messages.programThreads.active || messages.announcements.active
                 ? null
-                : messages.activeId
+                : (messages.activeThread?.key ?? null)
             }
+            openId={messages.activeId}
             isLoading={messages.isLoading}
             onSelect={messages.select}
             programThreads={messages.programThreads}
@@ -497,6 +531,8 @@ export function MentorMessagesView() {
               onBack={messages.backToList}
               shownOnPhone={messages.panelOpen}
               request={messages.active}
+              topics={messages.topics}
+              onSelectTopic={messages.select}
               meetingLabel={meetingLabel}
               viewerUserId={messages.viewerUserId}
               messageForm={messages.messageForm}
