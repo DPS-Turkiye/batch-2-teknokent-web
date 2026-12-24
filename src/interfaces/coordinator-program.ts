@@ -298,7 +298,6 @@ export type ProgramTeamPerson = {
   joinedAt: string | null;
 };
 
-/** The Takımlar drawer (`GET /api/coordinator/programs/{id}/team-details/{organizationId}`). */
 /** A request of the team that staff may still close; `meetingAt` is its planned meeting, cancelled with it. */
 export type ClosableRequest = {
   id: string;
@@ -309,6 +308,7 @@ export type ClosableRequest = {
   meetingAt: string | null;
 };
 
+/** The Takımlar drawer (`GET /api/coordinator/programs/{id}/team-details/{organizationId}`). */
 export type ProgramTeamDetail = {
   organizationId: string;
   name: string;

@@ -153,16 +153,40 @@ describe("the team panel's mentorship requests", () => {
     await waitFor(() => expect(getProgramTeamDetail).toHaveBeenCalledTimes(2));
   });
 
-  it("closes only the dialog on Escape, not the panel behind it", async () => {
+  it("keeps the refusal readable when the request has left the list meanwhile", async () => {
+    vi.mocked(closeRequestAsStaff).mockRejectedValue(
+      new Error("Bu talep zaten kapanmış."),
+    );
+    const { user } = render();
+    await user.click(await closeButton("Can Er"));
+    await user.type(
+      screen.getByRole("textbox", { name: "Nedenini yaz" }),
+      "Yanlış",
+    );
+    vi.mocked(getProgramTeamDetail).mockResolvedValue(teamWith([]));
+    await user.click(screen.getByRole("button", { name: "Talebi kapat" }));
+
+    await waitFor(() =>
+      expect(screen.queryByText("Mentorluk talepleri")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Bu talep zaten kapanmış.",
+    );
+  });
+
+  it("closes only the dialog on Escape, wherever the focus is, not the panel behind it", async () => {
     const { user, onClose } = render();
     await user.click(await closeButton("Can Er"));
+    expect(screen.getByRole("textbox", { name: "Nedenini yaz" })).toHaveFocus();
 
+    await user.click(screen.getByText(/^Talep kapanır\./));
     await user.keyboard("{Escape}");
 
     expect(
       screen.queryByRole("textbox", { name: "Nedenini yaz" }),
     ).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+    expect(await closeButton("Can Er")).toHaveFocus();
   });
 
   it("leaves the section out when there is nothing to close", async () => {
