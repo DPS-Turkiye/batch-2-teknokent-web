@@ -98,7 +98,7 @@ export function mentorshipThreads(
 /**
  * The threads a search finds by the other side's names, a topic or a message. `topic` is the newest one that
  * matched, or the thread's newest without a search. `opensId` is what clicking the row opens: that topic, unless
- * `openId` is already open there, so clicking the open row again does not move the reader to another topic.
+ * the one already open (`openId`) matches too, so clicking the open row again does not move the reader away.
  */
 export function searchThreads(
   threads: MentorshipThread[],
@@ -119,14 +119,13 @@ export function searchThreads(
       ...request.messages.map((message) => withoutSlotLines(message.body)),
     ].some((text) => text && foldSearchText(text).includes(needle));
   return threads.flatMap((thread) => {
-    if (!needle) {
-      const open = thread.topics.find((topic) => topic.id === openId);
-      return [
-        { thread, topic: thread.newest, opensId: (open ?? thread.newest).id },
-      ];
-    }
-    const topic = thread.topics.find(matches);
-    return topic ? [{ thread, topic, opensId: topic.id }] : [];
+    const found = needle ? thread.topics.filter(matches) : thread.topics;
+    const [topic] = found;
+    if (!topic) return [];
+    const isOpenFound = found.some((request) => request.id === openId);
+    return [
+      { thread, topic, opensId: isOpenFound && openId ? openId : topic.id },
+    ];
   });
 }
 

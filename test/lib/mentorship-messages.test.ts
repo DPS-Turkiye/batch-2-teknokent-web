@@ -200,6 +200,7 @@ describe("searchThreads", () => {
     expect(opens("", "strategy")).toEqual([["funding", "strategy"]]);
     expect(opens("", "elsewhere")).toEqual([["funding", "funding"]]);
     expect(opens("sunum", "strategy")).toEqual([["funding", "funding"]]);
+    expect(opens("gamze", "strategy")).toEqual([["funding", "strategy"]]);
   });
 
   it("does not match the viewer's own name or the machine-readable slot line", () => {
