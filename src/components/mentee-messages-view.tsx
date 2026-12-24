@@ -9,21 +9,29 @@ import {
   AnnouncementPane,
   AnnouncementThreadList,
 } from "@/components/announcements";
+import { UnreadBadge } from "@/components/common/unread-badge";
 import { AppShell } from "@/components/hoc/app-shell";
 import {
   ProgramThreadList,
   ProgramThreadPane,
 } from "@/components/program-threads";
+import { RequestTopicTabs } from "@/components/request-topic-tabs";
 import { useMenteeMessages } from "@/hooks/use-mentee-messages";
+import { useTopicLabel } from "@/hooks/use-option-label";
 import type { MyAnnouncements } from "@/hooks/use-program-announcements";
 import type { ProgramThreads } from "@/hooks/use-program-threads";
 import type {
   MentorshipRequest,
   RequestMessage,
 } from "@/interfaces/mentorship-request";
+import { UserRole } from "@/interfaces/session";
 import { DOCUMENT_UPLOAD_ACCEPT } from "@/lib/const";
 import { withoutSlotLines } from "@/lib/mentor-availability-days";
-import { sharedFileName } from "@/lib/mentorship-messages";
+import {
+  searchThreads,
+  sharedFileName,
+  type MentorshipThread,
+} from "@/lib/mentorship-messages";
 import { formatDayMonth, initials, relativeDayLabel } from "@/lib/utils";
 import { AppArea } from "@/types/app-area";
 
@@ -50,8 +58,8 @@ function timeLabel(value: string, locale: string) {
 }
 
 function ConversationList({
-  conversations,
-  activeId,
+  threads,
+  activeKey,
   isLoading,
   onSelect,
   programThreads,
@@ -59,8 +67,8 @@ function ConversationList({
   onOpenProgramThread,
   onOpenAnnouncements,
 }: {
-  conversations: MentorshipRequest[];
-  activeId: string | null;
+  threads: MentorshipThread[];
+  activeKey: string | null;
   isLoading: boolean;
   onSelect: (id: string) => void;
   programThreads: ProgramThreads;
@@ -71,17 +79,12 @@ function ConversationList({
   const t = useTranslations("messagesPage");
   const locale = useLocale();
   const [search, setSearch] = useState("");
-  const shown = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("tr-TR");
-    if (!query) return conversations;
-    return conversations.filter((request) =>
-      [request.mentorName, request.supportArea, lastMessage(request)?.body]
-        .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase("tr-TR")
-        .includes(query),
-    );
-  }, [conversations, search]);
+  const topicLabel = useTopicLabel();
+  const shown = useMemo(
+    () =>
+      searchThreads(threads, search, UserRole.Mentee, { locale, topicLabel }),
+    [threads, search, locale, topicLabel],
+  );
 
   return (
     <aside className="h-full min-h-0 overflow-y-auto border-r border-[#e4e7ea] bg-white">
@@ -100,11 +103,11 @@ function ConversationList({
         <p className="px-6 py-5 text-xs text-[#666b75]">{t("loading")}</p>
       ) : shown.length ? (
         <ul>
-          {shown.map((request) => {
+          {shown.map(({ thread, topic: request }) => {
             const last = lastMessage(request);
-            const selected = request.id === activeId;
+            const selected = thread.key === activeKey;
             return (
-              <li key={request.id}>
+              <li key={thread.key}>
                 <button
                   type="button"
                   aria-current={selected ? "true" : undefined}
@@ -128,12 +131,18 @@ function ConversationList({
                       ) : null}
                     </span>
                     <span className="block truncate text-xs text-[#666b75]">
-                      {request.supportArea}
+                      {topicLabel(request.supportArea)}
                     </span>
-                    <span
-                      className={`block truncate text-xs ${selected ? "text-[#1a1a1a]" : "text-[#666b75]"}`}
-                    >
-                      {last ? withoutSlotLines(last.body) : t("noMessages")}
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={`min-w-0 flex-1 truncate text-xs ${selected ? "text-[#1a1a1a]" : "text-[#666b75]"}`}
+                      >
+                        {last ? withoutSlotLines(last.body) : t("noMessages")}
+                      </span>
+                      <UnreadBadge
+                        count={thread.unreadCount}
+                        color={ACCENT.strong}
+                      />
                     </span>
                   </span>
                 </button>
@@ -143,7 +152,7 @@ function ConversationList({
         </ul>
       ) : (
         <p className="px-6 py-5 text-xs leading-5 text-[#666b75]">
-          {conversations.length ? t("noMatch") : t("locked")}
+          {threads.length ? t("noMatch") : t("locked")}
         </p>
       )}
       <ProgramThreadList
@@ -210,6 +219,7 @@ function Conversation({
   messages: ReturnType<typeof useMenteeMessages>;
 }) {
   const t = useTranslations("messagesPage");
+  const topicLabel = useTopicLabel();
   const fileInput = useRef<HTMLInputElement>(null);
   const active = messages.active;
   if (messages.announcements.active)
@@ -242,13 +252,19 @@ function Conversation({
         </h1>
         <div className="mt-1 flex items-center gap-2">
           <span className="text-[13px] text-[#666b75]">
-            {t("mentorOf", { area: active.supportArea })}
+            {t("mentorOf", { area: topicLabel(active.supportArea) })}
           </span>
           <span className="rounded-full bg-[#fdebdd] px-2.5 py-1 text-[11px] font-medium text-[#e86f22]">
             {t("activeMentorship")}
           </span>
         </div>
       </header>
+      <RequestTopicTabs
+        topics={messages.topics}
+        accent={ACCENT}
+        onSelect={messages.select}
+        className="px-8"
+      />
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex-1 space-y-4 overflow-y-auto px-8 py-6">
           {active.messages.length ? (
@@ -328,11 +344,11 @@ export function MenteeMessagesView() {
       ) : null}
       <main className="mx-auto grid h-[calc(100vh-106px)] min-h-[620px] w-full max-w-[1440px] grid-cols-[360px_minmax(0,1fr)] overflow-hidden md:grid-rows-[minmax(0,1fr)] border-x border-[#e4e7ea] max-md:grid-cols-1">
         <ConversationList
-          conversations={messages.conversations}
-          activeId={
+          threads={messages.threads}
+          activeKey={
             messages.programThreads.active || messages.announcements.active
               ? null
-              : messages.activeId
+              : (messages.activeThread?.key ?? null)
           }
           isLoading={messages.isLoading}
           onSelect={messages.select}

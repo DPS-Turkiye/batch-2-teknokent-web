@@ -9,6 +9,7 @@ import { COORDINATOR_CONVERSATIONS_QUERY_KEY } from "@/hooks/use-coordinator-mes
 import { useMeetings } from "@/hooks/use-meetings";
 import {
   mentorshipRequestsQueryKey,
+  useMarkRequestRead,
   useRequestFileUpload,
 } from "@/hooks/use-mentorship-requests";
 import { messagingRoleFor } from "@/hooks/use-mobile-messages";
@@ -25,7 +26,6 @@ import {
 import {
   getMentorRequest,
   getMentorRequests,
-  markMentorRequestRead,
   postMentorMessage,
   replyToMentorRequest,
 } from "@/lib/client/mentor-requests";
@@ -43,7 +43,6 @@ import {
   mentorshipChatItems,
   mentorshipChatSubtitle,
   mentorshipConversation,
-  mentorshipUnreadCount,
   nextMeetingStrip,
   programChatItems,
   threadTopics,
@@ -126,22 +125,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
     });
   };
 
-  const { mutate: markRead } = useMutation({
-    mutationFn: () => markMentorRequestRead(id),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(mentorshipRequestKey(id), updated);
-      void queryClient.invalidateQueries({
-        queryKey: mentorshipRequestsQueryKey(role),
-      });
-    },
-  });
-  const unread =
-    isMentorship && request.data
-      ? mentorshipUnreadCount(request.data, role)
-      : 0;
-  useEffect(() => {
-    if (unread > 0) markRead();
-  }, [unread, markRead]);
+  useMarkRequestRead(isMentorship ? (request.data ?? null) : null, role);
 
   // Opening a program thread marks it read on the server; the list only needs refreshing.
   const program = programs.data?.find((item) => item.id === id) ?? null;

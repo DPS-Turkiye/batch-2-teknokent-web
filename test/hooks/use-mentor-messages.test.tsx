@@ -31,6 +31,7 @@ const state = vi.hoisted((): ViewState => ({
   userId: "mentor-1",
 }));
 const hooks = vi.hoisted(() => ({
+  useMarkRequestRead: vi.fn(),
   useMentorshipRequests: vi.fn((_role: string) => ({
     data: state.requests,
     error: state.requestsError,
@@ -42,6 +43,7 @@ const hooks = vi.hoisted(() => ({
     role,
   })),
 }));
+const viewport = vi.hoisted(() => ({ isAtLeastWide: vi.fn(() => true) }));
 const threads = programThreadsStub();
 const announcements = myAnnouncementsStub();
 
@@ -51,6 +53,7 @@ vi.mock("@/components/providers/session-provider", () => ({
   }),
 }));
 vi.mock("@/hooks/use-mentorship-requests", () => hooks);
+vi.mock("@/lib/viewport", () => viewport);
 vi.mock("@/hooks/use-meetings", () => ({
   useMeetings: () => ({ data: state.meetings }),
 }));
@@ -84,6 +87,9 @@ describe("useMentorMessages", () => {
     state.requestsError = null;
     state.requestsLoading = false;
     state.userId = "mentor-1";
+    viewport.isAtLeastWide.mockReturnValue(true);
+    threads.openId = null;
+    announcements.openProgramId = null;
   });
 
   it("reads the mentor's side of the requests", () => {
@@ -95,7 +101,7 @@ describe("useMentorMessages", () => {
   it("lists only requests that still allow messaging and opens the first", () => {
     const { result } = renderHook(() => useMentorMessages());
 
-    expect(result.current.conversations.map(({ id }) => id)).toEqual([
+    expect(result.current.threads.map(({ newest }) => newest.id)).toEqual([
       "pending",
       "accepted",
     ]);
@@ -108,6 +114,67 @@ describe("useMentorMessages", () => {
     const { result } = renderHook(() => useMentorMessages("accepted"));
 
     expect(result.current.activeId).toBe("accepted");
+  });
+
+  it("puts a team's requests in one row and opens the linked one's topic", () => {
+    state.requests = [
+      accepted,
+      menteeRequestFixture({
+        id: "second",
+        organizationId: "org-a",
+        status: MentorshipRequestStatus.Pending,
+        supportArea: "Yatırım",
+      }),
+    ];
+
+    const { result } = renderHook(() => useMentorMessages("second"));
+
+    expect(result.current.threads).toHaveLength(1);
+    expect(result.current.activeThread?.key).toBe("org-a");
+    expect(
+      result.current.topics.map(({ id, isCurrent }) => [id, isCurrent]),
+    ).toEqual([
+      ["accepted", false],
+      ["second", true],
+    ]);
+    expect(hooks.useMentorMessageForm).toHaveBeenLastCalledWith("second");
+  });
+
+  it("marks the chat on screen as read, and none while the list, a program thread or announcements cover it", () => {
+    const { result, rerender } = renderHook(() => useMentorMessages());
+    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
+      pending,
+      UserRole.Mentor,
+    );
+
+    threads.openId = "thread-1";
+    rerender();
+    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
+      null,
+      UserRole.Mentor,
+    );
+
+    threads.openId = null;
+    announcements.openProgramId = "program-1";
+    rerender();
+    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
+      null,
+      UserRole.Mentor,
+    );
+
+    announcements.openProgramId = null;
+    viewport.isAtLeastWide.mockReturnValue(false);
+    rerender();
+    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
+      null,
+      UserRole.Mentor,
+    );
+
+    act(() => result.current.select("accepted"));
+    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
+      accepted,
+      UserRole.Mentor,
+    );
   });
 
   it("ignores a preferred conversation that is closed for messaging", () => {

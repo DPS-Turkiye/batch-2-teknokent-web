@@ -7,7 +7,10 @@ import { useMenteeMessages } from "@/hooks/use-mentee-messages";
 import {
   MentorshipRequestMessageType,
   MentorshipRequestStatus,
+  type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
+import { UserRole } from "@/interfaces/session";
+import { mentorshipThreads, topicTabs } from "@/lib/mentorship-messages";
 import {
   coordinatorConversation,
   coordinatorMessage,
@@ -39,6 +42,10 @@ const openProgramThread = vi.fn<(id: string) => void>();
 
 type Messages = ReturnType<typeof useMenteeMessages>;
 
+function threadsOf(...requests: MentorshipRequest[]) {
+  return mentorshipThreads(requests, UserRole.Mentee);
+}
+
 function mockMessages(overrides: Partial<Messages> = {}) {
   const request = menteeRequestFixture({
     id: "r1",
@@ -49,7 +56,9 @@ function mockMessages(overrides: Partial<Messages> = {}) {
   vi.mocked(useMenteeMessages).mockReturnValue({
     active: request,
     activeId: "r1",
-    conversations: [request],
+    activeThread: threadsOf(request)[0] ?? null,
+    threads: threadsOf(request),
+    topics: [],
     error: null,
     fileUpload: idleMutation(),
     isLoading: false,
@@ -91,11 +100,12 @@ describe("MenteeMessagesView", () => {
     expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
   });
 
-  it("marks the open conversation without an unread-looking dot", () => {
+  it("marks the open conversation, without an unread badge once it is read", () => {
     const request = menteeRequestFixture({
       id: "r1",
       mentorName: "Barış Öztürk",
       status: MentorshipRequestStatus.Accepted,
+      menteeReadAt: "2026-11-14T10:00:00Z",
       messages: [
         {
           id: "m1",
@@ -107,13 +117,70 @@ describe("MenteeMessagesView", () => {
         },
       ],
     });
-    mockMessages({ active: request, conversations: [request] });
+    const threads = threadsOf(request);
+    mockMessages({
+      active: request,
+      activeThread: threads[0] ?? null,
+      threads,
+    });
     render(<MenteeMessagesView />);
 
     const row = screen.getByRole("button", { name: /Barış Öztürk/ });
     expect(row).toHaveAttribute("aria-current", "true");
-    // The list has no read state, so nothing on the row may look like an unread badge.
-    expect(row.querySelector(".rounded-full.bg-\\[\\#e86f22\\]")).toBeNull();
+    expect(within(row).queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("lists a mentor once, with a tab per topic and the unread of all of them", async () => {
+    const user = userEvent.setup();
+    const message = (id: string, createdAt: string) => ({
+      id,
+      authorId: "mentor-1",
+      authorName: "Barış Öztürk",
+      messageType: MentorshipRequestMessageType.MentorMessage,
+      body: `Mesaj ${id}`,
+      createdAt,
+    });
+    const strategy = menteeRequestFixture({
+      id: "r1",
+      supportArea: "Strateji",
+      messages: [message("m1", "2026-11-14T09:00:00Z")],
+    });
+    const funding = menteeRequestFixture({
+      id: "r2",
+      supportArea: "Yatırım",
+      messages: [message("m2", "2026-11-15T09:00:00Z")],
+    });
+    const threads = threadsOf(strategy, funding);
+    mockMessages({
+      active: funding,
+      activeId: "r2",
+      activeThread: threads[0] ?? null,
+      threads,
+      topics: topicTabs([funding, strategy], "r2", UserRole.Mentee, {
+        locale: "tr",
+        topicLabel: (value) => value,
+      }),
+    });
+    render(<MenteeMessagesView />);
+
+    const list = within(screen.getByRole("complementary"));
+    expect(
+      list.getByRole("button", {
+        name: /Barış Öztürk.*Yatırım.*Mesaj m2.*2 okunmamış mesaj/,
+      }),
+    ).toHaveAttribute("aria-current", "true");
+    expect(list.getAllByRole("button")).toHaveLength(1);
+
+    const topics = within(screen.getByRole("navigation", { name: "Konular" }));
+    await user.click(topics.getByRole("button", { name: /^Strateji/ }));
+    expect(select).toHaveBeenCalledWith("r1");
+
+    await user.type(
+      screen.getByPlaceholderText("Mentor veya konu ara…"),
+      "strateji",
+    );
+    await user.click(list.getByRole("button", { name: /Mesaj m1/ }));
+    expect(select).toHaveBeenLastCalledWith("r1");
   });
 
   it("shows the mentorship thread when no program thread is open", () => {

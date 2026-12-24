@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { MEETINGS_QUERY_KEY } from "@/hooks/use-meetings";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
@@ -17,12 +17,17 @@ import {
   getMentorAvailability,
   getMentorRequest,
   getMentorRequests,
+  markMentorRequestRead,
   postMentorMessage,
   replyToMentorRequest,
   scheduleMeeting,
   withdrawMentorRequest,
 } from "@/lib/client/mentor-requests";
-import { sharedFileMessage } from "@/lib/mentorship-messages";
+import {
+  mentorshipUnreadCount,
+  sharedFileMessage,
+  type MessagingRole,
+} from "@/lib/mentorship-messages";
 import { useToast } from "@/stores/toast-store";
 
 export const mentorshipRequestsQueryKey = (
@@ -86,6 +91,31 @@ export function usePostMentorMessage(id: string | null) {
       });
     },
   });
+}
+
+/**
+ * Marks the chat the viewer has on screen as read, which clears its badge everywhere and keeps the unread-message
+ * mail from going out. Pass null while no chat is on screen.
+ */
+export function useMarkRequestRead(
+  request: MentorshipRequest | null,
+  role: MessagingRole,
+) {
+  const queryClient = useQueryClient();
+  const { mutate: markRead } = useMutation({
+    mutationFn: (id: string) => markMentorRequestRead(id),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(["mentorship-request", updated.id], updated);
+      void queryClient.invalidateQueries({
+        queryKey: mentorshipRequestsQueryKey(role),
+      });
+    },
+  });
+  const id = request?.id;
+  const unread = request ? mentorshipUnreadCount(request, role) : 0;
+  useEffect(() => {
+    if (id && unread > 0) markRead(id);
+  }, [id, unread, markRead]);
 }
 
 export function useWithdrawMentorRequest(id: string | null) {

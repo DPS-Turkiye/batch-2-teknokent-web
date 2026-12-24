@@ -10,6 +10,8 @@ import {
   MentorshipRequestStatus,
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
+import { UserRole } from "@/interfaces/session";
+import { mentorshipThreads, topicTabs } from "@/lib/mentorship-messages";
 import { MentorshipFormat } from "@/types/mentor-request";
 import {
   coordinatorConversation,
@@ -112,12 +114,18 @@ function meeting(): MeetingItem {
 /** Two accepted mentorships, the first one open, with an empty composer. */
 function mockMessages(overrides: Partial<MentorMessages> = {}) {
   const first = conversation("r1", "Döngü", "Gülse Buran");
+  const threads = mentorshipThreads(
+    [first, conversation("r2", "Atlas AI", "Emir Kaplan")],
+    UserRole.Mentor,
+  );
   const value: MentorMessages = {
     active: first,
     activeId: "r1",
     activeMeeting: meeting(),
     meetingLabel: "Sonraki görüşme 14 Eyl · 14:00",
-    conversations: [first, conversation("r2", "Atlas AI", "Emir Kaplan")],
+    activeThread: threads[0] ?? null,
+    threads,
+    topics: [],
     error: null,
     fileUpload: idleMutation({ mutate: shareFile }),
     isLoading: false,
@@ -187,11 +195,56 @@ describe("MentorMessagesPage", () => {
     mockMessages();
     render(<MentorMessagesPage />);
 
-    expect(within(list()).getByText("Gülse Buran")).toBeInTheDocument();
+    expect(within(list()).getByText("Döngü")).toBeInTheDocument();
     expect(
-      within(list()).getByText("Döngü · Product & UX Design"),
+      within(list()).getByText("Gülse Buran · Product & UX Design"),
     ).toBeInTheDocument();
-    expect(within(list()).getByText("Emir Kaplan")).toBeInTheDocument();
+    expect(within(list()).getByText("Atlas AI")).toBeInTheDocument();
+  });
+
+  it("lists a team once, with a tab per topic and the unread of all of them", async () => {
+    const user = userEvent.setup();
+    const design = conversation("r1", "Döngü", "Gülse Buran", {
+      organizationId: "org-r1",
+    });
+    const funding = conversation("r2", "Döngü", "Emir Kaplan", {
+      organizationId: "org-r1",
+      supportArea: "Yatırım",
+      createdAt: "2026-09-07T09:00:00.000Z",
+      messages: [],
+    });
+    const threads = mentorshipThreads([design, funding], UserRole.Mentor);
+    mockMessages({
+      active: design,
+      activeThread: threads[0] ?? null,
+      threads,
+      topics: topicTabs([design, funding], "r1", UserRole.Mentor, {
+        locale: "tr",
+        topicLabel: (value) => value,
+      }),
+    });
+    render(<MentorMessagesPage />);
+
+    const row = within(list()).getByRole("button", { name: /Döngü/ });
+    expect(row).toHaveAttribute("aria-current", "true");
+    expect(
+      within(row).getByRole("img", { name: "1 okunmamış mesaj" }),
+    ).toBeInTheDocument();
+
+    const topics = within(screen.getByRole("navigation", { name: "Konular" }));
+    await user.click(topics.getByRole("button", { name: "Yatırım" }));
+    expect(select).toHaveBeenCalledWith("r2");
+  });
+
+  it("names a personal team's row after the person", () => {
+    const solo = conversation("r1", "", "Gülse Buran", {
+      organizationName: null,
+    });
+    mockMessages({ threads: mentorshipThreads([solo], UserRole.Mentor) });
+    render(<MentorMessagesPage />);
+
+    expect(within(list()).getByText("Gülse Buran")).toBeInTheDocument();
+    expect(within(list()).getByText("Product & UX Design")).toBeInTheDocument();
   });
 
   it("previews the latest message in each conversation", () => {
@@ -204,7 +257,12 @@ describe("MentorMessagesPage", () => {
   });
 
   it("explains when there are no open conversations yet", () => {
-    mockMessages({ conversations: [], active: null, activeId: null });
+    mockMessages({
+      threads: [],
+      active: null,
+      activeId: null,
+      activeThread: null,
+    });
     render(<MentorMessagesPage />);
 
     expect(
@@ -231,8 +289,8 @@ describe("MentorMessagesPage", () => {
       "Atlas",
     );
 
-    expect(within(list()).getByText("Emir Kaplan")).toBeInTheDocument();
-    expect(within(list()).queryByText("Gülse Buran")).not.toBeInTheDocument();
+    expect(within(list()).getByText("Atlas AI")).toBeInTheDocument();
+    expect(within(list()).queryByText("Döngü")).not.toBeInTheDocument();
   });
 
   it("opens a mentee's profile from the thread's picture, and not one the mentor may not open", () => {
@@ -460,7 +518,7 @@ describe("MentorMessagesPage", () => {
             },
           ],
         },
-        conversations: value.conversations,
+        threads: value.threads,
       });
       rerender(<MentorMessagesPage />);
       expect(scrolledTo).toEqual([900, 900]);

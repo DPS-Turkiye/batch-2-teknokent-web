@@ -1,41 +1,35 @@
 "use client";
 
-import { useMemo, useState } from "react";
-
 import { useSession } from "@/components/providers/session-provider";
 import {
+  useMarkRequestRead,
   useMentorshipRequests,
   useReplyForm,
   useRequestFileUpload,
 } from "@/hooks/use-mentorship-requests";
+import { useMentorshipThreads } from "@/hooks/use-mentorship-threads";
 import { useMyAnnouncements } from "@/hooks/use-program-announcements";
 import { useProgramThreads } from "@/hooks/use-program-threads";
-import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
-import { mentorshipRequestAllowsMessaging } from "@/lib/mentorship-workspace";
 
 export function useMenteeMessages(linkedThreadId: string | null = null) {
   const { session } = useSession();
   const requestsQuery = useMentorshipRequests(UserRole.Mentee);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { active, activeThread, select, threads, topics } =
+    useMentorshipThreads(requestsQuery.data, UserRole.Mentee);
   const programThreads = useProgramThreads(linkedThreadId);
   const announcements = useMyAnnouncements();
-  const conversations = useMemo<MentorshipRequest[]>(
-    () =>
-      (requestsQuery.data ?? []).filter((request) =>
-        mentorshipRequestAllowsMessaging(request.status),
-      ),
-    [requestsQuery.data],
-  );
-  const activeId =
-    selectedId && conversations.some((item) => item.id === selectedId)
-      ? selectedId
-      : (conversations[0]?.id ?? null);
+  const activeId = active?.id ?? null;
+  const isOnScreen =
+    programThreads.openId === null && announcements.openProgramId === null;
+  useMarkRequestRead(isOnScreen ? active : null, UserRole.Mentee);
 
   return {
-    active: conversations.find((request) => request.id === activeId) ?? null,
+    active,
     activeId,
-    conversations,
+    activeThread,
+    threads,
+    topics,
     error: requestsQuery.error,
     fileUpload: useRequestFileUpload(activeId, UserRole.Mentee),
     isLoading: requestsQuery.isLoading,
@@ -53,7 +47,7 @@ export function useMenteeMessages(linkedThreadId: string | null = null) {
     select: (id: string) => {
       programThreads.close();
       announcements.close();
-      setSelectedId(id);
+      select(id);
     },
     viewerUserId: session?.userId ?? "",
   };

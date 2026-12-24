@@ -1,24 +1,26 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { useSession } from "@/components/providers/session-provider";
 import { useMeetings } from "@/hooks/use-meetings";
 import {
+  useMarkRequestRead,
   useMentorMessageForm,
   useMentorshipRequests,
   useRequestFileUpload,
 } from "@/hooks/use-mentorship-requests";
+import { useMentorshipThreads } from "@/hooks/use-mentorship-threads";
 import { useMyAnnouncements } from "@/hooks/use-program-announcements";
 import { useProgramThreads } from "@/hooks/use-program-threads";
-import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import { conversationMeetingLabel } from "@/lib/mentor-dashboard";
-import {
-  mentorshipRequestAllowsMessaging,
-  pickRequestMeeting,
-} from "@/lib/mentorship-workspace";
+import { pickRequestMeeting } from "@/lib/mentorship-workspace";
+import { isAtLeastWide } from "@/lib/viewport";
+
+/** Tailwind's `lg`, from which the list and the open chat show side by side. */
+const SIDE_BY_SIDE_PX = 1024;
 
 export function useMentorMessages(
   preferredRequestId?: string | null,
@@ -30,7 +32,8 @@ export function useMentorMessages(
   const requestsQuery = useMentorshipRequests(UserRole.Mentor);
   const meetingsQuery = useMeetings();
   const preferred = preferredRequestId ?? null;
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { active, activeThread, select, threads, topics } =
+    useMentorshipThreads(requestsQuery.data, UserRole.Mentor, preferred);
   const programThreads = useProgramThreads(linkedThreadId);
   const announcements = useMyAnnouncements();
   const [syncedPreferred, setSyncedPreferred] = useState(preferred);
@@ -44,7 +47,6 @@ export function useMentorMessages(
 
   if (syncedPreferred !== preferred) {
     setSyncedPreferred(preferred);
-    setSelectedId(null);
     if (preferred) setPanelOpen(true);
   }
   if (syncedThreadLink !== linkedThreadId) {
@@ -52,25 +54,12 @@ export function useMentorMessages(
     if (linkedThreadId) setPanelOpen(true);
   }
 
-  const conversations = useMemo<MentorshipRequest[]>(
-    () =>
-      (requestsQuery.data ?? []).filter((request) =>
-        mentorshipRequestAllowsMessaging(request.status),
-      ),
-    [requestsQuery.data],
-  );
-
-  const activeId =
-    (selectedId && conversations.some((item) => item.id === selectedId)
-      ? selectedId
-      : null) ??
-    (preferred && conversations.some((item) => item.id === preferred)
-      ? preferred
-      : null) ??
-    conversations[0]?.id ??
-    null;
-
-  const active = conversations.find((item) => item.id === activeId) ?? null;
+  const activeId = active?.id ?? null;
+  const isOnScreen =
+    programThreads.openId === null &&
+    announcements.openProgramId === null &&
+    (panelOpen || isAtLeastWide(SIDE_BY_SIDE_PX));
+  useMarkRequestRead(isOnScreen ? active : null, UserRole.Mentor);
   const messageForm = useMentorMessageForm(activeId);
   const fileUpload = useRequestFileUpload(activeId, UserRole.Mentor);
   const activeMeeting = active
@@ -81,7 +70,9 @@ export function useMentorMessages(
     active,
     activeId,
     activeMeeting,
-    conversations,
+    activeThread,
+    threads,
+    topics,
     error: requestsQuery.error,
     fileUpload,
     isLoading: requestsQuery.isLoading,
@@ -104,7 +95,7 @@ export function useMentorMessages(
     select: (id: string) => {
       programThreads.close();
       announcements.close();
-      setSelectedId(id);
+      select(id);
       setPanelOpen(true);
     },
     viewerUserId: session?.userId ?? "",
