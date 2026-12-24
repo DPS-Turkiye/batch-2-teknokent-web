@@ -1,5 +1,6 @@
 import type { NewCoordinatorInput } from "@/interfaces/admin-coordinator";
 import type { CoordinatorMentorship } from "@/interfaces/coordinator-mentorship";
+import type { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import type { ProgramStatus, ProgramType } from "@/interfaces/program";
 import type { ProgramInstitution } from "@/interfaces/program-institution";
 import type { DocumentKind } from "@/interfaces/startup-document";
@@ -298,6 +299,16 @@ export type ProgramTeamPerson = {
 };
 
 /** The Takımlar drawer (`GET /api/coordinator/programs/{id}/team-details/{organizationId}`). */
+/** A request of the team that staff may still close; `meetingAt` is its planned meeting, cancelled with it. */
+export type ClosableRequest = {
+  id: string;
+  mentorName: string;
+  topic: string;
+  status: MentorshipRequestStatus;
+  createdAt: string;
+  meetingAt: string | null;
+};
+
 export type ProgramTeamDetail = {
   organizationId: string;
   name: string;
@@ -306,4 +317,5 @@ export type ProgramTeamDetail = {
   code: string | null;
   members: ProgramTeamPerson[];
   mentorships: CoordinatorMentorship[];
+  closableRequests: ClosableRequest[];
 };

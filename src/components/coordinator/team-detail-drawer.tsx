@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { TeamHistory } from "@/components/common/team-history";
 import { TeamPhase } from "@/components/coordinator/team-phase";
+import { TeamRequests } from "@/components/coordinator/team-requests";
 import { ChangeFounderButton } from "@/components/people/change-founder-dialog";
 import { MoveMemberButton } from "@/components/people/move-member-dialog";
 import { ProfileLink } from "@/components/people/profile-link";
@@ -255,6 +256,19 @@ export function TeamDetailDrawer({
                   </ul>
                 )}
               </Section>
+
+              {team.closableRequests.length > 0 ? (
+                <Section
+                  title={t("requests.title")}
+                  hint={t("requests.titleHint")}
+                >
+                  {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+                  <TeamRequests
+                    programId={programId}
+                    requests={team.closableRequests}
+                  />
+                </Section>
+              ) : null}
             </>
           ) : null}
         </div>
