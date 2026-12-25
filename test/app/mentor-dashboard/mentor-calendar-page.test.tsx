@@ -17,6 +17,10 @@ import { program } from "@test/fixtures/program";
 import { demoDay, lessonSession } from "@test/fixtures/program-calendar";
 import { InLocale } from "@test/test-utils";
 
+vi.mock(
+  "@/hooks/use-recording-consent",
+  () => import("@test/mocks/recording-consent"),
+);
 vi.mock("@/components/reschedule-meeting-button", () => ({
   RescheduleMeetingButton: () => <button type="button">Yeni saat öner</button>,
 }));

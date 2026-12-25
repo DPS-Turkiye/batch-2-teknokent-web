@@ -951,7 +951,8 @@
       }
     },
     "resetSent": "A password reset link was sent to your e-mail.",
-    "resetFailed": "The password reset e-mail could not be sent."
+    "resetFailed": "The password reset e-mail could not be sent.",
+    "recordingConsents": "My meeting assistant consents"
   },
   "notificationMenu": {
     "label": "Notifications",
@@ -1112,7 +1113,8 @@
       "meetingForbidden": "Only this meeting's participants can use its assistant.",
       "meetingNotFound": "There is no meeting for this link. The assistant works only for meetings in the calendar.",
       "recordingSlotsFull": "All recording slots are busy right now. Try again when a meeting ends.",
-      "meetingEnded": "This meeting is already over. Send the recording bot anyway?"
+      "meetingEnded": "This meeting is already over. Send the recording bot anyway?",
+      "recordingConsentMissing": "The meeting assistant can join only if everyone in the meeting agrees."
     },
     "coordinatorEvent": {
       "pickProgram": "Choose a program.",
@@ -1164,7 +1166,8 @@
     "mentorDashboard": "Mentor Dashboard | Teknokent",
     "mentorDashboardDescription": "Review and decide on incoming mentorship requests.",
     "calendar": "My Calendar | Teknokent",
-    "calendarDescription": "Mentoring meetings and your personal meeting calendar."
+    "calendarDescription": "Mentoring meetings and your personal meeting calendar.",
+    "recordingConsents": "My meeting assistant consents"
   },
   "common": {
     "greeting": {
@@ -2124,7 +2127,8 @@
       "transcriptTitle": "Meeting transcript",
       "reportTitle": "Meeting report",
       "noTranscript": "The mentor hasn't sent a transcript yet.",
-      "noReport": "The mentor hasn't sent a report yet."
+      "noReport": "The mentor hasn't sent a report yet.",
+      "noConsent": "Not shown, because not everyone in the meeting agreed."
     }
   },
   "startupMeetings": {
@@ -3756,7 +3760,8 @@
     "sent": "The recording bot is on its way to the meeting. It will be recorded, so let the participants know.",
     "sentNotMarked": "The recording bot was sent, but the meeting could not be marked as recorded, so there may be no report. Turn on recording for the meeting.",
     "failed": "The recording bot could not be sent.",
-    "hint": "The meeting is recorded and transcribed. Let the participants know."
+    "hint": "The meeting is recorded and transcribed. Let the participants know.",
+    "askedFirst": "Everyone in the meeting is asked for consent first. Once all agree, the recording bot joins by itself at the meeting time."
   },
   "assistant": {
     "endedQuestion": "This meeting is already over. Send the recording bot to this link anyway?",
@@ -7937,5 +7942,63 @@
   },
   "programInstitution": {
     "brand": "Menton · {name}"
+  },
+  "recordingConsent": {
+    "title": "May the meeting assistant join?",
+    "text": {
+      "draft": "DRAFT TEXT: waiting for the lawyer's approval. This is not yet a valid consent text.",
+      "what": "The meeting assistant joins the meeting, writes down what is said and prepares a meeting report. For this, your voice and what you say are processed with AI services.",
+      "where": "These services are in the USA. The transcript and the report are kept in Menton; the meeting's mentor and every member of the team can see them.",
+      "free": "You do not have to agree. The assistant joins only if everyone in the meeting agrees; without your consent the meeting takes place as usual.",
+      "withdraw": "You can withdraw your consent at any time. If you do so after the meeting has begun, the transcript and the report are hidden from everyone."
+    },
+    "guests": "Someone without a Menton account will also join",
+    "guestsHint": "In that case the meeting assistant does not join.",
+    "accept": "I agree",
+    "decline": "I do not agree",
+    "notAttending": "I will not attend this meeting",
+    "later": "Answer later",
+    "joinUnanswered": "Join without answering",
+    "join": "Join the meeting",
+    "close": "Close",
+    "saved": "Your answer was saved",
+    "failed": "Your answer could not be saved. Try again.",
+    "section": "Consent to the meeting assistant",
+    "state": {
+      "WAITING": "Waiting for answers. The assistant joins only if everyone agrees.",
+      "AGREED": "Everyone agreed. The assistant can join.",
+      "REFUSED": "Not everyone agreed. The assistant will not join.",
+      "WITHDRAWN": "A participant withdrew their consent. The assistant does not join; the transcript and report are not shown."
+    },
+    "stateGuests": "The assistant will not join, as someone without a Menton account is coming.",
+    "answer": {
+      "PENDING": "Not answered yet",
+      "ACCEPTED": "Agreed",
+      "DECLINED": "Did not agree",
+      "NOT_ATTENDING": "Not attending",
+      "WITHDRAWN": "Withdrew their consent"
+    },
+    "answerGuests": "someone without an account is coming",
+    "myAnswer": {
+      "PENDING": "You have not answered yet.",
+      "ACCEPTED": "You agreed.",
+      "DECLINED": "You did not agree.",
+      "NOT_ATTENDING": "You said you will not attend.",
+      "WITHDRAWN": "You withdrew your consent."
+    },
+    "change": "Answer or change your answer",
+    "withdraw": {
+      "start": "Withdraw my consent",
+      "warning": "If the meeting has begun, the transcript and report are hidden from everyone, and this cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Yes, withdraw"
+    },
+    "given": {
+      "title": "My meeting assistant consents",
+      "intro": "The meetings where you agreed to the meeting assistant. You can withdraw your consent here.",
+      "loading": "Loading...",
+      "failed": "Your consents could not be loaded. Refresh the page and try again.",
+      "empty": "You have no consent in force."
+    }
   }
 }

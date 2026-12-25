@@ -32,6 +32,10 @@ const selectDay = vi.fn();
 const pick = vi.fn();
 let calendar: Calendar;
 
+vi.mock(
+  "@/hooks/use-recording-consent",
+  () => import("@test/mocks/recording-consent"),
+);
 vi.mock("@/hooks/use-mobile-calendar", () => ({
   useMobileCalendar: () => calendar,
 }));

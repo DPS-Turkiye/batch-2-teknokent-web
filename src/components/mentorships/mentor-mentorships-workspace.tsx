@@ -616,6 +616,7 @@ function ActiveTab({
                 </p>
                 <MeetLinkDisplay
                   meetLink={meeting?.meetLink}
+                  meeting={meeting}
                   pending={isMeetLinkPending(meeting)}
                   className="mt-1"
                 />

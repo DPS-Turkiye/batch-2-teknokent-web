@@ -1,0 +1,210 @@
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { MeetingJoinLink } from "@/components/meeting-join-link";
+import { RecordingConsentHost } from "@/components/recording-consent/recording-consent-host";
+import {
+  RecordingConsentKind,
+  RecordingConsentState,
+} from "@/interfaces/recording-consent";
+import {
+  answerRecordingConsent,
+  getOpenRecordingConsents,
+} from "@/lib/client/recording-consent";
+import { useRecordingConsentStore } from "@/stores/recording-consent-store";
+import {
+  consentMeeting,
+  recordingConsent,
+} from "@test/fixtures/recording-consent";
+import { appSession } from "@test/fixtures/session";
+import { InLocale, renderWithQueryClient } from "@test/test-utils";
+
+const session = vi.hoisted((): { current: unknown } => ({
+  current: null,
+}));
+vi.mock("@/components/providers/session-provider", () => ({
+  useAppSession: () => session.current,
+}));
+vi.mock("@/lib/client/recording-consent", () => ({
+  answerRecordingConsent: vi.fn(),
+  getGivenRecordingConsents: vi.fn(),
+  getOpenRecordingConsents: vi.fn(),
+  getRecordingConsent: vi.fn(),
+}));
+
+const HREF = "https://meet.google.com/abc-defg-hij";
+const TITLE = "Toplantı asistanı görüşmeye katılsın mı?";
+
+function renderHost(withJoinLink = false) {
+  return renderWithQueryClient(
+    <InLocale locale="tr">
+      {withJoinLink ? (
+        <MeetingJoinLink
+          href={HREF}
+          className=""
+          meeting={{ id: "meeting-1", scheduledAt: "2026-12-28T09:00:00Z" }}
+        >
+          Katıl
+        </MeetingJoinLink>
+      ) : null}
+      <RecordingConsentHost />
+    </InLocale>,
+  );
+}
+
+function openQuestions(...lists: ReturnType<typeof consentMeeting>[][]) {
+  const read = vi.mocked(getOpenRecordingConsents);
+  read.mockReset();
+  lists.slice(0, -1).forEach((list) => read.mockResolvedValueOnce(list));
+  read.mockResolvedValue(lists.at(-1) ?? []);
+}
+
+describe("RecordingConsentHost", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    session.current = appSession();
+    useRecordingConsentStore.getState().actions.close();
+    vi.mocked(answerRecordingConsent).mockResolvedValue(recordingConsent());
+  });
+
+  it("asks about the meeting, marks the text as a draft and gives yes and no the same look", async () => {
+    openQuestions([consentMeeting()]);
+    renderHost();
+
+    expect(
+      await screen.findByRole("dialog", { name: TITLE }),
+    ).toHaveTextContent("Mentor Bir · Ada Robotik");
+    expect(screen.getByText(/^TASLAK METİN/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Onay veriyorum" }).className,
+    ).toBe(screen.getByRole("button", { name: "Onay vermiyorum" }).className);
+  });
+
+  it.each([
+    ["Onay veriyorum", RecordingConsentKind.Accepted],
+    ["Onay vermiyorum", RecordingConsentKind.Declined],
+    ["Bu görüşmeye katılmayacağım", RecordingConsentKind.NotAttending],
+  ])("stores %s and goes away", async (button, answer) => {
+    openQuestions([consentMeeting()], []);
+    renderHost();
+
+    await userEvent.click(await screen.findByRole("button", { name: button }));
+
+    expect(answerRecordingConsent).toHaveBeenCalledWith("meeting-1", {
+      answer,
+      guestsExpected: false,
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText("Yanıtın kaydedildi")).toBeInTheDocument();
+  });
+
+  it("sends along that someone without an account is coming", async () => {
+    openQuestions([consentMeeting()], []);
+    renderHost();
+
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: /Menton hesabı olmayan/ }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Onay veriyorum" }),
+    );
+
+    expect(answerRecordingConsent).toHaveBeenCalledWith("meeting-1", {
+      answer: RecordingConsentKind.Accepted,
+      guestsExpected: true,
+    });
+  });
+
+  it("stores nothing when it is put off, and moves on to the next meeting", async () => {
+    openQuestions([
+      consentMeeting(),
+      consentMeeting({ meetingId: "meeting-2", organizationName: "Beta" }),
+    ]);
+    renderHost();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Daha sonra yanıtla" }),
+    );
+
+    expect(await screen.findByText(/Beta/)).toBeInTheDocument();
+    expect(answerRecordingConsent).not.toHaveBeenCalled();
+  });
+
+  it("keeps the question and says why when the answer could not be stored", async () => {
+    openQuestions([consentMeeting()]);
+    vi.mocked(answerRecordingConsent).mockRejectedValue(
+      new Error("Onay metni güncellendi."),
+    );
+    renderHost();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Onay veriyorum" }),
+    );
+
+    expect(
+      await screen.findByText("Onay metni güncellendi."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: TITLE })).toBeInTheDocument();
+  });
+
+  it("asks nobody who is not signed in", () => {
+    session.current = null;
+    openQuestions([consentMeeting()]);
+    renderHost();
+
+    expect(getOpenRecordingConsents).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("asks again on Join, and leads into the meeting after the answer", async () => {
+    openQuestions([consentMeeting()]);
+    vi.mocked(answerRecordingConsent).mockResolvedValue(
+      recordingConsent({ state: RecordingConsentState.Refused }),
+    );
+    renderHost(true);
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Daha sonra yanıtla" }),
+    );
+
+    await userEvent.click(screen.getByRole("link", { name: "Katıl" }));
+    expect(
+      screen.getByRole("link", { name: "Yanıtlamadan görüşmeye katıl" }),
+    ).toHaveAttribute("href", HREF);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Onay vermiyorum" }),
+    );
+
+    expect(
+      await screen.findByText(/^Herkes onay vermedi\./),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Görüşmeye katıl" }),
+    ).toHaveAttribute("href", HREF);
+  });
+
+  it("counts someone in again who said they were not coming and now joins", async () => {
+    openQuestions([
+      consentMeeting({ myAnswer: RecordingConsentKind.NotAttending }),
+    ]);
+    const { queryClient } = renderHost(true);
+    await waitFor(() =>
+      expect(
+        queryClient.isFetching() + queryClient.getQueryCache().getAll().length,
+      ).toBe(1),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("link", { name: "Katıl" }));
+
+    expect(answerRecordingConsent).toHaveBeenCalledWith("meeting-1", {
+      answer: RecordingConsentKind.Pending,
+      guestsExpected: false,
+    });
+    expect(
+      await screen.findByRole("dialog", { name: TITLE }),
+    ).toBeInTheDocument();
+  });
+});

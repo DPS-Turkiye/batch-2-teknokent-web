@@ -8,6 +8,7 @@ import { SyncMeetingActions } from "@/components/calendar/sync-meeting-actions";
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { InstantBookingDetails } from "@/components/mentors/instant-booking-details";
+import { MeetingRecordingConsent } from "@/components/recording-consent/meeting-recording-consent";
 import type { MeetingItem } from "@/interfaces/meeting";
 import { isMeetLinkPending } from "@/lib/meet-link";
 import { meetingNotebookHref } from "@/lib/startup-meetings";
@@ -70,6 +71,7 @@ export function MeetingDetailModal({
       {meetLink ? (
         <MeetingJoinLink
           href={meetLink}
+          meeting={meeting}
           className="block truncate rounded-lg border border-[#e4e7ea] bg-[#f8f9fa] p-2.5 font-mono text-xs text-[#2f7ff0] underline"
         >
           {meetLink}
@@ -79,6 +81,8 @@ export function MeetingDetailModal({
           {isMeetLinkPending(meeting) ? t("linkPending") : t("noLink")}
         </p>
       )}
+
+      <MeetingRecordingConsent meeting={meeting} />
 
       <SyncMeetingActions meeting={meeting} />
 

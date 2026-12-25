@@ -953,7 +953,8 @@
       }
     },
     "resetSent": "Şifre sıfırlama bağlantısı e-postana gönderildi.",
-    "resetFailed": "Şifre sıfırlama e-postası gönderilemedi."
+    "resetFailed": "Şifre sıfırlama e-postası gönderilemedi.",
+    "recordingConsents": "Toplantı asistanı onaylarım"
   },
   "notificationMenu": {
     "label": "Bildirimler",
@@ -1114,7 +1115,8 @@
       "meetingForbidden": "Bu toplantının asistanını yalnızca toplantının katılımcıları kullanabilir.",
       "meetingNotFound": "Bu bağlantıya ait bir görüşme bulunamadı. Asistan yalnızca takvimdeki görüşmeler için kullanılabilir.",
       "recordingSlotsFull": "Şu anda tüm kayıt yerleri dolu. Bir toplantı bitince tekrar dene.",
-      "meetingEnded": "Bu görüşmenin saati geçti. Kayıt botunu yine de göndermek istiyor musun?"
+      "meetingEnded": "Bu görüşmenin saati geçti. Kayıt botunu yine de göndermek istiyor musun?",
+      "recordingConsentMissing": "Toplantı asistanı ancak görüşmedeki herkes onay verirse katılabilir."
     },
     "coordinatorEvent": {
       "pickProgram": "Bir program seçin.",
@@ -1166,7 +1168,8 @@
     "mentorDashboard": "Mentor Paneli | Teknokent",
     "mentorDashboardDescription": "Gelen mentorluk talepleri inceleme ve karar ekranı.",
     "calendar": "Takvimim | Teknokent",
-    "calendarDescription": "Mentorluk görüşmeleri ve kişisel toplantı takvimi."
+    "calendarDescription": "Mentorluk görüşmeleri ve kişisel toplantı takvimi.",
+    "recordingConsents": "Toplantı asistanı onaylarım"
   },
   "common": {
     "greeting": {
@@ -2126,7 +2129,8 @@
       "transcriptTitle": "Toplantı Transkripti",
       "reportTitle": "Toplantı Raporu",
       "noTranscript": "Mentör henüz transkript göndermedi.",
-      "noReport": "Mentör henüz rapor göndermedi."
+      "noReport": "Mentör henüz rapor göndermedi.",
+      "noConsent": "Görüşmedeki herkes onay vermediği için gösterilmiyor."
     }
   },
   "startupMeetings": {
@@ -3758,7 +3762,8 @@
     "sent": "Kayıt botu görüşmeye gönderildi. Görüşme kaydedilecek, katılımcılara haber verin.",
     "sentNotMarked": "Kayıt botu gönderildi ama görüşme kayıtlı olarak işaretlenemedi; rapor oluşmayabilir. Görüşmenin kayıt seçeneğini açın.",
     "failed": "Kayıt botu gönderilemedi.",
-    "hint": "Görüşme kaydedilir ve transkripti çıkarılır. Katılımcılara haber verin."
+    "hint": "Görüşme kaydedilir ve transkripti çıkarılır. Katılımcılara haber verin.",
+    "askedFirst": "Önce görüşmedeki herkesin onayı isteniyor. Herkes onay verince kayıt botu görüşme saatinde kendiliğinden katılır."
   },
   "assistant": {
     "endedQuestion": "Bu görüşmenin saati geçti. Kayıt botunu yine de bu bağlantıya göndermek istiyor musun?",
@@ -7939,5 +7944,63 @@
   },
   "programInstitution": {
     "brand": "Menton · {name}"
+  },
+  "recordingConsent": {
+    "title": "Toplantı asistanı görüşmeye katılsın mı?",
+    "text": {
+      "draft": "TASLAK METİN: avukat onayı bekleniyor. Bu metin henüz geçerli bir açık rıza metni değildir.",
+      "what": "Toplantı asistanı görüşmeye katılır, konuşulanları yazıya döker ve bir görüşme raporu hazırlar. Bunun için sesin ve söylediklerin yapay zekâ hizmetleriyle işlenir.",
+      "where": "Bu hizmetler ABD'dedir. Döküm ve rapor Menton'da saklanır; görüşmenin mentoru ve ekibin tüm üyeleri görebilir.",
+      "free": "Onay vermek zorunda değilsin. Asistan ancak görüşmedeki herkes onay verirse katılır; onay vermesen de görüşme olağan şekilde yapılır.",
+      "withdraw": "Onayını dilediğin zaman geri alabilirsin. Görüşme başladıktan sonra geri alırsan döküm ve rapor herkesten gizlenir."
+    },
+    "guests": "Görüşmeye Menton hesabı olmayan biri de katılacak",
+    "guestsHint": "Bu durumda toplantı asistanı görüşmeye katılmaz.",
+    "accept": "Onay veriyorum",
+    "decline": "Onay vermiyorum",
+    "notAttending": "Bu görüşmeye katılmayacağım",
+    "later": "Daha sonra yanıtla",
+    "joinUnanswered": "Yanıtlamadan görüşmeye katıl",
+    "join": "Görüşmeye katıl",
+    "close": "Kapat",
+    "saved": "Yanıtın kaydedildi",
+    "failed": "Yanıtın kaydedilemedi. Tekrar dene.",
+    "section": "Toplantı asistanı onayı",
+    "state": {
+      "WAITING": "Yanıtlar bekleniyor. Asistan ancak herkes onay verirse katılır.",
+      "AGREED": "Herkes onay verdi. Asistan görüşmeye katılabilir.",
+      "REFUSED": "Herkes onay vermedi. Asistan görüşmeye katılmaz.",
+      "WITHDRAWN": "Bir katılımcı onayını geri aldı. Asistan katılmaz; döküm ve rapor gösterilmez."
+    },
+    "stateGuests": "Menton hesabı olmayan biri katılacağı için asistan görüşmeye katılmaz.",
+    "answer": {
+      "PENDING": "Yanıt bekleniyor",
+      "ACCEPTED": "Onay verdi",
+      "DECLINED": "Onay vermedi",
+      "NOT_ATTENDING": "Katılmayacak",
+      "WITHDRAWN": "Onayını geri aldı"
+    },
+    "answerGuests": "hesabı olmayan biri gelecek",
+    "myAnswer": {
+      "PENDING": "Henüz yanıt vermedin.",
+      "ACCEPTED": "Onay verdin.",
+      "DECLINED": "Onay vermedin.",
+      "NOT_ATTENDING": "Katılmayacağını bildirdin.",
+      "WITHDRAWN": "Onayını geri aldın."
+    },
+    "change": "Yanıtla ya da değiştir",
+    "withdraw": {
+      "start": "Onayımı geri al",
+      "warning": "Görüşme başladıysa döküm ve rapor herkesten gizlenir ve bu işlem geri alınamaz.",
+      "cancel": "Vazgeç",
+      "confirm": "Evet, geri al"
+    },
+    "given": {
+      "title": "Toplantı asistanı onaylarım",
+      "intro": "Toplantı asistanına onay verdiğin görüşmeler. Onayını buradan geri alabilirsin.",
+      "loading": "Yükleniyor...",
+      "failed": "Onayların yüklenemedi. Sayfayı yenileyip tekrar dene.",
+      "empty": "Geçerli bir onayın yok."
+    }
   }
 }

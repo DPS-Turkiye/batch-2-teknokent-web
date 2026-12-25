@@ -8,6 +8,10 @@ import { openMeetingWindow } from "@/lib/meeting-window";
 import { menteeMeetingFixture } from "@test/fixtures/mentee-home";
 import { InLocale } from "@test/test-utils";
 
+vi.mock(
+  "@/hooks/use-recording-consent",
+  () => import("@test/mocks/recording-consent"),
+);
 vi.mock("@/lib/meeting-window", () => ({
   openMeetingWindow: vi.fn(() => true),
 }));

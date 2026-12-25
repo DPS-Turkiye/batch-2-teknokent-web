@@ -8,6 +8,7 @@ import {
   fetchTranscript,
   generateMeetingReport,
   MeetingEndedError,
+  RecordingConsentMissingError,
   stopMeetingBot,
 } from "@/lib/assistant";
 import { backendHttp } from "@/lib/client/backend-http";
@@ -88,6 +89,19 @@ describe("assistant lib", () => {
     await expect(
       addMeetingBot("https://meet.google.com/abc-defg-hij"),
     ).rejects.toBeInstanceOf(MeetingEndedError);
+  });
+
+  it("addMeetingBot names the 409 for a recording not everyone agreed to", async () => {
+    vi.mocked(backendHttp.post).mockResolvedValue(
+      createAxiosResponse(
+        { code: "RECORDING_CONSENT_MISSING", message: "x" },
+        409,
+      ),
+    );
+
+    await expect(
+      addMeetingBot("https://meet.google.com/abc-defg-hij"),
+    ).rejects.toBeInstanceOf(RecordingConsentMissingError);
   });
 
   it("addMeetingBot keeps any other 409 an ordinary failure", async () => {

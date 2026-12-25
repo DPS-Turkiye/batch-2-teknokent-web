@@ -5,6 +5,8 @@ import { Video, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { SyncMeetingActions } from "@/components/calendar/sync-meeting-actions";
+import { MeetingJoinLink } from "@/components/meeting-join-link";
+import { MeetingRecordingConsent } from "@/components/recording-consent/meeting-recording-consent";
 import type { MeetingItem } from "@/interfaces/meeting";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import type { Program } from "@/interfaces/program";
@@ -240,29 +242,31 @@ export function MeetingDetailDialog({
           </p>
           {meeting.meetLink ? (
             <>
-              <a
+              <MeetingJoinLink
                 href={meeting.meetLink}
-                target="_blank"
-                rel="noreferrer"
+                meeting={meeting}
                 className="mt-2 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#e86f22] px-4 text-sm font-semibold text-white hover:bg-[#ce5e19]"
               >
                 <Video className="size-4" aria-hidden />
                 Google Meet’e katıl
-              </a>
-              <a
+              </MeetingJoinLink>
+              <MeetingJoinLink
                 href={meeting.meetLink}
-                target="_blank"
-                rel="noreferrer"
+                meeting={meeting}
                 className="mt-2 block break-all text-[11px] font-medium text-[#2f7ff0] underline underline-offset-2 hover:text-[#1f6fe0]"
               >
                 {meeting.meetLink}
-              </a>
+              </MeetingJoinLink>
             </>
           ) : (
             <p className="mt-2 text-xs text-[#676e78]">
               Bu toplantı için henüz bir görüşme bağlantısı yok.
             </p>
           )}
+        </div>
+
+        <div className="mt-4">
+          <MeetingRecordingConsent meeting={meeting} />
         </div>
 
         <div className="mt-4">

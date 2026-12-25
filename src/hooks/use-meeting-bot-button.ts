@@ -9,12 +9,13 @@ import {
   useMeetingBotState,
 } from "@/hooks/use-meeting-bot-state";
 import { useUpdateMeeting } from "@/hooks/use-meetings";
+import { RECORDING_CONSENT_QUERY_KEY } from "@/hooks/use-recording-consent";
 import {
   MeetingStatus as CalendarStatus,
   type MeetingItem,
 } from "@/interfaces/meeting";
 import { ToastTone } from "@/interfaces/toast";
-import { addMeetingBot } from "@/lib/assistant";
+import { addMeetingBot, RecordingConsentMissingError } from "@/lib/assistant";
 import { toAssistantMeeting } from "@/lib/assistant-meetings";
 import { useToast } from "@/stores/toast-store";
 import { MeetingBotNotice, MeetingStatus } from "@/types/assistant";
@@ -57,19 +58,35 @@ export function useMeetingBotButton(meeting: MeetingItem) {
 
   const send = useMutation({
     mutationFn: async () => {
-      await addMeetingBot(meeting.meetLink?.trim() ?? "");
-      if (meeting.transcribeRequested) return { marked: true };
+      try {
+        await addMeetingBot(meeting.meetLink?.trim() ?? "");
+      } catch (error) {
+        if (!(error instanceof RecordingConsentMissingError)) throw error;
+        // Marked as recorded, the meeting's people are asked, and the backend sends the bot once all agree.
+        if (!meeting.transcribeRequested) {
+          await updateMeeting.mutateAsync({ transcribeRequested: true });
+        }
+        return { asked: true, marked: true };
+      }
+      if (meeting.transcribeRequested) return { asked: false, marked: true };
       // Recorded meetings are the ones the backend follows to the end and writes a report for. It is not marked as
       // sent here: the backend does that at the start time, so a bot sent days early does not replace that visit.
       try {
         await updateMeeting.mutateAsync({ transcribeRequested: true });
-        return { marked: true };
+        return { asked: false, marked: true };
       } catch (error) {
         console.error("Failed to mark the meeting as recorded", error);
-        return { marked: false };
+        return { asked: false, marked: false };
       }
     },
-    onSuccess: async ({ marked }) => {
+    onSuccess: async ({ asked, marked }) => {
+      if (asked) {
+        showToast({ message: t("askedFirst"), tone: ToastTone.Success });
+        await queryClient.invalidateQueries({
+          queryKey: RECORDING_CONSENT_QUERY_KEY,
+        });
+        return;
+      }
       setSentTo(target.nativeMeetingId);
       showToast(
         marked

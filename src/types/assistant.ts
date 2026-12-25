@@ -18,6 +18,7 @@ export type TranscriptSegment = {
 export enum AssistantConflictCode {
   RecordingSlotsFull = "RECORDING_SLOTS_FULL",
   MeetingEnded = "MEETING_ENDED",
+  RecordingConsentMissing = "RECORDING_CONSENT_MISSING",
 }
 
 export enum BotStatus {

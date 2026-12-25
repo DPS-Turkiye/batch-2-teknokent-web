@@ -7,11 +7,16 @@ import { Toaster } from "@/components/common/toaster";
 import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import { MeetingBotState } from "@/interfaces/meeting-bot";
-import { addMeetingBot, fetchMeetingBotStatus } from "@/lib/assistant";
+import {
+  addMeetingBot,
+  fetchMeetingBotStatus,
+  RecordingConsentMissingError,
+} from "@/lib/assistant";
 import { updateMeeting } from "@/lib/client/meetings";
 import { createTestQueryClient, InLocale } from "@test/test-utils";
 
-vi.mock("@/lib/assistant", () => ({
+vi.mock("@/lib/assistant", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/assistant")>()),
   addMeetingBot: vi.fn(),
   fetchMeetingBotStatus: vi.fn(),
 }));
@@ -111,6 +116,24 @@ describe("MeetingBotButton", () => {
       await screen.findByText("Tüm kayıt yerleri dolu."),
     ).toBeInTheDocument();
     expect(updateMeeting).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: ADD })).toBeEnabled();
+  });
+
+  it("has everyone asked first when not all agreed, and says so instead of failing", async () => {
+    vi.mocked(addMeetingBot).mockRejectedValue(
+      new RecordingConsentMissingError(),
+    );
+    renderButton(meeting());
+
+    await userEvent.click(screen.getByRole("button", { name: ADD }));
+
+    expect(
+      await screen.findByText(/^Önce görüşmedeki herkesin onayı isteniyor\./),
+    ).toBeInTheDocument();
+    expect(updateMeeting).toHaveBeenCalledWith("meeting-1", {
+      transcribeRequested: true,
+    });
+    expect(screen.queryByText(SENT)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: ADD })).toBeEnabled();
   });
 
