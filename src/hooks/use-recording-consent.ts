@@ -102,17 +102,29 @@ export function useRecordingConsentDialog(
   onAnswered: () => void,
 ) {
   const [guestsExpected, setGuestsExpected] = useState(false);
+  const [noticeRead, setNoticeRead] = useState(false);
+  const [asksToReadNotice, setAsksToReadNotice] = useState(false);
   const answer = useAnswer(meetingId);
   const send = (kind: RecordingConsentKind, guests = guestsExpected) =>
     answer.mutate(
-      { answer: kind, guestsExpected: guests },
+      { answer: kind, guestsExpected: guests, noticeRead },
       { onSuccess: onAnswered },
     );
 
   return {
     guestsExpected,
     setGuestsExpected,
-    accept: () => send(RecordingConsentKind.Accepted),
+    noticeRead,
+    setNoticeRead: (read: boolean) => {
+      setNoticeRead(read);
+      setAsksToReadNotice(false);
+    },
+    /** They pressed yes without the tick; only a yes needs it. */
+    asksToReadNotice,
+    accept: () => {
+      if (noticeRead) send(RecordingConsentKind.Accepted);
+      else setAsksToReadNotice(true);
+    },
     decline: () => send(RecordingConsentKind.Declined),
     notAttending: () => send(RecordingConsentKind.NotAttending, false),
     isSaving: answer.isPending,
@@ -138,6 +150,7 @@ export function useConsentBeforeJoin(meeting: JoinedMeeting, href: string) {
       comeAfterAll.mutate({
         answer: RecordingConsentKind.Pending,
         guestsExpected: false,
+        noticeRead: false,
       });
     }
     ask(question, href);
@@ -173,7 +186,11 @@ export function useWithdrawRecordingConsent(meetingId: string) {
     cancel: () => setIsConfirming(false),
     confirm: () =>
       answer.mutate(
-        { answer: RecordingConsentKind.Withdrawn, guestsExpected: false },
+        {
+          answer: RecordingConsentKind.Withdrawn,
+          guestsExpected: false,
+          noticeRead: false,
+        },
         { onSuccess: () => setIsConfirming(false) },
       ),
     isSaving: answer.isPending,

@@ -120,6 +120,7 @@ describe("MeetingRecordingConsent", () => {
     expect(answerRecordingConsent).toHaveBeenCalledWith("meeting-1", {
       answer: RecordingConsentKind.Withdrawn,
       guestsExpected: false,
+      noticeRead: false,
     });
   });
 

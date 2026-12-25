@@ -9,9 +9,11 @@ import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { useRecordingConsentDialog } from "@/hooks/use-recording-consent";
 import { meetLinkHref } from "@/lib/meet-link";
 import type { ConsentSubject } from "@/lib/recording-consent";
+import { RECORDING_NOTICE_PATH } from "@/lib/recording-notice";
 import { formatDateTime } from "@/lib/utils";
 
 const TITLE_ID = "recording-consent-title";
+const NOTICE_ERROR_ID = "recording-consent-notice-error";
 const LINK_CLASS =
   "text-[13px] font-medium text-[#676e78] underline underline-offset-2 hover:text-[#22262b] disabled:opacity-60";
 
@@ -86,6 +88,41 @@ export function RecordingConsentDialog({
         <p>{t("text.where")}</p>
         <p>{t("text.free")}</p>
         <p>{t("text.withdraw")}</p>
+      </div>
+
+      <div className="space-y-1 text-sm text-[#22262b]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={consent.noticeRead}
+              onChange={(event) => consent.setNoticeRead(event.target.checked)}
+              disabled={consent.isSaving}
+              aria-describedby={
+                consent.asksToReadNotice ? NOTICE_ERROR_ID : undefined
+              }
+              className="size-4"
+            />
+            {t("noticeRead")}
+          </label>
+          <a
+            href={RECORDING_NOTICE_PATH}
+            target="_blank"
+            rel="noreferrer"
+            className={LINK_CLASS}
+          >
+            {t("noticeOpen")}
+          </a>
+        </div>
+        {consent.asksToReadNotice ? (
+          <p
+            id={NOTICE_ERROR_ID}
+            role="alert"
+            className="text-xs text-[#9b2c2c]"
+          >
+            {t("noticeMissing")}
+          </p>
+        ) : null}
       </div>
 
       <label className="flex items-start gap-2 text-sm text-[#22262b]">

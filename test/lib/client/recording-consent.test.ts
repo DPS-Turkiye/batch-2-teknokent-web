@@ -44,6 +44,7 @@ describe("recording consent client", () => {
           answerRecordingConsent("m/1", {
             answer: RecordingConsentKind.Accepted,
             guestsExpected: true,
+            noticeRead: true,
           }),
         method: "post",
         args: [
@@ -52,6 +53,7 @@ describe("recording consent client", () => {
             answer: RecordingConsentKind.Accepted,
             textVersion: RECORDING_CONSENT_TEXT_VERSION,
             guestsExpected: true,
+            noticeRead: true,
           },
         ],
       },

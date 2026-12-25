@@ -5,8 +5,8 @@ import {
 } from "@/interfaces/recording-consent";
 
 /**
- * The version of the text in the `recordingConsent.text` messages; every answer is stored with it. Change it with
- * the text. The backend asks nobody until its MEETING_CONSENT_TEXT_VERSION has the same value, and this one must
+ * The version of the consent text (`recordingConsent.text` messages) and of the privacy notice (`recordingNotice`);
+ * every answer is stored with it. Change it when either text changes, and everyone is asked again. The backend asks nobody until its MEETING_CONSENT_TEXT_VERSION has the same value, and this one must
  * not go there: the text is a placeholder until the lawyer's final wording arrives.
  */
 export const RECORDING_CONSENT_TEXT_VERSION = "placeholder-2026-12-25";

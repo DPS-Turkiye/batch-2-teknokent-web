@@ -50,4 +50,6 @@ export type RecordingConsent = {
 export type RecordingConsentAnswer = {
   answer: RecordingConsentKind;
   guestsExpected: boolean;
+  /** The "okudum" tick for the privacy notice; the backend stores no yes without it. */
+  noticeRead: boolean;
 };

@@ -7952,6 +7952,9 @@
       "free": "You do not have to agree. The assistant joins only if everyone in the meeting agrees; without your consent the meeting takes place as usual.",
       "withdraw": "You can withdraw your consent at any time. If you do so after the meeting has begun, the transcript and the report are hidden from everyone."
     },
+    "noticeRead": "I have read the privacy notice",
+    "noticeOpen": "Open the privacy notice",
+    "noticeMissing": "Tick that you have read the privacy notice before you agree.",
     "guests": "Someone without a Menton account will also join",
     "guestsHint": "In that case the meeting assistant does not join.",
     "accept": "I agree",
@@ -7999,6 +8002,41 @@
       "loading": "Loading...",
       "failed": "Your consents could not be loaded. Refresh the page and try again.",
       "empty": "You have no consent in force."
+    }
+  },
+  "recordingNotice": {
+    "title": "Privacy notice for the meeting assistant",
+    "draft": "DRAFT TEXT: waiting for the lawyer's approval. This is not yet a valid privacy notice.",
+    "version": "Text version: {version}",
+    "sections": {
+      "controller": {
+        "title": "Who is responsible for the data?",
+        "body": "[For the lawyer to fill in: the company's full name, address and contact details.]"
+      },
+      "data": {
+        "title": "Which data is processed?",
+        "body": "What is said in a meeting the assistant joins, the names of the speakers, the transcript and the meeting report made from it, and the record of your answer."
+      },
+      "purpose": {
+        "title": "Why?",
+        "body": "To prepare a written transcript and a report of the meeting. [For the lawyer to fill in: the legal basis and how the data is collected.]"
+      },
+      "transfer": {
+        "title": "Who receives it?",
+        "body": "The audio is sent to AI services in the USA to be written down, and the transcript to be corrected and summed up in a report. [For the lawyer to fill in: the list of recipients and the basis of the transfer.]"
+      },
+      "access": {
+        "title": "Who can see it?",
+        "body": "The meeting's mentor and every member of the team can see the transcript and the report, including members who were not in the meeting."
+      },
+      "retention": {
+        "title": "How long is it kept?",
+        "body": "[For the lawyer to fill in: how long the data is kept.] If you withdraw your consent after the meeting has begun, the transcript and the report are hidden from everyone."
+      },
+      "rights": {
+        "title": "What are your rights?",
+        "body": "Under Article 11 of the Turkish data protection law (KVKK) you can ask about your data and ask for it to be corrected or deleted. [For the lawyer to fill in: the full list of rights and where to apply.]"
+      }
     }
   }
 }

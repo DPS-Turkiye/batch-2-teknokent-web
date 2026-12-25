@@ -7954,6 +7954,9 @@
       "free": "Onay vermek zorunda değilsin. Asistan ancak görüşmedeki herkes onay verirse katılır; onay vermesen de görüşme olağan şekilde yapılır.",
       "withdraw": "Onayını dilediğin zaman geri alabilirsin. Görüşme başladıktan sonra geri alırsan döküm ve rapor herkesten gizlenir."
     },
+    "noticeRead": "Aydınlatma metnini okudum",
+    "noticeOpen": "Aydınlatma metnini aç",
+    "noticeMissing": "Onay vermeden önce aydınlatma metnini okuduğunu işaretle.",
     "guests": "Görüşmeye Menton hesabı olmayan biri de katılacak",
     "guestsHint": "Bu durumda toplantı asistanı görüşmeye katılmaz.",
     "accept": "Onay veriyorum",
@@ -8001,6 +8004,41 @@
       "loading": "Yükleniyor...",
       "failed": "Onayların yüklenemedi. Sayfayı yenileyip tekrar dene.",
       "empty": "Geçerli bir onayın yok."
+    }
+  },
+  "recordingNotice": {
+    "title": "Toplantı asistanı aydınlatma metni",
+    "draft": "TASLAK METİN: avukat onayı bekleniyor. Bu metin henüz geçerli bir aydınlatma metni değildir.",
+    "version": "Metin sürümü: {version}",
+    "sections": {
+      "controller": {
+        "title": "Veri sorumlusu",
+        "body": "[Avukat tamamlayacak: şirketin tam unvanı, adresi ve iletişim bilgileri.]"
+      },
+      "data": {
+        "title": "Hangi veriler işlenir?",
+        "body": "Asistanın katıldığı görüşmede konuşulanlar, konuşmacının adı, bunlardan oluşturulan döküm ve görüşme raporu ile verdiğin yanıtın kaydı işlenir."
+      },
+      "purpose": {
+        "title": "Neden işlenir?",
+        "body": "Görüşmenin yazılı dökümünü ve raporunu hazırlamak için. [Avukat tamamlayacak: hukuki sebep ve toplama yöntemi.]"
+      },
+      "transfer": {
+        "title": "Kimlere aktarılır?",
+        "body": "Ses yazıya dönüştürülmek, döküm de düzeltilmek ve raporlanmak üzere ABD'deki yapay zekâ hizmetlerine gönderilir. [Avukat tamamlayacak: alıcıların listesi ve aktarımın dayanağı.]"
+      },
+      "access": {
+        "title": "Kimler görebilir?",
+        "body": "Dökümü ve raporu görüşmenin mentoru ve ekibin tüm üyeleri görebilir; görüşmeye katılmayan ekip üyeleri de buna dahildir."
+      },
+      "retention": {
+        "title": "Ne kadar saklanır?",
+        "body": "[Avukat tamamlayacak: saklama süreleri.] Onayını görüşme başladıktan sonra geri alırsan döküm ve rapor herkesten gizlenir."
+      },
+      "rights": {
+        "title": "Hakların neler?",
+        "body": "KVKK'nın 11. maddesi kapsamında verilerin hakkında bilgi alabilir, düzeltilmesini ya da silinmesini isteyebilirsin. [Avukat tamamlayacak: hakların tam listesi ve başvuru adresi.]"
+      }
     }
   }
 }

@@ -35,13 +35,14 @@ export async function getRecordingConsent(meetingId: string) {
 
 export async function answerRecordingConsent(
   meetingId: string,
-  { answer, guestsExpected }: RecordingConsentAnswer,
+  { answer, guestsExpected, noticeRead }: RecordingConsentAnswer,
 ) {
   return requireSuccess(
     await backendHttp.post<RecordingConsent>(consentPath(meetingId), {
       answer,
       textVersion: RECORDING_CONSENT_TEXT_VERSION,
       guestsExpected,
+      noticeRead,
     }),
   );
 }

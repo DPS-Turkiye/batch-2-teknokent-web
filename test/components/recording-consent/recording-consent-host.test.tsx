@@ -34,6 +34,7 @@ vi.mock("@/lib/client/recording-consent", () => ({
 }));
 
 const HREF = "https://meet.google.com/abc-defg-hij";
+const READ_NOTICE = "Aydınlatma metnini okudum";
 const TITLE = "Toplantı asistanı görüşmeye katılsın mı?";
 
 function renderHost(withJoinLink = false) {
@@ -82,23 +83,50 @@ describe("RecordingConsentHost", () => {
   });
 
   it.each([
-    ["Onay veriyorum", RecordingConsentKind.Accepted],
-    ["Onay vermiyorum", RecordingConsentKind.Declined],
-    ["Bu görüşmeye katılmayacağım", RecordingConsentKind.NotAttending],
-  ])("stores %s and goes away", async (button, answer) => {
+    ["Onay veriyorum", RecordingConsentKind.Accepted, true],
+    ["Onay vermiyorum", RecordingConsentKind.Declined, false],
+    ["Bu görüşmeye katılmayacağım", RecordingConsentKind.NotAttending, false],
+  ])("stores %s and goes away", async (button, answer, noticeRead) => {
     openQuestions([consentMeeting()], []);
     renderHost();
+    const tick = await screen.findByRole("checkbox", { name: READ_NOTICE });
+    if (noticeRead) await userEvent.click(tick);
 
     await userEvent.click(await screen.findByRole("button", { name: button }));
 
     expect(answerRecordingConsent).toHaveBeenCalledWith("meeting-1", {
       answer,
       guestsExpected: false,
+      noticeRead,
     });
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(screen.getByText("Yanıtın kaydedildi")).toBeInTheDocument();
+  });
+
+  it("stores a yes only with the tick that the notice was read, and links to it", async () => {
+    openQuestions([consentMeeting()]);
+    renderHost();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Onay veriyorum" }),
+    );
+
+    expect(answerRecordingConsent).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Onay vermeden önce aydınlatma metnini okuduğunu işaretle.",
+    );
+    expect(
+      screen.getByRole("link", { name: "Aydınlatma metnini aç" }),
+    ).toHaveAttribute("href", "/recording-notice");
+
+    await userEvent.click(screen.getByRole("checkbox", { name: READ_NOTICE }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Onay veriyorum" }),
+    );
+    expect(answerRecordingConsent).toHaveBeenCalledOnce();
   });
 
   it("sends along that someone without an account is coming", async () => {
@@ -108,6 +136,7 @@ describe("RecordingConsentHost", () => {
     await userEvent.click(
       await screen.findByRole("checkbox", { name: /Menton hesabı olmayan/ }),
     );
+    await userEvent.click(screen.getByRole("checkbox", { name: READ_NOTICE }));
     await userEvent.click(
       screen.getByRole("button", { name: "Onay veriyorum" }),
     );
@@ -115,6 +144,7 @@ describe("RecordingConsentHost", () => {
     expect(answerRecordingConsent).toHaveBeenCalledWith("meeting-1", {
       answer: RecordingConsentKind.Accepted,
       guestsExpected: true,
+      noticeRead: true,
     });
   });
 
@@ -141,7 +171,10 @@ describe("RecordingConsentHost", () => {
     renderHost();
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "Onay veriyorum" }),
+      await screen.findByRole("checkbox", { name: READ_NOTICE }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Onay veriyorum" }),
     );
 
     expect(
@@ -202,6 +235,7 @@ describe("RecordingConsentHost", () => {
     expect(answerRecordingConsent).toHaveBeenCalledWith("meeting-1", {
       answer: RecordingConsentKind.Pending,
       guestsExpected: false,
+      noticeRead: false,
     });
     expect(
       await screen.findByRole("dialog", { name: TITLE }),
