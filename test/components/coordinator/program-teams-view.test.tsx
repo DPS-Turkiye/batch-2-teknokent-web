@@ -131,6 +131,7 @@ describe("ProgramTeamsView", () => {
       code: null,
       members: [],
       mentorships: [],
+      closableRequests: [],
     });
     renderWithQueryClient(<ProgramTeamsView programId="program-1" />);
     expect(await screen.findByText("Deniz Arı")).toBeInTheDocument();
@@ -350,6 +351,7 @@ describe("ProgramTeamsView", () => {
         },
       ],
       mentorships: [],
+      closableRequests: [],
     });
     renderWithQueryClient(<ProgramTeamsView programId="program-1" />);
 
@@ -382,6 +384,7 @@ describe("ProgramTeamsView", () => {
       code: null,
       members: [],
       mentorships: [],
+      closableRequests: [],
     });
     vi.mocked(getTeamProcess).mockResolvedValue(teamProcess(true));
     renderWithQueryClient(<ProgramTeamsView programId="program-1" />);
@@ -406,6 +409,7 @@ describe("ProgramTeamsView", () => {
       code: null,
       members: [],
       mentorships: [],
+      closableRequests: [],
     });
     vi.mocked(getTeamProcess).mockResolvedValue(teamProcess(false));
     renderWithQueryClient(<ProgramTeamsView programId="program-1" />);

@@ -79,6 +79,7 @@ describe("TeamDetailDrawer member moves", () => {
         },
       ],
       mentorships: [],
+      closableRequests: [],
     });
   });
 

@@ -3262,7 +3262,7 @@
       "removal": {
         "checking": "İptal edilecek görüşmeler kontrol ediliyor…",
         "failed": "İptal edilecek görüşmeler kontrol edilemedi.",
-        "count": "{meetings, plural, =1 {Bu görüşme iptal edilecek.} other {# kopya iptal edilecek: {teams} takımın ve {mentors} mentorun takviminden çıkacak.}} Görüşme kayıtlarda kalır, karşı tarafa bildirim gider."
+        "count": "{meetings, plural, =1 {Bu görüşme iptal edilecek.} other {# kopya iptal edilecek: {teams} takımın ve {mentors} mentorun takviminden çıkacak.}} Görüşme kayıtlarda kalır, karşı tarafa bildirim gider. Bu görüşme için takvimden açılan ve hiç kullanılmayan mentorluk talepleri de kapanır."
       }
     },
     "create": {
@@ -4841,7 +4841,23 @@
       "nextMeeting": "Sıradaki görüşme: {date}",
       "noMeeting": "Planlı görüşme yok",
       "openMentorship": "Mentorluğu aç →",
-      "messageTeam": "Takıma mesaj gönder"
+      "messageTeam": "Takıma mesaj gönder",
+      "requests": {
+        "title": "Mentorluk talepleri",
+        "titleHint": "Yanlışlıkla açılan talebi kapatabilirsin",
+        "sentOn": "Açıldı: {date}",
+        "waiting": "Yanıt bekliyor",
+        "accepted": "Kabul edildi, görüşme yok",
+        "planned": "Görüşme: {date}",
+        "close": "Kapat",
+        "closeNamed": "{mentor} ile açılan talebi kapat",
+        "hint": "Talep kapanır. Talebi gönderen kişi ve mentor yazdığın nedeni görür. Mesajlar ve dosyalar silinmez.",
+        "hintWithMeeting": "Talep kapanır ve {date} tarihli görüşme de iptal edilir. Talebi gönderen kişi ve mentor yazdığın nedeni görür. Mesajlar ve dosyalar silinmez.",
+        "reason": "Nedenini yaz",
+        "reasonPlaceholder": "Örneğin: Talep yanlış mentora gönderilmiş.",
+        "closed": "Talep kapatıldı; talebi gönderen kişi ve mentor nedenini görecek.",
+        "failed": "Talep kapatılamadı. Lütfen tekrar dene."
+      }
     },
     "stage": {
       "loading": "Faz yükleniyor…",

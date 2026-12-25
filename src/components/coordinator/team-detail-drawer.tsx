@@ -3,7 +3,7 @@
 import { Copy, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 
 import {
   Avatar,
@@ -12,7 +12,9 @@ import {
   StatusChip,
 } from "@/components/admin/admin-ui";
 import { TeamHistory } from "@/components/common/team-history";
+import { DrawerSection } from "@/components/coordinator/drawer-section";
 import { TeamPhase } from "@/components/coordinator/team-phase";
+import { TeamRequests } from "@/components/coordinator/team-requests";
 import { ChangeFounderButton } from "@/components/people/change-founder-dialog";
 import { MoveMemberButton } from "@/components/people/move-member-dialog";
 import { ProfileLink } from "@/components/people/profile-link";
@@ -101,7 +103,7 @@ export function TeamDetailDrawer({
           <QueryNotice isLoading={query.isLoading} error={query.error} />
           {team ? (
             <>
-              <Section title={t("lead")}>
+              <DrawerSection title={t("lead")}>
                 {team.lead ? (
                   <div className="flex items-center gap-3 rounded-2xl bg-[#fff1ea] p-4">
                     <Avatar initials={initials(team.lead.name)} />
@@ -138,10 +140,10 @@ export function TeamDetailDrawer({
                     />
                   </div>
                 ) : null}
-              </Section>
+              </DrawerSection>
 
               {team.code ? (
-                <Section title={t("code")} hint={t("codeHint")}>
+                <DrawerSection title={t("code")} hint={t("codeHint")}>
                   <div className="flex items-center justify-between rounded-2xl border border-[#e9ecef] p-4">
                     <div>
                       <p className="text-[17px] font-semibold text-[#22262b]">
@@ -159,17 +161,19 @@ export function TeamDetailDrawer({
                       <Copy aria-hidden className="size-3.5" /> {t("copy")}
                     </button>
                   </div>
-                </Section>
+                </DrawerSection>
               ) : null}
 
-              <Section title={t("stage")}>
+              <DrawerSection title={t("stage")}>
                 <TeamPhase
                   programId={programId}
                   organizationId={organizationId}
                 />
-              </Section>
+              </DrawerSection>
 
-              <Section title={t("members", { count: team.members.length })}>
+              <DrawerSection
+                title={t("members", { count: team.members.length })}
+              >
                 {team.members.length === 0 ? (
                   <EmptyNote>{t("noMembers")}</EmptyNote>
                 ) : (
@@ -216,9 +220,9 @@ export function TeamDetailDrawer({
                     ))}
                   </ul>
                 )}
-              </Section>
+              </DrawerSection>
 
-              <Section title={t("mentorship")}>
+              <DrawerSection title={t("mentorship")}>
                 {team.mentorships.length === 0 ? (
                   <EmptyNote>{t("noMentorship")}</EmptyNote>
                 ) : (
@@ -254,7 +258,13 @@ export function TeamDetailDrawer({
                     ))}
                   </ul>
                 )}
-              </Section>
+              </DrawerSection>
+
+              {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+              <TeamRequests
+                programId={programId}
+                requests={team.closableRequests}
+              />
             </>
           ) : null}
         </div>
@@ -279,29 +289,5 @@ export function TeamDetailDrawer({
         </footer>
       </section>
     </div>
-  );
-}
-
-function Section({
-  title,
-  hint,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section>
-      <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h3 className="text-[12px] font-medium uppercase tracking-wide text-[#676e78]">
-          {title}
-        </h3>
-        {hint ? (
-          <span className="text-[12px] text-[#858c96]">{hint}</span>
-        ) : null}
-      </div>
-      {children}
-    </section>
   );
 }

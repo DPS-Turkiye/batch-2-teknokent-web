@@ -3260,7 +3260,7 @@
       "removal": {
         "checking": "Checking which meetings will be cancelled…",
         "failed": "Could not check which meetings will be cancelled.",
-        "count": "{meetings, plural, =1 {This meeting will be cancelled.} other {# copies will be cancelled: they leave the calendars of {teams, plural, one {# team} other {# teams}} and {mentors, plural, one {# mentor} other {# mentors}}.}} The meeting stays on record and the other side is notified."
+        "count": "{meetings, plural, =1 {This meeting will be cancelled.} other {# copies will be cancelled: they leave the calendars of {teams, plural, one {# team} other {# teams}} and {mentors, plural, one {# mentor} other {# mentors}}.}} The meeting stays on record and the other side is notified. Mentorship requests the calendar opened for it and nobody has used are closed too."
       }
     },
     "create": {
@@ -4839,7 +4839,23 @@
       "nextMeeting": "Next meeting: {date}",
       "noMeeting": "No meeting scheduled",
       "openMentorship": "Open the mentorship →",
-      "messageTeam": "Message the team"
+      "messageTeam": "Message the team",
+      "requests": {
+        "title": "Mentorship requests",
+        "titleHint": "You can close a request made by mistake",
+        "sentOn": "Opened: {date}",
+        "waiting": "Waiting for an answer",
+        "accepted": "Accepted, no meeting",
+        "planned": "Meeting: {date}",
+        "close": "Close",
+        "closeNamed": "Close the request with {mentor}",
+        "hint": "The request closes. The person who sent it and the mentor see the reason you write. Messages and files are not deleted.",
+        "hintWithMeeting": "The request closes and the meeting on {date} is cancelled too. The person who sent it and the mentor see the reason you write. Messages and files are not deleted.",
+        "reason": "Write the reason",
+        "reasonPlaceholder": "For example: the request was sent to the wrong mentor.",
+        "closed": "Request closed; the person who sent it and the mentor will see the reason.",
+        "failed": "The request could not be closed. Please try again."
+      }
     },
     "stage": {
       "loading": "Loading the phase…",

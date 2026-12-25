@@ -94,6 +94,18 @@ export async function withdrawMentorRequest(id: string) {
   );
 }
 
+/** A coordinator or an admin closes a request made by mistake; its planned meeting is cancelled with it. */
+export async function closeRequestAsStaff(options: {
+  id: string;
+  reason: string;
+}) {
+  requireSuccess(
+    await backendHttp.post(requestPath(options.id, "close"), {
+      reason: options.reason,
+    }),
+  );
+}
+
 export async function getMentorAvailability(id: string) {
   return requireSuccess(
     await backendHttp.get<MentorAvailabilitySlot[]>(

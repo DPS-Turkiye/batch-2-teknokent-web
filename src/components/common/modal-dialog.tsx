@@ -47,6 +47,8 @@ export function ModalDialog({
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        // Marked as handled, so a drawer underneath (listening on window) does not close as well.
+        event.preventDefault();
         closeRef.current();
         return;
       }
