@@ -25,8 +25,19 @@ describe("openQuestionFor", () => {
       openQuestionFor([first, second], {
         id: "copy-of-b",
         scheduledAt: "2026-12-29T12:00:00+03:00",
+        mentorName: "Mentor Bir",
       }),
     ).toBe(second);
+  });
+
+  it("does not take another mentor's meeting at the same time for a copy", () => {
+    expect(
+      openQuestionFor([first, second], {
+        id: "c",
+        scheduledAt: "2026-12-29T09:00:00Z",
+        mentorName: "Mentor İki",
+      }),
+    ).toBeNull();
   });
 
   it("finds nothing for a meeting without an open question", () => {
@@ -44,6 +55,11 @@ describe("questionToAsk", () => {
     expect(questionToAsk([first, second], [])).toBe(first);
     expect(questionToAsk([first, second], ["a"])).toBe(second);
     expect(questionToAsk([first, second], ["a", "b"])).toBeNull();
+  });
+
+  it("keeps the question on screen when a sooner meeting turns up", () => {
+    expect(questionToAsk([first, second], [], "b")).toBe(second);
+    expect(questionToAsk([first, second], ["b"], "b")).toBe(first);
   });
 
   it("does not ask someone who said they are not coming", () => {

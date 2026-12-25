@@ -7,6 +7,7 @@ import { SecondaryButton } from "@/components/common/secondary-button";
 import { WithdrawRecordingConsent } from "@/components/recording-consent/withdraw-recording-consent";
 import { useMeetingRecordingConsent } from "@/hooks/use-recording-consent";
 import type { MeetingItem } from "@/interfaces/meeting";
+import { RecordingConsentState } from "@/interfaces/recording-consent";
 
 /** Where a meeting's consent stands and the reader's own answer; the mentor also sees who answered what. */
 export function MeetingRecordingConsent({ meeting }: { meeting: MeetingItem }) {
@@ -22,7 +23,8 @@ export function MeetingRecordingConsent({ meeting }: { meeting: MeetingItem }) {
       <div>
         <h3 className="text-xs font-semibold text-[#676e78]">{t("section")}</h3>
         <p className="mt-1">
-          {consent.guestsExpected
+          {consent.guestsExpected &&
+          consent.state === RecordingConsentState.Refused
             ? t("stateGuests")
             : t(`state.${consent.state}`)}
         </p>

@@ -128,7 +128,9 @@ describe("MeetingBotButton", () => {
     await userEvent.click(screen.getByRole("button", { name: ADD }));
 
     expect(
-      await screen.findByText(/^Önce görüşmedeki herkesin onayı isteniyor\./),
+      await screen.findByText(
+        /^Kayıt botu ancak görüşmedeki herkes onay verirse katılır\./,
+      ),
     ).toBeInTheDocument();
     expect(updateMeeting).toHaveBeenCalledWith("meeting-1", {
       transcribeRequested: true,

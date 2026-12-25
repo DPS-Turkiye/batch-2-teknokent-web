@@ -11,6 +11,8 @@ type JoinLinkProps = {
   href: string;
   className: string;
   children: ReactNode;
+  /** Called once the link is followed. */
+  onJoin?: () => void;
 };
 
 /**
@@ -20,7 +22,10 @@ type JoinLinkProps = {
 export function MeetingJoinLink({
   meeting,
   ...link
-}: JoinLinkProps & { meeting?: JoinedMeeting | null | undefined }) {
+}: JoinLinkProps & {
+  /** Required, so no screen leaves the question out unnoticed; null for a link that is not to ask. */
+  meeting: JoinedMeeting | null;
+}) {
   return meeting ? (
     <AskingJoinLink meeting={meeting} {...link} />
   ) : (
@@ -41,6 +46,7 @@ function JoinAnchor({
   className,
   children,
   askFirst,
+  onJoin,
 }: JoinLinkProps & { askFirst?: () => boolean }) {
   const join = (event: MouseEvent<HTMLAnchorElement>) => {
     // The link can sit inside a card that is itself clickable.
@@ -49,6 +55,7 @@ function JoinAnchor({
       event.preventDefault();
       return;
     }
+    onJoin?.();
     const asked = event.metaKey || event.ctrlKey || event.shiftKey;
     const target = httpUrlOrNull(href);
     if (asked || event.altKey || !target) return;
@@ -60,6 +67,10 @@ function JoinAnchor({
       target="_blank"
       rel="noreferrer"
       onClick={join}
+      onAuxClick={(event) => {
+        // The middle button opens a tab without a click event.
+        if (event.button === 1 && askFirst?.()) event.preventDefault();
+      }}
       className={className}
     >
       {children}

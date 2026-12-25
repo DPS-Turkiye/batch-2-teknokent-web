@@ -26,6 +26,8 @@ const session = vi.hoisted((): { current: unknown } => ({
 vi.mock("@/components/providers/session-provider", () => ({
   useAppSession: () => session.current,
 }));
+const path = vi.hoisted(() => ({ current: "/dashboard" }));
+vi.mock("next/navigation", () => ({ usePathname: () => path.current }));
 vi.mock("@/lib/client/recording-consent", () => ({
   answerRecordingConsent: vi.fn(),
   getGivenRecordingConsents: vi.fn(),
@@ -44,7 +46,11 @@ function renderHost(withJoinLink = false) {
         <MeetingJoinLink
           href={HREF}
           className=""
-          meeting={{ id: "meeting-1", scheduledAt: "2026-12-28T09:00:00Z" }}
+          meeting={{
+            id: "meeting-1",
+            scheduledAt: "2026-12-28T09:00:00Z",
+            mentorName: "Mentor Bir",
+          }}
         >
           Katıl
         </MeetingJoinLink>
@@ -65,6 +71,7 @@ describe("RecordingConsentHost", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     session.current = appSession();
+    path.current = "/dashboard";
     useRecordingConsentStore.getState().actions.close();
     vi.mocked(answerRecordingConsent).mockResolvedValue(recordingConsent());
   });
@@ -181,6 +188,57 @@ describe("RecordingConsentHost", () => {
       await screen.findByText("Onay metni güncellendi."),
     ).toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: TITLE })).toBeInTheDocument();
+  });
+
+  it("does not cover the privacy notice, which opens in a tab of its own", async () => {
+    path.current = "/recording-notice";
+    openQuestions([consentMeeting()]);
+    const { queryClient } = renderHost();
+
+    await waitFor(() =>
+      expect(
+        queryClient.getQueryData(["recording-consent", "open"]),
+      ).toHaveLength(1),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("starts on the text, and Escape closes nothing but the question", async () => {
+    const closeBelow = vi.fn();
+    document.addEventListener("keydown", closeBelow);
+    openQuestions([consentMeeting()]);
+    renderHost();
+    const dialog = await screen.findByRole("dialog", { name: TITLE });
+    expect(dialog).toHaveFocus();
+    expect(dialog).toHaveAccessibleDescription(/TASLAK METİN/);
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(dialog).not.toBeInTheDocument();
+    expect(closeBelow).not.toHaveBeenCalled();
+    document.removeEventListener("keydown", closeBelow);
+  });
+
+  it("asks on a middle click too, and goes away once the person joins", async () => {
+    openQuestions([
+      consentMeeting({ myAnswer: RecordingConsentKind.NotAttending }),
+    ]);
+    const { queryClient } = renderHost(true);
+    await waitFor(() =>
+      expect(
+        queryClient.getQueryData(["recording-consent", "open"]),
+      ).toHaveLength(1),
+    );
+
+    await userEvent.pointer({
+      keys: "[MouseMiddle]",
+      target: screen.getByRole("link", { name: "Katıl" }),
+    });
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Yanıtlamadan görüşmeye katıl" }),
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("asks nobody who is not signed in", () => {

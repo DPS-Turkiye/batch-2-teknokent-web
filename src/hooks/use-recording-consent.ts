@@ -2,7 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 import { useAppSession } from "@/components/providers/session-provider";
 import { assistantShareQueryKey } from "@/hooks/use-meeting-notes";
@@ -23,8 +24,10 @@ import {
   consentSubject,
   openQuestionFor,
   questionToAsk,
+  type ConsentSubject,
   type JoinedMeeting,
 } from "@/lib/recording-consent";
+import { RECORDING_NOTICE_PATH } from "@/lib/recording-notice";
 import { errorMessage } from "@/lib/utils";
 import {
   useAskRecordingConsent,
@@ -64,21 +67,34 @@ function useAnswer(meetingId: string) {
         queryKey: RECORDING_CONSENT_QUERY_KEY,
       });
     },
-    onError: (error) =>
+    onError: (error) => {
       showToast({
         message: errorMessage(error, t("failed")),
         tone: ToastTone.Error,
-      }),
+      });
+      // It may have been refused because the meeting is over or was moved.
+      void queryClient.invalidateQueries({
+        queryKey: RECORDING_CONSENT_QUERY_KEY,
+      });
+    },
   });
 }
 
 /** Which question the app shows now: one the person opened, else the soonest one they have not answered. */
 export function useRecordingConsentPrompt() {
   const [laterIds, setLaterIds] = useState<string[]>([]);
+  const [onScreen, setOnScreen] = useState<string | null>(null);
+  // The notice opens in a tab of its own, where the question would cover the text it asks about.
+  const readsNotice = usePathname() === RECORDING_NOTICE_PATH;
   const open = useOpenRecordingConsents();
   const asked = useRecordingConsentStore((state) => state.asked);
   const { close } = useRecordingConsentStore((state) => state.actions);
-  const own = asked ? null : questionToAsk(open.data ?? [], laterIds);
+  const own =
+    asked || readsNotice
+      ? null
+      : questionToAsk(open.data ?? [], laterIds, onScreen);
+  const ownId = own?.meetingId ?? null;
+  if (ownId !== onScreen) setOnScreen(ownId);
   const subject = asked?.subject ?? own;
   const joinHref = asked?.joinHref ?? null;
 
@@ -97,11 +113,30 @@ export function useRecordingConsentPrompt() {
   };
 }
 
+/** Escape puts off this question only, not also the dialog or sheet it opened over. */
+function useEscapeOnTop(onClose: () => void) {
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      close.current();
+    }
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+}
+
 export function useRecordingConsentDialog(
-  meetingId: string,
+  { meetingId, guestsExpected: saidBefore = false }: ConsentSubject,
   onAnswered: () => void,
+  onClose: () => void,
 ) {
-  const [guestsExpected, setGuestsExpected] = useState(false);
+  useEscapeOnTop(onClose);
+  const [guestsExpected, setGuestsExpected] = useState(saidBefore);
   const [noticeRead, setNoticeRead] = useState(false);
   const [asksToReadNotice, setAsksToReadNotice] = useState(false);
   const answer = useAnswer(meetingId);
@@ -172,7 +207,8 @@ export function useMeetingRecordingConsent(meeting: MeetingItem) {
   return {
     consent:
       consent && (consent.required || consent.canWithdraw) ? consent : null,
-    change: () => ask(consentSubject(meeting)),
+    change: () =>
+      ask(consentSubject(meeting, consent?.myGuestsExpected ?? false)),
   };
 }
 

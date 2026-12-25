@@ -3761,7 +3761,7 @@
     "sentNotMarked": "The recording bot was sent, but the meeting could not be marked as recorded, so there may be no report. Turn on recording for the meeting.",
     "failed": "The recording bot could not be sent.",
     "hint": "The meeting is recorded and transcribed. Let the participants know.",
-    "askedFirst": "Everyone in the meeting is asked for consent first. Once all agree, the recording bot joins by itself at the meeting time."
+    "askedFirst": "The recording bot joins only if everyone in the meeting agrees. The meeting details show where the answers stand."
   },
   "assistant": {
     "endedQuestion": "This meeting is already over. Send the recording bot to this link anyway?",

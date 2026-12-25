@@ -54,6 +54,7 @@ function MeetingAboutContent() {
   const tCall = useTranslations("meetingPages.call");
   const tStatus = useTranslations("meetingPages.status");
   const tNeed = useTranslations("mentorRequest");
+  const tShare = useTranslations("notes.share");
   const locale = useLocale();
   const texts = { t: tContext, locale };
   const session = useAppSession();
@@ -239,7 +240,11 @@ function MeetingAboutContent() {
               <ReportBlock report={report} />
             ) : (
               <ContextCard title={t("report")}>
-                <p>{t("noReport")}</p>
+                <p>
+                  {shareQuery.data?.consentMissing
+                    ? tShare("noConsent")
+                    : t("noReport")}
+                </p>
               </ContextCard>
             )}
           </div>

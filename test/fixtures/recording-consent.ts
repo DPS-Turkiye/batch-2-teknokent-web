@@ -29,6 +29,7 @@ export function recordingConsent(
     state: RecordingConsentState.Waiting,
     guestsExpected: false,
     myAnswer: RecordingConsentKind.Pending,
+    myGuestsExpected: false,
     canAnswer: true,
     canWithdraw: false,
     people: [],

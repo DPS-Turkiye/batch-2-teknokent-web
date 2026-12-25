@@ -13,6 +13,7 @@ import { RECORDING_NOTICE_PATH } from "@/lib/recording-notice";
 import { formatDateTime } from "@/lib/utils";
 
 const TITLE_ID = "recording-consent-title";
+const TEXT_ID = "recording-consent-text";
 const NOTICE_ERROR_ID = "recording-consent-notice-error";
 const LINK_CLASS =
   "text-[13px] font-medium text-[#676e78] underline underline-offset-2 hover:text-[#22262b] disabled:opacity-60";
@@ -32,7 +33,7 @@ export function RecordingConsentDialog({
 }) {
   const t = useTranslations("recordingConsent");
   const locale = useLocale();
-  const consent = useRecordingConsentDialog(subject.meetingId, onAnswered);
+  const consent = useRecordingConsentDialog(subject, onAnswered, onClose);
 
   if (joinHref && consent.saved) {
     return (
@@ -47,6 +48,8 @@ export function RecordingConsentDialog({
           <SecondaryButton onClick={onClose}>{t("close")}</SecondaryButton>
           <MeetingJoinLink
             href={meetLinkHref(joinHref)}
+            meeting={null}
+            onJoin={onClose}
             className="inline-flex min-h-10 items-center rounded-lg bg-[var(--ms-accent,#e86f22)] px-4 text-sm font-semibold text-white"
           >
             {t("join")}
@@ -59,6 +62,7 @@ export function RecordingConsentDialog({
   return (
     <ModalDialog
       labelledBy={TITLE_ID}
+      describedBy={TEXT_ID}
       onClose={onClose}
       panelClassName="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl outline-none"
     >
@@ -80,14 +84,16 @@ export function RecordingConsentDialog({
         ) : null}
       </div>
 
-      <p className="rounded-lg bg-[#fff4ec] px-3 py-2 text-xs font-semibold text-[#9e4400]">
-        {t("text.draft")}
-      </p>
-      <div className="space-y-2 text-sm leading-6 text-[#4a5059]">
-        <p>{t("text.what")}</p>
-        <p>{t("text.where")}</p>
-        <p>{t("text.free")}</p>
-        <p>{t("text.withdraw")}</p>
+      <div id={TEXT_ID} className="space-y-4">
+        <p className="rounded-lg bg-[#fff4ec] px-3 py-2 text-xs font-semibold text-[#9e4400]">
+          {t("text.draft")}
+        </p>
+        <div className="space-y-2 text-sm leading-6 text-[#4a5059]">
+          <p>{t("text.what")}</p>
+          <p>{t("text.where")}</p>
+          <p>{t("text.free")}</p>
+          <p>{t("text.withdraw")}</p>
+        </div>
       </div>
 
       <div className="space-y-1 text-sm text-[#22262b]">
@@ -152,7 +158,12 @@ export function RecordingConsentDialog({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         {joinHref ? (
-          <MeetingJoinLink href={meetLinkHref(joinHref)} className={LINK_CLASS}>
+          <MeetingJoinLink
+            href={meetLinkHref(joinHref)}
+            meeting={null}
+            onJoin={onClose}
+            className={LINK_CLASS}
+          >
             {t("joinUnanswered")}
           </MeetingJoinLink>
         ) : (

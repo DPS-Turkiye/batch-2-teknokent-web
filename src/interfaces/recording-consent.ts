@@ -41,6 +41,8 @@ export type RecordingConsent = {
   state: RecordingConsentState;
   guestsExpected: boolean;
   myAnswer: RecordingConsentKind | null;
+  /** The caller said that someone without an account is coming. */
+  myGuestsExpected: boolean;
   canAnswer: boolean;
   canWithdraw: boolean;
   /** Filled for the meeting's mentor only. */

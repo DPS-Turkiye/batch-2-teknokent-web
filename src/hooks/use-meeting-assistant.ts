@@ -17,6 +17,7 @@ import {
   fetchTranscript,
   generateMeetingReport,
   MeetingEndedError,
+  RecordingConsentMissingError,
   stopMeetingBot,
 } from "@/lib/assistant";
 import {
@@ -472,6 +473,19 @@ export function useMeetingAssistant(
           setBotStatus(null);
           setEndedSendUrl(parsed.data.meetingUrl);
           return false;
+        }
+        if (
+          error instanceof RecordingConsentMissingError &&
+          persistId &&
+          !calendarItems.find((item) => item.id === persistId)
+            ?.transcribeRequested
+        ) {
+          // The backend asks the people of recorded meetings only. A team member may not mark one; their mentor does.
+          try {
+            await updateMeeting(persistId, { transcribeRequested: true });
+          } catch (markError) {
+            console.error("Failed to mark the meeting as recorded", markError);
+          }
         }
         setBotStatus(BotStatus.Err);
         setBotError(error instanceof Error ? error.message : t("sendFailed"));

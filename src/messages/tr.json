@@ -3763,7 +3763,7 @@
     "sentNotMarked": "Kayıt botu gönderildi ama görüşme kayıtlı olarak işaretlenemedi; rapor oluşmayabilir. Görüşmenin kayıt seçeneğini açın.",
     "failed": "Kayıt botu gönderilemedi.",
     "hint": "Görüşme kaydedilir ve transkripti çıkarılır. Katılımcılara haber verin.",
-    "askedFirst": "Önce görüşmedeki herkesin onayı isteniyor. Herkes onay verince kayıt botu görüşme saatinde kendiliğinden katılır."
+    "askedFirst": "Kayıt botu ancak görüşmedeki herkes onay verirse katılır. Yanıtların durumunu görüşmenin ayrıntılarında görebilirsin."
   },
   "assistant": {
     "endedQuestion": "Bu görüşmenin saati geçti. Kayıt botunu yine de bu bağlantıya göndermek istiyor musun?",

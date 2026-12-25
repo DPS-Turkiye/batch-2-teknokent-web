@@ -17,7 +17,7 @@ export function MeetLinkDisplay({
   pending?: boolean;
   className?: string;
   /** Asks about the meeting assistant before joining; see MeetingJoinLink. */
-  meeting?: JoinedMeeting | null | undefined;
+  meeting: JoinedMeeting | null | undefined;
 }) {
   const t = useTranslations("meetLink");
   if (!meetLink) {
@@ -34,7 +34,7 @@ export function MeetLinkDisplay({
   return (
     <MeetingJoinLink
       href={meetLinkHref(meetLink)}
-      meeting={meeting}
+      meeting={meeting ?? null}
       className={`block truncate text-[13px] font-medium text-[var(--ms-accent,#e86f22)] hover:underline ${className}`}
     >
       {meetLink}

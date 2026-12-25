@@ -17,13 +17,19 @@ export const RECORDING_CONSENTS_PATH = "/settings/recording-consents";
 export type ConsentSubject = Pick<
   RecordingConsentMeeting,
   "meetingId" | "startsAt" | "agenda" | "mentorName" | "organizationName"
->;
+> & {
+  /** What the person said before about someone without an account; the question starts from it. */
+  guestsExpected?: boolean;
+};
 
-export type JoinedMeeting = Pick<MeetingItem, "id" | "scheduledAt">;
+export type JoinedMeeting = Pick<
+  MeetingItem,
+  "id" | "scheduledAt" | "mentorName"
+>;
 
 /**
  * The caller's open question for a meeting they are about to join. A session with several teams has a copy per team
- * and one question, so another copy is recognised by its start: nobody sits in two meetings at once.
+ * and one question, so another copy is recognised by its start and its mentor.
  */
 export function openQuestionFor(
   open: readonly RecordingConsentMeeting[],
@@ -32,31 +38,46 @@ export function openQuestionFor(
   const start = Date.parse(meeting.scheduledAt);
   return (
     open.find((item) => item.meetingId === meeting.id) ??
-    open.find((item) => Date.parse(item.startsAt) === start) ??
+    open.find(
+      (item) =>
+        Date.parse(item.startsAt) === start &&
+        item.mentorName === (meeting.mentorName ?? null),
+    ) ??
     null
   );
 }
 
-/** The question the app asks by itself: the soonest one not answered and not put off on this visit. */
+/**
+ * The question the app asks by itself: the soonest one not answered and not put off on this visit. The one on screen
+ * stays until then, so a sooner meeting that turns up does not take its place while someone is reading.
+ */
 export function questionToAsk(
   open: readonly RecordingConsentMeeting[],
   putOff: readonly string[],
+  onScreen: string | null = null,
 ) {
+  const unanswered = open.filter(
+    (item) =>
+      item.myAnswer === RecordingConsentKind.Pending &&
+      !putOff.includes(item.meetingId),
+  );
   return (
-    open.find(
-      (item) =>
-        item.myAnswer === RecordingConsentKind.Pending &&
-        !putOff.includes(item.meetingId),
-    ) ?? null
+    unanswered.find((item) => item.meetingId === onScreen) ??
+    unanswered[0] ??
+    null
   );
 }
 
-export function consentSubject(meeting: MeetingItem): ConsentSubject {
+export function consentSubject(
+  meeting: MeetingItem,
+  guestsExpected: boolean,
+): ConsentSubject {
   return {
     meetingId: meeting.id,
     startsAt: meeting.scheduledAt,
     agenda: meeting.agenda ?? null,
     mentorName: meeting.mentorName ?? null,
     organizationName: meeting.organizationName ?? "",
+    guestsExpected,
   };
 }

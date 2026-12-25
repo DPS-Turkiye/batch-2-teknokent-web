@@ -81,7 +81,7 @@ export function useMeetingBotButton(meeting: MeetingItem) {
     },
     onSuccess: async ({ asked, marked }) => {
       if (asked) {
-        showToast({ message: t("askedFirst"), tone: ToastTone.Success });
+        showToast({ message: t("askedFirst"), tone: ToastTone.Info });
         await queryClient.invalidateQueries({
           queryKey: RECORDING_CONSENT_QUERY_KEY,
         });

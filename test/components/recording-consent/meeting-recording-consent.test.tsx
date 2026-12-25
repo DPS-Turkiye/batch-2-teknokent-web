@@ -137,4 +137,33 @@ describe("MeetingRecordingConsent", () => {
       screen.queryByRole("region", { name: "Toplantı asistanı onayı" }),
     ).not.toBeInTheDocument();
   });
+
+  it("says the notes are hidden after a withdrawal, also when a guest was expected", async () => {
+    vi.mocked(getRecordingConsent).mockResolvedValue(
+      recordingConsent({
+        state: RecordingConsentState.Withdrawn,
+        guestsExpected: true,
+      }),
+    );
+    renderSection();
+
+    expect(
+      await screen.findByText(/^Bir katılımcı onayını geri aldı\./),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the question with what the person had said about a guest", async () => {
+    vi.mocked(getRecordingConsent).mockResolvedValue(
+      recordingConsent({ myGuestsExpected: true }),
+    );
+    renderSection();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Yanıtla ya da değiştir" }),
+    );
+
+    expect(
+      useRecordingConsentStore.getState().asked?.subject.guestsExpected,
+    ).toBe(true);
+  });
 });

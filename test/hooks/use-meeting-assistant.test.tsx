@@ -16,6 +16,7 @@ import {
   fetchTranscript,
   generateMeetingReport,
   MeetingEndedError,
+  RecordingConsentMissingError,
   stopMeetingBot,
 } from "@/lib/assistant";
 import { ClientApiError } from "@/lib/client/api";
@@ -58,6 +59,7 @@ vi.mock("@/hooks/use-meetings", () => ({
 }));
 vi.mock("@/lib/assistant", () => ({
   MeetingEndedError: class MeetingEndedError extends Error {},
+  RecordingConsentMissingError: class RecordingConsentMissingError extends Error {},
   addMeetingBot: vi.fn(),
   fetchTranscript: vi.fn(),
   generateMeetingReport: vi.fn(),
@@ -368,6 +370,24 @@ describe("useMeetingAssistant", () => {
       });
       expect(result.current.linkNotInCalendar).toBe(false);
       expect(result.current.meetingUrl).not.toBe(OTHER);
+    });
+
+    it("marks a calendar meeting as recorded when consent is missing, so its people get asked", async () => {
+      vi.mocked(addMeetingBot).mockRejectedValue(
+        new RecordingConsentMissingError(),
+      );
+      calendar.meetings = [
+        calendarMeeting({ meetLink: LINK, transcribeRequested: false }),
+      ];
+      const { result } = renderAssistant();
+      await flush();
+      act(() => result.current.setMeetingUrl(LINK));
+      await act(() => result.current.addBot());
+
+      expect(updateMeeting).toHaveBeenCalledWith("cal-1", {
+        transcribeRequested: true,
+      });
+      expect(result.current.botStatus).toBe(BotStatus.Err);
     });
 
     it("keeps the typed link when the send fails", async () => {

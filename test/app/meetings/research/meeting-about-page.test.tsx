@@ -147,6 +147,17 @@ describe("MeetingAboutPage", () => {
     expect(screen.queryByText(/Meet linki/)).not.toBeInTheDocument();
   });
 
+  it("says that the report is hidden because not everyone agreed to the recording", async () => {
+    getAssistantShare.mockReturnValue({ report: null, consentMissing: true });
+    renderWithQueryClient(<MeetingAboutPage />);
+
+    expect(
+      await screen.findByText(
+        "Görüşmedeki herkes onay vermediği için gösterilmiyor.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("renders the shared meeting report when present", () => {
     getAssistantShare.mockReturnValue({
       meetingId: "meeting-1",
