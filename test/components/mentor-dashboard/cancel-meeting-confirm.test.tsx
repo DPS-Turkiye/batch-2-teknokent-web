@@ -46,6 +46,9 @@ describe("CancelMeetingConfirm", () => {
     const count = await screen.findByText(
       /3 kopya iptal edilecek: 2 takımın ve 2 mentorun takviminden çıkacak\. Görüşme kayıtlarda kalır/,
     );
+    expect(count).toHaveTextContent(
+      "hiç kullanılmayan mentorluk talepleri de kapanır.",
+    );
     expect(count.closest("[aria-live]")).not.toBeNull();
     expect(getMeetingRemoval).toHaveBeenCalledWith("meeting-1");
   });

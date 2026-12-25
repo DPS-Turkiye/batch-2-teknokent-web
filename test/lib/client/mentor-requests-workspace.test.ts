@@ -4,6 +4,7 @@ import { UserRole } from "@/interfaces/session";
 import { backendHttp } from "@/lib/client/backend-http";
 import {
   acceptProposedMentorSlot,
+  closeRequestAsStaff,
   getAlternativeMentors,
   getMentorAvailability,
   getMentorRequest,
@@ -27,6 +28,16 @@ vi.mock("@/lib/client/backend-http", async () =>
 const R = "/api/mentorship-requests/r%2F1";
 
 const calls: ClientCall[] = [
+  {
+    title: "closeRequestAsStaff sends only the reason",
+    call: () => closeRequestAsStaff({ id: "req 1", reason: "Yanlış mentor" }),
+    method: "post",
+    args: [
+      "/api/mentorship-requests/req%201/close",
+      { reason: "Yanlış mentor" },
+    ],
+    returnsNothing: true,
+  },
   {
     title: "getMentorRequestsPage pages a mentee's tab with no role param",
     call: () =>
