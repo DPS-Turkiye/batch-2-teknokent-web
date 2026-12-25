@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { BottomSheet } from "@/components/mobile/bottom-sheet";
 import { MaskIcon } from "@/components/mobile/mask-icon";
 import {
@@ -12,6 +13,7 @@ import {
   MobileErrorState,
   MobileListSkeleton,
 } from "@/components/mobile/mobile-states";
+import { MeetingRecordingConsent } from "@/components/recording-consent/meeting-recording-consent";
 import { useMobileCalendar } from "@/hooks/use-mobile-calendar";
 import {
   JOIN_LEAD_MINUTES,
@@ -381,15 +383,14 @@ function SheetActions({ detail }: { detail: EntryDetail }) {
   return (
     <div className="flex flex-col items-center gap-2.5 pt-2">
       {detail.isOver ? null : detail.canJoin && detail.link ? (
-        <a
+        <MeetingJoinLink
           href={detail.link.href}
-          target="_blank"
-          rel="noopener noreferrer"
+          meeting={detail.entry.meeting}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--mobile-accent)] px-[22px] py-[15px] text-[15px] leading-[1.35] font-semibold text-white"
         >
           <MaskIcon src="/mobile/icon-link-button.svg" size={18} />
           {t("join")}
-        </a>
+        </MeetingJoinLink>
       ) : (
         <>
           <button
@@ -431,7 +432,10 @@ function EntrySheet({ calendar }: { calendar: Calendar }) {
         <MenteeRows detail={detail} />
       )}
       {detail.entry.meeting ? (
-        <SheetActions detail={detail} />
+        <>
+          <MeetingRecordingConsent meeting={detail.entry.meeting} />
+          <SheetActions detail={detail} />
+        </>
       ) : (
         <div className="pt-2">
           <MessageLink href={detail.messageHref} />

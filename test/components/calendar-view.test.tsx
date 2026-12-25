@@ -22,6 +22,10 @@ import { renderWithQueryClient } from "@test/test-utils";
 const mockUseMeetings = vi.fn();
 const mockCreateMeeting = vi.fn();
 
+vi.mock(
+  "@/hooks/use-recording-consent",
+  () => import("@test/mocks/recording-consent"),
+);
 vi.mock("@/hooks/use-meetings", () => ({
   useMeetings: () => mockUseMeetings(),
   useCreateMeeting: () => ({

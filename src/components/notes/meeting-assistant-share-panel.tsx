@@ -191,7 +191,7 @@ export function MeetingAssistantSharePanel({
         <ShareBody
           isError={shareQuery.isError}
           isLoading={shareQuery.isLoading}
-          empty={t("noTranscript")}
+          empty={share?.consentMissing ? t("noConsent") : t("noTranscript")}
         >
           {transcript?.length ? <TranscriptBlock lines={transcript} /> : null}
         </ShareBody>
@@ -200,7 +200,7 @@ export function MeetingAssistantSharePanel({
         <ShareBody
           isError={shareQuery.isError}
           isLoading={shareQuery.isLoading}
-          empty={t("noReport")}
+          empty={share?.consentMissing ? t("noConsent") : t("noReport")}
         >
           {report ? <ReportBlock report={report} compact /> : null}
         </ShareBody>

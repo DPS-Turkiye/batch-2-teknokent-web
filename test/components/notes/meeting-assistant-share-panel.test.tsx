@@ -64,6 +64,18 @@ describe("MeetingAssistantSharePanel", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("says that not everyone agreed instead of waiting for the mentor", () => {
+    share({ consentMissing: true });
+    render(<MeetingAssistantSharePanel meetingId="meeting-1" />);
+
+    expect(
+      screen.getAllByText(
+        "Görüşmedeki herkes onay vermediği için gösterilmiyor.",
+      ),
+    ).toHaveLength(2);
+    expect(screen.queryByText(/Mentör henüz/)).not.toBeInTheDocument();
+  });
+
   it("keeps empty folds until the mentor sends each piece", () => {
     share();
     render(<MeetingAssistantSharePanel meetingId="meeting-1" />);

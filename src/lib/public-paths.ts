@@ -1,5 +1,6 @@
 import { isMobilePath, MOBILE_LOGIN } from "@/lib/mobile";
 import { OTG_CALLBACK_PATH, OTG_START_PATH } from "@/lib/otg-login";
+import { RECORDING_NOTICE_PATH } from "@/lib/recording-notice";
 
 /** How long the API's "remember me" session cookie lasts; the browser's signed-in hint follows it. */
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12;
@@ -11,6 +12,7 @@ const PUBLIC_PATHS = new Set([
   "/invite",
   "/application-status",
   "/unsubscribe",
+  RECORDING_NOTICE_PATH,
   "/login/odtu/dev",
   OTG_START_PATH,
   OTG_CALLBACK_PATH,

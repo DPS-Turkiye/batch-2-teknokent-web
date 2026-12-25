@@ -8,6 +8,10 @@ import { openMeetingWindow } from "@/lib/meeting-window";
 import { menteeMeetingFixture } from "@test/fixtures/mentee-home";
 import { InLocale } from "@test/test-utils";
 
+vi.mock(
+  "@/hooks/use-recording-consent",
+  () => import("@test/mocks/recording-consent"),
+);
 vi.mock("@/lib/meeting-window", () => ({
   openMeetingWindow: vi.fn(() => true),
 }));
@@ -23,7 +27,10 @@ describe("the mentee's Meet links", () => {
   it("opens the link of the meeting page beside Menton, also when it was typed without https", async () => {
     render(
       <InLocale locale="tr">
-        <MeetLinkDisplay meetLink="meet.google.com/abc-defg-hij" />
+        <MeetLinkDisplay
+          meeting={null}
+          meetLink="meet.google.com/abc-defg-hij"
+        />
       </InLocale>,
     );
 
@@ -35,7 +42,7 @@ describe("the mentee's Meet links", () => {
   it("says the link is on its way while the backend makes it, and missing otherwise", () => {
     const { rerender } = render(
       <InLocale locale="tr">
-        <MeetLinkDisplay meetLink={null} pending />
+        <MeetLinkDisplay meeting={null} meetLink={null} pending />
       </InLocale>,
     );
     expect(screen.getByRole("status")).toHaveTextContent(
@@ -44,7 +51,7 @@ describe("the mentee's Meet links", () => {
 
     rerender(
       <InLocale locale="tr">
-        <MeetLinkDisplay meetLink={null} />
+        <MeetLinkDisplay meeting={null} meetLink={null} />
       </InLocale>,
     );
     expect(screen.getByText("Meet linki henüz koyulmadı")).toBeInTheDocument();

@@ -100,6 +100,14 @@ export class MeetingEndedError extends Error {
   }
 }
 
+/** Not everyone in the meeting agreed to the recording yet, so the backend keeps the bot out. */
+export class RecordingConsentMissingError extends Error {
+  constructor() {
+    super(clientText("assistant.recordingConsentMissing"));
+    this.name = "RecordingConsentMissingError";
+  }
+}
+
 function conflictCode(data: unknown): unknown {
   return data && typeof data === "object" && "code" in data
     ? data.code
@@ -119,11 +127,13 @@ export async function addMeetingBot(
       getBotApiUrl(),
       body.data,
     );
-    if (
-      response.status === 409 &&
-      conflictCode(response.data) === AssistantConflictCode.MeetingEnded
-    ) {
+    const conflict =
+      response.status === 409 ? conflictCode(response.data) : null;
+    if (conflict === AssistantConflictCode.MeetingEnded) {
       throw new MeetingEndedError();
+    }
+    if (conflict === AssistantConflictCode.RecordingConsentMissing) {
+      throw new RecordingConsentMissingError();
     }
     return requireAssistantOk(response, clientText("assistant.sendFailed"));
   } catch (error) {

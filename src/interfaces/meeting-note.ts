@@ -56,6 +56,8 @@ export type MeetingAssistantShare = {
   report: MeetingReport | null;
   reportUrl?: string | null;
   reportPublishedAt: string | null;
+  /** Not everyone agrees to the recording, so nothing of it is shown. Absent on backends before the consent step. */
+  consentMissing?: boolean;
 };
 
 /** What a mentor shares from the meeting assistant; the backend's share kinds, plus a provider transcript fetched first. */

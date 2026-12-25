@@ -15,6 +15,7 @@ import { CreateMeetingDialog } from "@/components/mentor-dashboard/create-meetin
 import { RegularMentorshipWeekChecksPanel } from "@/components/mentor-dashboard/regular-mentorship-week-checks";
 import { InstantBookingDetails } from "@/components/mentors/instant-booking-details";
 import { useAppSession } from "@/components/providers/session-provider";
+import { MeetingRecordingConsent } from "@/components/recording-consent/meeting-recording-consent";
 import { RescheduleMeetingButton } from "@/components/reschedule-meeting-button";
 import { CALENDAR_HOURS, useMentorCalendar } from "@/hooks/use-mentor-calendar";
 import type { MemberProgramEvent } from "@/interfaces/coordinator-program";
@@ -123,6 +124,7 @@ function MeetingModal({
             </p>
           ) : null}
           <InstantBookingDetails meeting={meeting} />
+          <MeetingRecordingConsent meeting={meeting} />
           {meeting.agenda ? (
             <section>
               <p className="mb-1 text-[10px] font-semibold uppercase text-[#858c96]">
@@ -186,6 +188,7 @@ function MeetingModal({
               />
               <MeetingJoinLink
                 href={meeting.meetLink}
+                meeting={meeting}
                 className="rounded-full bg-[#26a4ff] px-5 py-2.5 text-[12.5px] text-white"
               >
                 {t("modal.join")}

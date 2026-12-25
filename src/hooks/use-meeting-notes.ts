@@ -133,6 +133,7 @@ export function useAssistantShare(
     refetchInterval: options?.refetchWhileIncomplete
       ? (query) => {
           const share = query.state.data;
+          if (share?.consentMissing) return false;
           if (!share?.transcript?.length || !share.report) return 8_000;
           return false;
         }

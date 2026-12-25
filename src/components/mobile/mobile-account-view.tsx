@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import { LanguageSwitch } from "@/components/common/language-switch";
 import { MobileListSkeleton } from "@/components/mobile/mobile-states";
@@ -9,6 +10,7 @@ import { MobileTopBar } from "@/components/mobile/mobile-top-bar";
 import { useMobileAccount } from "@/hooks/use-mobile-account";
 import { PushDeviceState } from "@/hooks/use-push-device";
 import { ENGLISH_ENABLED } from "@/lib/i18n";
+import { RECORDING_CONSENTS_PATH } from "@/lib/recording-consent";
 
 const CARD_CLASS = "w-full rounded-[24px] bg-white";
 
@@ -157,6 +159,16 @@ export function MobileAccountView() {
             {t("openOnWeb")}
           </a>
         </section>
+
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {account.hasGivenConsents ? (
+          <Link
+            href={RECORDING_CONSENTS_PATH}
+            className={`${CARD_CLASS} px-[18px] py-4 text-center text-[15px] leading-[1.35] font-semibold text-[#22262b]`}
+          >
+            {tAccount("recordingConsents")}
+          </Link>
+        ) : null}
 
         <button
           type="button"

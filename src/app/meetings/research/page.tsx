@@ -15,6 +15,7 @@ import { MentorAccent } from "@/components/mentorships/mentor-accent";
 import { MentorshipsBackLink } from "@/components/mentorships/mentorships-back-link";
 import { RequestDetailsPanel } from "@/components/mentorships/request-details-panel";
 import { useAppSession } from "@/components/providers/session-provider";
+import { MeetingRecordingConsent } from "@/components/recording-consent/meeting-recording-consent";
 import { RescheduleMeetingButton } from "@/components/reschedule-meeting-button";
 import { useMeetingLifecycle } from "@/hooks/use-meeting-lifecycle";
 import { useMeetings } from "@/hooks/use-meetings";
@@ -208,7 +209,14 @@ function MeetingDetailContent() {
             </div>
             <div className="w-full max-w-[325px] shrink-0 sm:pt-10">
               <p className="text-[11px] text-[#858c96]">{t("meetLink")}</p>
-              <MeetLinkDisplay meetLink={meeting.meetLink} className="mt-1" />
+              <MeetLinkDisplay
+                meetLink={meeting.meetLink}
+                meeting={meeting}
+                className="mt-1"
+              />
+              <div className="mt-3">
+                <MeetingRecordingConsent meeting={meeting} />
+              </div>
             </div>
           </section>
 
@@ -258,7 +266,10 @@ function MeetingDetailContent() {
           ) : (
             <div className="mt-6 grid gap-[18px] lg:grid-cols-2">
               <ContextCard title={t("meetLink")}>
-                <MeetLinkDisplay meetLink={meeting.meetLink} />
+                <MeetLinkDisplay
+                  meetLink={meeting.meetLink}
+                  meeting={meeting}
+                />
               </ContextCard>
               <ContextCard title={t("meetingTime")}>
                 <dl className="space-y-3 text-[13px]">

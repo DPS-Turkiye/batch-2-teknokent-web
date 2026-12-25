@@ -14,6 +14,7 @@ const DEFAULT_OVERLAY_CLASS =
 export function ModalDialog({
   children,
   labelledBy,
+  describedBy,
   onClose,
   panelClassName = DEFAULT_PANEL_CLASS,
   overlayClassName = DEFAULT_OVERLAY_CLASS,
@@ -21,6 +22,8 @@ export function ModalDialog({
 }: {
   children: ReactNode;
   labelledBy: string;
+  /** The text to read out when it opens; the focus then starts on the dialog, not on its first control. */
+  describedBy?: string;
   onClose: () => void;
   panelClassName?: string;
   overlayClassName?: string;
@@ -28,6 +31,7 @@ export function ModalDialog({
 }) {
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
+  const startsOnText = useRef(describedBy !== undefined);
 
   useEffect(() => {
     closeRef.current = onClose;
@@ -36,7 +40,10 @@ export function ModalDialog({
   useEffect(() => {
     const dialog = dialogRef.current;
     const previous = document.activeElement as HTMLElement | null;
-    (dialog?.querySelector<HTMLElement>(FOCUSABLE) ?? dialog)?.focus();
+    (startsOnText.current
+      ? dialog
+      : (dialog?.querySelector<HTMLElement>(FOCUSABLE) ?? dialog)
+    )?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -83,6 +90,7 @@ export function ModalDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
         tabIndex={-1}
         className={panelClassName}
       >
