@@ -49,7 +49,6 @@ function renderHost(withJoinLink = false) {
           meeting={{
             id: "meeting-1",
             scheduledAt: "2026-12-28T09:00:00Z",
-            mentorName: "Mentor Bir",
           }}
         >
           Katıl

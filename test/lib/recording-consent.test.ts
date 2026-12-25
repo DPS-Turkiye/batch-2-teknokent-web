@@ -20,24 +20,13 @@ describe("openQuestionFor", () => {
     ).toBe(second);
   });
 
-  it("finds it for another team's copy of the same session, however the time is written", () => {
+  it("finds it for another team's or mentor's copy of the same session, however the time is written", () => {
     expect(
       openQuestionFor([first, second], {
         id: "copy-of-b",
         scheduledAt: "2026-12-29T12:00:00+03:00",
-        mentorName: "Mentor Bir",
       }),
     ).toBe(second);
-  });
-
-  it("does not take another mentor's meeting at the same time for a copy", () => {
-    expect(
-      openQuestionFor([first, second], {
-        id: "c",
-        scheduledAt: "2026-12-29T09:00:00Z",
-        mentorName: "Mentor İki",
-      }),
-    ).toBeNull();
   });
 
   it("finds nothing for a meeting without an open question", () => {

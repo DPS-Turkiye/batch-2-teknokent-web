@@ -22,14 +22,11 @@ export type ConsentSubject = Pick<
   guestsExpected?: boolean;
 };
 
-export type JoinedMeeting = Pick<
-  MeetingItem,
-  "id" | "scheduledAt" | "mentorName"
->;
+export type JoinedMeeting = Pick<MeetingItem, "id" | "scheduledAt">;
 
 /**
- * The caller's open question for a meeting they are about to join. A session with several teams has a copy per team
- * and one question, so another copy is recognised by its start and its mentor.
+ * The caller's open question for a meeting they are about to join. A session has a copy per team and per
+ * mentor but one question, so another copy is recognised by its start: nobody sits in two meetings at once.
  */
 export function openQuestionFor(
   open: readonly RecordingConsentMeeting[],
@@ -38,11 +35,7 @@ export function openQuestionFor(
   const start = Date.parse(meeting.scheduledAt);
   return (
     open.find((item) => item.meetingId === meeting.id) ??
-    open.find(
-      (item) =>
-        Date.parse(item.startsAt) === start &&
-        item.mentorName === (meeting.mentorName ?? null),
-    ) ??
+    open.find((item) => Date.parse(item.startsAt) === start) ??
     null
   );
 }

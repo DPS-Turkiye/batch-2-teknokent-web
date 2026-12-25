@@ -1114,7 +1114,7 @@
       "meetingNotFound": "There is no meeting for this link. The assistant works only for meetings in the calendar.",
       "recordingSlotsFull": "All recording slots are busy right now. Try again when a meeting ends.",
       "meetingEnded": "This meeting is already over. Send the recording bot anyway?",
-      "recordingConsentMissing": "The meeting assistant can join only if everyone in the meeting agrees."
+      "recordingConsentMissing": "The meeting assistant can join only if everyone in the meeting agrees. The meeting details show where the answers stand."
     },
     "coordinatorEvent": {
       "pickProgram": "Choose a program.",

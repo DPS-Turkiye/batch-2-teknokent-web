@@ -1116,7 +1116,7 @@
       "meetingNotFound": "Bu bağlantıya ait bir görüşme bulunamadı. Asistan yalnızca takvimdeki görüşmeler için kullanılabilir.",
       "recordingSlotsFull": "Şu anda tüm kayıt yerleri dolu. Bir toplantı bitince tekrar dene.",
       "meetingEnded": "Bu görüşmenin saati geçti. Kayıt botunu yine de göndermek istiyor musun?",
-      "recordingConsentMissing": "Toplantı asistanı ancak görüşmedeki herkes onay verirse katılabilir."
+      "recordingConsentMissing": "Toplantı asistanı ancak görüşmedeki herkes onay verirse katılabilir. Onayların durumu görüşmenin ayrıntılarında."
     },
     "coordinatorEvent": {
       "pickProgram": "Bir program seçin.",
