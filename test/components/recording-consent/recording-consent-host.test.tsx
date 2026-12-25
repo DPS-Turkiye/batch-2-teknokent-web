@@ -154,19 +154,41 @@ describe("RecordingConsentHost", () => {
     });
   });
 
-  it("stores nothing when it is put off, and moves on to the next meeting", async () => {
-    openQuestions([
+  it('puts off every open question with one "later", but asks about a meeting planned after that', async () => {
+    const waiting = [
       consentMeeting(),
       consentMeeting({ meetingId: "meeting-2", organizationName: "Beta" }),
+    ];
+    openQuestions(waiting, [
+      ...waiting,
+      consentMeeting({ meetingId: "meeting-3", organizationName: "Gama" }),
     ]);
-    renderHost();
+    const { queryClient } = renderHost();
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Daha sonra yanıtla" }),
     );
 
-    expect(await screen.findByText(/Beta/)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(answerRecordingConsent).not.toHaveBeenCalled();
+
+    await queryClient.invalidateQueries({ queryKey: ["recording-consent"] });
+    expect(await screen.findByText(/Gama/)).toBeInTheDocument();
+  });
+
+  it("moves on to the next meeting after an answer", async () => {
+    const beta = consentMeeting({
+      meetingId: "meeting-2",
+      organizationName: "Beta",
+    });
+    openQuestions([consentMeeting(), beta], [beta]);
+    renderHost();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Onay vermiyorum" }),
+    );
+
+    expect(await screen.findByText(/Beta/)).toBeInTheDocument();
   });
 
   it("keeps the question and says why when the answer could not be stored", async () => {

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useSession } from "@/components/providers/session-provider";
 import { useNotificationPreferences } from "@/hooks/use-notification-preferences";
 import { usePushDevice } from "@/hooks/use-push-device";
+import { useGivenRecordingConsents } from "@/hooks/use-recording-consent";
 import { MOBILE_HOME, MOBILE_LOGIN } from "@/lib/mobile";
 import {
   accountAvatarClass,
@@ -25,6 +26,7 @@ export function useMobileAccount() {
   const role = session?.role;
 
   const notifications = useNotificationPreferences();
+  const givenConsents = useGivenRecordingConsents();
 
   const signOut = async () => {
     setIsSigningOut(true);
@@ -39,6 +41,7 @@ export function useMobileAccount() {
     chip: session ? accountChip(session, t) : "",
     email: session?.email ?? "",
     fullName: session?.fullName ?? "",
+    hasGivenConsents: givenConsents.meetings.length > 0,
     initials: initials(session?.fullName ?? ""),
     isSigningOut,
     ...notifications,

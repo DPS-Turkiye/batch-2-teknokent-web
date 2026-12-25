@@ -105,9 +105,15 @@ export function useRecordingConsentPrompt() {
     finish: () => {
       if (!joinHref) close();
     },
-    /** Not asked again by itself on this visit; the meeting's own screens and Join still ask. */
+    /**
+     * None of the open questions comes up by itself again on this visit, so "later" need not be said once per
+     * meeting; the meetings' own screens and Join still ask.
+     */
     putOff: () => {
-      if (subject) setLaterIds((ids) => [...ids, subject.meetingId]);
+      const waiting = [subject, ...(open.data ?? [])].flatMap(
+        (item) => item?.meetingId ?? [],
+      );
+      setLaterIds((ids) => [...ids, ...waiting]);
       close();
     },
   };

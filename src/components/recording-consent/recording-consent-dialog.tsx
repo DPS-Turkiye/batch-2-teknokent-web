@@ -107,7 +107,7 @@ export function RecordingConsentDialog({
               aria-describedby={
                 consent.asksToReadNotice ? NOTICE_ERROR_ID : undefined
               }
-              className="size-4"
+              className="size-4 shrink-0"
             />
             {t("noticeRead")}
           </label>
@@ -137,7 +137,7 @@ export function RecordingConsentDialog({
           checked={consent.guestsExpected}
           onChange={(event) => consent.setGuestsExpected(event.target.checked)}
           disabled={consent.isSaving}
-          className="mt-1 size-4"
+          className="mt-1 size-4 shrink-0"
         />
         <span>
           {t("guests")}

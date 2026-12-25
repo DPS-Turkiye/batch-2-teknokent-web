@@ -13,6 +13,7 @@ import {
   MobileErrorState,
   MobileListSkeleton,
 } from "@/components/mobile/mobile-states";
+import { MeetingRecordingConsent } from "@/components/recording-consent/meeting-recording-consent";
 import { useMobileCalendar } from "@/hooks/use-mobile-calendar";
 import {
   JOIN_LEAD_MINUTES,
@@ -431,7 +432,10 @@ function EntrySheet({ calendar }: { calendar: Calendar }) {
         <MenteeRows detail={detail} />
       )}
       {detail.entry.meeting ? (
-        <SheetActions detail={detail} />
+        <>
+          <MeetingRecordingConsent meeting={detail.entry.meeting} />
+          <SheetActions detail={detail} />
+        </>
       ) : (
         <div className="pt-2">
           <MessageLink href={detail.messageHref} />
