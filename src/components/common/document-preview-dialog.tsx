@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { DocumentDownload } from "@/interfaces/startup-document";
 
@@ -45,6 +45,7 @@ export function DocumentPreviewDialog({
 }) {
   const t = useTranslations("sharedUi");
   const close = useCallback(() => onClose(), [onClose]);
+  const dialogRef = useRef<HTMLElement>(null);
   const fileKey = file.id ?? file.url;
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [error, setError] = useState(false);
@@ -54,6 +55,15 @@ export function DocumentPreviewDialog({
     setObjectUrl(null);
     setError(false);
   }
+
+  // No focus trap (ModalDialog has one): it would keep the keyboard out of the file's own frame.
+  useEffect(() => {
+    const opener = document.activeElement;
+    dialogRef.current?.focus();
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, []);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -100,10 +110,12 @@ export function DocumentPreviewDialog({
       onClick={close}
     >
       <section
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="document-preview-title"
-        className="flex h-[100dvh] w-full max-w-none flex-col overflow-hidden bg-white shadow-2xl sm:h-[min(90vh,880px)] sm:max-w-4xl sm:rounded-2xl"
+        className="flex h-[100dvh] w-full max-w-none flex-col overflow-hidden bg-white shadow-2xl outline-none sm:h-[min(90vh,880px)] sm:max-w-4xl sm:rounded-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#e4e7ea] px-4 py-3 sm:px-5">
@@ -126,7 +138,7 @@ export function DocumentPreviewDialog({
               onClick={close}
               className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#515861] hover:bg-[#f7f8f9]"
             >
-              Kapat
+              {t("close")}
             </button>
           </div>
         </header>

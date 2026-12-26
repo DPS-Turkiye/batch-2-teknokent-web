@@ -2,8 +2,10 @@ import { Send } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { PrimaryButton } from "@/components/common/primary-button";
+import { SharedFileCard } from "@/components/common/shared-file-card";
 import type { RequestMessage } from "@/interfaces/mentorship-request";
 import { withoutSlotLines } from "@/lib/mentor-availability-days";
+import { sharedFileOf } from "@/lib/mentorship-messages";
 import { formatDateTime } from "@/lib/utils";
 
 export function ConversationThread({
@@ -33,6 +35,7 @@ export function ConversationThread({
         <ul className="max-h-[420px] space-y-3 overflow-y-auto rounded-2xl bg-[#f8f9fa] p-4">
           {messages.map((message) => {
             const isOwnMessage = message.authorId === viewerUserId;
+            const file = sharedFileOf(message);
             return (
               <li
                 key={message.id}
@@ -53,7 +56,14 @@ export function ConversationThread({
                     <span>{message.authorName}</span>
                     <span>{formatDateTime(message.createdAt, locale)}</span>
                   </div>
-                  <p>{withoutSlotLines(message.body)}</p>
+                  {file?.documentId ? (
+                    <SharedFileCard
+                      documentId={file.documentId}
+                      name={file.name}
+                    />
+                  ) : (
+                    <p>{withoutSlotLines(message.body)}</p>
+                  )}
                 </div>
               </li>
             );

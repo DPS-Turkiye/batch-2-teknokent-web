@@ -1,6 +1,6 @@
 "use client";
 
-import { FileSpreadsheet, Paperclip, Search } from "lucide-react";
+import { Paperclip, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -9,6 +9,7 @@ import {
   AnnouncementPane,
   AnnouncementThreadList,
 } from "@/components/announcements";
+import { SharedFileCard } from "@/components/common/shared-file-card";
 import { UnreadBadge } from "@/components/common/unread-badge";
 import { AppShell } from "@/components/hoc/app-shell";
 import {
@@ -29,7 +30,7 @@ import { DOCUMENT_UPLOAD_ACCEPT } from "@/lib/const";
 import { withoutSlotLines } from "@/lib/mentor-availability-days";
 import {
   searchThreads,
-  sharedFileName,
+  sharedFileOf,
   type MentorshipThread,
 } from "@/lib/mentorship-messages";
 import { formatDayMonth, initials, relativeDayLabel } from "@/lib/utils";
@@ -178,35 +179,19 @@ function MessageBubble({
   message: RequestMessage;
   own: boolean;
 }) {
-  const t = useTranslations("messagesPage");
   const locale = useLocale();
-  const fileName = sharedFileName(message.body);
-  if (fileName) {
-    return (
-      <article className="flex flex-col items-end">
-        <div className="flex items-center gap-2.5 rounded-[10px] border border-[#e4e7ea] bg-white px-3.5 py-2.5">
-          <span className="grid size-8 place-items-center rounded-md bg-[#d9eddb] text-[#3d8750]">
-            <FileSpreadsheet className="size-[18px]" />
-          </span>
-          <span>
-            <strong className="block max-w-[300px] truncate text-[13px] font-medium">
-              {fileName}
-            </strong>
-            <small className="text-[11px] text-[#666b75]">
-              {t("sharedFile", { time: timeLabel(message.createdAt, locale) })}
-            </small>
-          </span>
-        </div>
-      </article>
-    );
-  }
+  const file = sharedFileOf(message);
   return (
     <article className={`flex flex-col ${own ? "items-end" : "items-start"}`}>
-      <p
-        className={`max-w-[520px] rounded-xl px-4 py-3 text-[13.5px] leading-[normal] ${own ? "bg-[#e86f22] text-white" : "bg-[#f7f7f7] text-[#1a1a1a]"}`}
-      >
-        {withoutSlotLines(message.body)}
-      </p>
+      {file?.documentId ? (
+        <SharedFileCard documentId={file.documentId} name={file.name} />
+      ) : (
+        <p
+          className={`max-w-[520px] rounded-xl px-4 py-3 text-[13.5px] leading-[normal] ${own ? "bg-[#e86f22] text-white" : "bg-[#f7f7f7] text-[#1a1a1a]"}`}
+        >
+          {withoutSlotLines(message.body)}
+        </p>
+      )}
       <time className="mt-1 text-[11px] text-[#666b75]">
         {timeLabel(message.createdAt, locale)}
       </time>

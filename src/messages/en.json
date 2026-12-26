@@ -2032,7 +2032,6 @@
     "noMessages": "No messages yet",
     "noMatch": "No conversations match your search.",
     "locked": "Messaging opens once a mentorship is accepted.",
-    "sharedFile": "Shared file · {time}",
     "pick": "Pick a conversation.",
     "mentorOf": "{area} mentor",
     "activeMentorship": "Active mentorship",
@@ -2922,6 +2921,8 @@
   },
   "sharedUi": {
     "download": "Download",
+    "openSharedFile": "Open or download {name}",
+    "close": "Close",
     "previewFailed": "The file can't be previewed. Try downloading it.",
     "fileLoading": "Loading file…",
     "pendingRemoved": "Removed from the waiting list.",
