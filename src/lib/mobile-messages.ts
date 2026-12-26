@@ -25,6 +25,7 @@ import {
   mentorshipThreads,
   mentorshipUnreadCount,
   sharedFileName,
+  sharedFileOf,
   type MessagingRole,
 } from "@/lib/mentorship-messages";
 import { mobileChatHref, type MobileTexts } from "@/lib/mobile";
@@ -36,6 +37,8 @@ type ChatLine = {
   createdAt: string;
   mine: boolean;
   body: string;
+  documentId?: string | null;
+  fileName?: string | null;
 };
 
 function readBy(line: ChatLine, otherReadAt: string | null | undefined) {
@@ -177,12 +180,14 @@ function withDaySeparators(
       });
       lastDay = day;
     }
+    const file = sharedFileOf(line);
     items.push({
       kind: MobileChatItemKind.Message,
       id: line.id,
       mine: line.mine,
       body: line.body,
-      fileName: sharedFileName(line.body),
+      fileName: file?.name ?? null,
+      documentId: file?.documentId ?? null,
       time: messageTime(line.createdAt, locale),
       read: readBy(line, otherReadAt),
     });
@@ -204,8 +209,7 @@ export function mentorshipChatItems(
     .slice()
     .sort((left, right) => left.createdAt.localeCompare(right.createdAt))
     .map((message) => ({
-      id: message.id,
-      createdAt: message.createdAt,
+      ...message,
       mine: message.authorId === viewerId,
       body: withoutSlotLines(message.body),
     }));

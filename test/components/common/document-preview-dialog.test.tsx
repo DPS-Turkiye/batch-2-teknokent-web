@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DocumentPreviewDialog } from "@/components/common/document-preview-dialog";
@@ -87,6 +88,35 @@ describe("DocumentPreviewDialog", () => {
     const image = await screen.findByRole("img", { name: "logo.png" });
     expect(image).toHaveAttribute("src", blobUrl);
     expect(image).not.toHaveAttribute("srcset");
+  });
+
+  it("offers the download to the keyboard first and gives focus back on close", async () => {
+    const onClose = vi.fn();
+    const opener = document.createElement("button");
+    document.body.append(opener);
+    opener.focus();
+    const { unmount } = render(
+      <DocumentPreviewDialog
+        file={{
+          id: "doc-3",
+          url: "https://bucket.s3/plan.pptx?sig",
+          filename: "plan.pptx",
+          contentType:
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        }}
+        onClose={onClose}
+      />,
+    );
+
+    const download = screen.getByRole("link", { name: "İndir" });
+    expect(download).toHaveFocus();
+    await waitFor(() => expect(download).toHaveAttribute("href", blobUrl));
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledOnce();
+
+    unmount();
+    expect(opener).toHaveFocus();
+    opener.remove();
   });
 
   it("shows an error when the file cannot be read", async () => {

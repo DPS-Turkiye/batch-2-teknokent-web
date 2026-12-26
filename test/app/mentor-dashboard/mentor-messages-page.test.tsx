@@ -89,6 +89,11 @@ function conversation(
   };
 }
 
+const openDocument = vi.fn<(documentId: string) => Promise<void>>();
+vi.mock("@/hooks/use-startup-documents", () => ({
+  useOpenDocument: () => openDocument,
+}));
+
 type MentorMessages = ReturnType<typeof useMentorMessages>;
 type MessageForm = MentorMessages["messageForm"];
 
@@ -410,6 +415,69 @@ describe("MentorMessagesPage", () => {
     render(<MentorMessagesPage />);
 
     expect(screen.getByRole("button", { name: "Gönder" })).toBeDisabled();
+  });
+
+  it("shows each side's file on its own side and opens it", async () => {
+    const file = (id: string, authorId: string, fileName: string) => ({
+      id,
+      authorId,
+      authorName: "Yazan",
+      messageType: MentorshipRequestMessageType.MentorMessage,
+      body: `Dosya paylaşıldı: ${fileName}`,
+      createdAt: "2026-11-14T09:00:00Z",
+      documentId: `document-${id}`,
+      fileName,
+    });
+    mockMessages({
+      active: {
+        ...conversation("r1", "Döngü", "Gülse Buran"),
+        messages: [
+          file("m1", VIEWER, "benim.pdf"),
+          file("m2", "requester-r1", "onun.xlsx"),
+        ],
+      },
+    });
+    render(<MentorMessagesPage />);
+
+    const own = screen.getByRole("button", {
+      name: "benim.pdf dosyasını aç veya indir",
+    });
+    const theirs = screen.getByRole("button", {
+      name: "onun.xlsx dosyasını aç veya indir",
+    });
+    expect(own.closest("article")).toHaveClass("items-end");
+    expect(theirs.closest("article")).toHaveClass("items-start");
+
+    await userEvent.click(theirs);
+    own.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(openDocument.mock.calls).toEqual([["document-m2"], ["document-m1"]]);
+  });
+
+  it("keeps the text of a file message that cannot be opened", () => {
+    mockMessages({
+      active: {
+        ...conversation("r1", "Döngü", "Gülse Buran"),
+        messages: [
+          {
+            id: "m1",
+            authorId: "someone",
+            authorName: "Yazan",
+            messageType: MentorshipRequestMessageType.MentorMessage,
+            body: "Dosya paylaşıldı: eski.pdf",
+            createdAt: "2026-11-14T09:00:00Z",
+          },
+        ],
+      },
+    });
+    render(<MentorMessagesPage />);
+
+    expect(
+      within(thread()).getByText("Dosya paylaşıldı: eski.pdf"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /dosyasını aç/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("shares a file into the active conversation", async () => {
