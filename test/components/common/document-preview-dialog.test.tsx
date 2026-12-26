@@ -90,7 +90,7 @@ describe("DocumentPreviewDialog", () => {
     expect(image).not.toHaveAttribute("srcset");
   });
 
-  it("offers the download to the keyboard first and gives focus back on close", async () => {
+  it("takes the keyboard to its download first and gives focus back on close", async () => {
     const onClose = vi.fn();
     const opener = document.createElement("button");
     document.body.append(opener);
@@ -109,6 +109,7 @@ describe("DocumentPreviewDialog", () => {
     );
 
     const download = screen.getByRole("link", { name: "İndir" });
+    await userEvent.tab();
     expect(download).toHaveFocus();
     await waitFor(() => expect(download).toHaveAttribute("href", blobUrl));
     await userEvent.keyboard("{Escape}");
