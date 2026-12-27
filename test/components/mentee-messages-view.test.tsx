@@ -29,6 +29,10 @@ vi.mock("@/components/hoc/app-shell", () => ({
     <div>{children}</div>
   ),
 }));
+const openDocument = vi.fn<(documentId: string) => Promise<void>>();
+vi.mock("@/hooks/use-startup-documents", () => ({
+  useOpenDocument: () => openDocument,
+}));
 let search = new URLSearchParams();
 vi.mock("next/navigation", () => ({
   useSearchParams: () => search,
@@ -98,6 +102,67 @@ describe("MenteeMessagesView", () => {
       screen.getByPlaceholderText("Search mentors or topics…"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
+  });
+
+  it("shows each side's file on its own side and opens it", async () => {
+    const file = (id: string, authorId: string, fileName: string) => ({
+      id,
+      authorId,
+      authorName: "Yazan",
+      messageType: MentorshipRequestMessageType.MentorMessage,
+      body: `Dosya paylaşıldı: ${fileName}`,
+      createdAt: "2026-11-14T09:00:00Z",
+      documentId: `document-${id}`,
+      fileName,
+    });
+    mockMessages({
+      active: menteeRequestFixture({
+        messages: [
+          file("m1", "mentee-1", "benim.pdf"),
+          file("m2", "mentor-1", "onun.xlsx"),
+        ],
+      }),
+    });
+    render(<MenteeMessagesView />);
+
+    const own = screen.getByRole("button", {
+      name: "benim.pdf dosyasını aç veya indir",
+    });
+    const theirs = screen.getByRole("button", {
+      name: "onun.xlsx dosyasını aç veya indir",
+    });
+    expect(own.closest("article")).toHaveClass("items-end");
+    expect(theirs.closest("article")).toHaveClass("items-start");
+
+    await userEvent.click(theirs);
+    own.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(openDocument.mock.calls).toEqual([["document-m2"], ["document-m1"]]);
+  });
+
+  it("keeps the text of a file message that cannot be opened", () => {
+    mockMessages({
+      active: menteeRequestFixture({
+        messages: [
+          {
+            id: "m1",
+            authorId: "someone",
+            authorName: "Yazan",
+            messageType: MentorshipRequestMessageType.MentorMessage,
+            body: "Dosya paylaşıldı: eski.pdf",
+            createdAt: "2026-11-14T09:00:00Z",
+          },
+        ],
+      }),
+    });
+    render(<MenteeMessagesView />);
+
+    expect(
+      within(screen.getByRole("main")).getByText("Dosya paylaşıldı: eski.pdf"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /dosyasını aç/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("marks the open conversation, without an unread badge once it is read", () => {

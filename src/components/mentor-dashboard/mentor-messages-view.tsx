@@ -10,6 +10,7 @@ import {
   AnnouncementPane,
   AnnouncementThreadList,
 } from "@/components/announcements";
+import { SharedFileCard } from "@/components/common/shared-file-card";
 import { UnreadBadge } from "@/components/common/unread-badge";
 import { AppShell } from "@/components/hoc/app-shell";
 import { MenteePictureLink } from "@/components/people/profile-picture-link";
@@ -29,6 +30,7 @@ import { DOCUMENT_UPLOAD_ACCEPT } from "@/lib/const";
 import { withoutSlotLines } from "@/lib/mentor-availability-days";
 import {
   searchThreads,
+  sharedFileOf,
   type MentorshipThread,
   type TopicTab,
 } from "@/lib/mentorship-messages";
@@ -390,6 +392,7 @@ function ActiveConversation({
         ) : (
           request.messages.map((message) => {
             const own = message.authorId === viewerUserId;
+            const file = sharedFileOf(message);
             return (
               <article
                 key={message.id}
@@ -403,7 +406,14 @@ function ActiveConversation({
                   >
                     {message.authorName}
                   </p>
-                  <p>{withoutSlotLines(message.body)}</p>
+                  {file?.documentId ? (
+                    <SharedFileCard
+                      documentId={file.documentId}
+                      name={file.name}
+                    />
+                  ) : (
+                    <p>{withoutSlotLines(message.body)}</p>
+                  )}
                 </div>
                 <time className="mt-1 text-[9.5px] text-[#858c96]">
                   {clockLabel(message.createdAt, locale)}

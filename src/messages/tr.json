@@ -2034,7 +2034,6 @@
     "noMessages": "Henüz mesaj yok",
     "noMatch": "Aramanla eşleşen konuşma yok.",
     "locked": "Mesajlaşma, bir mentorluk kabul edildiğinde açılır.",
-    "sharedFile": "Paylaşılan dosya · {time}",
     "pick": "Bir konuşma seçin.",
     "mentorOf": "{area} Mentoru",
     "activeMentorship": "Aktif Mentorluk",
@@ -2924,6 +2923,8 @@
   },
   "sharedUi": {
     "download": "İndir",
+    "openSharedFile": "{name} dosyasını aç veya indir",
+    "close": "Kapat",
     "previewFailed": "Dosya önizlenemedi. İndirerek açmayı deneyin.",
     "fileLoading": "Dosya yükleniyor…",
     "pendingRemoved": "Bekleyen üye listeden çıkarıldı.",

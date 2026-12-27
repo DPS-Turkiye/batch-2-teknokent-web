@@ -17,6 +17,10 @@ const setDraft = vi.fn();
 const attach = vi.fn();
 let chat: Chat;
 
+const openDocument = vi.fn<(documentId: string) => Promise<void>>();
+vi.mock("@/hooks/use-startup-documents", () => ({
+  useOpenDocument: () => openDocument,
+}));
 vi.mock("@/hooks/use-mobile-chat", () => ({
   MAX_CHAT_MESSAGE_LENGTH: 4000,
   useMobileChat: () => chat,
@@ -49,6 +53,7 @@ function chatState(overrides: Partial<Chat> = {}): Chat {
         mine: true,
         body: "Dosya paylaşıldı: akis.pdf",
         fileName: "akis.pdf",
+        documentId: "document-1",
         time: "09:12",
         read: true,
       },
@@ -58,6 +63,7 @@ function chatState(overrides: Partial<Chat> = {}): Chat {
         mine: false,
         body: "İnceledim, iki önerim var.",
         fileName: null,
+        documentId: null,
         time: "09:40",
         read: false,
       },
@@ -114,6 +120,42 @@ describe("MobileChatView", () => {
     expect(
       within(list).getByText("İnceledim, iki önerim var."),
     ).toBeInTheDocument();
+  });
+
+  it("opens a shared file, by keyboard too", async () => {
+    renderChat();
+    const file = screen.getByRole("button", {
+      name: "akis.pdf dosyasını aç veya indir",
+    });
+
+    await userEvent.click(file);
+    file.focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(openDocument.mock.calls).toEqual([["document-1"], ["document-1"]]);
+  });
+
+  it("names a file that is gone without offering to open it", () => {
+    chat = chatState({
+      items: [
+        {
+          kind: MobileChatItemKind.Message,
+          id: "m1",
+          mine: false,
+          body: "Dosya paylaşıldı: akis.pdf",
+          fileName: "akis.pdf",
+          documentId: null,
+          time: "09:12",
+          read: false,
+        },
+      ],
+    });
+    renderChat();
+
+    expect(screen.getByText("akis.pdf")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /akis\.pdf/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("sends the draft from the composer", async () => {

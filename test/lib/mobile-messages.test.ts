@@ -282,7 +282,7 @@ describe("mentorshipChatItems", () => {
     expect(mine).toMatchObject({ mine: true, read: true });
     expect(theirs).toMatchObject({ mine: false, read: false });
     expect(today).toMatchObject({ label: "Bugün" });
-    expect(file).toMatchObject({ fileName: "plan.pdf" });
+    expect(file).toMatchObject({ fileName: "plan.pdf", documentId: null });
 
     const english = mentorshipChatItems(
       thread(),
@@ -292,6 +292,35 @@ describe("mentorshipChatItems", () => {
       NOW,
     );
     expect(english[3]).toMatchObject({ label: "Today" });
+  });
+
+  it("carries the id of a file that can be opened", () => {
+    const items = mentorshipChatItems(
+      thread({
+        messages: [
+          {
+            ...message(
+              "a",
+              MENTOR,
+              "2026-09-25T08:00:00Z",
+              "Dosya paylaşıldı: plan.pdf",
+            ),
+            documentId: "document-1",
+            fileName: "plan.pdf",
+          },
+        ],
+      }),
+      UserRole.Mentee,
+      MENTEE,
+      "tr",
+      NOW,
+    );
+
+    expect(items[1]).toMatchObject({
+      mine: false,
+      fileName: "plan.pdf",
+      documentId: "document-1",
+    });
   });
 });
 

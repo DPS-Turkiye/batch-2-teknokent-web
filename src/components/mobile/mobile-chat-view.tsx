@@ -1,5 +1,6 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import {
   MAX_CHAT_MESSAGE_LENGTH,
   useMobileChat,
 } from "@/hooks/use-mobile-chat";
+import { useOpenDocument } from "@/hooks/use-startup-documents";
 import {
   MobileChatItemKind,
   type MobileChatItem,
@@ -24,6 +26,45 @@ type ChatMessage = Extract<
   MobileChatItem,
   { kind: MobileChatItemKind.Message }
 >;
+
+function SharedFile({
+  name,
+  documentId,
+}: {
+  name: string;
+  documentId: string | null;
+}) {
+  const t = useTranslations("mobile.chat");
+  const tShared = useTranslations("sharedUi");
+  const openDocument = useOpenDocument();
+  const card = "flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5";
+  const content = (
+    <>
+      <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#f5f6f8]">
+        <Image src="/mobile/icon-file.svg" alt="" width={16} height={16} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-px leading-[1.35]">
+        <span className="truncate text-[13.5px] font-medium text-[#22262b]">
+          {name}
+        </span>
+        <span className="text-[11.5px] text-[#858c96]">{t("sharedFile")}</span>
+      </span>
+    </>
+  );
+  if (!documentId) return <span className={card}>{content}</span>;
+  // TEST UI: placeholder until the design team's screen; replace when it arrives.
+  return (
+    <button
+      type="button"
+      onClick={() => void openDocument(documentId)}
+      aria-label={tShared("openSharedFile", { name })}
+      className={`${card} text-left`}
+    >
+      {content}
+      <Download className="size-4 shrink-0 text-[#676e78]" />
+    </button>
+  );
+}
 
 function Bubble({ message }: { message: ChatMessage }) {
   const t = useTranslations("mobile.chat");
@@ -37,24 +78,7 @@ function Bubble({ message }: { message: ChatMessage }) {
         }`}
       >
         {message.fileName ? (
-          <span className="flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5">
-            <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#f5f6f8]">
-              <Image
-                src="/mobile/icon-file.svg"
-                alt=""
-                width={16}
-                height={16}
-              />
-            </span>
-            <span className="flex min-w-0 flex-col gap-px leading-[1.35]">
-              <span className="truncate text-[13.5px] font-medium text-[#22262b]">
-                {message.fileName}
-              </span>
-              <span className="text-[11.5px] text-[#858c96]">
-                {t("sharedFile")}
-              </span>
-            </span>
-          </span>
+          <SharedFile name={message.fileName} documentId={message.documentId} />
         ) : (
           <p className="text-[14.5px] leading-[1.45] break-words whitespace-pre-wrap">
             {message.body}

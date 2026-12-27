@@ -352,7 +352,7 @@ describe("useRequestFileUpload", () => {
     }
   });
 
-  it("stores the document and posts its filename to the conversation", async () => {
+  it("stores the document and posts it with its filename to the conversation", async () => {
     vi.mocked(uploadDocument).mockResolvedValue({
       id: "document-1",
       kind: DocumentKind.Other,
@@ -377,6 +377,7 @@ describe("useRequestFileUpload", () => {
     expect(replyToMentorRequest).toHaveBeenCalledWith({
       id: "request-1",
       message: "Dosya paylaşıldı: financial-model.pdf",
+      documentId: "document-1",
     });
   });
 
@@ -406,6 +407,7 @@ describe("useRequestFileUpload", () => {
     expect(postMentorMessage).toHaveBeenCalledWith({
       id: "request-1",
       message: "Dosya paylaşıldı: research-notes.docx",
+      documentId: "document-2",
     });
     expect(replyToMentorRequest).not.toHaveBeenCalled();
   });

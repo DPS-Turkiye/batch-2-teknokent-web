@@ -46,6 +46,9 @@ export type RequestMessage = {
   messageType: MentorshipRequestMessageType;
   body: string;
   createdAt: string;
+  /** The file sent with the message; null when it has none or the file was deleted, absent from an older backend. */
+  documentId?: string | null;
+  fileName?: string | null;
 };
 
 export type RecommendationSnapshot = {

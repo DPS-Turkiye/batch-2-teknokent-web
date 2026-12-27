@@ -11,6 +11,7 @@ import {
   searchThreads,
   sharedFileMessage,
   sharedFileName,
+  sharedFileOf,
   topicTabs,
 } from "@/lib/mentorship-messages";
 import { menteeRequestFixture } from "@test/fixtures/mentee-home";
@@ -52,6 +53,26 @@ describe("shared file messages", () => {
 
   it("returns null for an ordinary message", () => {
     expect(sharedFileName("Yarın görüşelim mi?")).toBeNull();
+    expect(sharedFileOf({ body: "Yarın görüşelim mi?" })).toBeNull();
+  });
+
+  it("names a linked file as the backend does, not as the text claims", () => {
+    expect(
+      sharedFileOf({
+        body: sharedFileMessage("plan.pdf"),
+        documentId: "document-1",
+        fileName: "gerçek-plan.pdf",
+      }),
+    ).toEqual({ name: "gerçek-plan.pdf", documentId: "document-1" });
+  });
+
+  it.each([
+    ["the file was deleted", { documentId: null, fileName: null }],
+    ["the backend does not link files yet", {}],
+  ])("has nothing to open when %s", (_case, link) => {
+    expect(
+      sharedFileOf({ body: sharedFileMessage("plan.pdf"), ...link }),
+    ).toEqual({ name: "plan.pdf", documentId: null });
   });
 });
 

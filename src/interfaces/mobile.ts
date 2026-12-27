@@ -84,6 +84,8 @@ export type MobileChatItem =
       mine: boolean;
       body: string;
       fileName: string | null;
+      /** The file's id, when it can be opened. */
+      documentId: string | null;
       time: string;
       read: boolean;
     };

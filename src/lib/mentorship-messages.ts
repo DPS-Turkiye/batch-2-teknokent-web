@@ -22,6 +22,16 @@ export function sharedFileName(body: string) {
     : null;
 }
 
+/** The file a message carries. Without a document id it was deleted, or never linked, and cannot be opened. */
+export function sharedFileOf({
+  body,
+  documentId = null,
+  fileName,
+}: Pick<RequestMessage, "body" | "documentId" | "fileName">) {
+  const name = fileName ?? sharedFileName(body);
+  return name ? { name, documentId } : null;
+}
+
 /** Messages from the other side written after the viewer's side last read the thread. */
 export function mentorshipUnreadCount(
   request: MentorshipRequest,

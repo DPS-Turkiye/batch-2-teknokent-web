@@ -58,26 +58,27 @@ export async function getMentorRequest(id: string) {
   );
 }
 
-export async function replyToMentorRequest(options: {
+export type ChatMessage = {
   id: string;
   message: string;
-}) {
+  /** A file the sender has just uploaded, to send with the message. */
+  documentId?: string;
+};
+
+export async function replyToMentorRequest(options: ChatMessage) {
   return requireSuccess(
     await backendHttp.post<MentorshipRequest>(
       requestPath(options.id, "messages"),
-      { message: options.message },
+      { message: options.message, documentId: options.documentId },
     ),
   );
 }
 
-export async function postMentorMessage(options: {
-  id: string;
-  message: string;
-}) {
+export async function postMentorMessage(options: ChatMessage) {
   return requireSuccess(
     await backendHttp.post<MentorshipRequest>(
       requestPath(options.id, "mentor-messages"),
-      { message: options.message },
+      { message: options.message, documentId: options.documentId },
     ),
   );
 }

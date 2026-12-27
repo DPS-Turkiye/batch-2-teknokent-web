@@ -22,6 +22,7 @@ import {
   replyToMentorRequest,
   scheduleMeeting,
   withdrawMentorRequest,
+  type ChatMessage,
 } from "@/lib/client/mentor-requests";
 import {
   mentorshipUnreadCount,
@@ -68,8 +69,6 @@ export function useAlternativeMentors(id: string | null, enabled: boolean) {
 }
 
 // The chat travels with the message: a send held back (offline, say) must not follow the viewer to another chat.
-type ChatMessage = { id: string; message: string };
-
 function useReplyToMentorRequest() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -219,6 +218,7 @@ export function useRequestFileUpload(
       const request = await sendFileMessage({
         id: id!,
         message: sharedFileMessage(stored.originalFilename),
+        documentId: stored.id,
       });
       return { request, stored };
     },

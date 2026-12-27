@@ -103,10 +103,24 @@ const calls: ClientCall[] = [
     args: [`${R}/messages`, { message: "Ek bilgi" }],
   },
   {
+    title: "replyToMentorRequest sends the mentee's file with its message",
+    call: () =>
+      replyToMentorRequest({ id: "r/1", message: "Dosya", documentId: "d-1" }),
+    method: "post",
+    args: [`${R}/messages`, { message: "Dosya", documentId: "d-1" }],
+  },
+  {
     title: "postMentorMessage posts the mentor's message",
     call: () => postMentorMessage({ id: "r/1", message: "Merhaba" }),
     method: "post",
     args: [`${R}/mentor-messages`, { message: "Merhaba" }],
+  },
+  {
+    title: "postMentorMessage sends the mentor's file with its message",
+    call: () =>
+      postMentorMessage({ id: "r/1", message: "Dosya", documentId: "d-1" }),
+    method: "post",
+    args: [`${R}/mentor-messages`, { message: "Dosya", documentId: "d-1" }],
   },
   {
     title: "withdrawMentorRequest patches the withdrawal",

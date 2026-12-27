@@ -8,6 +8,11 @@ import {
   type RequestMessage,
 } from "@/interfaces/mentorship-request";
 
+const openDocument = vi.fn<(documentId: string) => Promise<void>>();
+vi.mock("@/hooks/use-startup-documents", () => ({
+  useOpenDocument: () => openDocument,
+}));
+
 function message(overrides: Partial<RequestMessage> = {}): RequestMessage {
   return {
     id: "message-1",
@@ -59,6 +64,34 @@ describe("ConversationThread", () => {
     expect(screen.getByText("Yarın uygun mu?")).toBeInTheDocument();
     expect(screen.getByText("Evet, uygun")).toBeInTheDocument();
     expect(screen.getByText("Ayşe Demir")).toBeInTheDocument();
+  });
+
+  it("opens a shared file, and keeps the text of one that is gone", async () => {
+    render(
+      <ConversationThread
+        messages={[
+          message({
+            id: "1",
+            body: "Dosya paylaşıldı: plan.pdf",
+            documentId: "document-1",
+            fileName: "plan.pdf",
+          }),
+          message({ id: "2", body: "Dosya paylaşıldı: silinen.pdf" }),
+        ]}
+        viewerUserId="mentor-1"
+        value=""
+        onChange={vi.fn()}
+        onSend={vi.fn()}
+        isSending={false}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "plan.pdf dosyasını aç veya indir" }),
+    );
+
+    expect(openDocument).toHaveBeenCalledExactlyOnceWith("document-1");
+    expect(screen.getByText("Dosya paylaşıldı: silinen.pdf")).toBeVisible();
   });
 
   it("hides the machine-readable slot lines of a counter-proposal", () => {
