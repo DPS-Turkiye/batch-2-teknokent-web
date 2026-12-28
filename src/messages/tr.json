@@ -6008,7 +6008,7 @@
       "tip": "{pair}\n{week}\nTamamlanan görüşme: {completed}\nAçık darboğaz: {bottlenecks}",
       "noMeeting": "görüşme yok",
       "bottleneck": "darboğaz",
-      "outside": "Bu tabloda olmayan {count} görüşme daha gerçekleşti: sona eren eşleşmelerden veya gösterilmeyen haftalardan.",
+      "outside": "Bu tabloda olmayan {count} görüşme daha gerçekleşti: aktif eşleşmesi olmayan görüşmeler veya gösterilmeyen haftalar.",
       "summary": "{withMeeting} eşleşmede bu pencerede görüşme var · {total} aktif"
     },
     "pair": {
@@ -6094,6 +6094,7 @@
     "distribution": "Puan dağılımı",
     "answers": "{surveys} anket · {answers} yanıt",
     "loading": "yükleniyor",
+    "unavailable": "görüşme sayıları alınamadı",
     "noMeetings": "bu pencerede görüşme yok",
     "noRatings": "henüz değerlendirme yok",
     "ratedDetail": "{rated}/{held} görüşme değerlendirildi",

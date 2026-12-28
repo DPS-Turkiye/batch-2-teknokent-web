@@ -14,6 +14,7 @@ import {
 import { MeetingListStatus } from "@/interfaces/coordinator-meetings";
 import { MentorshipStatus } from "@/interfaces/coordinator-mentorship";
 import { ProgramStatus, ProgramType } from "@/interfaces/program";
+import type { ProgramMeetingRatings } from "@/interfaces/program-report";
 import { UserAccountStatus, UserRole } from "@/interfaces/session";
 import {
   adminMentorship,
@@ -25,7 +26,12 @@ import {
   meetingFeedbackState,
   programMeetingRatings,
 } from "@test/fixtures/program-report";
-import { loadingQuery, successQuery } from "@test/mocks/query-results";
+import {
+  failedQuery,
+  idleQuery,
+  loadingQuery,
+  successQuery,
+} from "@test/mocks/query-results";
 import { freezeDate, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/program-institutions", () => ({
@@ -263,6 +269,32 @@ describe("ProgramReporting pairs and KPIs", () => {
     expect(rate.getByText("yükleniyor")).toBeInTheDocument();
     expect(screen.queryByText(/Bu tabloda olmayan/)).toBeNull();
   });
+
+  it.each([
+    {
+      name: "failed",
+      query: failedQuery<ProgramMeetingRatings>(new Error("no")),
+      text: "görüşme sayıları alınamadı",
+    },
+    {
+      name: "were not asked for",
+      query: idleQuery<ProgramMeetingRatings>(),
+      text: "bu pencerede görüşme yok",
+    },
+  ])(
+    "does not say it is loading when the program's meetings $name",
+    async ({ query, text }) => {
+      const user = userEvent.setup();
+      vi.mocked(useProgramMeetingRatings).mockReturnValue(query);
+      renderWithQueryClient(<ProgramReporting data={overview()} />);
+      expect(kpi("Görüşme gerçekleşme").getByText(text)).toBeInTheDocument();
+
+      await user.click(
+        screen.getByRole("button", { name: "Sistem Aktivitesi" }),
+      );
+      expect(kpi("Görüşme").getByText(text)).toBeInTheDocument();
+    },
+  );
 
   it("counts a stale pair red and a pair with a bottleneck or low goals amber, noting this week's bottleneck", () => {
     renderWithQueryClient(<ProgramReporting data={overview()} />);

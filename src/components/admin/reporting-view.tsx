@@ -61,7 +61,7 @@ import {
   type ReportPair,
   type WeekPoint,
 } from "@/lib/admin-reporting";
-import { satisfactionKpi } from "@/lib/meeting-ratings";
+import { missingRatingsText, satisfactionKpi } from "@/lib/meeting-ratings";
 import { isProgramTypeFilter, PROGRAM_TYPE_FILTERS } from "@/lib/program-types";
 import { initials } from "@/lib/utils";
 import { HeatCell, ReportTab } from "@/types/admin-reporting";
@@ -92,6 +92,7 @@ export function ProgramReporting({
 }) {
   const t = useTranslations("adminReporting");
   const tType = useTranslations("programTypes");
+  const tRatings = useTranslations("meetingRatings");
   const {
     type,
     chooseType,
@@ -116,6 +117,7 @@ export function ProgramReporting({
     null,
   );
   const meetingsKnown = data.meetings != null;
+  const missingRatings = missingRatingsText(ratingsQuery, tRatings);
 
   return (
     <div className="space-y-5">
@@ -242,6 +244,7 @@ export function ProgramReporting({
           pairs={pairs}
           weeks={weeks}
           ratings={ratingsQuery.data}
+          missingRatings={missingRatings}
         />
       ) : (
         <>
@@ -263,7 +266,12 @@ export function ProgramReporting({
             </button>
           </div>
           {tab === ReportTab.Program ? (
-            <Kpis data={data} pairs={pairs} ratings={ratingsQuery.data} />
+            <Kpis
+              data={data}
+              pairs={pairs}
+              ratings={ratingsQuery.data}
+              missingRatings={missingRatings}
+            />
           ) : null}
           <Heatmap
             pairs={pairs}
@@ -341,10 +349,12 @@ function Kpis({
   data,
   pairs,
   ratings,
+  missingRatings,
 }: {
   data: AdminOverview;
   pairs: ReportPair[];
   ratings: ProgramMeetingRatings | undefined;
+  missingRatings: string;
 }) {
   const t = useTranslations("adminReporting.kpis");
   const tRatings = useTranslations("meetingRatings");
@@ -363,7 +373,7 @@ function Kpis({
           rate == null
             ? ratings
               ? t("noPlanned")
-              : tRatings("loading")
+              : missingRatings
             : t("rateDetail", {
                 completed: rate.completed,
                 planned: rate.planned,
@@ -899,14 +909,15 @@ function Activity({
   pairs,
   weeks,
   ratings,
+  missingRatings,
 }: {
   data: AdminOverview;
   pairs: ReportPair[];
   weeks: Date[];
   ratings: ProgramMeetingRatings | undefined;
+  missingRatings: string;
 }) {
   const t = useTranslations("adminReporting.activity");
-  const tRatings = useTranslations("meetingRatings");
   const from = weeks[0];
   if (!from) return null;
   const counts = activityCounts(data, pairs, from);
@@ -923,7 +934,7 @@ function Activity({
                 completed: ratings.heldMeetingCount,
                 unconfirmed: ratings.unconfirmedMeetingCount,
               })
-            : tRatings("loading")
+            : missingRatings
         }
       />
       <Kpi

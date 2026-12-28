@@ -233,22 +233,6 @@ export function heldMeetingCount(
   }).length;
 }
 
-/** The program's held meetings that are in no row of the table: of pairs that have ended, or before its first week. */
-export function heldOutsideTable(
-  ratings: ProgramMeetingRatings,
-  pairs: ReportPair[],
-  weeks: Date[],
-  meetings: AdminMeetingMark[],
-) {
-  const inTable = pairs
-    .flatMap((pair) =>
-      weeks.map((week) => heldMeetingCount(pair, week, meetings)),
-    )
-    .reduce((sum, count) => sum + count, 0);
-  // A pair that also works together in another program has those meetings in its row, so this can go below zero.
-  return Math.max(0, ratings.heldMeetingCount - inTable);
-}
-
 export function cellState(
   pair: ReportPair,
   week: Date,
@@ -265,6 +249,26 @@ export function cellState(
     return HeatCell.Held;
   }
   return HeatCell.Missed;
+}
+
+/** The program's held meetings the table does not show: without an active pair, or in a week it leaves out. */
+export function heldOutsideTable(
+  ratings: ProgramMeetingRatings,
+  pairs: ReportPair[],
+  weeks: Date[],
+  meetings: AdminMeetingMark[],
+  now = new Date(),
+) {
+  let inTable = 0;
+  for (const pair of pairs) {
+    for (const week of weeks) {
+      if (cellState(pair, week, meetings, true, now) === HeatCell.Held) {
+        inTable += heldMeetingCount(pair, week, meetings);
+      }
+    }
+  }
+  // A pair that also works together in another program has those meetings in its row, so this can go below zero.
+  return Math.max(0, ratings.heldMeetingCount - inTable);
 }
 
 /** Pairs with a held meeting in at least one of the weeks. */

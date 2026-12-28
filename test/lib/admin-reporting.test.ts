@@ -345,8 +345,21 @@ describe("heldOutsideTable", () => {
         [pair()],
         weeks,
         meetings,
+        NOW,
       ),
     ).toBe(2);
+  });
+
+  it("counts one from before the pair started, whose week shows no number", () => {
+    expect(
+      heldOutsideTable(
+        programMeetingRatings({ heldMeetingCount: 1 }),
+        [pair({ startDate: "2026-11-09" })],
+        weeks,
+        [mark(day(11, 4), MeetingListStatus.Held)],
+        NOW,
+      ),
+    ).toBe(1);
   });
 
   it("never goes below zero", () => {
@@ -356,6 +369,7 @@ describe("heldOutsideTable", () => {
         [pair()],
         weeks,
         meetings,
+        NOW,
       ),
     ).toBe(0);
   });
@@ -530,7 +544,7 @@ describe("pair charts", () => {
 });
 
 describe("activityCounts", () => {
-  it("counts the pairs' meetings and bottlenecks and the new accounts since the first week", () => {
+  it("counts the pairs' bottlenecks and the new accounts since the first week", () => {
     const data = overview({
       bottlenecks: [
         bottleneck(),

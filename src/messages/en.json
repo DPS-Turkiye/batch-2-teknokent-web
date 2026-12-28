@@ -6006,7 +6006,7 @@
       "tip": "{pair}\n{week}\nCompleted meetings: {completed}\nOpen bottlenecks: {bottlenecks}",
       "noMeeting": "no meeting",
       "bottleneck": "bottleneck",
-      "outside": "{count, plural, one {# more held meeting is} other {# more held meetings are}} not in this table: from matches that have ended or weeks not shown.",
+      "outside": "{count, plural, one {# more held meeting is} other {# more held meetings are}} not in this table: without an active match, or in weeks not shown.",
       "summary": "{withMeeting, plural, one {# match} other {# matches}} met in this window · {total} active"
     },
     "pair": {
@@ -6092,6 +6092,7 @@
     "distribution": "Score distribution",
     "answers": "{surveys, plural, one {# survey} other {# surveys}} · {answers, plural, one {# answer} other {# answers}}",
     "loading": "loading",
+    "unavailable": "the meeting numbers couldn't be loaded",
     "noMeetings": "no meetings in this window",
     "noRatings": "no ratings yet",
     "ratedDetail": "{rated}/{held} meetings rated",
