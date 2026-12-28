@@ -14,6 +14,7 @@ import {
 import { MeetingListStatus } from "@/interfaces/coordinator-meetings";
 import { MentorshipStatus } from "@/interfaces/coordinator-mentorship";
 import { ProgramStatus, ProgramType } from "@/interfaces/program";
+import type { ProgramMeetingRatings } from "@/interfaces/program-report";
 import { UserAccountStatus, UserRole } from "@/interfaces/session";
 import {
   adminMentorship,
@@ -25,7 +26,12 @@ import {
   meetingFeedbackState,
   programMeetingRatings,
 } from "@test/fixtures/program-report";
-import { successQuery } from "@test/mocks/query-results";
+import {
+  failedQuery,
+  idleQuery,
+  loadingQuery,
+  successQuery,
+} from "@test/mocks/query-results";
 import { freezeDate, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/program-institutions", () => ({
@@ -219,34 +225,76 @@ describe("ProgramReporting pairs and KPIs", () => {
     );
   });
 
-  it("counts held against planned meetings of the program's active pairs only, and says how many await confirmation", () => {
+  it("counts all of the program's meetings, also of pairs that have ended, and says how many were missed or await confirmation", () => {
+    vi.mocked(useProgramMeetingRatings).mockReturnValue(
+      successQuery(
+        programMeetingRatings({
+          heldMeetingCount: 5,
+          unconfirmedMeetingCount: 4,
+          noShowMeetingCount: 1,
+        }),
+      ),
+    );
     renderWithQueryClient(<ProgramReporting data={overview()} />);
 
     const rate = kpi("Görüşme gerçekleşme");
     expect(rate.getByText("%50")).toBeInTheDocument();
     expect(
-      rate.getByText("tamamlanan 1 · planlanan 2 · onay bekleyen: 1"),
+      rate.getByText(
+        "tamamlanan 5 · planlanan 10 · katılım olmadı: 1 · onay bekleyen: 4",
+      ),
     ).toBeInTheDocument();
     expect(kpi("Görev tamamlama").getByText("%25")).toBeInTheDocument();
     expect(kpi("Görev tamamlama").getByText("1/4 hedef")).toBeInTheDocument();
-  });
-
-  it("says how many meetings the team missed, and counts them as planned", () => {
-    const missed = meetings.map((item) =>
-      item.state === MeetingListStatus.Unconfirmed
-        ? { ...item, state: MeetingListStatus.NoShow }
-        : item,
-    );
-    renderWithQueryClient(
-      <ProgramReporting data={overview({ meetings: missed })} />,
-    );
-
-    const rate = kpi("Görüşme gerçekleşme");
-    expect(rate.getByText("%50")).toBeInTheDocument();
     expect(
-      rate.getByText("tamamlanan 1 · planlanan 2 · katılım olmadı: 1"),
+      screen.getByText(/Bu tabloda olmayan 4 görüşme daha gerçekleşti/),
     ).toBeInTheDocument();
   });
+
+  it("has no line under the table when every held meeting is in it", () => {
+    vi.mocked(useProgramMeetingRatings).mockReturnValue(
+      successQuery(programMeetingRatings({ heldMeetingCount: 1 })),
+    );
+    renderWithQueryClient(<ProgramReporting data={overview()} />);
+
+    expect(screen.queryByText(/Bu tabloda olmayan/)).toBeNull();
+  });
+
+  it("waits for the program's meetings before it shows a rate", () => {
+    vi.mocked(useProgramMeetingRatings).mockReturnValue(loadingQuery());
+    renderWithQueryClient(<ProgramReporting data={overview()} />);
+
+    const rate = kpi("Görüşme gerçekleşme");
+    expect(rate.getByText("—")).toBeInTheDocument();
+    expect(rate.getByText("yükleniyor")).toBeInTheDocument();
+    expect(screen.queryByText(/Bu tabloda olmayan/)).toBeNull();
+  });
+
+  it.each([
+    {
+      name: "failed",
+      query: failedQuery<ProgramMeetingRatings>(new Error("no")),
+      text: "görüşme sayıları alınamadı",
+    },
+    {
+      name: "were not asked for",
+      query: idleQuery<ProgramMeetingRatings>(),
+      text: "bu pencerede görüşme yok",
+    },
+  ])(
+    "does not say it is loading when the program's meetings $name",
+    async ({ query, text }) => {
+      const user = userEvent.setup();
+      vi.mocked(useProgramMeetingRatings).mockReturnValue(query);
+      renderWithQueryClient(<ProgramReporting data={overview()} />);
+      expect(kpi("Görüşme gerçekleşme").getByText(text)).toBeInTheDocument();
+
+      await user.click(
+        screen.getByRole("button", { name: "Sistem Aktivitesi" }),
+      );
+      expect(kpi("Görüşme").getByText(text)).toBeInTheDocument();
+    },
+  );
 
   it("counts a stale pair red and a pair with a bottleneck or low goals amber, noting this week's bottleneck", () => {
     renderWithQueryClient(<ProgramReporting data={overview()} />);
@@ -265,6 +313,9 @@ describe("ProgramReporting pairs and KPIs", () => {
   });
 
   it("says there is nothing planned when no meeting fell in the window", () => {
+    vi.mocked(useProgramMeetingRatings).mockReturnValue(
+      successQuery(programMeetingRatings({ heldMeetingCount: 0 })),
+    );
     renderWithQueryClient(
       <ProgramReporting
         data={overview({
@@ -286,7 +337,7 @@ describe("ProgramReporting pairs and KPIs", () => {
     ).toBeInTheDocument();
   });
 
-  it("says meeting dates are missing when the overview carries none", () => {
+  it("shows no weeks when the overview carries no meeting dates", () => {
     renderWithQueryClient(
       <ProgramReporting
         data={withoutMeetings(
@@ -297,9 +348,6 @@ describe("ProgramReporting pairs and KPIs", () => {
       />,
     );
 
-    expect(
-      kpi("Görüşme gerçekleşme").getByText("görüşme tarihi gelmiyor"),
-    ).toBeInTheDocument();
     expect(
       cellTexts(heatmapRow("Ayşe Demir ↔ Lumen")).every((text) => text === "—"),
     ).toBe(true);
@@ -501,14 +549,23 @@ describe("ProgramReporting filters and tabs", () => {
 
   it("counts the window's meetings, bottlenecks and new accounts on Sistem Aktivitesi", async () => {
     const user = userEvent.setup();
+    vi.mocked(useProgramMeetingRatings).mockReturnValue(
+      successQuery(
+        programMeetingRatings({
+          heldMeetingCount: 5,
+          unconfirmedMeetingCount: 4,
+          noShowMeetingCount: 1,
+        }),
+      ),
+    );
     renderWithQueryClient(<ProgramReporting data={overview()} />);
 
     await user.click(screen.getByRole("button", { name: "Sistem Aktivitesi" }));
 
-    expect(kpi("Görüşme").getByText("1")).toBeInTheDocument();
+    expect(kpi("Görüşme").getByText("5")).toBeInTheDocument();
     expect(
       kpi("Görüşme").getByText(
-        "3 kaydın 1 tanesi tamamlandı · onay bekleyen: 1",
+        "10 kaydın 5 tanesi tamamlandı · onay bekleyen: 4",
       ),
     ).toBeInTheDocument();
     expect(kpi("Açılan darboğaz").getByText("1")).toBeInTheDocument();
@@ -516,18 +573,15 @@ describe("ProgramReporting filters and tabs", () => {
     expect(screen.queryByText("Görüşme · eşleşme × hafta")).toBeNull();
   });
 
-  it("says meeting dates are missing on Sistem Aktivitesi when the overview has none", async () => {
+  it("waits for the program's meetings on Sistem Aktivitesi", async () => {
     const user = userEvent.setup();
-    renderWithQueryClient(
-      <ProgramReporting data={withoutMeetings(overview())} />,
-    );
+    vi.mocked(useProgramMeetingRatings).mockReturnValue(loadingQuery());
+    renderWithQueryClient(<ProgramReporting data={overview()} />);
 
     await user.click(screen.getByRole("button", { name: "Sistem Aktivitesi" }));
 
     expect(kpi("Görüşme").getByText("—")).toBeInTheDocument();
-    expect(
-      kpi("Görüşme").getByText("görüşme tarihi gelmiyor"),
-    ).toBeInTheDocument();
+    expect(kpi("Görüşme").getByText("yükleniyor")).toBeInTheDocument();
   });
 
   it("hides the pickers and Sistem Aktivitesi for a coordinator's fixed program", () => {

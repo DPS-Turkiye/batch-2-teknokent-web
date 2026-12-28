@@ -12,6 +12,8 @@ export function programMeetingRatings(
   return {
     programId: "program-1",
     heldMeetingCount: 12,
+    unconfirmedMeetingCount: 0,
+    noShowMeetingCount: 0,
     ratedMeetingCount: 9,
     feedbackCount: 9,
     mentorFeedbackCount: 0,

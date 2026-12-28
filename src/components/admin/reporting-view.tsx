@@ -49,6 +49,7 @@ import {
   gapTop,
   goalRate,
   heldMeetingCount,
+  heldOutsideTable,
   meetingRate,
   meetingSummaryRows,
   pairsWithMeeting,
@@ -60,7 +61,7 @@ import {
   type ReportPair,
   type WeekPoint,
 } from "@/lib/admin-reporting";
-import { satisfactionKpi } from "@/lib/meeting-ratings";
+import { missingRatingsText, satisfactionKpi } from "@/lib/meeting-ratings";
 import { isProgramTypeFilter, PROGRAM_TYPE_FILTERS } from "@/lib/program-types";
 import { initials } from "@/lib/utils";
 import { HeatCell, ReportTab } from "@/types/admin-reporting";
@@ -91,6 +92,7 @@ export function ProgramReporting({
 }) {
   const t = useTranslations("adminReporting");
   const tType = useTranslations("programTypes");
+  const tRatings = useTranslations("meetingRatings");
   const {
     type,
     chooseType,
@@ -115,6 +117,7 @@ export function ProgramReporting({
     null,
   );
   const meetingsKnown = data.meetings != null;
+  const missingRatings = missingRatingsText(ratingsQuery, tRatings);
 
   return (
     <div className="space-y-5">
@@ -236,7 +239,13 @@ export function ProgramReporting({
       </div>
 
       {tab === ReportTab.Activity ? (
-        <Activity data={data} pairs={pairs} weeks={weeks} />
+        <Activity
+          data={data}
+          pairs={pairs}
+          weeks={weeks}
+          ratings={ratingsQuery.data}
+          missingRatings={missingRatings}
+        />
       ) : (
         <>
           <div className="flex items-start justify-between gap-4 rounded-2xl bg-[#f7f8fa] px-4 py-3">
@@ -260,9 +269,8 @@ export function ProgramReporting({
             <Kpis
               data={data}
               pairs={pairs}
-              weeks={weeks}
-              meetingsKnown={meetingsKnown}
               ratings={ratingsQuery.data}
+              missingRatings={missingRatings}
             />
           ) : null}
           <Heatmap
@@ -270,6 +278,7 @@ export function ProgramReporting({
             weeks={weeks}
             meetings={data.meetings ?? []}
             meetingsKnown={meetingsKnown}
+            ratings={ratingsQuery.data}
             selectedId={selected?.id ?? null}
             onSelect={selectPair}
           />
@@ -339,21 +348,19 @@ export function ProgramReporting({
 function Kpis({
   data,
   pairs,
-  weeks,
-  meetingsKnown,
   ratings,
+  missingRatings,
 }: {
   data: AdminOverview;
   pairs: ReportPair[];
-  weeks: Date[];
-  meetingsKnown: boolean;
   ratings: ProgramMeetingRatings | undefined;
+  missingRatings: string;
 }) {
   const t = useTranslations("adminReporting.kpis");
   const tRatings = useTranslations("meetingRatings");
   const locale = useLocale();
   const satisfaction = satisfactionKpi(ratings, tRatings, locale);
-  const rate = meetingRate(pairs, data.meetings ?? [], weeks);
+  const rate = ratings ? meetingRate(ratings) : null;
   const goals = goalRate(pairs);
   const flags = flagCounts(pairs);
   const openedThisWeek = bottlenecksOpenedThisWeek(data.bottlenecks, pairs);
@@ -364,9 +371,9 @@ function Kpis({
         value={rate == null ? "—" : formatPercent(rate.percent, locale)}
         detail={
           rate == null
-            ? meetingsKnown
+            ? ratings
               ? t("noPlanned")
-              : t("noMeetingDates")
+              : missingRatings
             : t("rateDetail", {
                 completed: rate.completed,
                 planned: rate.planned,
@@ -413,6 +420,7 @@ function Heatmap({
   weeks,
   meetings,
   meetingsKnown,
+  ratings,
   selectedId,
   onSelect,
 }: {
@@ -420,12 +428,17 @@ function Heatmap({
   weeks: Date[];
   meetings: AdminMeetingMark[];
   meetingsKnown: boolean;
+  ratings: ProgramMeetingRatings | undefined;
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
   const t = useTranslations("adminReporting.heatmap");
   const locale = useLocale();
   const withMeeting = pairsWithMeeting(pairs, weeks, meetings, meetingsKnown);
+  const outside =
+    ratings && meetingsKnown
+      ? heldOutsideTable(ratings, pairs, weeks, meetings)
+      : 0;
   const [tip, setTip] = useState<{
     x: number;
     y: number;
@@ -561,6 +574,12 @@ function Heatmap({
       <p className="px-5 py-3 text-[12px] text-[#858c96]">
         {t("summary", { withMeeting, total: pairs.length })}
       </p>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {outside > 0 ? (
+        <p className="px-5 pb-3 text-[12px] text-[#858c96]">
+          {t("outside", { count: outside })}
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -889,28 +908,33 @@ function Activity({
   data,
   pairs,
   weeks,
+  ratings,
+  missingRatings,
 }: {
   data: AdminOverview;
   pairs: ReportPair[];
   weeks: Date[];
+  ratings: ProgramMeetingRatings | undefined;
+  missingRatings: string;
 }) {
   const t = useTranslations("adminReporting.activity");
   const from = weeks[0];
   if (!from) return null;
   const counts = activityCounts(data, pairs, from);
+  const rate = ratings ? meetingRate(ratings) : null;
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <Kpi
         title={t("meetings")}
-        value={data.meetings ? String(counts.completed) : "—"}
+        value={ratings ? String(ratings.heldMeetingCount) : "—"}
         detail={
-          data.meetings
+          ratings
             ? t("meetingsDetail", {
-                total: counts.meetings,
-                completed: counts.completed,
-                unconfirmed: counts.unconfirmed,
+                total: rate?.planned ?? 0,
+                completed: ratings.heldMeetingCount,
+                unconfirmed: ratings.unconfirmedMeetingCount,
               })
-            : t("noMeetingDates")
+            : missingRatings
         }
       />
       <Kpi

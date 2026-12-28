@@ -5984,7 +5984,6 @@
     "kpis": {
       "meetingRate": "Görüşme gerçekleşme",
       "noPlanned": "bu pencerede planlı görüşme yok",
-      "noMeetingDates": "görüşme tarihi gelmiyor",
       "rateDetail": "tamamlanan {completed} · planlanan {planned}{missed, plural, =0 {} other { · katılım olmadı: #}}{unconfirmed, plural, =0 {} other { · onay bekleyen: #}}",
       "communication": "İletişim yoğunluğu",
       "noMessages": "mesaj kaydı yok",
@@ -6009,6 +6008,7 @@
       "tip": "{pair}\n{week}\nTamamlanan görüşme: {completed}\nAçık darboğaz: {bottlenecks}",
       "noMeeting": "görüşme yok",
       "bottleneck": "darboğaz",
+      "outside": "Bu tabloda olmayan {count} görüşme daha gerçekleşti: aktif eşleşmesi olmayan görüşmeler veya gösterilmeyen haftalar.",
       "summary": "{withMeeting} eşleşmede bu pencerede görüşme var · {total} aktif"
     },
     "pair": {
@@ -6063,7 +6063,6 @@
     "activity": {
       "meetings": "Görüşme",
       "meetingsDetail": "{total} kaydın {completed} tanesi tamamlandı{unconfirmed, plural, =0 {} other { · onay bekleyen: #}}",
-      "noMeetingDates": "görüşme tarihi gelmiyor",
       "bottlenecks": "Açılan darboğaz",
       "bottlenecksDetail": "bu pencerede, başlık yok",
       "accounts": "Yeni hesap",
@@ -6095,6 +6094,7 @@
     "distribution": "Puan dağılımı",
     "answers": "{surveys} anket · {answers} yanıt",
     "loading": "yükleniyor",
+    "unavailable": "görüşme sayıları alınamadı",
     "noMeetings": "bu pencerede görüşme yok",
     "noRatings": "henüz değerlendirme yok",
     "ratedDetail": "{rated}/{held} görüşme değerlendirildi",

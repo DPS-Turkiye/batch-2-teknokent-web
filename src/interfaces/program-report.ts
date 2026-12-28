@@ -4,6 +4,10 @@
 export type ProgramMeetingRatings = {
   programId: string;
   heldMeetingCount: number;
+  /** Past meetings nobody confirmed. */
+  unconfirmedMeetingCount: number;
+  /** Meetings the team missed. */
+  noShowMeetingCount: number;
   ratedMeetingCount: number;
   feedbackCount: number;
   /** The mentors' forms on the same meetings: in the feedback list, never in the averages. */

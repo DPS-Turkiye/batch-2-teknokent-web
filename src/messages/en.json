@@ -5982,7 +5982,6 @@
     "kpis": {
       "meetingRate": "Meetings held",
       "noPlanned": "no meetings planned in this window",
-      "noMeetingDates": "meeting dates aren't available",
       "rateDetail": "completed {completed} · planned {planned}{missed, plural, =0 {} other { · no-show: #}}{unconfirmed, plural, =0 {} other { · awaiting confirmation: #}}",
       "communication": "Communication intensity",
       "noMessages": "no message records",
@@ -6007,6 +6006,7 @@
       "tip": "{pair}\n{week}\nCompleted meetings: {completed}\nOpen bottlenecks: {bottlenecks}",
       "noMeeting": "no meeting",
       "bottleneck": "bottleneck",
+      "outside": "{count, plural, one {# more held meeting is} other {# more held meetings are}} not in this table: without an active match, or in weeks not shown.",
       "summary": "{withMeeting, plural, one {# match} other {# matches}} met in this window · {total} active"
     },
     "pair": {
@@ -6061,7 +6061,6 @@
     "activity": {
       "meetings": "Meetings",
       "meetingsDetail": "{completed} of {total} records completed{unconfirmed, plural, =0 {} other { · awaiting confirmation: #}}",
-      "noMeetingDates": "meeting dates aren't available",
       "bottlenecks": "Bottlenecks opened",
       "bottlenecksDetail": "in this window, no titles",
       "accounts": "New accounts",
@@ -6093,6 +6092,7 @@
     "distribution": "Score distribution",
     "answers": "{surveys, plural, one {# survey} other {# surveys}} · {answers, plural, one {# answer} other {# answers}}",
     "loading": "loading",
+    "unavailable": "the meeting numbers couldn't be loaded",
     "noMeetings": "no meetings in this window",
     "noRatings": "no ratings yet",
     "ratedDetail": "{rated}/{held} meetings rated",

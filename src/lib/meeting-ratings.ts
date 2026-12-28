@@ -38,6 +38,15 @@ export function ratingResponseRate(ratings: ProgramMeetingRatings) {
   );
 }
 
+/** What a card says while it has no ratings response: still loading, failed, or no program to ask about. */
+export function missingRatingsText(
+  { isLoading, error }: { isLoading: boolean; error: Error | null },
+  t: ReturnType<typeof useTranslations<"meetingRatings">>,
+) {
+  if (isLoading) return t("loading");
+  return error ? t("unavailable") : t("noMeetings");
+}
+
 /** The "Memnuniyet" KPI of the report. */
 export function satisfactionKpi(
   ratings: ProgramMeetingRatings | undefined,

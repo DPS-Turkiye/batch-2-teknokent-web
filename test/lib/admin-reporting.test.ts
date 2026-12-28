@@ -29,6 +29,7 @@ import {
   goalRate,
   hasLowGoals,
   heldMeetingCount,
+  heldOutsideTable,
   meetingRate,
   meetingSummaryRows,
   pairsIn,
@@ -52,6 +53,7 @@ import {
   adminProgram,
   adminStartup,
 } from "@test/fixtures/admin-programs";
+import { programMeetingRatings } from "@test/fixtures/program-report";
 import { translatorIn } from "@test/translators";
 
 const t = translatorIn("tr", "adminReporting");
@@ -301,51 +303,75 @@ describe("pairsIn", () => {
 });
 
 describe("meetingRate", () => {
-  const weeks = [LAST_MONDAY, MONDAY];
-
-  it("is unknown when there are no meeting dates and no pair has met", () => {
-    expect(meetingRate([pair()], [], weeks)).toBeNull();
-  });
-
-  it("is unknown when nothing was due in the range", () => {
-    expect(meetingRate([pair({ daysSinceMeeting: 3 })], [], weeks)).toBeNull();
+  it("is unknown when nothing was due", () => {
     expect(
-      meetingRate([pair()], [mark(day(11, 10), MeetingListStatus.Held)], []),
+      meetingRate(programMeetingRatings({ heldMeetingCount: 0 })),
     ).toBeNull();
   });
 
-  it("divides held meetings by the ones that were due", () => {
-    const meetings = [
-      mark(day(11, 10), MeetingListStatus.Held),
-      mark(day(11, 3), MeetingListStatus.Unconfirmed),
-      mark(day(11, 12), MeetingListStatus.Planned),
-      mark(day(11, 4), MeetingListStatus.Cancelled),
-      mark(day(10, 20), MeetingListStatus.Held),
-      mark(day(11, 17), MeetingListStatus.Held),
-      mark(day(11, 10), MeetingListStatus.Held, { mentorId: "mentor-9" }),
-    ];
-    expect(meetingRate([pair()], meetings, weeks)).toEqual({
-      completed: 1,
-      planned: 2,
-      missed: 0,
-      unconfirmed: 1,
-      percent: 50,
+  it("divides held meetings by the ones that were due: held, missed or never confirmed", () => {
+    expect(
+      meetingRate(
+        programMeetingRatings({
+          heldMeetingCount: 5,
+          unconfirmedMeetingCount: 3,
+          noShowMeetingCount: 1,
+        }),
+      ),
+    ).toEqual({
+      completed: 5,
+      planned: 9,
+      missed: 1,
+      unconfirmed: 3,
+      percent: 56,
     });
   });
+});
 
-  it("lowers the rate for a meeting the team missed, but not for a cancelled one", () => {
-    const meetings = [
-      mark(day(11, 10), MeetingListStatus.Held),
-      mark(day(11, 3), MeetingListStatus.NoShow),
-      mark(day(11, 4), MeetingListStatus.Cancelled),
-    ];
-    expect(meetingRate([pair()], meetings, weeks)).toEqual({
-      completed: 1,
-      planned: 2,
-      missed: 1,
-      unconfirmed: 0,
-      percent: 50,
-    });
+describe("heldOutsideTable", () => {
+  const weeks = [LAST_MONDAY, MONDAY];
+  const meetings = [
+    mark(day(11, 10), MeetingListStatus.Held),
+    mark(day(11, 3), MeetingListStatus.Unconfirmed),
+    // Before the table's first week, and of a pair that has ended.
+    mark(day(10, 20), MeetingListStatus.Held),
+    mark(day(11, 10), MeetingListStatus.Held, { mentorId: "mentor-9" }),
+  ];
+
+  it("counts the held meetings no row shows", () => {
+    expect(
+      heldOutsideTable(
+        programMeetingRatings({ heldMeetingCount: 3 }),
+        [pair()],
+        weeks,
+        meetings,
+        NOW,
+      ),
+    ).toBe(2);
+  });
+
+  it("counts one from before the pair started, whose week shows no number", () => {
+    expect(
+      heldOutsideTable(
+        programMeetingRatings({ heldMeetingCount: 1 }),
+        [pair({ startDate: "2026-11-09" })],
+        weeks,
+        [mark(day(11, 4), MeetingListStatus.Held)],
+        NOW,
+      ),
+    ).toBe(1);
+  });
+
+  it("never goes below zero", () => {
+    expect(
+      heldOutsideTable(
+        programMeetingRatings({ heldMeetingCount: 0 }),
+        [pair()],
+        weeks,
+        meetings,
+        NOW,
+      ),
+    ).toBe(0);
   });
 });
 
@@ -518,17 +544,8 @@ describe("pair charts", () => {
 });
 
 describe("activityCounts", () => {
-  it("counts the pairs' meetings and bottlenecks and the new accounts since the first week", () => {
+  it("counts the pairs' bottlenecks and the new accounts since the first week", () => {
     const data = overview({
-      meetings: [
-        mark(day(11, 10), MeetingListStatus.Held),
-        mark(day(11, 12), MeetingListStatus.Planned),
-        mark(day(11, 10), MeetingListStatus.Cancelled),
-        mark(day(11, 9), MeetingListStatus.NoShow),
-        mark(day(11, 9), MeetingListStatus.Unconfirmed),
-        mark(day(10, 1), MeetingListStatus.Held),
-        mark(day(11, 10), MeetingListStatus.Held, { organizationId: "org-9" }),
-      ],
       bottlenecks: [
         bottleneck(),
         bottleneck({ id: "old", createdAt: day(10, 1).toISOString() }),
@@ -541,18 +558,12 @@ describe("activityCounts", () => {
       ],
     });
     expect(activityCounts(data, [pair()], LAST_MONDAY)).toEqual({
-      meetings: 4,
-      completed: 1,
-      unconfirmed: 1,
       bottlenecks: 1,
       accounts: 1,
     });
     expect(
       activityCounts(overview({ users: data.users }), [], LAST_MONDAY),
     ).toEqual({
-      meetings: 0,
-      completed: 0,
-      unconfirmed: 0,
       bottlenecks: 0,
       accounts: 1,
     });
