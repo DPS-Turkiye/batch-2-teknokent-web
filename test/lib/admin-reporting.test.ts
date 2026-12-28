@@ -522,6 +522,7 @@ describe("activityCounts", () => {
         mark(day(11, 10), MeetingListStatus.Held),
         mark(day(11, 12), MeetingListStatus.Planned),
         mark(day(11, 10), MeetingListStatus.Cancelled),
+        mark(day(11, 9), MeetingListStatus.NoShow),
         mark(day(10, 1), MeetingListStatus.Held),
         mark(day(11, 10), MeetingListStatus.Held, { organizationId: "org-9" }),
       ],
@@ -537,7 +538,7 @@ describe("activityCounts", () => {
       ],
     });
     expect(activityCounts(data, [pair()], LAST_MONDAY)).toEqual({
-      meetings: 2,
+      meetings: 3,
       completed: 1,
       bottlenecks: 1,
       accounts: 1,

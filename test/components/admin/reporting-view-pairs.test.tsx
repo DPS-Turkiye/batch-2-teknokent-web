@@ -242,7 +242,7 @@ describe("ProgramReporting pairs and KPIs", () => {
     const rate = kpi("Görüşme gerçekleşme");
     expect(rate.getByText("%50")).toBeInTheDocument();
     expect(
-      rate.getByText("tamamlanan 1 · planlanan 2 · katılım olmayan 1"),
+      rate.getByText("tamamlanan 1 · planlanan 2 · katılım olmadı: 1"),
     ).toBeInTheDocument();
   });
 

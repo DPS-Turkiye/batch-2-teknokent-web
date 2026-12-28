@@ -5193,7 +5193,7 @@
     "subtitle": "{name} · oranlar, sayılar ve görüşme değerlendirmeleri",
     "sessions": {
       "title": "Görüşmeler ve saatler",
-      "hint": "Mentorun “Görüşme yapıldı” diye onayladığı veya tamamlanan görüşmeler sayılır. Onay bekleyenler ayrı sütundadır; saatleri eklenmez. Grup görüşmesi mentora bir kez yazılır.",
+      "hint": "Mentorun “Görüşme yapıldı” diye onayladığı veya tamamlanan görüşmeler sayılır. Onay bekleyenler ayrı sütundadır; diğer sütunlara eklenmez. Grup görüşmesi mentora bir kez yazılır.",
       "from": "Başlangıç",
       "to": "Bitiş",
       "rangeInvalid": "Bitiş tarihi başlangıçtan önce olamaz.",
@@ -5985,7 +5985,7 @@
       "meetingRate": "Görüşme gerçekleşme",
       "noPlanned": "bu pencerede planlı görüşme yok",
       "noMeetingDates": "görüşme tarihi gelmiyor",
-      "rateDetail": "tamamlanan {completed} · planlanan {planned}{missed, plural, =0 {} other { · katılım olmayan #}}",
+      "rateDetail": "tamamlanan {completed} · planlanan {planned}{missed, plural, =0 {} other { · katılım olmadı: #}}",
       "communication": "İletişim yoğunluğu",
       "noMessages": "mesaj kaydı yok",
       "tasks": "Görev tamamlama",

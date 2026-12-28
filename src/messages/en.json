@@ -5191,7 +5191,7 @@
     "subtitle": "{name} · rates, numbers and meeting ratings",
     "sessions": {
       "title": "Sessions and hours",
-      "hint": "Meetings the mentor confirmed as held, or that were completed, count. Those awaiting confirmation have their own column and add no hours. A group session counts once for the mentor.",
+      "hint": "Meetings the mentor confirmed as held, or that were completed, count. Those awaiting confirmation have their own column and aren't in the others. A group session counts once for the mentor.",
       "from": "From",
       "to": "To",
       "rangeInvalid": "The end date cannot be before the start.",
@@ -5983,7 +5983,7 @@
       "meetingRate": "Meetings held",
       "noPlanned": "no meetings planned in this window",
       "noMeetingDates": "meeting dates aren't available",
-      "rateDetail": "completed {completed} · planned {planned}{missed, plural, =0 {} other { · no-show #}}",
+      "rateDetail": "completed {completed} · planned {planned}{missed, plural, =0 {} other { · no-show: #}}",
       "communication": "Communication intensity",
       "noMessages": "no message records",
       "tasks": "Task completion",
