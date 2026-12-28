@@ -1,8 +1,8 @@
+import type { MeetingListStatus } from "@/interfaces/coordinator-meetings";
 import type {
   MentorshipSource,
   MentorshipStatus,
 } from "@/interfaces/coordinator-mentorship";
-import type { MeetingStatus } from "@/interfaces/meeting";
 import type { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import type {
   ProgramMentorStatus,
@@ -121,10 +121,8 @@ export type AdminMeetingMark = {
   mentorId: string;
   organizationId: string;
   scheduledAt: string;
-  /** Never GOOGLE_CALENDAR: the overview lists only meetings the app recorded. A missed one arrives as CANCELLED. */
-  status: MeetingStatus;
-  /** Set once the mentor confirmed the meeting was held, which leaves it SCHEDULED; null otherwise. */
-  heldConfirmedAt: string | null;
+  /** Where the meeting stands, by the backend's one rule for the meetings list and every report. */
+  state: MeetingListStatus;
 };
 
 export type AdminRequest = {

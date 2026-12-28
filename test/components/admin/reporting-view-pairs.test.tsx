@@ -11,8 +11,8 @@ import {
   type AdminOverview,
   type AdminUser,
 } from "@/interfaces/admin-overview";
+import { MeetingListStatus } from "@/interfaces/coordinator-meetings";
 import { MentorshipStatus } from "@/interfaces/coordinator-mentorship";
-import { MeetingStatus } from "@/interfaces/meeting";
 import { ProgramStatus, ProgramType } from "@/interfaces/program";
 import { UserAccountStatus, UserRole } from "@/interfaces/session";
 import {
@@ -89,8 +89,7 @@ function meetingMark(overrides: Partial<AdminMeetingMark>): AdminMeetingMark {
     mentorId: "mentor-1",
     organizationId: "org-1",
     scheduledAt: "2026-11-10T10:00:00+03:00",
-    status: MeetingStatus.Completed,
-    heldConfirmedAt: null,
+    state: MeetingListStatus.Held,
     ...overrides,
   };
 }
@@ -99,15 +98,15 @@ const meetings: AdminMeetingMark[] = [
   meetingMark({}),
   meetingMark({
     scheduledAt: "2026-11-03T10:00:00+03:00",
-    status: MeetingStatus.Scheduled,
+    state: MeetingListStatus.Unconfirmed,
   }),
   meetingMark({
     scheduledAt: "2026-11-04T10:00:00+03:00",
-    status: MeetingStatus.Cancelled,
+    state: MeetingListStatus.Cancelled,
   }),
   meetingMark({
     scheduledAt: "2026-11-20T10:00:00+03:00",
-    status: MeetingStatus.Scheduled,
+    state: MeetingListStatus.Planned,
   }),
   meetingMark({
     mentorId: "mentor-2",
@@ -220,33 +219,33 @@ describe("ProgramReporting pairs and KPIs", () => {
     );
   });
 
-  it("counts held against planned meetings of the program's active pairs only", () => {
+  it("counts held against planned meetings of the program's active pairs only, and says how many await confirmation", () => {
     renderWithQueryClient(<ProgramReporting data={overview()} />);
 
     const rate = kpi("Görüşme gerçekleşme");
     expect(rate.getByText("%50")).toBeInTheDocument();
-    expect(rate.getByText("tamamlanan 1 · planlanan 2")).toBeInTheDocument();
+    expect(
+      rate.getByText("tamamlanan 1 · planlanan 2 · onay bekleyen: 1"),
+    ).toBeInTheDocument();
     expect(kpi("Görev tamamlama").getByText("%25")).toBeInTheDocument();
     expect(kpi("Görev tamamlama").getByText("1/4 hedef")).toBeInTheDocument();
   });
 
-  it("counts a meeting the mentor marked held as held in the rate and the heatmap", () => {
-    const marked = meetings.map((item) =>
-      item.scheduledAt === "2026-11-03T10:00:00+03:00"
-        ? { ...item, heldConfirmedAt: "2026-11-03T11:00:00+03:00" }
+  it("says how many meetings the team missed, and counts them as planned", () => {
+    const missed = meetings.map((item) =>
+      item.state === MeetingListStatus.Unconfirmed
+        ? { ...item, state: MeetingListStatus.NoShow }
         : item,
     );
     renderWithQueryClient(
-      <ProgramReporting data={overview({ meetings: marked })} />,
+      <ProgramReporting data={overview({ meetings: missed })} />,
     );
 
     const rate = kpi("Görüşme gerçekleşme");
-    expect(rate.getByText("%100")).toBeInTheDocument();
-    expect(rate.getByText("tamamlanan 2 · planlanan 2")).toBeInTheDocument();
-    expect(cellTexts(heatmapRow("Ayşe Demir ↔ Lumen")).slice(-2)).toEqual([
-      "1",
-      "1",
-    ]);
+    expect(rate.getByText("%50")).toBeInTheDocument();
+    expect(
+      rate.getByText("tamamlanan 1 · planlanan 2 · katılım olmadı: 1"),
+    ).toBeInTheDocument();
   });
 
   it("counts a stale pair red and a pair with a bottleneck or low goals amber, noting this week's bottleneck", () => {
@@ -508,7 +507,9 @@ describe("ProgramReporting filters and tabs", () => {
 
     expect(kpi("Görüşme").getByText("1")).toBeInTheDocument();
     expect(
-      kpi("Görüşme").getByText("3 kaydın 1 tanesi tamamlandı"),
+      kpi("Görüşme").getByText(
+        "3 kaydın 1 tanesi tamamlandı · onay bekleyen: 1",
+      ),
     ).toBeInTheDocument();
     expect(kpi("Açılan darboğaz").getByText("1")).toBeInTheDocument();
     expect(kpi("Yeni hesap").getByText("2")).toBeInTheDocument();

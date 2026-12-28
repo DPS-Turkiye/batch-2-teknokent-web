@@ -370,6 +370,8 @@ function Kpis({
             : t("rateDetail", {
                 completed: rate.completed,
                 planned: rate.planned,
+                missed: rate.missed,
+                unconfirmed: rate.unconfirmed,
               })
         }
       />
@@ -906,6 +908,7 @@ function Activity({
             ? t("meetingsDetail", {
                 total: counts.meetings,
                 completed: counts.completed,
+                unconfirmed: counts.unconfirmed,
               })
             : t("noMeetingDates")
         }

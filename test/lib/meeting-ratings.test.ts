@@ -28,6 +28,8 @@ function ratings(
     heldMeetingCount: 12,
     ratedMeetingCount: 9,
     feedbackCount: 9,
+    mentorFeedbackCount: 0,
+    unconfirmedFeedbackCount: 0,
     average: 4.25,
     questionAverages: [4.5, 4, null, 3.5],
     distribution: [0, 1, 4, 12, 19],

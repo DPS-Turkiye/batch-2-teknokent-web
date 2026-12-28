@@ -48,6 +48,9 @@ function SessionsTable({
                 <th className="px-5 py-2 text-right font-medium">
                   {t("days")}
                 </th>
+                <th className="px-5 py-2 text-right font-medium">
+                  {t("unconfirmed")}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -60,6 +63,7 @@ function SessionsTable({
                     {hours.format(row.minutes / 60)}
                   </td>
                   <td className="px-5 py-2.5 text-right">{row.days}</td>
+                  <td className="px-5 py-2.5 text-right">{row.unconfirmed}</td>
                 </tr>
               ))}
             </tbody>

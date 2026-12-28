@@ -7,11 +7,11 @@ import {
   type AdminOverview,
   type AdminUser,
 } from "@/interfaces/admin-overview";
+import { MeetingListStatus } from "@/interfaces/coordinator-meetings";
 import {
   MentorshipSource,
   MentorshipStatus,
 } from "@/interfaces/coordinator-mentorship";
-import { MeetingStatus } from "@/interfaces/meeting";
 import { ProgramStatus, ProgramType } from "@/interfaces/program";
 import { UserAccountStatus, UserRole } from "@/interfaces/session";
 import {
@@ -78,28 +78,16 @@ function pair(overrides: Partial<ReportPair> = {}): ReportPair {
 
 function mark(
   at: Date,
-  status: MeetingStatus,
+  state: MeetingListStatus,
   overrides: Partial<AdminMeetingMark> = {},
 ): AdminMeetingMark {
   return {
     mentorId: "mentor-1",
     organizationId: "org-1",
     scheduledAt: at.toISOString(),
-    status,
-    heldConfirmedAt: null,
+    state,
     ...overrides,
   };
-}
-
-/** A meeting the mentor marked "Görüşme yapıldı": it stays SCHEDULED. */
-function confirmedHeld(
-  at: Date,
-  overrides: Partial<AdminMeetingMark> = {},
-): AdminMeetingMark {
-  return mark(at, MeetingStatus.Scheduled, {
-    heldConfirmedAt: at.toISOString(),
-    ...overrides,
-  });
 }
 
 function bottleneck(overrides: Partial<AdminBottleneck> = {}): AdminBottleneck {
@@ -316,50 +304,47 @@ describe("meetingRate", () => {
   const weeks = [LAST_MONDAY, MONDAY];
 
   it("is unknown when there are no meeting dates and no pair has met", () => {
-    expect(meetingRate([pair()], [], weeks, NOW)).toBeNull();
+    expect(meetingRate([pair()], [], weeks)).toBeNull();
   });
 
   it("is unknown when nothing was due in the range", () => {
+    expect(meetingRate([pair({ daysSinceMeeting: 3 })], [], weeks)).toBeNull();
     expect(
-      meetingRate([pair({ daysSinceMeeting: 3 })], [], weeks, NOW),
-    ).toBeNull();
-    expect(
-      meetingRate(
-        [pair()],
-        [mark(day(11, 10), MeetingStatus.Completed)],
-        [],
-        NOW,
-      ),
+      meetingRate([pair()], [mark(day(11, 10), MeetingListStatus.Held)], []),
     ).toBeNull();
   });
 
   it("divides held meetings by the ones that were due", () => {
     const meetings = [
-      mark(day(11, 10), MeetingStatus.Completed),
-      mark(day(11, 3), MeetingStatus.Scheduled),
-      mark(day(11, 12), MeetingStatus.Scheduled),
-      mark(day(11, 4), MeetingStatus.Cancelled),
-      mark(day(10, 20), MeetingStatus.Completed),
-      mark(day(11, 17), MeetingStatus.Completed),
-      mark(day(11, 10), MeetingStatus.Completed, { mentorId: "mentor-9" }),
+      mark(day(11, 10), MeetingListStatus.Held),
+      mark(day(11, 3), MeetingListStatus.Unconfirmed),
+      mark(day(11, 12), MeetingListStatus.Planned),
+      mark(day(11, 4), MeetingListStatus.Cancelled),
+      mark(day(10, 20), MeetingListStatus.Held),
+      mark(day(11, 17), MeetingListStatus.Held),
+      mark(day(11, 10), MeetingListStatus.Held, { mentorId: "mentor-9" }),
     ];
-    expect(meetingRate([pair()], meetings, weeks, NOW)).toEqual({
+    expect(meetingRate([pair()], meetings, weeks)).toEqual({
       completed: 1,
       planned: 2,
+      missed: 0,
+      unconfirmed: 1,
       percent: 50,
     });
   });
 
-  it("counts a meeting the mentor marked held as held, though it is still scheduled", () => {
+  it("lowers the rate for a meeting the team missed, but not for a cancelled one", () => {
     const meetings = [
-      mark(day(11, 10), MeetingStatus.Completed),
-      confirmedHeld(day(11, 3)),
-      mark(day(11, 4), MeetingStatus.Scheduled),
+      mark(day(11, 10), MeetingListStatus.Held),
+      mark(day(11, 3), MeetingListStatus.NoShow),
+      mark(day(11, 4), MeetingListStatus.Cancelled),
     ];
-    expect(meetingRate([pair()], meetings, weeks, NOW)).toEqual({
-      completed: 2,
-      planned: 3,
-      percent: 67,
+    expect(meetingRate([pair()], meetings, weeks)).toEqual({
+      completed: 1,
+      planned: 2,
+      missed: 1,
+      unconfirmed: 0,
+      percent: 50,
     });
   });
 });
@@ -415,10 +400,10 @@ describe("goals and flags", () => {
 
 describe("heatmap", () => {
   const meetings = [
-    mark(day(11, 10), MeetingStatus.Completed),
-    mark(day(11, 11, 9), MeetingStatus.Completed),
-    mark(day(11, 12), MeetingStatus.Scheduled),
-    mark(day(11, 3), MeetingStatus.Completed, { organizationId: "org-2" }),
+    mark(day(11, 10), MeetingListStatus.Held),
+    mark(day(11, 11, 9), MeetingListStatus.Held),
+    mark(day(11, 12), MeetingListStatus.Planned),
+    mark(day(11, 3), MeetingListStatus.Held, { organizationId: "org-2" }),
   ];
 
   it("counts the pair's held meetings in a week", () => {
@@ -426,15 +411,15 @@ describe("heatmap", () => {
     expect(heldMeetingCount(pair(), LAST_MONDAY, meetings)).toBe(0);
   });
 
-  it("counts a meeting marked held, but never a cancelled one, even if it was marked held", () => {
-    const marked = [
-      confirmedHeld(day(11, 3)),
-      confirmedHeld(day(11, 4), { status: MeetingStatus.Cancelled }),
-      mark(day(11, 5), MeetingStatus.Scheduled),
+  it("never counts a cancelled, missed or unconfirmed meeting as held", () => {
+    const notHeld = [
+      mark(day(11, 4), MeetingListStatus.Cancelled),
+      mark(day(11, 4), MeetingListStatus.NoShow),
+      mark(day(11, 5), MeetingListStatus.Unconfirmed),
     ];
-    expect(heldMeetingCount(pair(), LAST_MONDAY, marked)).toBe(1);
-    expect(cellState(pair(), LAST_MONDAY, marked, true, NOW)).toBe(
-      HeatCell.Held,
+    expect(heldMeetingCount(pair(), LAST_MONDAY, notHeld)).toBe(0);
+    expect(cellState(pair(), LAST_MONDAY, notHeld, true, NOW)).toBe(
+      HeatCell.Missed,
     );
   });
 
@@ -473,7 +458,7 @@ describe("heatmap", () => {
 
 describe("pair charts", () => {
   it("measures the days without a meeting at each week's end, or now for this week", () => {
-    const held = [mark(day(11, 3), MeetingStatus.Completed)];
+    const held = [mark(day(11, 3), MeetingListStatus.Held)];
     expect(gapAtWeekEnd(pair(), LAST_MONDAY, held, NOW)).toBe(5);
     expect(gapAtWeekEnd(pair(), MONDAY, held, NOW)).toBe(8);
     expect(
@@ -486,36 +471,31 @@ describe("pair charts", () => {
       gapAtWeekEnd(
         pair({ startDate: "2026-11-01" }),
         LAST_MONDAY,
-        [mark(day(11, 10), MeetingStatus.Completed)],
+        [mark(day(11, 10), MeetingListStatus.Held)],
         NOW,
       ),
     ).toBe(8);
   });
 
-  it("measures the gap from the last meeting the mentor marked held", () => {
-    expect(gapAtWeekEnd(pair(), MONDAY, [confirmedHeld(day(11, 9))], NOW)).toBe(
-      2,
-    );
-  });
-
-  it("counts held meetings and past scheduled ones as planned", () => {
+  it("counts every meeting that was due as planned, a missed one too", () => {
     const meetings = [
-      mark(day(11, 9), MeetingStatus.Completed),
-      mark(day(11, 10), MeetingStatus.Scheduled),
-      mark(day(11, 13), MeetingStatus.Scheduled),
-      mark(day(11, 10, 11), MeetingStatus.Cancelled),
-      mark(day(11, 3), MeetingStatus.Completed),
-      mark(day(11, 10), MeetingStatus.Completed, { mentorId: "mentor-9" }),
+      mark(day(11, 4), MeetingListStatus.NoShow),
+      mark(day(11, 9), MeetingListStatus.Held),
+      mark(day(11, 10), MeetingListStatus.Unconfirmed),
+      mark(day(11, 13), MeetingListStatus.Planned),
+      mark(day(11, 10, 11), MeetingListStatus.Cancelled),
+      mark(day(11, 3), MeetingListStatus.Held),
+      mark(day(11, 10), MeetingListStatus.Held, { mentorId: "mentor-9" }),
     ];
-    expect(plannedInWeek(pair(), MONDAY, meetings, NOW)).toBe(2);
-    expect(plannedInWeek(pair(), LAST_MONDAY, meetings, NOW)).toBe(1);
+    expect(plannedInWeek(pair(), MONDAY, meetings)).toBe(2);
+    expect(plannedInWeek(pair(), LAST_MONDAY, meetings)).toBe(2);
   });
 
   it("builds the chart rows with running totals", () => {
     const meetings = [
-      mark(day(11, 3), MeetingStatus.Completed),
-      mark(day(11, 9), MeetingStatus.Completed),
-      mark(day(11, 10), MeetingStatus.Scheduled),
+      mark(day(11, 3), MeetingListStatus.Held),
+      mark(day(11, 9), MeetingListStatus.Held),
+      mark(day(11, 10), MeetingListStatus.Unconfirmed),
     ];
     const weeks = [LAST_MONDAY, MONDAY];
     expect(
@@ -523,25 +503,6 @@ describe("pair charts", () => {
     ).toEqual([
       { week: "H1", gap: 5, planned: 1, completed: 1 },
       { week: "H2", gap: 2, planned: 3, completed: 2 },
-    ]);
-  });
-
-  it("adds a meeting marked held to the held running total", () => {
-    const meetings = [
-      confirmedHeld(day(11, 3)),
-      mark(day(11, 9), MeetingStatus.Scheduled),
-    ];
-    expect(
-      pairWeekPoints(
-        pair(),
-        [LAST_MONDAY, MONDAY],
-        meetings,
-        (index) => `H${index + 1}`,
-        NOW,
-      ),
-    ).toEqual([
-      { week: "H1", gap: 5, planned: 1, completed: 1 },
-      { week: "H2", gap: 8, planned: 2, completed: 1 },
     ]);
   });
 
@@ -560,11 +521,13 @@ describe("activityCounts", () => {
   it("counts the pairs' meetings and bottlenecks and the new accounts since the first week", () => {
     const data = overview({
       meetings: [
-        mark(day(11, 10), MeetingStatus.Completed),
-        mark(day(11, 12), MeetingStatus.Scheduled),
-        mark(day(11, 10), MeetingStatus.Cancelled),
-        mark(day(10, 1), MeetingStatus.Completed),
-        mark(day(11, 10), MeetingStatus.Completed, { organizationId: "org-9" }),
+        mark(day(11, 10), MeetingListStatus.Held),
+        mark(day(11, 12), MeetingListStatus.Planned),
+        mark(day(11, 10), MeetingListStatus.Cancelled),
+        mark(day(11, 9), MeetingListStatus.NoShow),
+        mark(day(11, 9), MeetingListStatus.Unconfirmed),
+        mark(day(10, 1), MeetingListStatus.Held),
+        mark(day(11, 10), MeetingListStatus.Held, { organizationId: "org-9" }),
       ],
       bottlenecks: [
         bottleneck(),
@@ -578,26 +541,20 @@ describe("activityCounts", () => {
       ],
     });
     expect(activityCounts(data, [pair()], LAST_MONDAY)).toEqual({
-      meetings: 2,
+      meetings: 4,
       completed: 1,
+      unconfirmed: 1,
       bottlenecks: 1,
       accounts: 1,
     });
     expect(
       activityCounts(overview({ users: data.users }), [], LAST_MONDAY),
-    ).toEqual({ meetings: 0, completed: 0, bottlenecks: 0, accounts: 1 });
-  });
-
-  it("counts a meeting marked held among the completed ones", () => {
-    const data = overview({
-      meetings: [
-        confirmedHeld(day(11, 10)),
-        mark(day(11, 9), MeetingStatus.Scheduled),
-      ],
-    });
-    expect(activityCounts(data, [pair()], LAST_MONDAY)).toMatchObject({
-      meetings: 2,
-      completed: 1,
+    ).toEqual({
+      meetings: 0,
+      completed: 0,
+      unconfirmed: 0,
+      bottlenecks: 0,
+      accounts: 1,
     });
   });
 });
