@@ -133,6 +133,10 @@ function isPairMeeting(pair: ReportPair, meeting: AdminMeetingMark) {
   );
 }
 
+function isUnconfirmed(meeting: AdminMeetingMark) {
+  return meeting.state === MeetingListStatus.Unconfirmed;
+}
+
 function isHeld(meeting: AdminMeetingMark) {
   return meeting.state === MeetingListStatus.Held;
 }
@@ -145,7 +149,10 @@ function wasDue(meeting: AdminMeetingMark) {
   );
 }
 
-/** Held meetings over the ones that were due in the range, and how many the team missed. Null when none was due. */
+/**
+ * Held meetings over the ones that were due in the range, and how many the team missed or nobody confirmed. Null when
+ * none was due.
+ */
 export function meetingRate(
   pairs: ReportPair[],
   meetings: AdminMeetingMark[],
@@ -162,6 +169,7 @@ export function meetingRate(
   let completed = 0;
   let planned = 0;
   let missed = 0;
+  let unconfirmed = 0;
   for (const meeting of meetings) {
     if (!pairs.some((pair) => isPairMeeting(pair, meeting))) continue;
     const at = new Date(meeting.scheduledAt);
@@ -169,12 +177,14 @@ export function meetingRate(
     planned += 1;
     if (isHeld(meeting)) completed += 1;
     if (meeting.state === MeetingListStatus.NoShow) missed += 1;
+    if (isUnconfirmed(meeting)) unconfirmed += 1;
   }
   if (planned === 0) return null;
   return {
     completed,
     planned,
     missed,
+    unconfirmed,
     percent: Math.round((completed / planned) * 100),
   };
 }
@@ -364,6 +374,7 @@ export function activityCounts(
   return {
     meetings: meetings.length,
     completed: meetings.filter(isHeld).length,
+    unconfirmed: meetings.filter(isUnconfirmed).length,
     bottlenecks: data.bottlenecks.filter(
       (item) =>
         ids.has(item.organizationId) && new Date(item.createdAt) >= from,

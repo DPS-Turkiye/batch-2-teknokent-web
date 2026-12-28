@@ -328,6 +328,7 @@ describe("meetingRate", () => {
       completed: 1,
       planned: 2,
       missed: 0,
+      unconfirmed: 1,
       percent: 50,
     });
   });
@@ -342,6 +343,7 @@ describe("meetingRate", () => {
       completed: 1,
       planned: 2,
       missed: 1,
+      unconfirmed: 0,
       percent: 50,
     });
   });
@@ -523,6 +525,7 @@ describe("activityCounts", () => {
         mark(day(11, 12), MeetingListStatus.Planned),
         mark(day(11, 10), MeetingListStatus.Cancelled),
         mark(day(11, 9), MeetingListStatus.NoShow),
+        mark(day(11, 9), MeetingListStatus.Unconfirmed),
         mark(day(10, 1), MeetingListStatus.Held),
         mark(day(11, 10), MeetingListStatus.Held, { organizationId: "org-9" }),
       ],
@@ -538,14 +541,21 @@ describe("activityCounts", () => {
       ],
     });
     expect(activityCounts(data, [pair()], LAST_MONDAY)).toEqual({
-      meetings: 3,
+      meetings: 4,
       completed: 1,
+      unconfirmed: 1,
       bottlenecks: 1,
       accounts: 1,
     });
     expect(
       activityCounts(overview({ users: data.users }), [], LAST_MONDAY),
-    ).toEqual({ meetings: 0, completed: 0, bottlenecks: 0, accounts: 1 });
+    ).toEqual({
+      meetings: 0,
+      completed: 0,
+      unconfirmed: 0,
+      bottlenecks: 0,
+      accounts: 1,
+    });
   });
 });
 

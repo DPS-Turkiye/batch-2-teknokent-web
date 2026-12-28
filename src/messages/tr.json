@@ -5985,7 +5985,7 @@
       "meetingRate": "Görüşme gerçekleşme",
       "noPlanned": "bu pencerede planlı görüşme yok",
       "noMeetingDates": "görüşme tarihi gelmiyor",
-      "rateDetail": "tamamlanan {completed} · planlanan {planned}{missed, plural, =0 {} other { · katılım olmadı: #}}",
+      "rateDetail": "tamamlanan {completed} · planlanan {planned}{missed, plural, =0 {} other { · katılım olmadı: #}}{unconfirmed, plural, =0 {} other { · onay bekleyen: #}}",
       "communication": "İletişim yoğunluğu",
       "noMessages": "mesaj kaydı yok",
       "tasks": "Görev tamamlama",
@@ -5998,7 +5998,7 @@
     },
     "heatmap": {
       "title": "Görüşme · eşleşme × hafta",
-      "hint": "Hücre, o hafta tamamlanan görüşme sayısı. Skor kaydı yok.",
+      "hint": "Hücre, o hafta tamamlanan görüşme sayısı; onay bekleyenler sayılmaz. Skor kaydı yok.",
       "held": "Görüşme var",
       "missed": "Görüşme yok",
       "unknown": "Veri yok",
@@ -6062,7 +6062,7 @@
     },
     "activity": {
       "meetings": "Görüşme",
-      "meetingsDetail": "{total} kaydın {completed} tanesi tamamlandı",
+      "meetingsDetail": "{total} kaydın {completed} tanesi tamamlandı{unconfirmed, plural, =0 {} other { · onay bekleyen: #}}",
       "noMeetingDates": "görüşme tarihi gelmiyor",
       "bottlenecks": "Açılan darboğaz",
       "bottlenecksDetail": "bu pencerede, başlık yok",
@@ -6087,7 +6087,7 @@
   },
   "meetingRatings": {
     "title": "Görüşme değerlendirmeleri",
-    "hint": "Takımların görüşme sonrası anketinden; yalnızca puanlar (1–5). Mentorların formları ortalamaya girmez.",
+    "hint": "Takımların görüşme sonrası anketinden; yalnızca puanlar (1–5). Onaylanan veya tamamlanan görüşmeler sayılır. Mentorların formları ortalamaya girmez.",
     "rated": "{rated}/{held} görüşme",
     "responseRate": " · %{rate} yanıt",
     "noneHeld": "Bu pencerede gerçekleşen görüşme yok.",

@@ -5983,7 +5983,7 @@
       "meetingRate": "Meetings held",
       "noPlanned": "no meetings planned in this window",
       "noMeetingDates": "meeting dates aren't available",
-      "rateDetail": "completed {completed} · planned {planned}{missed, plural, =0 {} other { · no-show: #}}",
+      "rateDetail": "completed {completed} · planned {planned}{missed, plural, =0 {} other { · no-show: #}}{unconfirmed, plural, =0 {} other { · awaiting confirmation: #}}",
       "communication": "Communication intensity",
       "noMessages": "no message records",
       "tasks": "Task completion",
@@ -5996,7 +5996,7 @@
     },
     "heatmap": {
       "title": "Meetings · match × week",
-      "hint": "Each cell is the number of meetings completed that week. No scores are recorded.",
+      "hint": "Each cell is the number of meetings completed that week; those awaiting confirmation don't count. No scores are recorded.",
       "held": "Meeting held",
       "missed": "No meeting",
       "unknown": "No data",
@@ -6060,7 +6060,7 @@
     },
     "activity": {
       "meetings": "Meetings",
-      "meetingsDetail": "{completed} of {total} records completed",
+      "meetingsDetail": "{completed} of {total} records completed{unconfirmed, plural, =0 {} other { · awaiting confirmation: #}}",
       "noMeetingDates": "meeting dates aren't available",
       "bottlenecks": "Bottlenecks opened",
       "bottlenecksDetail": "in this window, no titles",
@@ -6085,7 +6085,7 @@
   },
   "meetingRatings": {
     "title": "Meeting ratings",
-    "hint": "From the teams' post-meeting survey; scores only (1–5). Mentors' forms aren't in the average.",
+    "hint": "From the teams' post-meeting survey; scores only (1–5). Meetings that were confirmed or completed count. Mentors' forms aren't in the average.",
     "rated": "{rated}/{held} meetings",
     "responseRate": " · {rate}% responded",
     "noneHeld": "No meetings were held in this window.",

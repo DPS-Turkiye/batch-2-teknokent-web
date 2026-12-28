@@ -219,12 +219,14 @@ describe("ProgramReporting pairs and KPIs", () => {
     );
   });
 
-  it("counts held against planned meetings of the program's active pairs only", () => {
+  it("counts held against planned meetings of the program's active pairs only, and says how many await confirmation", () => {
     renderWithQueryClient(<ProgramReporting data={overview()} />);
 
     const rate = kpi("Görüşme gerçekleşme");
     expect(rate.getByText("%50")).toBeInTheDocument();
-    expect(rate.getByText("tamamlanan 1 · planlanan 2")).toBeInTheDocument();
+    expect(
+      rate.getByText("tamamlanan 1 · planlanan 2 · onay bekleyen: 1"),
+    ).toBeInTheDocument();
     expect(kpi("Görev tamamlama").getByText("%25")).toBeInTheDocument();
     expect(kpi("Görev tamamlama").getByText("1/4 hedef")).toBeInTheDocument();
   });
@@ -505,7 +507,9 @@ describe("ProgramReporting filters and tabs", () => {
 
     expect(kpi("Görüşme").getByText("1")).toBeInTheDocument();
     expect(
-      kpi("Görüşme").getByText("3 kaydın 1 tanesi tamamlandı"),
+      kpi("Görüşme").getByText(
+        "3 kaydın 1 tanesi tamamlandı · onay bekleyen: 1",
+      ),
     ).toBeInTheDocument();
     expect(kpi("Açılan darboğaz").getByText("1")).toBeInTheDocument();
     expect(kpi("Yeni hesap").getByText("2")).toBeInTheDocument();
