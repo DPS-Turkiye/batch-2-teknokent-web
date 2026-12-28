@@ -32,6 +32,7 @@ describe("ProgramSessionsSection", () => {
           sessions: 3,
           minutes: 90,
           days: 2,
+          unconfirmed: 4,
         },
       ],
       students: [],
@@ -51,7 +52,13 @@ describe("ProgramSessionsSection", () => {
     );
     expect(screen.getByText("1,5")).toBeInTheDocument();
     expect(
-      screen.getByText("Bu aralıkta onaylanmış görüşme yok."),
+      screen.getByRole("columnheader", { name: "Onay bekleyen" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "4" })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Bu aralıkta gerçekleşen veya onay bekleyen görüşme yok.",
+      ),
     ).toBeInTheDocument();
     await userEvent
       .setup()

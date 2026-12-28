@@ -7,13 +7,12 @@ import type {
   AdminOverview,
   AdminProgram,
 } from "@/interfaces/admin-overview";
+import { MeetingListStatus } from "@/interfaces/coordinator-meetings";
 import { MentorshipStatus } from "@/interfaces/coordinator-mentorship";
-import { MeetingStatus } from "@/interfaces/meeting";
 import { ProgramStatus } from "@/interfaces/program";
 import { belongsToProgram, needsAttention } from "@/lib/admin-model";
 import { addDays, isoDay, startOfWeek } from "@/lib/coordinator-calendar";
 import { formatDateRange } from "@/lib/format";
-import { isHeldMeeting } from "@/lib/meeting-status";
 import {
   matchesProgramType,
   type ProgramTypeFilter,
@@ -134,15 +133,23 @@ function isPairMeeting(pair: ReportPair, meeting: AdminMeetingMark) {
   );
 }
 
-/**
- * Held meetings over planned ones in the range: a held meeting counts as planned too, a scheduled one only once its
- * time has passed. Null when there is nothing to divide.
- */
+function isHeld(meeting: AdminMeetingMark) {
+  return meeting.state === MeetingListStatus.Held;
+}
+
+/** Planned and over: held, missed by the team, or never confirmed. A cancelled or upcoming meeting was not due. */
+function wasDue(meeting: AdminMeetingMark) {
+  return (
+    meeting.state !== MeetingListStatus.Cancelled &&
+    meeting.state !== MeetingListStatus.Planned
+  );
+}
+
+/** Held meetings over the ones that were due in the range, and how many the team missed. Null when none was due. */
 export function meetingRate(
   pairs: ReportPair[],
   meetings: AdminMeetingMark[],
   weeks: Date[],
-  now = new Date(),
 ) {
   if (meetings.length === 0 && pairs.length > 0) {
     const any = pairs.some((pair) => pair.daysSinceMeeting != null);
@@ -154,22 +161,20 @@ export function meetingRate(
   const until = addDays(lastWeek, 7);
   let completed = 0;
   let planned = 0;
+  let missed = 0;
   for (const meeting of meetings) {
     if (!pairs.some((pair) => isPairMeeting(pair, meeting))) continue;
     const at = new Date(meeting.scheduledAt);
-    if (at < from || at >= until || meeting.status === MeetingStatus.Cancelled)
-      continue;
-    if (isHeldMeeting(meeting)) {
-      completed += 1;
-      planned += 1;
-    } else if (at <= now) {
-      planned += 1;
-    }
+    if (at < from || at >= until || !wasDue(meeting)) continue;
+    planned += 1;
+    if (isHeld(meeting)) completed += 1;
+    if (meeting.state === MeetingListStatus.NoShow) missed += 1;
   }
   if (planned === 0) return null;
   return {
     completed,
     planned,
+    missed,
     percent: Math.round((completed / planned) * 100),
   };
 }
@@ -234,7 +239,7 @@ export function heldMeetingCount(
 ) {
   const end = addDays(week, 7);
   return meetings.filter((meeting) => {
-    if (!isPairMeeting(pair, meeting) || !isHeldMeeting(meeting)) {
+    if (!isPairMeeting(pair, meeting) || !isHeld(meeting)) {
       return false;
     }
     const at = new Date(meeting.scheduledAt);
@@ -291,7 +296,7 @@ export function gapAtWeekEnd(
     .filter(
       (meeting) =>
         isPairMeeting(pair, meeting) &&
-        isHeldMeeting(meeting) &&
+        isHeld(meeting) &&
         new Date(meeting.scheduledAt).getTime() <= asOf.getTime(),
     )
     .map((meeting) => new Date(meeting.scheduledAt).getTime());
@@ -299,24 +304,17 @@ export function gapAtWeekEnd(
   return Math.max(0, Math.floor((asOf.getTime() - last) / DAY_MS));
 }
 
-/** The pair's meetings that week that were due: held ones, and scheduled ones whose time has passed. */
+/** The pair's meetings that week that were due, held or not. */
 export function plannedInWeek(
   pair: ReportPair,
   week: Date,
   meetings: AdminMeetingMark[],
-  now = new Date(),
 ) {
   const end = addDays(week, 7);
   return meetings.filter((meeting) => {
-    if (
-      !isPairMeeting(pair, meeting) ||
-      meeting.status === MeetingStatus.Cancelled
-    ) {
-      return false;
-    }
-    const at = new Date(meeting.scheduledAt).getTime();
-    if (at < week.getTime() || at >= end.getTime()) return false;
-    return isHeldMeeting(meeting) || at <= now.getTime();
+    if (!isPairMeeting(pair, meeting) || !wasDue(meeting)) return false;
+    const at = new Date(meeting.scheduledAt);
+    return at >= week && at < end;
   }).length;
 }
 
@@ -331,7 +329,7 @@ export function pairWeekPoints(
   let planned = 0;
   let completed = 0;
   return weeks.map((week, index) => {
-    planned += plannedInWeek(pair, week, meetings, now);
+    planned += plannedInWeek(pair, week, meetings);
     completed += heldMeetingCount(pair, week, meetings);
     return {
       week: weekName(index),
@@ -358,14 +356,14 @@ export function activityCounts(
   const meetings = (data.meetings ?? []).filter((item) => {
     if (
       !ids.has(item.organizationId) ||
-      item.status === MeetingStatus.Cancelled
+      item.state === MeetingListStatus.Cancelled
     )
       return false;
     return new Date(item.scheduledAt) >= from;
   });
   return {
     meetings: meetings.length,
-    completed: meetings.filter(isHeldMeeting).length,
+    completed: meetings.filter(isHeld).length,
     bottlenecks: data.bottlenecks.filter(
       (item) =>
         ids.has(item.organizationId) && new Date(item.createdAt) >= from,

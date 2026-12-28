@@ -1,9 +1,15 @@
-/** Mentees' post-meeting ratings for a program, as numbers only. Averages are null until someone rates. */
+/**
+ * Mentees' post-meeting ratings for a program's held meetings, as numbers only. Averages are null until someone rates.
+ */
 export type ProgramMeetingRatings = {
   programId: string;
   heldMeetingCount: number;
   ratedMeetingCount: number;
   feedbackCount: number;
+  /** The mentors' forms on the same meetings: in the feedback list, never in the averages. */
+  mentorFeedbackCount: number;
+  /** Either side's forms on past meetings nobody confirmed; they count nowhere until the meeting is confirmed. */
+  unconfirmedFeedbackCount: number;
   average: number | null;
   /** In the order of MEETING_FEEDBACK_QUESTIONS. */
   questionAverages: (number | null)[];
@@ -48,9 +54,11 @@ export type ProgramSessionsRow = {
   sessions: number;
   minutes: number;
   days: number;
+  /** Past meetings nobody confirmed, which are in none of the other numbers. */
+  unconfirmed: number;
 };
 
-/** Meetings the mentors confirmed as held between two yyyy-mm-dd days, both inclusive. */
+/** Meetings held between two yyyy-mm-dd days, both inclusive. */
 export type ProgramSessions = {
   programId: string;
   from: string;

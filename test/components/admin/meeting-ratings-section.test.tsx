@@ -47,4 +47,34 @@ describe("MeetingRatingsSection", () => {
       screen.getByText("12 görüşme gerçekleşti; henüz değerlendirme yok."),
     ).toBeInTheDocument();
   });
+
+  it("says which forms are left out of the average", () => {
+    const { rerender } = render(
+      <MeetingRatingsSection
+        ratings={programMeetingRatings({
+          mentorFeedbackCount: 4,
+          unconfirmedFeedbackCount: 3,
+        })}
+        isLoading={false}
+        error={null}
+      />,
+    );
+
+    expect(
+      screen.getByText(/mentorların doldurduğu 4 form ortalamaya girmez/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Onay bekleyen görüşmeler için doldurulan 3 form/),
+    ).toBeInTheDocument();
+
+    rerender(
+      <MeetingRatingsSection
+        ratings={programMeetingRatings()}
+        isLoading={false}
+        error={null}
+      />,
+    );
+    expect(screen.queryByText(/mentorların doldurduğu/)).toBeNull();
+    expect(screen.queryByText(/Onay bekleyen/)).toBeNull();
+  });
 });

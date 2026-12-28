@@ -370,6 +370,7 @@ function Kpis({
             : t("rateDetail", {
                 completed: rate.completed,
                 planned: rate.planned,
+                missed: rate.missed,
               })
         }
       />

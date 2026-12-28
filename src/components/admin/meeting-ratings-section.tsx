@@ -127,6 +127,17 @@ export function MeetingRatingsSection({
           </div>
         </div>
       )}
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {ratings && ratings.mentorFeedbackCount > 0 ? (
+        <p className="mt-4 text-[12.5px] text-[#858c96]">
+          {t("mentorForms", { count: ratings.mentorFeedbackCount })}
+        </p>
+      ) : null}
+      {ratings && ratings.unconfirmedFeedbackCount > 0 ? (
+        <p className="mt-2 text-[12.5px] text-[#858c96]">
+          {t("unconfirmedForms", { count: ratings.unconfirmedFeedbackCount })}
+        </p>
+      ) : null}
       {details}
     </section>
   );

@@ -5191,7 +5191,7 @@
     "subtitle": "{name} · rates, numbers and meeting ratings",
     "sessions": {
       "title": "Sessions and hours",
-      "hint": "Only meetings the mentor confirmed as held count. A group session counts once for the mentor.",
+      "hint": "Meetings the mentor confirmed as held, or that were completed, count. Those awaiting confirmation have their own column and add no hours. A group session counts once for the mentor.",
       "from": "From",
       "to": "To",
       "rangeInvalid": "The end date cannot be before the start.",
@@ -5202,7 +5202,8 @@
       "sessions": "Sessions",
       "hours": "Hours",
       "days": "Days",
-      "empty": "No confirmed meetings in this range.",
+      "unconfirmed": "Awaiting confirmation",
+      "empty": "No held meetings or meetings awaiting confirmation in this range.",
       "loading": "Loading the report…",
       "downloadXlsx": "Download Excel (.xlsx)",
       "downloadCsv": "Download CSV",
@@ -5982,7 +5983,7 @@
       "meetingRate": "Meetings held",
       "noPlanned": "no meetings planned in this window",
       "noMeetingDates": "meeting dates aren't available",
-      "rateDetail": "completed {completed} · planned {planned}",
+      "rateDetail": "completed {completed} · planned {planned}{missed, plural, =0 {} other { · no-show #}}",
       "communication": "Communication intensity",
       "noMessages": "no message records",
       "tasks": "Task completion",
@@ -6084,7 +6085,7 @@
   },
   "meetingRatings": {
     "title": "Meeting ratings",
-    "hint": "From the teams' post-meeting survey; scores only (1–5).",
+    "hint": "From the teams' post-meeting survey; scores only (1–5). Mentors' forms aren't in the average.",
     "rated": "{rated}/{held} meetings",
     "responseRate": " · {rate}% responded",
     "noneHeld": "No meetings were held in this window.",
@@ -6105,6 +6106,8 @@
       "preparedness": "Mentee came prepared",
       "clarity": "Outcome was clear"
     },
+    "mentorForms": "{count, plural, one {# form} other {# forms}} from mentors about the same meetings {count, plural, one {isn't} other {aren't}} in the average, but {count, plural, one {is} other {are}} in the list below.",
+    "unconfirmedForms": "{count, plural, one {# form} other {# forms}} about meetings awaiting confirmation {count, plural, one {isn't} other {aren't}} counted here or in the list until the meeting is confirmed.",
     "details": {
       "title": "Who rated whom",
       "hint": "Each rating: the meeting, who wrote it, the scores and their note.",
