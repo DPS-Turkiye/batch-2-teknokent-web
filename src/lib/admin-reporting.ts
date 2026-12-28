@@ -10,6 +10,7 @@ import type {
 import { MeetingListStatus } from "@/interfaces/coordinator-meetings";
 import { MentorshipStatus } from "@/interfaces/coordinator-mentorship";
 import { ProgramStatus } from "@/interfaces/program";
+import type { ProgramMeetingRatings } from "@/interfaces/program-report";
 import { belongsToProgram, needsAttention } from "@/lib/admin-model";
 import { addDays, isoDay, startOfWeek } from "@/lib/coordinator-calendar";
 import { formatDateRange } from "@/lib/format";
@@ -133,10 +134,6 @@ function isPairMeeting(pair: ReportPair, meeting: AdminMeetingMark) {
   );
 }
 
-function isUnconfirmed(meeting: AdminMeetingMark) {
-  return meeting.state === MeetingListStatus.Unconfirmed;
-}
-
 function isHeld(meeting: AdminMeetingMark) {
   return meeting.state === MeetingListStatus.Held;
 }
@@ -150,35 +147,14 @@ function wasDue(meeting: AdminMeetingMark) {
 }
 
 /**
- * Held meetings over the ones that were due in the range, and how many the team missed or nobody confirmed. Null when
- * none was due.
+ * The program's held meetings over the ones that were due, and how many the team missed or nobody confirmed. They are
+ * the meetings the ratings are about, so a pair that has ended counts too. Null when none was due.
  */
-export function meetingRate(
-  pairs: ReportPair[],
-  meetings: AdminMeetingMark[],
-  weeks: Date[],
-) {
-  if (meetings.length === 0 && pairs.length > 0) {
-    const any = pairs.some((pair) => pair.daysSinceMeeting != null);
-    if (!any) return null;
-  }
-  const from = weeks[0];
-  const lastWeek = weeks.at(-1);
-  if (!from || !lastWeek) return null;
-  const until = addDays(lastWeek, 7);
-  let completed = 0;
-  let planned = 0;
-  let missed = 0;
-  let unconfirmed = 0;
-  for (const meeting of meetings) {
-    if (!pairs.some((pair) => isPairMeeting(pair, meeting))) continue;
-    const at = new Date(meeting.scheduledAt);
-    if (at < from || at >= until || !wasDue(meeting)) continue;
-    planned += 1;
-    if (isHeld(meeting)) completed += 1;
-    if (meeting.state === MeetingListStatus.NoShow) missed += 1;
-    if (isUnconfirmed(meeting)) unconfirmed += 1;
-  }
+export function meetingRate(ratings: ProgramMeetingRatings) {
+  const completed = ratings.heldMeetingCount;
+  const missed = ratings.noShowMeetingCount;
+  const unconfirmed = ratings.unconfirmedMeetingCount;
+  const planned = completed + missed + unconfirmed;
   if (planned === 0) return null;
   return {
     completed,
@@ -255,6 +231,22 @@ export function heldMeetingCount(
     const at = new Date(meeting.scheduledAt);
     return at >= week && at < end;
   }).length;
+}
+
+/** The program's held meetings that are in no row of the table: of pairs that have ended, or before its first week. */
+export function heldOutsideTable(
+  ratings: ProgramMeetingRatings,
+  pairs: ReportPair[],
+  weeks: Date[],
+  meetings: AdminMeetingMark[],
+) {
+  const inTable = pairs
+    .flatMap((pair) =>
+      weeks.map((week) => heldMeetingCount(pair, week, meetings)),
+    )
+    .reduce((sum, count) => sum + count, 0);
+  // A pair that also works together in another program has those meetings in its row, so this can go below zero.
+  return Math.max(0, ratings.heldMeetingCount - inTable);
 }
 
 export function cellState(
@@ -356,25 +348,14 @@ export function gapTop(rows: WeekPoint[]) {
   return Math.max(28, Math.ceil((peak * 1.15) / 7) * 7);
 }
 
-/** Sistem Aktivitesi's numbers since `from`: meetings of the pairs' teams, their bottlenecks, and new accounts. */
+/** Sistem Aktivitesi's numbers since `from`: open bottlenecks of the pairs' teams, and new accounts. */
 export function activityCounts(
   data: AdminOverview,
   pairs: ReportPair[],
   from: Date,
 ) {
   const ids = new Set(pairs.map((pair) => pair.organizationId));
-  const meetings = (data.meetings ?? []).filter((item) => {
-    if (
-      !ids.has(item.organizationId) ||
-      item.state === MeetingListStatus.Cancelled
-    )
-      return false;
-    return new Date(item.scheduledAt) >= from;
-  });
   return {
-    meetings: meetings.length,
-    completed: meetings.filter(isHeld).length,
-    unconfirmed: meetings.filter(isUnconfirmed).length,
     bottlenecks: data.bottlenecks.filter(
       (item) =>
         ids.has(item.organizationId) && new Date(item.createdAt) >= from,
