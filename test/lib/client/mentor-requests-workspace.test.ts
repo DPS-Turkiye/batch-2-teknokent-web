@@ -98,16 +98,29 @@ const calls: ClientCall[] = [
   },
   {
     title: "replyToMentorRequest posts the mentee's message",
-    call: () => replyToMentorRequest({ id: "r/1", message: "Ek bilgi" }),
+    call: () =>
+      replyToMentorRequest({
+        id: "r/1",
+        message: "Ek bilgi",
+        answersQuestion: true,
+      }),
     method: "post",
-    args: [`${R}/messages`, { message: "Ek bilgi" }],
+    args: [`${R}/messages`, { message: "Ek bilgi", answersQuestion: true }],
   },
   {
     title: "replyToMentorRequest sends the mentee's file with its message",
     call: () =>
-      replyToMentorRequest({ id: "r/1", message: "Dosya", documentId: "d-1" }),
+      replyToMentorRequest({
+        id: "r/1",
+        message: "Dosya",
+        documentId: "d-1",
+        answersQuestion: false,
+      }),
     method: "post",
-    args: [`${R}/messages`, { message: "Dosya", documentId: "d-1" }],
+    args: [
+      `${R}/messages`,
+      { message: "Dosya", documentId: "d-1", answersQuestion: false },
+    ],
   },
   {
     title: "postMentorMessage posts the mentor's message",

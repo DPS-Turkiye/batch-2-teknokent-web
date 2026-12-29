@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { REGULAR_MENTORSHIPS_QUERY_KEY } from "@/components/mentorships/regular-mentorships-tab";
 import { useSession } from "@/components/providers/session-provider";
 import { MENTOR_AVAILABILITY_WEEK_QUERY_KEY } from "@/hooks/use-availability-week";
+import { useCreateMeetingBatch } from "@/hooks/use-create-meeting-batch";
 import { MEETINGS_QUERY_KEY, useMeetings } from "@/hooks/use-meetings";
 import { useMemberProgramEvents } from "@/hooks/use-member-program-events";
 import { useMentorAvailabilitySettings } from "@/hooks/use-mentor-profile";
@@ -15,11 +16,7 @@ import {
   useMentorshipRequests,
 } from "@/hooks/use-mentorship-requests";
 import { usePrograms } from "@/hooks/use-programs";
-import {
-  MeetingStatus,
-  type CreateMeetingBatch,
-  type MeetingItem,
-} from "@/interfaces/meeting";
+import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
   WEEKDAY_ORDER,
   type MentorAvailabilityRule,
@@ -37,7 +34,7 @@ import {
   WEEK_DAY_COUNT,
   weekDays,
 } from "@/lib/calendar";
-import { postMeetingBatch, postMeetingGuest } from "@/lib/client/meetings";
+import { postMeetingGuest } from "@/lib/client/meetings";
 import {
   createAvailabilityRule,
   deleteAvailabilityRule,
@@ -119,16 +116,7 @@ export function useMentorCalendar() {
 
   const regularMentorships = regularMentorshipsQuery.data ?? [];
 
-  const createMeeting = useMutation({
-    mutationFn: postMeetingBatch,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: ["meeting-room"] });
-      void queryClient.invalidateQueries({
-        queryKey: mentorshipRequestsQueryKey(UserRole.Mentor),
-      });
-    },
-  });
+  const createMeeting = useCreateMeetingBatch();
   const inviteGuest = useMutation({
     mutationFn: ({
       meetingId,
@@ -236,9 +224,7 @@ export function useMentorCalendar() {
       closed: tSchedule("closed"),
     }),
     weekExceptionLabels,
-    /** One call for the whole session; an empty link is left out so Menton makes one. */
-    addMeetings: ({ meetLink, ...batch }: CreateMeetingBatch) =>
-      createMeeting.mutateAsync(meetLink ? { ...batch, meetLink } : batch),
+    addMeetings: createMeeting.mutateAsync,
     inviteGuest: (
       meetingId: string,
       payload: {

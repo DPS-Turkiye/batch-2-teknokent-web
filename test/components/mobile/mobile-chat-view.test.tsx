@@ -8,6 +8,8 @@ import {
   MobileChatItemKind,
   MobileConversationKind,
 } from "@/interfaces/mobile";
+import { ChatEntryKind, ChatEvent } from "@/lib/mentorship-messages";
+import { menteeRequestFixture } from "@test/fixtures/mentee-home";
 import { InLocale } from "@test/test-utils";
 
 type Chat = ReturnType<typeof useMobileChat>;
@@ -15,11 +17,24 @@ type Chat = ReturnType<typeof useMobileChat>;
 const submit = vi.fn();
 const setDraft = vi.fn();
 const attach = vi.fn();
+const openPlanning = vi.fn();
+const startAnswer = vi.fn<Chat["answer"]["start"]>();
+const cancelAnswer = vi.fn();
 let chat: Chat;
 
 const openDocument = vi.fn<(documentId: string) => Promise<void>>();
 vi.mock("@/hooks/use-startup-documents", () => ({
   useOpenDocument: () => openDocument,
+}));
+vi.mock("@/components/mentors/plan-with-mentor-dialog", () => ({
+  PlanWithMentorDialog: ({ mentorId }: { mentorId: string }) => (
+    <p>plan with {mentorId}</p>
+  ),
+}));
+vi.mock("@/components/mentor-dashboard/plan-with-mentee-dialog", () => ({
+  PlanWithMenteeDialog: ({ request }: { request: { id: string } }) => (
+    <p>plan for {request.id}</p>
+  ),
 }));
 vi.mock("@/hooks/use-mobile-chat", () => ({
   MAX_CHAT_MESSAGE_LENGTH: 4000,
@@ -40,7 +55,13 @@ function chatState(overrides: Partial<Chat> = {}): Chat {
       subtitle: "Mentor · Ürün stratejisi",
       isStartup: false,
     },
-    topics: [],
+    answer: { question: null, start: startAnswer, cancel: cancelAnswer },
+    canAnswer: true,
+    canPlan: false,
+    openPlanning,
+    closePlanning: vi.fn(),
+    planWithMentee: null,
+    planWithMentor: null,
     isError: false,
     isLoading: false,
     isSending: false,
@@ -56,6 +77,7 @@ function chatState(overrides: Partial<Chat> = {}): Chat {
         documentId: "document-1",
         time: "09:12",
         read: true,
+        question: null,
       },
       {
         kind: MobileChatItemKind.Message,
@@ -66,6 +88,7 @@ function chatState(overrides: Partial<Chat> = {}): Chat {
         documentId: null,
         time: "09:40",
         read: false,
+        question: null,
       },
     ],
     notFound: false,
@@ -147,6 +170,7 @@ describe("MobileChatView", () => {
           documentId: null,
           time: "09:12",
           read: false,
+          question: null,
         },
       ],
     });
@@ -229,34 +253,85 @@ describe("MobileChatView", () => {
     expect(screen.queryByText(/kapandı/)).toBeNull();
   });
 
-  it("offers the other topics with the same mentor as tabs", () => {
+  it("tells what happened to a request between the messages", () => {
     chat = chatState({
-      topics: [
+      items: [
         {
-          id: "r1",
-          topic: "Ürün stratejisi",
-          unreadCount: 0,
-          href: "/m/messages/mentorship/r1",
-          isCurrent: true,
-        },
-        {
-          id: "r2",
-          topic: "Yatırım",
-          unreadCount: 2,
-          href: "/m/messages/mentorship/r2",
-          isCurrent: false,
+          kind: MobileChatItemKind.Event,
+          id: "r1:accepted",
+          entry: {
+            kind: ChatEntryKind.Event,
+            id: "r1:accepted",
+            at: "2026-11-26T09:00:00Z",
+            event: ChatEvent.Accepted,
+            topic: "Yatırım",
+          },
         },
       ],
     });
     renderChat();
 
-    const topics = screen.getByRole("navigation", { name: "Konular" });
-    expect(
-      within(topics).getByRole("link", { name: "Ürün stratejisi" }),
-    ).toHaveAttribute("aria-current", "page");
-    expect(
-      within(topics).getByRole("link", { name: /Yatırım/ }),
-    ).toHaveAttribute("href", "/m/messages/mentorship/r2");
+    expect(screen.getByRole("listitem")).toHaveTextContent(
+      "Talep kabul edildi · 26 Kas",
+    );
+  });
+
+  it("answers a mentor's question from its button, which a mentor does not get", async () => {
+    const question = { requestId: "r1", topic: "Yatırım", isOpen: true };
+    const items: Chat["items"] = [
+      {
+        kind: MobileChatItemKind.Message,
+        id: "q",
+        mine: false,
+        body: "Kaç kullanıcınız var?",
+        fileName: null,
+        documentId: null,
+        time: "09:12",
+        read: false,
+        question,
+      },
+    ];
+    chat = chatState({ items });
+    const { unmount } = renderChat();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Yanıtla: Yatırım talebi için soru" }),
+    );
+    expect(startAnswer).toHaveBeenCalledWith("r1");
+    expect(screen.getByRole("textbox", { name: "Mesaj" })).toHaveFocus();
+    unmount();
+
+    chat = chatState({
+      items,
+      canAnswer: false,
+      answer: { question, start: startAnswer, cancel: cancelAnswer },
+    });
+    renderChat();
+    expect(screen.getByText("Yatırım talebi için soru")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Yanıtla/ })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Vazgeç" }));
+    expect(cancelAnswer).toHaveBeenCalledTimes(1);
+  });
+
+  it("plans a meeting from the header, with the popup of the viewer's role", async () => {
+    chat = chatState({ canPlan: true });
+    const { unmount } = renderChat();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Görüşme planla" }),
+    );
+    expect(openPlanning).toHaveBeenCalledTimes(1);
+    unmount();
+
+    chat = chatState({
+      planWithMentor: { mentorId: "mentor-1", previous: null },
+    });
+    const mentee = renderChat();
+    expect(screen.queryByRole("button", { name: "Görüşme planla" })).toBeNull();
+    expect(screen.getByText("plan with mentor-1")).toBeInTheDocument();
+    mentee.unmount();
+
+    chat = chatState({ planWithMentee: menteeRequestFixture({ id: "r1" }) });
+    renderChat();
+    expect(screen.getByText("plan for r1")).toBeInTheDocument();
   });
 
   it("says when the thread cannot be found", () => {

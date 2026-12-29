@@ -65,11 +65,13 @@ function ConversationRow({
               {conversation.name}
             </span>
             {/* The name keeps its room; a long tag gives way first. */}
-            <span
-              className={`min-w-0 truncate text-[12.5px] ${TAG_CLASS[look]}`}
-            >
-              · {conversation.tag}
-            </span>
+            {conversation.tag ? (
+              <span
+                className={`min-w-0 truncate text-[12.5px] ${TAG_CLASS[look]}`}
+              >
+                · {conversation.tag}
+              </span>
+            ) : null}
           </span>
           <span
             className={`truncate text-sm ${

@@ -12,7 +12,6 @@ import { SecondaryButton } from "@/components/common/secondary-button";
 import { AppShell } from "@/components/hoc/app-shell";
 import { SlotDayTimePicker } from "@/components/mentor-request/slot-day-time-picker";
 import { MentorRequestBlockBadge } from "@/components/mentors/mentor-request-block";
-import { ConversationThread } from "@/components/mentorship/conversation-thread";
 import { DocumentRequestChecklist } from "@/components/mentorships/document-request-checklist";
 import { RequestDetailsPanel } from "@/components/mentorships/request-details-panel";
 import { MentorPictureLink } from "@/components/people/profile-picture-link";
@@ -41,6 +40,7 @@ import {
   preferredSlotMachineValue,
 } from "@/lib/mentor-availability-days";
 import { mentorProfileHref } from "@/lib/mentor-profile-request";
+import { menteeRequestMessagesHref } from "@/lib/mentorship-workspace";
 import { initials } from "@/lib/utils";
 import { AppArea } from "@/types/app-area";
 import { MentorshipWorkspaceTab } from "@/types/mentorship";
@@ -102,6 +102,9 @@ function RequestStatusContent() {
       : null);
   const requestQuery = useMentorshipRequest(selectedId);
   const request = requestQuery.data;
+  // The chat is between the mentor and whoever sent the request; their teammates only follow the request.
+  const isRequester =
+    session !== null && request?.requesterId === session.userId;
   const withdrawMutation = useWithdrawMentorRequest(selectedId);
   const availabilityQuery = useMentorAvailability(
     selectedId,
@@ -117,7 +120,7 @@ function RequestStatusContent() {
     sendReply,
     isSending,
     error: replyError,
-  } = useReplyForm(selectedId);
+  } = useReplyForm(selectedId, true);
   const {
     scheduledSlotId,
     bookSlot,
@@ -209,6 +212,14 @@ function RequestStatusContent() {
                   {tStatus(`badge.${request.status}`)}
                 </Badge>
               </div>
+              {isRequester ? (
+                <SecondaryButton
+                  href={menteeRequestMessagesHref(request.id)}
+                  className="mt-4 inline-flex"
+                >
+                  {t("chat")}
+                </SecondaryButton>
+              ) : null}
             </section>
 
             <section className="mt-3 rounded-lg border border-[#e5e7eb] bg-white p-4">
@@ -256,24 +267,28 @@ function RequestStatusContent() {
                       request.mentorMessage ??
                       t("moreInfoFallback")}
                   </blockquote>
-                  <textarea
-                    value={reply}
-                    onChange={(event) => setReply(event.target.value)}
-                    placeholder={t("replyPlaceholder")}
-                    className="mt-4 min-h-28 w-full rounded-md border border-[#e5e7eb] p-3 text-sm"
-                  />
-                  <div className="mt-3 flex justify-end">
-                    <PrimaryButton
-                      disabled={!reply.trim() || isSending}
-                      onClick={() => void sendReply()}
-                    >
-                      {isSending ? t("sending") : t("sendReply")}
-                    </PrimaryButton>
-                  </div>
-                  {replyError ? (
-                    <p role="alert" className="mt-3 text-sm text-red-700">
-                      {replyError.message}
-                    </p>
+                  {isRequester ? (
+                    <>
+                      <textarea
+                        value={reply}
+                        onChange={(event) => setReply(event.target.value)}
+                        placeholder={t("replyPlaceholder")}
+                        className="mt-4 min-h-28 w-full rounded-md border border-[#e5e7eb] p-3 text-sm"
+                      />
+                      <div className="mt-3 flex justify-end">
+                        <PrimaryButton
+                          disabled={!reply.trim() || isSending}
+                          onClick={() => void sendReply()}
+                        >
+                          {isSending ? t("sending") : t("sendReply")}
+                        </PrimaryButton>
+                      </div>
+                      {replyError ? (
+                        <p role="alert" className="mt-3 text-sm text-red-700">
+                          {replyError.message}
+                        </p>
+                      ) : null}
+                    </>
                   ) : null}
                 </div>
               ) : null}
@@ -364,11 +379,8 @@ function RequestStatusContent() {
                     </>
                   )}
 
-                  {session ? (
-                    <div
-                      id="messages"
-                      className="mt-6 scroll-mt-24 border-t border-[#e5e7eb] pt-4"
-                    >
+                  {isRequester ? (
+                    <div className="mt-6 border-t border-[#e5e7eb] pt-4">
                       <div className="rounded-2xl border border-[#f2b78f] bg-[#fff9f5] p-4">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-[#e86f22]">
@@ -416,20 +428,6 @@ function RequestStatusContent() {
                             {fileUpload.error.message}
                           </p>
                         ) : null}
-                      </div>
-                      <h3 className="mt-6 text-sm font-semibold">
-                        {t("chat")}
-                      </h3>
-                      <div className="mt-3">
-                        <ConversationThread
-                          messages={request.messages}
-                          viewerUserId={session.userId}
-                          value={reply}
-                          onChange={setReply}
-                          onSend={() => void sendReply()}
-                          isSending={isSending}
-                          error={replyError}
-                        />
                       </div>
                     </div>
                   ) : null}

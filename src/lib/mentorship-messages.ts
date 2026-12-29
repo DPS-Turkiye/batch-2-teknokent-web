@@ -1,11 +1,20 @@
-import type {
-  MentorshipRequest,
-  RequestMessage,
+import type { MeetingItem } from "@/interfaces/meeting";
+import {
+  MentorshipRequestMessageType,
+  MentorshipRequestStatus,
+  type MentorshipRequest,
+  type RequestMessage,
 } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
+import { isMadeForCalendarMeeting } from "@/lib/meeting-context";
 import { withoutSlotLines } from "@/lib/mentor-availability-days";
-import { mentorshipRequestAllowsMessaging } from "@/lib/mentorship-workspace";
-import { foldSearchText, formatDayMonth, formatTime } from "@/lib/utils";
+import {
+  isMeetingEnded,
+  meetingsForRequest,
+  mentorshipRequestAllowsMessaging,
+  pickMeeting,
+} from "@/lib/mentorship-workspace";
+import { foldSearchText } from "@/lib/utils";
 
 export type MessagingRole = UserRole.Mentee | UserRole.Mentor;
 
@@ -46,78 +55,266 @@ export function mentorshipUnreadCount(
   ).length;
 }
 
-export function latestMessage(request: MentorshipRequest) {
-  return request.messages.reduce<RequestMessage | null>(
-    (latest, message) =>
-      !latest || message.createdAt > latest.createdAt ? message : latest,
-    null,
-  );
-}
-
-/** When the chat last moved: its newest message, or the request itself while nobody wrote. */
-export function lastActivityAt(request: MentorshipRequest) {
-  return latestMessage(request)?.createdAt ?? request.createdAt;
-}
-
-// Mentees see one thread per mentor, mentors one per startup; each request's topic is a tab inside it.
-export function mentorshipThreadKey(
-  request: MentorshipRequest,
+/** The viewer reads the chat of a request only as its mentor or its requester; a teammate's is between two others. */
+export function isChatParticipant(
+  request: Pick<MentorshipRequest, "requesterId">,
   role: MessagingRole,
+  viewerId: string,
 ) {
-  return role === UserRole.Mentor ? request.organizationId : request.mentorId;
+  return role === UserRole.Mentor || request.requesterId === viewerId;
 }
 
+/** The one chat of a mentor and the person who wrote to them, over all their requests. */
 export type MentorshipThread = {
+  /** The other person's id. */
   key: string;
+  /** Oldest first. */
+  requests: MentorshipRequest[];
   newest: MentorshipRequest;
-  /** Every open request with this mentor or startup, newest first. */
-  topics: MentorshipRequest[];
+  /** Every request's messages, oldest first. */
+  messages: RequestMessage[];
+  /** When the chat last moved: its newest message, or its newest request while that is newer. */
+  lastAt: string;
   unreadCount: number;
 };
 
-/** One thread per mentor or startup, newest first, from the requests that still allow messaging. */
-export function mentorshipThreads(
-  requests: MentorshipRequest[],
+function threadOf(
+  key: string,
+  found: MentorshipRequest[],
+  first: MentorshipRequest,
   role: MessagingRole,
+): MentorshipThread {
+  const requests = found
+    .slice()
+    .sort((left, right) => left.createdAt.localeCompare(right.createdAt));
+  const newest = requests.at(-1) ?? first;
+  const messages = requests
+    .flatMap((request) => request.messages)
+    .sort((left, right) => left.createdAt.localeCompare(right.createdAt));
+  const lastMessageAt = messages.at(-1)?.createdAt ?? "";
+  return {
+    key,
+    requests,
+    newest,
+    messages,
+    lastAt: lastMessageAt > newest.createdAt ? lastMessageAt : newest.createdAt,
+    unreadCount: requests.reduce(
+      (total, request) => total + mentorshipUnreadCount(request, role),
+      0,
+    ),
+  };
+}
+
+/** The viewer's chats, one per person, the one that moved last first. Closed requests stay in them. */
+export function mentorshipThreads(
+  requests: readonly MentorshipRequest[],
+  role: MessagingRole,
+  viewerId: string,
 ): MentorshipThread[] {
-  const threads = new Map<string, MentorshipThread>();
-  const newestFirst = requests
-    .filter((request) => mentorshipRequestAllowsMessaging(request.status))
-    .sort((left, right) =>
-      lastActivityAt(right).localeCompare(lastActivityAt(left)),
-    );
-  for (const request of newestFirst) {
-    const key = mentorshipThreadKey(request, role);
-    const unreadCount = mentorshipUnreadCount(request, role);
-    const thread = threads.get(key);
-    if (thread) {
-      thread.topics.push(request);
-      thread.unreadCount += unreadCount;
-    } else {
-      threads.set(key, {
-        key,
-        newest: request,
-        topics: [request],
-        unreadCount,
-      });
-    }
+  const byPerson = new Map<string, MentorshipRequest[]>();
+  for (const request of requests) {
+    if (!isChatParticipant(request, role, viewerId)) continue;
+    const key =
+      role === UserRole.Mentor ? request.requesterId : request.mentorId;
+    byPerson.set(key, [...(byPerson.get(key) ?? []), request]);
   }
-  return [...threads.values()];
+  return [...byPerson]
+    .flatMap(([key, [first, ...rest]]) =>
+      first ? [threadOf(key, [first, ...rest], first, role)] : [],
+    )
+    .sort((left, right) => right.lastAt.localeCompare(left.lastAt));
+}
+
+/** The chat a request belongs to. */
+export function threadWithRequest(
+  threads: readonly MentorshipThread[],
+  requestId: string | null,
+) {
+  return (
+    threads.find((thread) =>
+      thread.requests.some((request) => request.id === requestId),
+    ) ?? null
+  );
 }
 
 /**
- * The threads a search finds by the other side's names, a topic or a message. `topic` is the newest one that
- * matched, or the thread's newest without a search. `opensId` is what clicking the row opens: that topic, unless
- * the one already open (`openId`) matches too, so clicking the open row again does not move the reader away.
+ * The request a new message is saved on: the newest that still takes one. None when every request was refused or
+ * withdrawn and the two never worked together, so the chat can only be read.
  */
+export function messagingRequest(thread: MentorshipThread) {
+  return (
+    thread.requests.findLast(
+      (request) =>
+        request.takesMessages ??
+        mentorshipRequestAllowsMessaging(request.status),
+    ) ?? null
+  );
+}
+
+export function hasActiveMentorship(thread: MentorshipThread) {
+  return thread.requests.some(
+    (request) => request.status === MentorshipRequestStatus.Accepted,
+  );
+}
+
+/** The last request the mentee wrote themselves, to fill in the next one from. */
+export function lastWrittenRequest(thread: MentorshipThread) {
+  return (
+    thread.requests.findLast((request) => !isMadeForCalendarMeeting(request)) ??
+    null
+  );
+}
+
+function threadMeetings(meetings: MeetingItem[], thread: MentorshipThread) {
+  return [
+    ...new Set(
+      thread.requests.flatMap((request) =>
+        meetingsForRequest(meetings, request),
+      ),
+    ),
+  ];
+}
+
+/** The meeting to name above the chat: the next one, or else the last. */
+export function threadMeeting(
+  meetings: MeetingItem[],
+  thread: MentorshipThread,
+) {
+  return pickMeeting(threadMeetings(meetings, thread));
+}
+
+/** Another meeting can be planned from the chat while the two have none ahead of them or running. */
+export function canPlanMeeting(
+  meetings: MeetingItem[],
+  thread: MentorshipThread,
+  now = new Date(),
+) {
+  return threadMeetings(meetings, thread).every((meeting) =>
+    isMeetingEnded(meeting, now),
+  );
+}
+
+export enum ChatEntryKind {
+  Event = "event",
+  Message = "message",
+}
+
+/** What happened to a request, told as a small line between the messages. */
+export enum ChatEvent {
+  Requested = "requested",
+  MeetingPlanned = "meetingPlanned",
+  Accepted = "accepted",
+  Declined = "declined",
+  Withdrawn = "withdrawn",
+}
+
+/** A mentor's question about a request; `isOpen` until the mentee answers it. */
+export type ChatQuestion = {
+  requestId: string;
+  topic: string;
+  isOpen: boolean;
+};
+
+export type ChatEntry =
+  | {
+      kind: ChatEntryKind.Event;
+      id: string;
+      at: string;
+      event: ChatEvent;
+      topic: string;
+    }
+  | {
+      kind: ChatEntryKind.Message;
+      id: string;
+      at: string;
+      message: RequestMessage;
+      question: ChatQuestion | null;
+      /** When the other side last read the request this message is saved on. */
+      otherReadAt: string | null;
+    };
+
+function requestEvents(request: MentorshipRequest): ChatEntry[] {
+  const line = (event: ChatEvent, at: string): ChatEntry => ({
+    kind: ChatEntryKind.Event,
+    id: `${request.id}:${event}`,
+    at,
+    event,
+    topic: request.supportArea,
+  });
+  const isCalendarMade = isMadeForCalendarMeeting(request);
+  const lines = [
+    line(
+      isCalendarMade ? ChatEvent.MeetingPlanned : ChatEvent.Requested,
+      request.createdAt,
+    ),
+  ];
+  if (request.acceptedAt && !isCalendarMade) {
+    lines.push(line(ChatEvent.Accepted, request.acceptedAt));
+  }
+  // A closed request no longer changes, so its last change is the day it closed.
+  const closedAt = request.updatedAt ?? request.createdAt;
+  if (request.status === MentorshipRequestStatus.Declined) {
+    lines.push(line(ChatEvent.Declined, closedAt));
+  }
+  if (request.status === MentorshipRequestStatus.Withdrawn) {
+    lines.push(line(ChatEvent.Withdrawn, closedAt));
+  }
+  return lines;
+}
+
+/** The questions of this chat still waiting for the mentee's answer. */
+export function openQuestions(thread: MentorshipThread): ChatQuestion[] {
+  return chatEntries(thread, UserRole.Mentee).flatMap((entry) =>
+    entry.kind === ChatEntryKind.Message && entry.question?.isOpen
+      ? [entry.question]
+      : [],
+  );
+}
+
+/** The whole chat, oldest first: every message and file, with the story of its requests in between. */
+export function chatEntries(
+  thread: MentorshipThread,
+  role: MessagingRole,
+): ChatEntry[] {
+  return thread.requests
+    .flatMap((request) => {
+      const isQuestion = (message: RequestMessage) =>
+        message.messageType === MentorshipRequestMessageType.MentorQuestion;
+      const lastQuestionId = request.messages.findLast(isQuestion)?.id;
+      const otherReadAt =
+        (role === UserRole.Mentor
+          ? request.menteeReadAt
+          : request.mentorReadAt) ?? null;
+      const messages = request.messages.map((message): ChatEntry => ({
+        kind: ChatEntryKind.Message,
+        id: message.id,
+        at: message.createdAt,
+        message,
+        question: isQuestion(message)
+          ? {
+              requestId: request.id,
+              topic: request.supportArea,
+              isOpen:
+                request.status === MentorshipRequestStatus.MoreInfoRequested &&
+                message.id === lastQuestionId,
+            }
+          : null,
+        otherReadAt,
+      }));
+      return [...requestEvents(request), ...messages];
+    })
+    .sort((left, right) => left.at.localeCompare(right.at));
+}
+
+/** The chats a search finds by the other side's names, a topic or a message. */
 export function searchThreads(
   threads: MentorshipThread[],
   query: string,
   role: MessagingRole,
   topicLabel: (value: string) => string,
-  openId: string | null,
 ) {
   const needle = foldSearchText(query.trim());
+  if (!needle) return threads;
   const matches = (request: MentorshipRequest) =>
     [
       ...(role === UserRole.Mentor
@@ -128,53 +325,5 @@ export function searchThreads(
       request.summary,
       ...request.messages.map((message) => withoutSlotLines(message.body)),
     ].some((text) => text && foldSearchText(text).includes(needle));
-  return threads.flatMap((thread) => {
-    const found = needle ? thread.topics.filter(matches) : thread.topics;
-    const [topic] = found;
-    if (!topic) return [];
-    const isOpenFound = found.some((request) => request.id === openId);
-    return [
-      { thread, topic, opensId: isOpenFound && openId ? openId : topic.id },
-    ];
-  });
-}
-
-export type TopicTab = {
-  id: string;
-  label: string;
-  unreadCount: number;
-  isCurrent: boolean;
-};
-
-/** A thread's topics as tabs. Topics asked for more than once carry their request's date, or time, to tell them apart. */
-export function topicTabs(
-  topics: MentorshipRequest[],
-  currentId: string,
-  role: MessagingRole,
-  {
-    locale,
-    topicLabel,
-  }: { locale: string; topicLabel: (value: string) => string },
-): TopicTab[] {
-  const labelled = topics.map((request) => {
-    const topic = topicLabel(request.supportArea);
-    const dated = `${topic} · ${formatDayMonth(new Date(request.createdAt), locale)}`;
-    return {
-      request,
-      topic,
-      dated,
-      timed: `${dated} ${formatTime(request.createdAt, locale)}`,
-    };
-  });
-  return labelled.map(({ request, topic, dated, timed }) => {
-    const sameTopic = labelled.filter((other) => other.topic === topic);
-    const sameDay = sameTopic.filter((other) => other.dated === dated);
-    return {
-      id: request.id,
-      label:
-        sameTopic.length === 1 ? topic : sameDay.length === 1 ? dated : timed,
-      unreadCount: mentorshipUnreadCount(request, role),
-      isCurrent: request.id === currentId,
-    };
-  });
+  return threads.filter((thread) => thread.requests.some(matches));
 }

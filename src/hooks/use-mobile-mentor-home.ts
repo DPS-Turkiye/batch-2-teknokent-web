@@ -49,7 +49,11 @@ export function useMobileMentorHome() {
         session?.userId ?? "",
         texts,
       ),
-      messages: mentorMessagePreviews(allRequests, texts),
+      messages: mentorMessagePreviews(
+        allRequests,
+        session?.userId ?? "",
+        texts,
+      ),
     };
   }, [requests.data, meetings.data, programs.data, session?.userId, texts]);
 

@@ -83,6 +83,7 @@ export function CreateMeetingDialog({
   error,
   startAt,
   durationMinutes,
+  recipient,
 }: {
   mentorName: string;
   mentorships: MentorshipRequest[];
@@ -95,6 +96,8 @@ export function CreateMeetingDialog({
   startAt: Date | null;
   /** The clicked slot's length, or the mentor's default; the mentor can change it here. */
   durationMinutes: number;
+  /** Set when the meeting is planned from one person's chat: it is with them, so there is nobody to pick. */
+  recipient?: { mentorshipRequestId: string; label: string };
 }) {
   const t = useTranslations("mentorCalendar.create");
   const locale = useLocale();
@@ -109,7 +112,7 @@ export function CreateMeetingDialog({
     ],
     [grouped],
   );
-  const hasTargets = allTargets.length > 0;
+  const hasTargets = Boolean(recipient) || allTargets.length > 0;
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
   const review = useCreateMeetingReview(onSubmit);
   // A failed send stays with the review it belongs to; going back starts the form clean.
@@ -140,9 +143,11 @@ export function CreateMeetingDialog({
 
   const columns = useMemo(() => upcomingHourColumns(), []);
   const scheduledAt = startAt ?? (slotIso ? new Date(slotIso) : null);
-  const recipients = allTargets.filter((target) =>
-    selectedKeys.includes(target.key),
-  );
+  const recipients: CreateMeetingRecipient[] = recipient
+    ? [{ mentorshipRequestId: recipient.mentorshipRequestId }]
+    : allTargets
+        .filter((target) => selectedKeys.includes(target.key))
+        .map(meetingRecipient);
   const canSubmit =
     recipients.length > 0 &&
     Boolean(scheduledAt) &&
@@ -168,12 +173,11 @@ export function CreateMeetingDialog({
   function reviewBatch(meetLink?: string) {
     if (!scheduledAt) return;
     const uniqueRecipients = new Map<string, CreateMeetingRecipient>();
-    for (const target of recipients) {
-      const recipient = meetingRecipient(target);
+    for (const team of recipients) {
       const dedupeKey =
-        recipient.mentorshipRequestId ??
-        `${recipient.programId ?? ""}:${recipient.organizationId ?? ""}`;
-      uniqueRecipients.set(dedupeKey, recipient);
+        team.mentorshipRequestId ??
+        `${team.programId ?? ""}:${team.organizationId ?? ""}`;
+      uniqueRecipients.set(dedupeKey, team);
     }
     review.start({
       scheduledAt: scheduledAt.toISOString(),
@@ -238,6 +242,12 @@ export function CreateMeetingDialog({
           />
         ) : (
           <>
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            {recipient ? (
+              <p className="mt-4 rounded-xl border border-[var(--ms-accent,#e86f22)] bg-[var(--ms-accent-soft,#fdebdd)] px-3 py-2 text-[13px] font-semibold text-[#22262b]">
+                {recipient.label}
+              </p>
+            ) : null}
             {grouped.byProgram.length > 0 ? (
               <section className="mt-4">
                 <h3 className="text-sm font-bold text-[#22262b]">

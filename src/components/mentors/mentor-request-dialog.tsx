@@ -8,13 +8,15 @@ import { PrimaryButton } from "@/components/common/primary-button";
 import { SecondaryButton } from "@/components/common/secondary-button";
 import { MentorRequestRefused } from "@/components/mentors/mentor-request-block";
 import { useAppSession } from "@/components/providers/session-provider";
-import { useOptionLabel } from "@/hooks/use-option-label";
+import { useOptionLabel, useTopicLabel } from "@/hooks/use-option-label";
 import { useSendMentorRequest } from "@/hooks/use-send-mentor-request";
 import type {
   MentorAvailabilitySlot,
   MentorProfile,
 } from "@/interfaces/mentor";
+import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import type { StartupContext } from "@/interfaces/startup";
+import { requestExpectedOutcome } from "@/lib/meeting-context";
 import { mentorMeetingDurationMinutes } from "@/lib/meeting-duration";
 import {
   assignPreferredSlot,
@@ -48,12 +50,15 @@ export function MentorRequestDialog({
   mentor,
   slots,
   startup,
+  previous = null,
   onClose,
   onSent,
 }: {
   mentor: MentorProfile;
   slots: MentorAvailabilitySlot[];
   startup: StartupContext;
+  /** The mentee's last request to this mentor, which fills in the new one. */
+  previous?: MentorshipRequest | null;
   onClose: () => void;
   onSent: (requestId: string) => void;
 }) {
@@ -61,8 +66,9 @@ export function MentorRequestDialog({
   const tNeed = useTranslations("mentorRequest");
   const locale = useLocale();
   const optionLabel = useOptionLabel();
+  const topicLabel = useTopicLabel();
   const session = useAppSession();
-  const draft = readNeedDraft();
+  const draft = previous ? null : readNeedDraft();
   const labels = needLabels(tNeed);
   // The draft shows in the page's language; left unedited, the Turkish preset is what gets saved.
   const shownProblem = draft
@@ -83,8 +89,11 @@ export function MentorRequestDialog({
         labels,
       )
     : "";
-  const [problem, setProblem] = useState(shownProblem);
-  const [outcome, setOutcome] = useState(shownOutcome);
+  const [problem, setProblem] = useState(previous?.summary ?? shownProblem);
+  const [outcome, setOutcome] = useState(
+    previous ? requestExpectedOutcome(previous) : shownOutcome,
+  );
+  const [pickedTopic, setPickedTopic] = useState(previous?.supportArea);
   const [preferredSlots, setPreferredSlots] = useState(emptyPreferredSlots);
   const { block, error, isSubmitting, send, setError } =
     useSendMentorRequest(onSent);
@@ -129,8 +138,9 @@ export function MentorRequestDialog({
       mentor,
       startup,
       requestedForName: session.fullName,
-      problem: problem === shownProblem ? undefined : problem,
-      outcome: outcome === shownOutcome ? undefined : outcome,
+      topic: pickedTopic,
+      problem: !previous && problem === shownProblem ? undefined : problem,
+      outcome: !previous && outcome === shownOutcome ? undefined : outcome,
       preferredSlots: preferredSlots.filter(isValidPreferredSlot),
     });
     // An empty field falls back to the mentor's title, which not every mentor has.
@@ -191,6 +201,28 @@ export function MentorRequestDialog({
             <p className="text-xs text-[#676e78]">{mentor.professionalTitle}</p>
           </div>
         </div>
+
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {previous ? (
+          <label className="mt-3 block rounded-[10px] border border-[#e4e7ea] bg-white p-4">
+            <span className="text-base font-medium text-[#22262b]">
+              {t("topicPick")}
+            </span>
+            <select
+              value={pickedTopic}
+              onChange={(event) => setPickedTopic(event.target.value)}
+              className="mt-2.5 min-h-10 w-full rounded-lg border border-[#d4d8dd] bg-white px-3 text-sm text-[#22262b] outline-none"
+            >
+              {[...new Set([previous.supportArea, ...mentor.specialties])].map(
+                (value) => (
+                  <option key={value} value={value}>
+                    {topicLabel(value)}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+        ) : null}
 
         <label className="mt-3 block rounded-[10px] border border-[#e4e7ea] bg-white p-4">
           <span className="text-base font-medium text-[#22262b]">
@@ -342,8 +374,15 @@ export function MentorRequestDialog({
               <p className="rounded-lg border border-[#d4d8dd] px-3.5 py-3">
                 {t("mentor", { name: mentor.fullName })}
               </p>
+              {previous && startup.name ? (
+                <p className="rounded-lg border border-[#d4d8dd] px-3.5 py-3">
+                  {t("startup", { name: startup.name })}
+                </p>
+              ) : null}
               <p className="rounded-lg border border-[#d4d8dd] px-3.5 py-3">
-                {t("topic", { topic })}
+                {t("topic", {
+                  topic: pickedTopic ? topicLabel(pickedTopic) : topic,
+                })}
               </p>
               <p className="rounded-lg border border-[#d4d8dd] px-3.5 py-3">
                 {summaryWhen

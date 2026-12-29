@@ -197,13 +197,14 @@ describe("MentorDetailView", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("opens the accepted request conversation for the selected mentor", () => {
+  it("opens the chat with the mentor from the first request on", () => {
     vi.mocked(useMentorshipRequests).mockReturnValue(
       successQuery([
         menteeRequestFixture({
-          id: "request-accepted",
+          id: "request-pending",
+          requesterId: "user-1",
           mentorId: mentorProfile.id,
-          status: MentorshipRequestStatus.Accepted,
+          status: MentorshipRequestStatus.Pending,
         }),
       ]),
     );
@@ -214,7 +215,7 @@ describe("MentorDetailView", () => {
 
     expect(screen.getByRole("link", { name: "Mesaj gönder" })).toHaveAttribute(
       "href",
-      "/mentor-request/status?request=request-accepted#messages",
+      "/messages?request=request-pending",
     );
   });
 

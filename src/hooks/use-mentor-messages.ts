@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useSession } from "@/components/providers/session-provider";
 import { useMeetings } from "@/hooks/use-meetings";
 import {
-  useMarkRequestRead,
+  useMarkChatRead,
   useMentorMessageForm,
   useMentorshipRequests,
   useRequestFileUpload,
@@ -16,7 +16,13 @@ import { useMyAnnouncements } from "@/hooks/use-program-announcements";
 import { useProgramThreads } from "@/hooks/use-program-threads";
 import { UserRole } from "@/interfaces/session";
 import { conversationMeetingLabel } from "@/lib/mentor-dashboard";
-import { pickRequestMeeting } from "@/lib/mentorship-workspace";
+import {
+  canPlanMeeting,
+  chatEntries,
+  messagingRequest,
+  threadMeeting,
+} from "@/lib/mentorship-messages";
+import { awaitsMentorDecision } from "@/lib/mentorship-workspace";
 import { isAtLeastWide } from "@/lib/viewport";
 
 /** Tailwind's `lg`, from which the list and the open chat show side by side. */
@@ -29,11 +35,17 @@ export function useMentorMessages(
   const t = useTranslations("mentorHome");
   const locale = useLocale();
   const { session } = useSession();
+  const viewerUserId = session?.userId ?? "";
   const requestsQuery = useMentorshipRequests(UserRole.Mentor);
   const meetingsQuery = useMeetings();
   const preferred = preferredRequestId ?? null;
-  const { active, activeThread, select, threads, topics } =
-    useMentorshipThreads(requestsQuery.data, UserRole.Mentor, preferred);
+  const { active, select, threads } = useMentorshipThreads(
+    requestsQuery.data,
+    UserRole.Mentor,
+    viewerUserId,
+    preferred,
+  );
+  const [isPlanning, setIsPlanning] = useState(false);
   const programThreads = useProgramThreads(linkedThreadId);
   const announcements = useMyAnnouncements();
   const [syncedPreferred, setSyncedPreferred] = useState(preferred);
@@ -54,25 +66,38 @@ export function useMentorMessages(
     if (linkedThreadId) setPanelOpen(true);
   }
 
-  const activeId = active?.id ?? null;
+  const writesTo = active ? messagingRequest(active) : null;
+  const writesToId = writesTo?.id ?? null;
   const isOnScreen =
     programThreads.openId === null &&
     announcements.openProgramId === null &&
     (panelOpen || isAtLeastWide(SIDE_BY_SIDE_PX));
-  useMarkRequestRead(isOnScreen ? active : null, UserRole.Mentor);
-  const messageForm = useMentorMessageForm(activeId);
-  const fileUpload = useRequestFileUpload(activeId, UserRole.Mentor);
-  const activeMeeting = active
-    ? pickRequestMeeting(meetingsQuery.data ?? [], active)
-    : null;
+  useMarkChatRead(isOnScreen ? active : null, UserRole.Mentor);
+  const messageForm = useMentorMessageForm(writesToId, active?.key ?? null);
+  const fileUpload = useRequestFileUpload(writesToId, UserRole.Mentor);
+  const meetings = meetingsQuery.data ?? [];
+  const activeMeeting = active ? threadMeeting(meetings, active) : null;
 
   return {
     active,
-    activeId,
     activeMeeting,
-    activeThread,
+    /** The newest request still waiting for the mentor, who may propose another time for it. */
+    awaitingRequest:
+      active?.requests.findLast((request) =>
+        awaitsMentorDecision(request.status),
+      ) ?? null,
+    // The mentor plans with people they can write to; one they only refused has to ask again first.
+    canPlan:
+      active !== null &&
+      writesTo !== null &&
+      !meetingsQuery.isLoading &&
+      canPlanMeeting(meetings, active),
+    canWrite: writesTo !== null,
+    entries: active ? chatEntries(active, UserRole.Mentor) : [],
+    planningRequest: isPlanning ? writesTo : null,
+    openPlanning: () => setIsPlanning(true),
+    closePlanning: () => setIsPlanning(false),
     threads,
-    topics,
     error: requestsQuery.error,
     fileUpload,
     isLoading: requestsQuery.isLoading,
@@ -92,12 +117,12 @@ export function useMentorMessages(
       announcements.open(programId);
       setPanelOpen(true);
     },
-    select: (id: string) => {
+    select: (key: string) => {
       programThreads.close();
       announcements.close();
-      select(id);
+      select(key);
       setPanelOpen(true);
     },
-    viewerUserId: session?.userId ?? "",
+    viewerUserId,
   };
 }

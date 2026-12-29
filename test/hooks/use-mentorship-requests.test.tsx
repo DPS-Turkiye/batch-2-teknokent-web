@@ -74,10 +74,13 @@ describe("useReplyForm", () => {
       }),
     );
     const queryClient = createTestQueryClient();
-    const { result, rerender } = renderHook(({ id }) => useReplyForm(id), {
-      wrapper: wrapperFor(queryClient),
-      initialProps: { id: "request-1" },
-    });
+    const { result, rerender } = renderHook(
+      ({ id }) => useReplyForm(id, false),
+      {
+        wrapper: wrapperFor(queryClient),
+        initialProps: { id: "request-1" },
+      },
+    );
     act(() => {
       result.current.setReply("Birinci konu");
     });
@@ -102,6 +105,7 @@ describe("useReplyForm", () => {
     expect(replyToMentorRequest).toHaveBeenCalledWith({
       id: "request-1",
       message: "Birinci konu",
+      answersQuestion: false,
     });
     expect(result.current.reply).toBe("İkinci konu");
     expect(
@@ -112,7 +116,7 @@ describe("useReplyForm", () => {
   });
 
   it("does nothing when the reply is empty or whitespace", async () => {
-    const { result } = renderHook(() => useReplyForm("request-1"), {
+    const { result } = renderHook(() => useReplyForm("request-1", true), {
       wrapper: wrapperFor(createTestQueryClient()),
     });
 
@@ -132,7 +136,7 @@ describe("useReplyForm", () => {
       mentorshipRequest({ id: "request-1" }),
     );
 
-    const { result } = renderHook(() => useReplyForm("request-1"), {
+    const { result } = renderHook(() => useReplyForm("request-1", true), {
       wrapper: wrapperFor(createTestQueryClient()),
     });
 
@@ -147,6 +151,7 @@ describe("useReplyForm", () => {
     expect(replyToMentorRequest).toHaveBeenCalledWith({
       id: "request-1",
       message: "Merhaba",
+      answersQuestion: true,
     });
     expect(result.current.reply).toBe("");
   });
@@ -154,7 +159,7 @@ describe("useReplyForm", () => {
   it("does not clear the field when sending fails", async () => {
     vi.mocked(replyToMentorRequest).mockRejectedValue(new Error("network"));
 
-    const { result } = renderHook(() => useReplyForm("request-1"), {
+    const { result } = renderHook(() => useReplyForm("request-1", true), {
       wrapper: wrapperFor(createTestQueryClient()),
     });
 
@@ -378,6 +383,7 @@ describe("useRequestFileUpload", () => {
       id: "request-1",
       message: "Dosya paylaşıldı: financial-model.pdf",
       documentId: "document-1",
+      answersQuestion: false,
     });
   });
 

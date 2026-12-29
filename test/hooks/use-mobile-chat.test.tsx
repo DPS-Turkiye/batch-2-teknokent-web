@@ -21,13 +21,14 @@ import {
   sendCoordinatorMessage,
 } from "@/lib/client/coordinator-conversations";
 import {
-  getMentorRequest,
+  getMentorRequests,
   markMentorRequestRead,
   postMentorMessage,
   replyToMentorRequest,
 } from "@/lib/client/mentor-requests";
 import { getMyAnnouncements } from "@/lib/client/program-announcements";
 import { getPrograms } from "@/lib/client/programs";
+import { chatMessage } from "@test/fixtures/chat-threads";
 import {
   menteeMeetingFixture,
   menteeRequestFixture,
@@ -43,11 +44,11 @@ vi.mock("@/components/providers/session-provider", () => ({
   useSession: () => ({ session: { userId: "mentee-1", role } }),
 }));
 vi.mock("@/hooks/use-meetings", () => ({
-  useMeetings: () => ({ data: meetings }),
+  useMeetings: () => ({ data: meetings, isLoading: false }),
 }));
 vi.mock("@/lib/client/documents", () => ({ uploadDocument: vi.fn() }));
 vi.mock("@/lib/client/mentor-requests", () => ({
-  getMentorRequest: vi.fn(),
+  getMentorRequests: vi.fn(),
   markMentorRequestRead: vi.fn(),
   postMentorMessage: vi.fn(),
   replyToMentorRequest: vi.fn(),
@@ -102,7 +103,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   role = UserRole.Mentee;
   meetings = [];
-  vi.mocked(getMentorRequest).mockResolvedValue(request());
+  vi.mocked(getMentorRequests).mockResolvedValue([request()]);
   vi.mocked(markMentorRequestRead).mockResolvedValue(
     request({ menteeReadAt: "2026-09-24T11:00:00Z" }),
   );
@@ -126,9 +127,9 @@ describe("useMobileChat for a mentorship thread", () => {
   });
 
   it("leaves an already read thread alone", async () => {
-    vi.mocked(getMentorRequest).mockResolvedValue(
+    vi.mocked(getMentorRequests).mockResolvedValue([
       request({ menteeReadAt: "2026-09-24T11:00:00Z" }),
-    );
+    ]);
     const { result } = renderHook(
       () => useMobileChat(MobileConversationKind.Mentorship, "r1"),
       { wrapper },
@@ -153,21 +154,22 @@ describe("useMobileChat for a mentorship thread", () => {
       expect(replyToMentorRequest).toHaveBeenCalledWith({
         id: "r1",
         message: "Teşekkürler",
+        answersQuestion: false,
       }),
     );
     await waitFor(() => expect(result.current.draft).toBe(""));
     expect(postMentorMessage).not.toHaveBeenCalled();
   });
 
-  it("heads a mentor's thread with the startup, its program and the person who wrote", async () => {
+  it("heads a mentor's chat with the person, their startup and its program", async () => {
     role = UserRole.Mentor;
-    vi.mocked(getMentorRequest).mockResolvedValue(
+    vi.mocked(getMentorRequests).mockResolvedValue([
       request({
         organizationId: "org-1",
         organizationName: "Atlas AI",
         requesterName: "Gamze Kozak",
       }),
-    );
+    ]);
     vi.mocked(getPrograms).mockResolvedValue([
       program({
         name: "METU Stars 2026",
@@ -181,11 +183,11 @@ describe("useMobileChat for a mentorship thread", () => {
 
     await waitFor(() =>
       expect(result.current.header?.subtitle).toBe(
-        "METU Stars 2026 · Gamze Kozak",
+        "Atlas AI · METU Stars 2026",
       ),
     );
     expect(result.current.header).toMatchObject({
-      name: "Atlas AI",
+      name: "Gamze Kozak",
       isStartup: true,
     });
   });
@@ -239,12 +241,12 @@ describe("useMobileChat for a mentorship thread", () => {
   });
 
   it("stops sending on a closed request", async () => {
-    vi.mocked(getMentorRequest).mockResolvedValue(
+    vi.mocked(getMentorRequests).mockResolvedValue([
       request({
         status: MentorshipRequestStatus.Declined,
         menteeReadAt: "2026-09-24T11:00:00Z",
       }),
-    );
+    ]);
     const { result } = renderHook(
       () => useMobileChat(MobileConversationKind.Mentorship, "r1"),
       { wrapper },
@@ -252,11 +254,15 @@ describe("useMobileChat for a mentorship thread", () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.canSend).toBe(false);
-    expect(result.current.closedNote).toMatch(/kapandı/);
+    expect(result.current.closedNote).toBe(
+      "Yeni bir talep gönderince tekrar yazabilirsin.",
+    );
+    // They can still ask for a meeting, which opens the chat again.
+    expect(result.current.canPlan).toBe(true);
   });
 
   it("does not call the thread closed while it is still loading", () => {
-    vi.mocked(getMentorRequest).mockReturnValue(new Promise(() => {}));
+    vi.mocked(getMentorRequests).mockReturnValue(new Promise(() => {}));
     const { result } = renderHook(
       () => useMobileChat(MobileConversationKind.Mentorship, "r1"),
       { wrapper },
@@ -265,6 +271,105 @@ describe("useMobileChat for a mentorship thread", () => {
     expect(result.current.isLoading).toBe(true);
     expect(result.current.canSend).toBe(false);
     expect(result.current.closedNote).toBeNull();
+  });
+});
+
+describe("useMobileChat over several requests", () => {
+  const asked = request({
+    id: "asked",
+    status: MentorshipRequestStatus.MoreInfoRequested,
+    createdAt: "2026-09-01T09:00:00Z",
+    messages: [
+      chatMessage("q", "2026-09-02T09:00:00Z", {
+        messageType: MentorshipRequestMessageType.MentorQuestion,
+      }),
+    ],
+  });
+  const newest = request({ createdAt: "2026-09-10T09:00:00Z" });
+
+  async function openChat(id: string) {
+    const view = renderHook(
+      () => useMobileChat(MobileConversationKind.Mentorship, id),
+      { wrapper },
+    );
+    await waitFor(() => expect(view.result.current.isLoading).toBe(false));
+    return view.result;
+  }
+
+  beforeEach(() => {
+    vi.mocked(getMentorRequests).mockResolvedValue([newest, asked]);
+    vi.mocked(replyToMentorRequest).mockImplementation(({ id }) =>
+      Promise.resolve(id === "asked" ? asked : newest),
+    );
+  });
+
+  it("shows both requests' messages whichever one the link names", async () => {
+    const result = await openChat("asked");
+
+    expect(
+      result.current.items.flatMap((item) =>
+        item.kind === MobileChatItemKind.Message ? [item.id] : [],
+      ),
+    ).toEqual(["q", "m1"]);
+  });
+
+  it("answers the question's request after Yanıtla, and sends anything else on the newest", async () => {
+    const result = await openChat("r1");
+
+    act(() => result.current.answer.start("asked"));
+    act(() => result.current.setDraft("200 kullanıcı"));
+    act(() => result.current.submit());
+    await waitFor(() =>
+      expect(replyToMentorRequest).toHaveBeenLastCalledWith({
+        id: "asked",
+        message: "200 kullanıcı",
+        answersQuestion: true,
+      }),
+    );
+    await waitFor(() => expect(result.current.answer.question).toBeNull());
+
+    act(() => result.current.setDraft("Teşekkürler"));
+    act(() => result.current.submit());
+    await waitFor(() =>
+      expect(replyToMentorRequest).toHaveBeenLastCalledWith({
+        id: "r1",
+        message: "Teşekkürler",
+        answersQuestion: false,
+      }),
+    );
+  });
+
+  it("plans with the mentor while no meeting is ahead", async () => {
+    const result = await openChat("r1");
+
+    expect(result.current.canPlan).toBe(true);
+    act(() => result.current.openPlanning());
+    expect(result.current.planWithMentor).toEqual({
+      mentorId: "mentor-1",
+      previous: newest,
+    });
+    expect(result.current.planWithMentee).toBeNull();
+  });
+
+  it("plans with the mentee from the mentor's side", async () => {
+    role = UserRole.Mentor;
+    vi.mocked(getPrograms).mockResolvedValue([]);
+    const result = await openChat("r1");
+
+    act(() => result.current.openPlanning());
+    expect(result.current.planWithMentee).toEqual(newest);
+    expect(result.current.planWithMentor).toBeNull();
+  });
+
+  it("does not find the chat of a teammate's request", async () => {
+    vi.mocked(getMentorRequests).mockResolvedValue([
+      request({ requesterId: "mentee-2" }),
+    ]);
+    const result = await openChat("r1");
+
+    expect(result.current.notFound).toBe(true);
+    expect(result.current.items).toEqual([]);
+    expect(result.current.canPlan).toBe(false);
   });
 });
 
@@ -302,7 +407,7 @@ describe("useMobileChat for a program thread", () => {
       subtitle: "Koordinatör · Burcu Şen",
     });
     expect(result.current.canAttach).toBe(false);
-    expect(getMentorRequest).not.toHaveBeenCalled();
+    expect(getMentorRequests).not.toHaveBeenCalled();
   });
 
   it("sends through the coordinator conversation", async () => {

@@ -14,6 +14,7 @@ import {
   MentorshipRequestSubmissionError,
   submitMentorshipRequest,
 } from "@/lib/mentorship-requests";
+import { menteeRequestFixture } from "@test/fixtures/mentee-home";
 import { mentorProfile } from "@test/fixtures/mentors";
 import { freezeDate, InLocale, renderWithQueryClient } from "@test/test-utils";
 
@@ -419,5 +420,55 @@ describe("MentorRequestDialog", () => {
     await user.click(screen.getByRole("button", { name: "Talebi gönder" }));
     await waitFor(() => expect(onSent).toHaveBeenCalledWith("req-1"));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("fills a new request in from the last one, and lets the topic change", async () => {
+    vi.mocked(submitMentorshipRequest).mockResolvedValue({
+      id: "req-2",
+      status: "PENDING",
+    });
+    // A need described on the way to another mentor is not what this chat is about.
+    writeNeedDraft({
+      topicId: "finance",
+      otherSummary: "",
+      situationId: "onboarding",
+      noneSummary: "",
+      goalIds: ["next-steps"],
+      goalNote: "",
+    });
+    const user = userEvent.setup();
+    renderWithQueryClient(
+      <MentorRequestDialog
+        mentor={mentorProfile}
+        slots={[]}
+        startup={startup}
+        previous={menteeRequestFixture({
+          supportArea: "Pazar araştırması",
+          summary: "Pazarı bilmiyoruz",
+          expectedOutcome: "Net bir plan",
+        })}
+        onClose={vi.fn()}
+        onSent={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByDisplayValue("Pazarı bilmiyoruz")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Net bir plan")).toBeInTheDocument();
+    expect(screen.getByText("Startup: Team TNT")).toBeInTheDocument();
+    const topic = screen.getByRole("combobox", { name: "Konu" });
+    expect(topic).toHaveValue("Pazar araştırması");
+
+    await user.selectOptions(topic, "MVP testi");
+    expect(screen.getByText("Konu: MVP testi")).toBeInTheDocument();
+    fillPreference(1, upcomingPreferenceDays()[0]?.value ?? "", "10:00");
+    await user.click(screen.getByRole("button", { name: "Talebi gönder" }));
+
+    expect(submitMentorshipRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        supportArea: "MVP testi",
+        summary: "Pazarı bilmiyoruz",
+        expectedOutcome: "Net bir plan",
+      }),
+    );
   });
 });

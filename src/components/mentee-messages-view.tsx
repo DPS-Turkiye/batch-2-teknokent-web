@@ -12,35 +12,35 @@ import {
 import { SharedFileCard } from "@/components/common/shared-file-card";
 import { UnreadBadge } from "@/components/common/unread-badge";
 import { AppShell } from "@/components/hoc/app-shell";
+import { PlanWithMentorDialog } from "@/components/mentors/plan-with-mentor-dialog";
+import {
+  AnsweringNote,
+  ChatEventLine,
+  ChatQuestionHeader,
+} from "@/components/mentorship/chat-entries";
 import {
   ProgramThreadList,
   ProgramThreadPane,
 } from "@/components/program-threads";
-import { RequestTopicTabs } from "@/components/request-topic-tabs";
 import { useMenteeMessages } from "@/hooks/use-mentee-messages";
 import { useTopicLabel } from "@/hooks/use-option-label";
 import type { MyAnnouncements } from "@/hooks/use-program-announcements";
 import type { ProgramThreads } from "@/hooks/use-program-threads";
-import type {
-  MentorshipRequest,
-  RequestMessage,
-} from "@/interfaces/mentorship-request";
+import type { RequestMessage } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import { DOCUMENT_UPLOAD_ACCEPT } from "@/lib/const";
 import { withoutSlotLines } from "@/lib/mentor-availability-days";
 import {
+  ChatEntryKind,
   searchThreads,
   sharedFileOf,
+  type ChatQuestion,
   type MentorshipThread,
 } from "@/lib/mentorship-messages";
 import { formatDayMonth, initials, relativeDayLabel } from "@/lib/utils";
 import { AppArea } from "@/types/app-area";
 
 const ACCENT = { strong: "#e86f22", soft: "#fdebdd" };
-
-function lastMessage(request: MentorshipRequest) {
-  return request.messages.at(-1) ?? null;
-}
 
 function timeLabel(value: string, locale: string) {
   const date = new Date(value);
@@ -61,7 +61,6 @@ function timeLabel(value: string, locale: string) {
 function ConversationList({
   threads,
   activeKey,
-  openId,
   isLoading,
   onSelect,
   programThreads,
@@ -71,9 +70,8 @@ function ConversationList({
 }: {
   threads: MentorshipThread[];
   activeKey: string | null;
-  openId: string | null;
   isLoading: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (key: string) => void;
   programThreads: ProgramThreads;
   announcements: MyAnnouncements;
   onOpenProgramThread: (id: string) => void;
@@ -84,8 +82,8 @@ function ConversationList({
   const [search, setSearch] = useState("");
   const topicLabel = useTopicLabel();
   const shown = useMemo(
-    () => searchThreads(threads, search, UserRole.Mentee, topicLabel, openId),
-    [threads, search, topicLabel, openId],
+    () => searchThreads(threads, search, UserRole.Mentee, topicLabel),
+    [threads, search, topicLabel],
   );
 
   return (
@@ -105,35 +103,32 @@ function ConversationList({
         <p className="px-6 py-5 text-xs text-[#666b75]">{t("loading")}</p>
       ) : shown.length ? (
         <ul>
-          {shown.map(({ thread, topic: request, opensId }) => {
-            const last = lastMessage(request);
+          {shown.map((thread) => {
+            const last = thread.messages.at(-1);
             const selected = thread.key === activeKey;
             return (
               <li key={thread.key}>
                 <button
                   type="button"
                   aria-current={selected ? "true" : undefined}
-                  onClick={() => onSelect(opensId)}
+                  onClick={() => onSelect(thread.key)}
                   className={`flex h-[79px] w-full items-center gap-3 px-6 py-3.5 text-left ${selected ? "bg-[#fdebdd]" : "hover:bg-[#fafafa]"}`}
                 >
                   <span
                     className={`grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold text-[#e86f22] ${selected ? "bg-[#ffdebf]" : "bg-[#f2f2f2]"}`}
                   >
-                    {initials(request.mentorName) || "MN"}
+                    {initials(thread.newest.mentorName) || "MN"}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start justify-between gap-2">
                       <strong className="truncate text-sm font-semibold text-[#1a1a1a]">
-                        {request.mentorName}
+                        {thread.newest.mentorName}
                       </strong>
                       {last ? (
                         <time className="shrink-0 text-[11px] text-[#666b75]">
                           {timeLabel(last.createdAt, locale)}
                         </time>
                       ) : null}
-                    </span>
-                    <span className="block truncate text-xs text-[#666b75]">
-                      {topicLabel(request.supportArea)}
                     </span>
                     <span className="flex items-center gap-2">
                       <span
@@ -175,14 +170,21 @@ function ConversationList({
 function MessageBubble({
   message,
   own,
+  question,
+  onAnswer,
 }: {
   message: RequestMessage;
   own: boolean;
+  question: ChatQuestion | null;
+  onAnswer: (requestId: string) => void;
 }) {
   const locale = useLocale();
   const file = sharedFileOf(message);
   return (
     <article className={`flex flex-col ${own ? "items-end" : "items-start"}`}>
+      {question ? (
+        <ChatQuestionHeader question={question} onAnswer={onAnswer} />
+      ) : null}
       {file?.documentId ? (
         <SharedFileCard documentId={file.documentId} name={file.name} />
       ) : (
@@ -205,9 +207,11 @@ function Conversation({
   messages: ReturnType<typeof useMenteeMessages>;
 }) {
   const t = useTranslations("messagesPage");
-  const topicLabel = useTopicLabel();
+  const tChat = useTranslations("generalChat");
   const fileInput = useRef<HTMLInputElement>(null);
+  const composer = useRef<HTMLInputElement>(null);
   const active = messages.active;
+  const answered = messages.answer.question;
   if (messages.announcements.active)
     return (
       <AnnouncementPane
@@ -232,95 +236,133 @@ function Conversation({
     );
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-white">
-      <header className="border-b border-[#e4e7ea] px-8 py-[17px]">
-        <h1 className="text-base font-semibold text-[#1a1a1a]">
-          {active.mentorName}
-        </h1>
-        <div className="mt-1 flex items-center gap-2">
-          <span className="text-[13px] text-[#666b75]">
-            {t("mentorOf", { area: topicLabel(active.supportArea) })}
-          </span>
-          <span className="rounded-full bg-[#fdebdd] px-2.5 py-1 text-[11px] font-medium text-[#e86f22]">
-            {t("activeMentorship")}
-          </span>
+      <header className="flex items-center justify-between gap-3 border-b border-[#e4e7ea] px-8 py-[17px]">
+        <div className="min-w-0">
+          <h1 className="truncate text-base font-semibold text-[#1a1a1a]">
+            {active.newest.mentorName}
+          </h1>
+          <div className="mt-1 flex items-center gap-2">
+            <span className="text-[13px] text-[#666b75]">{t("mentor")}</span>
+            {messages.isActiveMentorship ? (
+              <span className="rounded-full bg-[#fdebdd] px-2.5 py-1 text-[11px] font-medium text-[#e86f22]">
+                {t("activeMentorship")}
+              </span>
+            ) : null}
+          </div>
         </div>
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {messages.canPlan ? (
+          <button
+            type="button"
+            onClick={messages.openPlanning}
+            className="shrink-0 rounded-full border border-[#e86f22] px-4 py-2 text-[13px] font-semibold text-[#e86f22] hover:bg-[#fdebdd]"
+          >
+            {tChat("planMeeting")}
+          </button>
+        ) : null}
       </header>
-      <RequestTopicTabs
-        topics={messages.topics}
-        accent={ACCENT}
-        onSelect={messages.select}
-        className="px-8"
-      />
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex-1 space-y-4 overflow-y-auto px-8 py-6">
-          {active.messages.length ? (
-            active.messages.map((message) => (
+          {messages.entries.map((entry) =>
+            entry.kind === ChatEntryKind.Event ? (
+              <ChatEventLine key={entry.id} entry={entry} />
+            ) : (
               <MessageBubble
-                key={message.id}
-                message={message}
-                own={message.authorId === messages.viewerUserId}
+                key={entry.id}
+                message={entry.message}
+                own={entry.message.authorId === messages.viewerUserId}
+                question={entry.question}
+                onAnswer={(requestId) => {
+                  messages.answer.start(requestId);
+                  composer.current?.focus();
+                }}
               />
-            ))
-          ) : (
+            ),
+          )}
+          {active.messages.length ? null : (
             <p className="text-xs text-[#666b75]">{t("emptyThread")}</p>
           )}
         </div>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void messages.messageForm.sendReply();
-          }}
-          className="flex items-center gap-3 border-t border-[#e4e7ea] px-8 py-6"
-        >
-          <div className="flex h-9 min-w-0 flex-1 items-center rounded-full bg-[#f7f7f7] px-4">
-            <input
-              value={messages.messageForm.reply}
-              onChange={(event) =>
-                messages.messageForm.setReply(event.target.value)
-              }
-              placeholder={t("placeholder")}
-              className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#666b75]"
-            />
-            <button
-              type="button"
-              onClick={() => fileInput.current?.click()}
-              disabled={messages.fileUpload.isPending}
-              aria-label={t("shareFile")}
-              className="text-[#666b75] disabled:opacity-50"
-            >
-              <Paperclip className="size-[17px]" />
-            </button>
-            <input
-              ref={fileInput}
-              type="file"
-              accept={DOCUMENT_UPLOAD_ACCEPT}
-              className="hidden"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) messages.fileUpload.mutate(file);
-                event.target.value = "";
-              }}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={
-              !messages.messageForm.reply.trim() ||
-              messages.messageForm.isSending
-            }
-            className="h-9 rounded-full bg-[#e86f22] px-[18px] text-[13px] font-semibold text-white disabled:opacity-50"
+        {answered ? (
+          <AnsweringNote
+            question={answered}
+            onCancel={messages.answer.cancel}
+            className="border-t border-[#e4e7ea] px-8 pt-3"
+          />
+        ) : null}
+        {messages.canWrite ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void messages.messageForm.sendReply();
+            }}
+            className={`flex items-center gap-3 px-8 ${answered ? "pb-6 pt-3" : "border-t border-[#e4e7ea] py-6"}`}
           >
-            {t("send")}
-          </button>
-        </form>
+            <div className="flex h-9 min-w-0 flex-1 items-center rounded-full bg-[#f7f7f7] px-4">
+              <input
+                ref={composer}
+                value={messages.messageForm.reply}
+                onChange={(event) =>
+                  messages.messageForm.setReply(event.target.value)
+                }
+                placeholder={t("placeholder")}
+                className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[#666b75]"
+              />
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                disabled={messages.fileUpload.isPending}
+                aria-label={t("shareFile")}
+                className="text-[#666b75] disabled:opacity-50"
+              >
+                <Paperclip className="size-[17px]" />
+              </button>
+              <input
+                ref={fileInput}
+                type="file"
+                accept={DOCUMENT_UPLOAD_ACCEPT}
+                className="hidden"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) messages.fileUpload.mutate(file);
+                  event.target.value = "";
+                }}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={
+                !messages.messageForm.reply.trim() ||
+                messages.messageForm.isSending
+              }
+              className="h-9 rounded-full bg-[#e86f22] px-[18px] text-[13px] font-semibold text-white disabled:opacity-50"
+            >
+              {t("send")}
+            </button>
+          </form>
+        ) : (
+          <p className="border-t border-[#e4e7ea] px-8 py-6 text-[13px] text-[#666b75]">
+            {tChat("closedForMentee")}
+          </p>
+        )}
       </div>
+      {messages.planning ? (
+        <PlanWithMentorDialog
+          mentorId={messages.planning.mentorId}
+          previous={messages.planning.previous}
+          onClose={messages.closePlanning}
+        />
+      ) : null}
     </section>
   );
 }
 
 export function MenteeMessagesView() {
   const params = useSearchParams();
-  const messages = useMenteeMessages(params.get("conversation"));
+  const messages = useMenteeMessages(
+    params.get("conversation"),
+    params.get("request"),
+  );
   return (
     <AppShell active={AppArea.Meetings} menteeHome>
       {messages.error ? (
@@ -334,9 +376,8 @@ export function MenteeMessagesView() {
           activeKey={
             messages.programThreads.active || messages.announcements.active
               ? null
-              : (messages.activeThread?.key ?? null)
+              : (messages.active?.key ?? null)
           }
-          openId={messages.activeId}
           isLoading={messages.isLoading}
           onSelect={messages.select}
           programThreads={messages.programThreads}

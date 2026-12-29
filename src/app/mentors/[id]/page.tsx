@@ -7,18 +7,8 @@ import { MentorDetailView } from "@/components/mentors/mentor-detail-view";
 import { MentorUnavailable } from "@/components/mentors/mentor-unavailable";
 import { useAppSession } from "@/components/providers/session-provider";
 import { useMentorPage, useStartupContext } from "@/hooks/use-mentor-pages";
-import type { StartupContext } from "@/interfaces/startup";
+import { NO_STARTUP } from "@/lib/client/startup-context";
 import { AppArea } from "@/types/app-area";
-
-const NO_STARTUP: StartupContext = {
-  organizationId: "",
-  name: "",
-  summary: "",
-  sector: "",
-  stage: "",
-  technologies: [],
-  confirmedProfile: false,
-};
 
 export default function MentorDetailPage() {
   const { id } = useParams<{ id: string }>();

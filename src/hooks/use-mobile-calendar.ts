@@ -9,6 +9,7 @@ import { MEETING_PROPOSALS_QUERY_KEY } from "@/hooks/use-meeting-proposals";
 import { useMeetings } from "@/hooks/use-meetings";
 import { useMemberProgramEvents } from "@/hooks/use-member-program-events";
 import { mentorshipRequestsQueryKey } from "@/hooks/use-mentorship-requests";
+import { messagingRoleFor } from "@/hooks/use-mobile-messages";
 import { useMobileTexts } from "@/hooks/use-mobile-texts";
 import { ORGANIZATION_MEMBERS_QUERY_KEY } from "@/hooks/use-organization-members";
 import { MobileConversationKind } from "@/interfaces/mobile";
@@ -17,6 +18,7 @@ import { monthLabel } from "@/lib/calendar";
 import { getMyMeetingProposals } from "@/lib/client/meeting-proposals";
 import { getMentorRequests } from "@/lib/client/mentor-requests";
 import { getOrganizationMembersById } from "@/lib/client/organization-members";
+import { isChatParticipant } from "@/lib/mentorship-messages";
 import { mobileChatHref } from "@/lib/mobile";
 import {
   agendaDays,
@@ -63,11 +65,13 @@ export function useMobileCalendar() {
   const range = useMemo(() => eventRangeFor(month), [month]);
   const meetings = useMeetings({ pollPendingLinks: true });
   const events = useMemberProgramEvents(range);
+  const role = messagingRoleFor(session?.role);
+  const viewerId = session?.userId ?? "";
   // Mentors see meetings by startup and topic; without the requests they fall back to the agenda.
+  // Mentees only get the chat link of their own requests from them.
   const requests = useQuery({
-    queryKey: mentorshipRequestsQueryKey(UserRole.Mentor),
-    queryFn: () => getMentorRequests(UserRole.Mentor),
-    enabled: isMentor,
+    queryKey: mentorshipRequestsQueryKey(role),
+    queryFn: () => getMentorRequests(role),
   });
   const proposals = useQuery({
     queryKey: [...MEETING_PROPOSALS_QUERY_KEY, "mine"],
@@ -117,6 +121,12 @@ export function useMobileCalendar() {
   const next = nextEntry(entries, now);
   const open = entries.find((entry) => entry.id === openId) ?? null;
   const requestId = open?.meeting?.mentorshipRequestId ?? open?.requestId;
+  const isOwnChat =
+    isMentor ||
+    (requests.data ?? []).some(
+      (request) =>
+        request.id === requestId && isChatParticipant(request, role, viewerId),
+    );
   const organizationId = open?.meeting?.organizationId ?? "";
   const members = useQuery({
     queryKey: [...ORGANIZATION_MEMBERS_QUERY_KEY, organizationId],
@@ -143,9 +153,10 @@ export function useMobileCalendar() {
             : null,
           canJoin: canJoin(open, now),
           isOver: open.endsAt <= now,
-          messageHref: requestId
-            ? mobileChatHref(MobileConversationKind.Mentorship, requestId)
-            : null,
+          messageHref:
+            requestId && isOwnChat
+              ? mobileChatHref(MobileConversationKind.Mentorship, requestId)
+              : null,
           mentor: isMentor
             ? mentorEntryDetail({
                 entry: open,

@@ -1609,12 +1609,6 @@
       "preferredSlots": "Preferred times"
     }
   },
-  "conversation": {
-    "empty": "No messages yet.",
-    "placeholder": "Write your message...",
-    "sending": "Sending...",
-    "send": "Send"
-  },
   "documentChecklist": {
     "title": "Requested documents",
     "loading": "Loading requested documents…",
@@ -1639,7 +1633,7 @@
     "completed": "completed mentorships",
     "openChat": "Open messages",
     "message": "Send a message",
-    "messageLocked": "Messaging opens once the mentor accepts your request.",
+    "messageLocked": "Messaging opens once you send this mentor a request.",
     "whyTitle": "Why was this mentor suggested to you?",
     "whyFallback": "{name}'s expertise matches your need.",
     "infoTitle": "Mentorship details",
@@ -1704,7 +1698,9 @@
     "cancel": "Cancel",
     "sending": "Sending…",
     "send": "Send request",
-    "meetingCapFull": "The mentor's week or month for the time you chose is full. Pick another day and time."
+    "meetingCapFull": "The mentor's week or month for the time you chose is full. Pick another day and time.",
+    "startup": "Startup: {name}",
+    "topicPick": "Topic"
   },
   "mentorRequestBlock": {
     "badge": {
@@ -2031,14 +2027,36 @@
     "loading": "Loading…",
     "noMessages": "No messages yet",
     "noMatch": "No conversations match your search.",
-    "locked": "Messaging opens once a mentorship is accepted.",
+    "locked": "Your conversation opens here once you send a mentor a request.",
     "pick": "Pick a conversation.",
-    "mentorOf": "{area} mentor",
     "activeMentorship": "Active mentorship",
-    "emptyThread": "No messages in this mentorship yet.",
+    "emptyThread": "No messages in this conversation yet.",
     "placeholder": "Write a message…",
     "shareFile": "Share a file",
-    "send": "Send"
+    "send": "Send",
+    "mentor": "Mentor"
+  },
+  "generalChat": {
+    "event": {
+      "requested": "New request: {topic} · {date}",
+      "meetingPlanned": "Meeting planned · {date}",
+      "accepted": "Request accepted · {date}",
+      "declined": "Request declined · {date}",
+      "withdrawn": "Request withdrawn · {date}"
+    },
+    "question": "Question about {topic}",
+    "answer": "Answer",
+    "answering": "You are answering the question about {topic}.",
+    "cancelAnswer": "Cancel",
+    "planMeeting": "Plan a meeting",
+    "closedForMentee": "You can write again once you send a new request.",
+    "closedForMentor": "You can write again once this person sends a new request.",
+    "plan": {
+      "loading": "Loading…",
+      "unavailableTitle": "You can't send a request right now",
+      "unavailableBody": "This mentor is no longer open to your requests.",
+      "close": "Close"
+    }
   },
   "programThreads": {
     "label": "Program messages",
@@ -3308,7 +3326,7 @@
     "conversations": "Conversations",
     "search": "Search mentees or startups",
     "loading": "Loading...",
-    "noConversations": "Conversations show up here once there's an open mentorship request.",
+    "noConversations": "Conversations show up here once you get a mentorship request.",
     "noMatch": "No conversations match your search.",
     "noMessageYet": "No messages yet",
     "menteeFallback": "Mentee",
@@ -3318,11 +3336,10 @@
     "backToList": "Back to conversations",
     "thread": "Message history",
     "shareFile": "Share a file",
-    "planMeeting": "Plan a meeting",
     "relatedMentorship": "Mentorship · {name}",
     "noMeeting": "No meeting planned",
     "openMentorship": "Go to the mentorship →",
-    "noMessages": "No messages in this mentorship yet.",
+    "noMessages": "No messages in this conversation yet.",
     "proposeHint": "Suggesting another time? A time written in a message can't be accepted; suggest it here and the startup accepts it and you are notified:",
     "proposeLink": "Propose my own time",
     "placeholder": "Write a message…",
@@ -6228,7 +6245,6 @@
     },
     "chat": {
       "back": "Back to messages",
-      "topics": "Topics",
       "detail": "Details",
       "loadError": "Couldn't load messages.",
       "notFound": "Conversation not found.",
@@ -6243,8 +6259,7 @@
       "send": "Send",
       "sharedFile": "Shared file",
       "read": "Read",
-      "announcementsReadOnly": "Announcements are read-only; you can write to the coordinator in the Program conversation.",
-      "closed": "This conversation is closed; no new messages can be sent."
+      "announcementsReadOnly": "Announcements are read-only; you can write to the coordinator in the Program conversation."
     },
     "calendar": {
       "title": "Calendar",

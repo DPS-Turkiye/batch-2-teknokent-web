@@ -22,6 +22,9 @@ const meetings = [
   }),
 ];
 
+vi.mock("@/components/providers/session-provider", () => ({
+  useSession: () => ({ session: { userId: "mentee-1" } }),
+}));
 vi.mock("@/hooks/use-dashboard-data", () => ({
   useDashboardData: () => dashboard,
 }));

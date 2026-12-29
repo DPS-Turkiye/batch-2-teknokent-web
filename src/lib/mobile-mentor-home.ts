@@ -175,12 +175,14 @@ export function mentorStartupRows(
 
 export function mentorMessagePreviews(
   requests: MentorshipRequest[],
+  viewerId: string,
   texts: MobileTexts,
   now = new Date(),
 ): MentorMessagePreview[] {
   return groupedMentorshipConversations(
     requests.filter((request) => request.messages.length > 0),
     UserRole.Mentor,
+    viewerId,
     texts,
     now,
   )

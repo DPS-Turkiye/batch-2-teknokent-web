@@ -5,17 +5,19 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { useSession } from "@/components/providers/session-provider";
+import { useChatAnswer } from "@/hooks/use-chat-answer";
 import { COORDINATOR_CONVERSATIONS_QUERY_KEY } from "@/hooks/use-coordinator-messages";
 import { useMeetings } from "@/hooks/use-meetings";
 import {
   mentorshipRequestsQueryKey,
-  useMarkRequestRead,
+  useMarkChatRead,
   useRequestFileUpload,
 } from "@/hooks/use-mentorship-requests";
 import { messagingRoleFor } from "@/hooks/use-mobile-messages";
 import { useMobileTexts } from "@/hooks/use-mobile-texts";
 import { ANNOUNCEMENTS_QUERY_KEY } from "@/hooks/use-program-announcements";
 import { PROGRAMS_QUERY_KEY } from "@/hooks/use-programs";
+import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { MobileConversationKind } from "@/interfaces/mobile";
 import { UserRole } from "@/interfaces/session";
 import {
@@ -24,7 +26,6 @@ import {
   sendCoordinatorMessage,
 } from "@/lib/client/coordinator-conversations";
 import {
-  getMentorRequest,
   getMentorRequests,
   postMentorMessage,
   replyToMentorRequest,
@@ -32,10 +33,14 @@ import {
 import { getMyAnnouncements } from "@/lib/client/program-announcements";
 import { getPrograms } from "@/lib/client/programs";
 import {
-  isMeetingEnded,
-  mentorshipRequestAllowsMessaging,
-  pickRequestMeeting,
-} from "@/lib/mentorship-workspace";
+  canPlanMeeting,
+  lastWrittenRequest,
+  mentorshipThreads,
+  messagingRequest,
+  threadMeeting,
+  threadWithRequest,
+} from "@/lib/mentorship-messages";
+import { isMeetingEnded } from "@/lib/mentorship-workspace";
 import { MOBILE_CALENDAR, MOBILE_MESSAGES } from "@/lib/mobile";
 import { programNameFor } from "@/lib/mobile-mentor-home";
 import {
@@ -45,7 +50,6 @@ import {
   mentorshipConversation,
   nextMeetingStrip,
   programChatItems,
-  threadTopics,
 } from "@/lib/mobile-messages";
 import { POLL_INTERVAL, polling } from "@/lib/poll";
 import {
@@ -56,13 +60,12 @@ import { initials } from "@/lib/utils";
 
 export const MAX_CHAT_MESSAGE_LENGTH = 4000;
 
-const mentorshipRequestKey = (id: string) => ["mentorship-request", id];
-
 export function useMobileChat(kind: MobileConversationKind, id: string) {
   const queryClient = useQueryClient();
   const { session } = useSession();
   const texts = useMobileTexts();
   const { t, locale } = texts;
+  const tChat = useTranslations("generalChat");
   const tAnnouncements = useTranslations("announcements");
   const role = messagingRoleFor(session?.role);
   const viewerId = session?.userId ?? "";
@@ -71,12 +74,27 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
   const isAnnouncement = kind === MobileConversationKind.Announcement;
   const [draft, setDraft] = useState("");
 
-  const request = useQuery({
-    queryKey: mentorshipRequestKey(id),
-    queryFn: () => getMentorRequest(id),
+  const [isPlanning, setIsPlanning] = useState(false);
+
+  // The list Mesajlar shows: the chat holds every request with this person, not just the linked one.
+  const requests = useQuery({
+    queryKey: mentorshipRequestsQueryKey(role),
+    queryFn: () => getMentorRequests(role),
     enabled: isMentorship,
     ...polling(POLL_INTERVAL.chat),
   });
+  const thread = useMemo(
+    () =>
+      isMentorship
+        ? threadWithRequest(
+            mentorshipThreads(requests.data ?? [], role, viewerId),
+            id,
+          )
+        : null,
+    [isMentorship, requests.data, role, viewerId, id],
+  );
+  const answer = useChatAnswer(thread);
+  const writesTo = thread ? messagingRequest(thread) : null;
   const programs = useQuery({
     queryKey: COORDINATOR_CONVERSATIONS_QUERY_KEY,
     queryFn: () => getCoordinatorConversations(),
@@ -107,14 +125,8 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
     enabled: isMentorship && role === UserRole.Mentor,
     retry: false,
   });
-  // The same list Mesajlar shows, so switching topics needs no extra request.
-  const siblings = useQuery({
-    queryKey: mentorshipRequestsQueryKey(role),
-    queryFn: () => getMentorRequests(role),
-    enabled: isMentorship,
-  });
   const meetings = useMeetings();
-  const upload = useRequestFileUpload(isMentorship ? id : null, role);
+  const upload = useRequestFileUpload(writesTo?.id ?? null, role);
 
   const refreshLists = () => {
     void queryClient.invalidateQueries({
@@ -125,7 +137,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
     });
   };
 
-  useMarkRequestRead(isMentorship ? (request.data ?? null) : null, role);
+  useMarkChatRead(thread, role);
 
   // Opening a program thread marks it read on the server; the list only needs refreshing.
   const program = programs.data?.find((item) => item.id === id) ?? null;
@@ -144,15 +156,27 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
         await sendCoordinatorMessage(id, body);
         return;
       }
-      const post =
-        role === UserRole.Mentor ? postMentorMessage : replyToMentorRequest;
-      queryClient.setQueryData(
-        mentorshipRequestKey(id),
-        await post({ id, message: body }),
+      const target = answer.question?.requestId ?? writesTo?.id;
+      if (!target) return;
+      const message = { id: target, message: body };
+      const updated =
+        role === UserRole.Mentor
+          ? await postMentorMessage(message)
+          : await replyToMentorRequest({
+              ...message,
+              answersQuestion: answer.question !== null,
+            });
+      queryClient.setQueryData<MentorshipRequest[]>(
+        mentorshipRequestsQueryKey(role),
+        (list) =>
+          list?.map((request) =>
+            request.id === updated.id ? updated : request,
+          ),
       );
     },
     onSuccess: () => {
       setDraft("");
+      answer.cancel();
       if (!isMentorship) {
         void queryClient.invalidateQueries({
           queryKey: [...COORDINATOR_CONVERSATIONS_QUERY_KEY, "messages", id],
@@ -163,12 +187,12 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
   });
 
   const header = useMemo(() => {
-    if (isMentorship && request.data) {
-      const conversation = mentorshipConversation(request.data, role, texts);
+    if (thread) {
+      const conversation = mentorshipConversation(thread, role, texts);
       const programName = conversation.isStartup
         ? programNameFor(
             startupPrograms.data ?? [],
-            request.data.organizationId,
+            thread.newest.organizationId,
             viewerId,
           )
         : null;
@@ -176,12 +200,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
         name: conversation.name,
         initials: conversation.initials,
         isStartup: conversation.isStartup,
-        subtitle: mentorshipChatSubtitle(
-          request.data,
-          role,
-          texts,
-          programName,
-        ),
+        subtitle: mentorshipChatSubtitle(conversation, programName),
       };
     }
     if (isAnnouncement && announcementThread) {
@@ -213,11 +232,10 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
     }
     return null;
   }, [
-    isMentorship,
     isProgram,
     isAnnouncement,
     announcementThread,
-    request.data,
+    thread,
     program,
     role,
     startupPrograms.data,
@@ -234,9 +252,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
         : [];
     }
     if (isMentorship) {
-      return request.data
-        ? mentorshipChatItems(request.data, role, viewerId, locale)
-        : [];
+      return thread ? mentorshipChatItems(thread, role, viewerId, locale) : [];
     }
     return programChatItems(
       programMessages.data ?? [],
@@ -247,7 +263,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
     isAnnouncement,
     announcementThread,
     isMentorship,
-    request.data,
+    thread,
     role,
     viewerId,
     programMessages.data,
@@ -255,10 +271,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
     locale,
   ]);
 
-  const meeting =
-    isMentorship && request.data
-      ? pickRequestMeeting(meetings.data ?? [], request.data)
-      : null;
+  const meeting = thread ? threadMeeting(meetings.data ?? [], thread) : null;
   const strip =
     meeting && !isMeetingEnded(meeting)
       ? {
@@ -270,12 +283,12 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
   const isLoading = isAnnouncement
     ? announcements.isLoading
     : isMentorship
-      ? request.isLoading
+      ? requests.isLoading
       : programs.isLoading || programMessages.isLoading;
   const isError = isAnnouncement
     ? Boolean(announcements.error)
     : isMentorship
-      ? Boolean(request.error)
+      ? Boolean(requests.error)
       : Boolean(programMessages.error);
 
   const submit = () => {
@@ -292,19 +305,28 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
       ? null
       : isAnnouncement
         ? t("chat.announcementsReadOnly")
-        : t("chat.closed"),
-    canSend: isMentorship
-      ? Boolean(
-          request.data && mentorshipRequestAllowsMessaging(request.data.status),
-        )
-      : isProgram,
+        : role === UserRole.Mentor
+          ? tChat("closedForMentor")
+          : tChat("closedForMentee"),
+    canSend: isProgram || writesTo !== null,
+    answer,
+    canAnswer: role === UserRole.Mentee,
+    // As on the desktop: a mentor plans with people they can write to.
+    canPlan:
+      thread !== null &&
+      (role === UserRole.Mentee || writesTo !== null) &&
+      !meetings.isLoading &&
+      canPlanMeeting(meetings.data ?? [], thread),
+    openPlanning: () => setIsPlanning(true),
+    closePlanning: () => setIsPlanning(false),
+    planWithMentee: isPlanning && role === UserRole.Mentor ? writesTo : null,
+    planWithMentor:
+      isPlanning && thread && role === UserRole.Mentee
+        ? { mentorId: thread.key, previous: lastWrittenRequest(thread) }
+        : null,
     attach: (file: File) => upload.mutate(file),
     draft,
     header,
-    topics:
-      isMentorship && request.data
-        ? threadTopics(siblings.data ?? [], request.data, role, texts)
-        : [],
     isError,
     isLoading,
     isSending: send.isPending,
@@ -312,7 +334,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
     items,
     notFound: !isLoading && !isError && !header,
     retry: () => {
-      void request.refetch();
+      void requests.refetch();
       void programMessages.refetch();
       void announcements.refetch();
     },

@@ -11,8 +11,13 @@ import {
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
-import { mentorshipThreads, topicTabs } from "@/lib/mentorship-messages";
+import {
+  chatEntries,
+  mentorshipThreads,
+  type MentorshipThread,
+} from "@/lib/mentorship-messages";
 import { MentorshipFormat } from "@/types/mentor-request";
+import { chatMessage, chatThread } from "@test/fixtures/chat-threads";
 import {
   coordinatorConversation,
   coordinatorMessage,
@@ -30,6 +35,12 @@ vi.mock("@/components/hoc/app-shell", () => ({
 
 vi.mock("@/hooks/use-mentor-messages", () => ({
   useMentorMessages: vi.fn(),
+}));
+
+vi.mock("@/components/mentor-dashboard/plan-with-mentee-dialog", () => ({
+  PlanWithMenteeDialog: ({ request }: { request: MentorshipRequest }) => (
+    <p>plan for {request.id}</p>
+  ),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -104,6 +115,7 @@ const sendMessage = vi
   .mockResolvedValue(undefined);
 const setMessage = vi.fn<MessageForm["setMessage"]>();
 const shareFile = vi.fn<MentorMessages["fileUpload"]["mutate"]>();
+const openPlanning = vi.fn();
 const backToList = vi.fn<MentorMessages["backToList"]>();
 
 function meeting(): MeetingItem {
@@ -116,21 +128,36 @@ function meeting(): MeetingItem {
   };
 }
 
-/** Two accepted mentorships, the first one open, with an empty composer. */
-function mockMessages(overrides: Partial<MentorMessages> = {}) {
-  const first = conversation("r1", "Döngü", "Gülse Buran");
-  const threads = mentorshipThreads(
-    [first, conversation("r2", "Atlas AI", "Emir Kaplan")],
+function openChat(overrides: Partial<MentorshipRequest> = {}) {
+  return chatThread(
     UserRole.Mentor,
+    conversation("r1", "Döngü", "Gülse Buran", overrides),
   );
+}
+
+/** Two chats, the first one open, with an empty composer. */
+function mockMessages(
+  overrides: Partial<MentorMessages> = {},
+  open: MentorshipThread = openChat(),
+) {
   const value: MentorMessages = {
-    active: first,
-    activeId: "r1",
+    active: open,
     activeMeeting: meeting(),
+    awaitingRequest: null,
+    canPlan: false,
+    canWrite: true,
+    entries: chatEntries(open, UserRole.Mentor),
     meetingLabel: "Sonraki görüşme 14 Eyl · 14:00",
-    activeThread: threads[0] ?? null,
-    threads,
-    topics: [],
+    planningRequest: null,
+    openPlanning,
+    closePlanning: vi.fn(),
+    threads: [
+      open,
+      chatThread(
+        UserRole.Mentor,
+        conversation("r2", "Atlas AI", "Emir Kaplan"),
+      ),
+    ],
     error: null,
     fileUpload: idleMutation({ mutate: shareFile }),
     isLoading: false,
@@ -196,60 +223,110 @@ describe("MentorMessagesPage", () => {
     expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
   });
 
-  it("lists accepted mentorships as conversations", () => {
+  it("lists each person with their startup under the name", () => {
     mockMessages();
     render(<MentorMessagesPage />);
 
-    expect(within(list()).getByText("Döngü")).toBeInTheDocument();
-    expect(
-      within(list()).getByText("Gülse Buran · Product & UX Design"),
-    ).toBeInTheDocument();
+    const row = within(list()).getByRole("button", { name: /Gülse Buran/ });
+    expect(within(row).getByText("Döngü")).toBeInTheDocument();
     expect(within(list()).getByText("Atlas AI")).toBeInTheDocument();
   });
 
-  it("lists a team once, with a tab per topic and the unread of all of them", async () => {
-    const user = userEvent.setup();
-    const design = conversation("r1", "Döngü", "Gülse Buran", {
-      organizationId: "org-r1",
-    });
-    const funding = conversation("r2", "Döngü", "Emir Kaplan", {
-      organizationId: "org-r1",
+  it("lists a person once with every request in one chat, and their teammate apart", () => {
+    const design = conversation("r1", "Döngü", "Gülse Buran");
+    const funding = conversation("r2", "Döngü", "Gülse Buran", {
+      requesterId: design.requesterId,
       supportArea: "Yatırım",
-      createdAt: "2026-09-07T09:00:00.000Z",
-      messages: [],
+      createdAt: "2026-09-09T09:00:00.000Z",
+      messages: [
+        chatMessage("late", "2026-09-10T09:00:00.000Z", {
+          authorId: design.requesterId,
+        }),
+      ],
     });
-    const threads = mentorshipThreads([design, funding], UserRole.Mentor);
-    mockMessages({
-      active: design,
-      activeThread: threads[0] ?? null,
-      threads,
-      topics: topicTabs([design, funding], "r1", UserRole.Mentor, {
-        locale: "tr",
-        topicLabel: (value) => value,
-      }),
-    });
+    const mate = conversation("r3", "Döngü", "Emir Kaplan");
+    const threads = mentorshipThreads(
+      [design, funding, mate],
+      UserRole.Mentor,
+      VIEWER,
+    );
+    mockMessages({ threads }, threads[0]);
     render(<MentorMessagesPage />);
 
-    const row = within(list()).getByRole("button", { name: /Döngü/ });
-    expect(row).toHaveAttribute("aria-current", "true");
+    const rows = within(list()).getAllByRole("button", { name: /Döngü/ });
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveAttribute("aria-current", "true");
+    expect(rows[0]).toHaveTextContent(/Gülse Buran.*Mesaj late/);
     expect(
-      within(row).getByRole("img", { name: "1 okunmamış mesaj" }),
+      within(list()).getByRole("img", { name: "2 okunmamış mesaj" }),
     ).toBeInTheDocument();
-
-    const topics = within(screen.getByRole("navigation", { name: "Konular" }));
-    await user.click(topics.getByRole("button", { name: "Yatırım" }));
-    expect(select).toHaveBeenCalledWith("r2");
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(
+      within(thread()).getByText("Yeni talep: Yatırım · 9 Eyl"),
+    ).toBeInTheDocument();
+    expect(within(thread()).getByText("Mesaj late")).toBeInTheDocument();
+    expect(
+      within(thread()).getByText("Yeni prototipi yükledim."),
+    ).toBeInTheDocument();
   });
 
-  it("names a personal team's row after the person", () => {
-    const solo = conversation("r1", "", "Gülse Buran", {
-      organizationName: null,
-    });
-    mockMessages({ threads: mentorshipThreads([solo], UserRole.Mentor) });
+  it("names a person without a startup once", () => {
+    mockMessages({ threads: [openChat({ organizationName: null })] });
     render(<MentorMessagesPage />);
 
-    expect(within(list()).getByText("Gülse Buran")).toBeInTheDocument();
-    expect(within(list()).getByText("Product & UX Design")).toBeInTheDocument();
+    expect(within(list()).getAllByText("Gülse Buran")).toHaveLength(1);
+    expect(within(list()).queryByText("Döngü")).not.toBeInTheDocument();
+  });
+
+  it("only reads a chat with someone the mentor refused", () => {
+    mockMessages({ canWrite: false });
+    render(<MentorMessagesPage />);
+
+    expect(
+      screen.getByText(
+        "Bu kişi yeni bir talep gönderince tekrar yazabilirsin.",
+      ),
+    ).toBeInTheDocument();
+    for (const name of ["Gönder", "Dosya paylaş", "Görüşme planla"]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it("offers Görüşme planla when a meeting can be planned, and opens its popup", async () => {
+    const user = userEvent.setup();
+    mockMessages({ canPlan: true });
+    const { rerender } = render(<MentorMessagesPage />);
+
+    await user.click(screen.getByRole("button", { name: "Görüşme planla" }));
+    expect(openPlanning).toHaveBeenCalledTimes(1);
+
+    mockMessages({ planningRequest: conversation("r1", "Döngü", "Gülse") });
+    rerender(<MentorMessagesPage />);
+    expect(screen.getByText("plan for r1")).toBeInTheDocument();
+  });
+
+  it("shows the mentor which request their question was about, without an answer button", () => {
+    mockMessages(
+      {},
+      openChat({
+        supportArea: "Yatırım",
+        status: MentorshipRequestStatus.MoreInfoRequested,
+        messages: [
+          chatMessage("q", "2026-09-10T09:00:00.000Z", {
+            authorId: VIEWER,
+            messageType: MentorshipRequestMessageType.MentorQuestion,
+          }),
+        ],
+      }),
+    );
+    render(<MentorMessagesPage />);
+
+    expect(
+      within(thread()).getByText("Yatırım talebi için soru"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Yanıtla/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("previews the latest message in each conversation", () => {
@@ -265,14 +342,12 @@ describe("MentorMessagesPage", () => {
     mockMessages({
       threads: [],
       active: null,
-      activeId: null,
-      activeThread: null,
     });
     render(<MentorMessagesPage />);
 
     expect(
       screen.getByText(
-        "Açık bir mentorluk talebi olunca konuşmalar burada görünür.",
+        "Bir mentorluk talebi geldiğinde konuşmalar burada görünür.",
       ),
     ).toBeInTheDocument();
   });
@@ -306,10 +381,13 @@ describe("MentorMessagesPage", () => {
     expect(picture()).toHaveAccessibleName("Gülse Buran profilini aç");
     expect(picture()).toHaveAttribute("href", "/people/mentee-r1");
 
-    mockMessages({
-      active: conversation("r2", "Atlas AI", "Emir Kaplan"),
-      activeId: "r2",
-    });
+    mockMessages(
+      {},
+      chatThread(
+        UserRole.Mentor,
+        conversation("r2", "Atlas AI", "Emir Kaplan"),
+      ),
+    );
     rerender(<MentorMessagesPage />);
     expect(picture()).not.toBeInTheDocument();
   });
@@ -338,7 +416,7 @@ describe("MentorMessagesPage", () => {
       within(list()).getByRole("button", { name: /Emir Kaplan/ }),
     );
 
-    expect(select).toHaveBeenCalledWith("r2");
+    expect(select).toHaveBeenCalledWith("mentee-r2");
   });
 
   it("renders the thread and marks the mentor's own messages", () => {
@@ -364,9 +442,8 @@ describe("MentorMessagesPage", () => {
   });
 
   it("points to proposing a time while the request still waits for the mentor", () => {
-    const waiting = conversation("r1", "Döngü", "Gülse Buran");
     mockMessages({
-      active: { ...waiting, status: MentorshipRequestStatus.Pending },
+      awaitingRequest: conversation("r1", "Döngü", "Gülse Buran"),
     });
     const { unmount } = render(<MentorMessagesPage />);
 
@@ -418,25 +495,22 @@ describe("MentorMessagesPage", () => {
   });
 
   it("shows each side's file on its own side and opens it", async () => {
-    const file = (id: string, authorId: string, fileName: string) => ({
-      id,
-      authorId,
-      authorName: "Yazan",
-      messageType: MentorshipRequestMessageType.MentorMessage,
-      body: `Dosya paylaşıldı: ${fileName}`,
-      createdAt: "2026-11-14T09:00:00Z",
-      documentId: `document-${id}`,
-      fileName,
-    });
-    mockMessages({
-      active: {
-        ...conversation("r1", "Döngü", "Gülse Buran"),
+    const file = (id: string, authorId: string, fileName: string) =>
+      chatMessage(id, "2026-11-14T09:00:00Z", {
+        authorId,
+        body: `Dosya paylaşıldı: ${fileName}`,
+        documentId: `document-${id}`,
+        fileName,
+      });
+    mockMessages(
+      {},
+      openChat({
         messages: [
           file("m1", VIEWER, "benim.pdf"),
-          file("m2", "requester-r1", "onun.xlsx"),
+          file("m2", "mentee-r1", "onun.xlsx"),
         ],
-      },
-    });
+      }),
+    );
     render(<MentorMessagesPage />);
 
     const own = screen.getByRole("button", {
@@ -455,21 +529,16 @@ describe("MentorMessagesPage", () => {
   });
 
   it("keeps the text of a file message that cannot be opened", () => {
-    mockMessages({
-      active: {
-        ...conversation("r1", "Döngü", "Gülse Buran"),
+    mockMessages(
+      {},
+      openChat({
         messages: [
-          {
-            id: "m1",
-            authorId: "someone",
-            authorName: "Yazan",
-            messageType: MentorshipRequestMessageType.MentorMessage,
+          chatMessage("m1", "2026-11-14T09:00:00Z", {
             body: "Dosya paylaşıldı: eski.pdf",
-            createdAt: "2026-11-14T09:00:00Z",
-          },
+          }),
         ],
-      },
-    });
+      }),
+    );
     render(<MentorMessagesPage />);
 
     expect(
@@ -563,31 +632,22 @@ describe("MentorMessagesPage", () => {
       set: (value: number) => scrolledTo.push(value),
     });
     try {
-      const value = mockMessages();
+      mockMessages();
       const { rerender } = render(<MentorMessagesPage />);
       expect(scrolledTo).toEqual([900]);
 
       rerender(<MentorMessagesPage />);
       expect(scrolledTo).toEqual([900]);
 
-      const first = conversation("r1", "Döngü", "Gülse Buran");
-      mockMessages({
-        active: {
-          ...first,
+      mockMessages(
+        {},
+        openChat({
           messages: [
-            ...first.messages,
-            {
-              id: "r1-m3",
-              authorId: VIEWER,
-              authorName: "Nihan",
-              messageType: MentorshipRequestMessageType.MentorMessage,
-              body: "Saat 11 uygun.",
-              createdAt: "2026-09-08T10:10:00.000Z",
-            },
+            ...openChat().messages,
+            chatMessage("r1-m3", "2026-09-08T10:10:00.000Z"),
           ],
-        },
-        threads: value.threads,
-      });
+        }),
+      );
       rerender(<MentorMessagesPage />);
       expect(scrolledTo).toEqual([900, 900]);
     } finally {
@@ -625,7 +685,7 @@ describe("MentorMessagesPage", () => {
 
   it("lets a phone go back to the list when a link opened no conversation", async () => {
     const user = userEvent.setup();
-    mockMessages({ panelOpen: true, active: null, activeId: null });
+    mockMessages({ panelOpen: true, active: null });
     render(<MentorMessagesPage />);
 
     await user.click(screen.getByRole("button", { name: "Konuşmalara dön" }));
@@ -676,7 +736,7 @@ describe("MentorMessagesPage", () => {
   });
 
   it("prompts for a conversation when none is open", () => {
-    mockMessages({ active: null, activeId: null });
+    mockMessages({ active: null });
     render(<MentorMessagesPage />);
 
     expect(

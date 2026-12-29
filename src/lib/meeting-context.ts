@@ -20,11 +20,24 @@ export function meetingCallHref(meetingId: string) {
   return `/meetings/research?id=${encodeURIComponent(meetingId)}`;
 }
 
+/** The mentor message the backend saves on a request that a meeting planned on the calendar made or accepted. */
+const FROM_CALENDAR_MESSAGE = "Takvimden oluşturuldu";
+
+/** Whether planning a meeting made this request, so nobody wrote it: its topic and summary are the agenda. */
+export function isMadeForCalendarMeeting(
+  request: Pick<MentorshipRequest, "mentorMessage" | "summary" | "supportArea">,
+) {
+  return (
+    request.mentorMessage?.trim() === FROM_CALENDAR_MESSAGE &&
+    request.summary === request.supportArea
+  );
+}
+
 export function isCalendarOriginRequest(
   request: MentorshipRequest | null | undefined,
 ) {
   if (!request) return true;
-  if (request.mentorMessage?.trim() === "Takvimden oluşturuldu") return true;
+  if (request.mentorMessage?.trim() === FROM_CALENDAR_MESSAGE) return true;
   const area = request.supportArea.trim();
   if (!area || area === CALENDAR_SUPPORT_AREA) return true;
   if (

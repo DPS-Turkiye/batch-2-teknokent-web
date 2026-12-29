@@ -23,6 +23,7 @@ import { createTestQueryClient } from "@test/test-utils";
 let search = new URLSearchParams();
 let meetings = [menteeMeetingFixture()];
 let role = UserRole.Mentee;
+let viewerId = "mentee-1";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => search }));
 let meetingsOptions: unknown;
@@ -47,7 +48,7 @@ vi.mock("@/lib/client/organization-members", () => ({
 }));
 vi.mock("@/components/providers/session-provider", () => ({
   useSession: () => ({
-    session: { userId: "mentor-1", fullName: "Nihan Öztürk", role },
+    session: { userId: viewerId, fullName: "Nihan Öztürk", role },
   }),
 }));
 
@@ -65,6 +66,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   search = new URLSearchParams();
   role = UserRole.Mentee;
+  viewerId = "mentee-1";
   meetingsOptions = undefined;
   meetings = [
     menteeMeetingFixture({
@@ -118,11 +120,13 @@ describe("useMobileCalendar", () => {
 
     act(() => result.current.openEntry("meeting:m1"));
 
-    expect(result.current.detail).toMatchObject({
-      kindLabel: "Mentorluk görüşmesi",
-      canJoin: false,
-      messageHref: "/m/messages/mentorship/r1",
-    });
+    await waitFor(() =>
+      expect(result.current.detail).toMatchObject({
+        kindLabel: "Mentorluk görüşmesi",
+        canJoin: false,
+        messageHref: "/m/messages/mentorship/r1",
+      }),
+    );
     expect(result.current.detail?.link?.label).toBe("Google Meet");
   });
 
@@ -159,12 +163,16 @@ describe("useMobileCalendar", () => {
     });
   });
 
-  it("does not load mentor requests for a mentee", async () => {
+  it("has no chat link on a teammate's meeting", async () => {
+    viewerId = "mentee-2";
     const { result } = renderHook(() => useMobileCalendar(), { wrapper });
+    await waitFor(() =>
+      expect(getMentorRequests).toHaveBeenCalledWith(UserRole.Mentee),
+    );
 
-    await waitFor(() => expect(result.current.agenda).toHaveLength(1));
-    expect(result.current.isMentor).toBe(false);
-    expect(getMentorRequests).not.toHaveBeenCalled();
+    act(() => result.current.openEntry("meeting:m1"));
+
+    expect(result.current.detail?.messageHref).toBeNull();
   });
 
   it("shows mentors each meeting by startup and topic", async () => {

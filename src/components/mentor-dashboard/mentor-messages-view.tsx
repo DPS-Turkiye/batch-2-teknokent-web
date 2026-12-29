@@ -13,12 +13,16 @@ import {
 import { SharedFileCard } from "@/components/common/shared-file-card";
 import { UnreadBadge } from "@/components/common/unread-badge";
 import { AppShell } from "@/components/hoc/app-shell";
+import { PlanWithMenteeDialog } from "@/components/mentor-dashboard/plan-with-mentee-dialog";
+import {
+  ChatEventLine,
+  ChatQuestionHeader,
+} from "@/components/mentorship/chat-entries";
 import { MenteePictureLink } from "@/components/people/profile-picture-link";
 import {
   ProgramThreadList,
   ProgramThreadPane,
 } from "@/components/program-threads";
-import { RequestTopicTabs } from "@/components/request-topic-tabs";
 import { useFollowLatest } from "@/hooks/use-follow-latest";
 import { useMentorMessages } from "@/hooks/use-mentor-messages";
 import { useTopicLabel } from "@/hooks/use-option-label";
@@ -29,13 +33,12 @@ import { UserRole } from "@/interfaces/session";
 import { DOCUMENT_UPLOAD_ACCEPT } from "@/lib/const";
 import { withoutSlotLines } from "@/lib/mentor-availability-days";
 import {
+  ChatEntryKind,
   searchThreads,
   sharedFileOf,
   type MentorshipThread,
-  type TopicTab,
 } from "@/lib/mentorship-messages";
 import {
-  awaitsMentorDecision,
   mentorRequestProposeHref,
   mentorRequestStartupHref,
 } from "@/lib/mentorship-workspace";
@@ -55,18 +58,9 @@ function participantOf(request: MentorshipRequest, fallback: string) {
   return request.requesterName ?? request.organizationName ?? fallback;
 }
 
-function teamOf(request: MentorshipRequest, fallback: string) {
-  return request.organizationName ?? participantOf(request, fallback);
-}
-
-function joined(...parts: (string | null | undefined)[]) {
-  return parts.filter(Boolean).join(" · ");
-}
-
-function lastMessageOf(request: MentorshipRequest) {
-  return request.messages.length
-    ? request.messages[request.messages.length - 1]
-    : null;
+/** The startup under the person's name; nothing when the name above already is the startup's. */
+function teamUnder(request: MentorshipRequest) {
+  return request.requesterName ? request.organizationName : null;
 }
 
 function clockLabel(iso: string, locale: string) {
@@ -79,7 +73,6 @@ function clockLabel(iso: string, locale: string) {
 function ConversationList({
   threads,
   activeKey,
-  openId,
   isLoading,
   onSelect,
   programThreads,
@@ -91,9 +84,8 @@ function ConversationList({
   className: string;
   threads: MentorshipThread[];
   activeKey: string | null;
-  openId: string | null;
   isLoading: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (key: string) => void;
   programThreads: ProgramThreads;
   announcements: MyAnnouncements;
   onOpenProgramThread: (id: string) => void;
@@ -105,8 +97,8 @@ function ConversationList({
   const [search, setSearch] = useState("");
   const topicLabel = useTopicLabel();
   const shown = useMemo(
-    () => searchThreads(threads, search, UserRole.Mentor, topicLabel, openId),
-    [threads, search, topicLabel, openId],
+    () => searchThreads(threads, search, UserRole.Mentor, topicLabel),
+    [threads, search, topicLabel],
   );
   return (
     <aside className={`${PANEL} ${className}`}>
@@ -138,27 +130,27 @@ function ConversationList({
           </p>
         ) : (
           <ul>
-            {shown.map(({ thread, topic: request, opensId }) => {
-              const last = lastMessageOf(request);
+            {shown.map((thread) => {
+              const last = thread.messages.at(-1);
               const selected = activeKey === thread.key;
-              const team = teamOf(request, fallback);
+              const person = participantOf(thread.newest, fallback);
               return (
                 <li key={thread.key} className="border-t border-[#eef0f3]">
                   <button
                     type="button"
                     aria-current={selected ? "true" : undefined}
-                    onClick={() => onSelect(opensId)}
+                    onClick={() => onSelect(thread.key)}
                     className={`flex h-[85px] w-full gap-3 px-4 py-3 text-left ${selected ? "bg-[#f2f8fc]" : "hover:bg-[#fafbfc]"}`}
                   >
                     <span
                       className={`grid size-[34px] shrink-0 place-items-center rounded-full text-[10px] font-medium ${selected ? "bg-[#e7f5ff] text-[#26a4ff]" : "bg-[#f3f4f6] text-[#676e78]"}`}
                     >
-                      {initials(team) || "MN"}
+                      {initials(person) || "MN"}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex justify-between gap-2">
                         <b className="truncate text-[13px] font-semibold">
-                          {team}
+                          {person}
                         </b>
                         {last ? (
                           <span className="shrink-0 text-[10px] text-[#858c96]">
@@ -167,10 +159,7 @@ function ConversationList({
                         ) : null}
                       </span>
                       <span className="mt-0.5 block truncate text-[10.5px] text-[#676e78]">
-                        {joined(
-                          request.organizationName && request.requesterName,
-                          topicLabel(request.supportArea),
-                        )}
+                        {teamUnder(thread.newest)}
                       </span>
                       <span className="mt-1 flex items-center gap-2">
                         <span className="min-w-0 flex-1 truncate text-[10.5px] text-[#858c96]">
@@ -269,40 +258,26 @@ function EmptyConversation({
 }
 
 function ActiveConversation({
-  request,
-  topics,
-  onSelectTopic,
-  meetingLabel,
-  viewerUserId,
-  messageForm,
-  onShareFile,
-  isSharing,
-  onBack,
-  shownOnPhone,
+  thread,
+  messages,
   className,
 }: {
-  onBack: () => void;
-  shownOnPhone: boolean;
+  thread: MentorshipThread;
+  messages: ReturnType<typeof useMentorMessages>;
   className: string;
-  request: MentorshipRequest;
-  topics: TopicTab[];
-  onSelectTopic: (id: string) => void;
-  meetingLabel: string | null;
-  viewerUserId: string;
-  messageForm: ReturnType<typeof useMentorMessages>["messageForm"];
-  onShareFile: (file: File) => void;
-  isSharing: boolean;
 }) {
   const t = useTranslations("mentorMessages");
+  const tChat = useTranslations("generalChat");
   const locale = useLocale();
-  const topicLabel = useTopicLabel();
+  const { awaitingRequest, fileUpload, messageForm, viewerUserId } = messages;
+  const request = thread.newest;
   const participant = participantOf(request, t("menteeFallback"));
   const fileInput = useRef<HTMLInputElement>(null);
-  const newest = request.messages.at(-1);
+  const newest = thread.messages.at(-1);
   // A thread mounted hidden on a phone has no height yet, so coming into view counts as opening it.
   const { ref: threadRef, onScroll: onThreadScroll } =
     useFollowLatest<HTMLDivElement>({
-      threadKey: `${request.id}:${String(shownOnPhone)}`,
+      threadKey: `${thread.key}:${String(messages.panelOpen)}`,
       newestId: newest?.id,
       newestIsOwn: newest?.authorId === viewerUserId,
     });
@@ -311,7 +286,7 @@ function ActiveConversation({
     <section className={`${PANEL} ${className}`}>
       <header className="flex min-h-[75px] shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
-          <BackToList onBack={onBack} />
+          <BackToList onBack={messages.backToList} />
           <MenteePictureLink
             userId={request.requesterName ? request.requesterId : null}
             organizationId={request.organizationId}
@@ -326,39 +301,36 @@ function ActiveConversation({
               {participant}
             </h2>
             <p className="mt-0.5 truncate text-[11px] text-[#676e78]">
-              {joined(
-                request.organizationName,
-                topicLabel(request.supportArea),
-              )}
+              {teamUnder(request)}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => fileInput.current?.click()}
-            disabled={isSharing}
-            className="rounded-full border border-[#d4d8dd] px-4 py-2.5 text-[12.5px] disabled:opacity-50"
-          >
-            {t("shareFile")}
-          </button>
-          <Link
-            href="/mentor-dashboard/calendar"
-            className="rounded-full border border-[#d4d8dd] px-4 py-2.5 text-[12.5px]"
-          >
-            {t("planMeeting")}
-          </Link>
+          {messages.canWrite ? (
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              disabled={fileUpload.isPending}
+              className="rounded-full border border-[#d4d8dd] px-4 py-2.5 text-[12.5px] disabled:opacity-50"
+            >
+              {t("shareFile")}
+            </button>
+          ) : null}
+          {messages.canPlan ? (
+            <button
+              type="button"
+              onClick={messages.openPlanning}
+              className="rounded-full border border-[#d4d8dd] px-4 py-2.5 text-[12.5px]"
+            >
+              {tChat("planMeeting")}
+            </button>
+          ) : null}
           <ChevronRight
             className="size-[18px] max-sm:hidden"
             strokeWidth={1.5}
           />
         </div>
       </header>
-      <RequestTopicTabs
-        topics={topics}
-        accent={ACCENT}
-        onSelect={onSelectTopic}
-        className="px-3 sm:px-5"
-      />
       <div className="shrink-0 border-t border-[#eef0f3] px-3 pt-[18px] sm:px-5">
         <div className="flex min-h-[62px] items-center justify-between gap-3 rounded-lg bg-[#f2f8fc] px-4 py-2">
           <div className="min-w-0">
@@ -368,7 +340,7 @@ function ActiveConversation({
               })}
             </p>
             <p className="mt-1 text-[12px] text-[#4a5059]">
-              {meetingLabel ?? t("noMeeting")}
+              {messages.meetingLabel ?? t("noMeeting")}
             </p>
           </div>
           <Link
@@ -387,90 +359,108 @@ function ActiveConversation({
         tabIndex={0}
         className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-4 sm:px-5"
       >
-        {request.messages.length === 0 ? (
-          <p className="text-[12px] text-[#858c96]">{t("noMessages")}</p>
-        ) : (
-          request.messages.map((message) => {
-            const own = message.authorId === viewerUserId;
-            const file = sharedFileOf(message);
-            return (
-              <article
-                key={message.id}
-                className={`flex flex-col ${own ? "items-end" : "items-start"}`}
+        {messages.entries.map((entry) => {
+          if (entry.kind === ChatEntryKind.Event) {
+            return <ChatEventLine key={entry.id} entry={entry} />;
+          }
+          const { message } = entry;
+          const own = message.authorId === viewerUserId;
+          const file = sharedFileOf(message);
+          return (
+            <article
+              key={message.id}
+              className={`flex flex-col ${own ? "items-end" : "items-start"}`}
+            >
+              {entry.question ? (
+                <ChatQuestionHeader question={entry.question} onAnswer={null} />
+              ) : null}
+              <div
+                className={`w-full max-w-[468px] rounded-xl px-3.5 py-3 text-[12px] leading-5 ${own ? "bg-[#f2f8fc]" : "border border-[#e4e7ea] bg-[#f6f7f9]"}`}
               >
-                <div
-                  className={`w-full max-w-[468px] rounded-xl px-3.5 py-3 text-[12px] leading-5 ${own ? "bg-[#f2f8fc]" : "border border-[#e4e7ea] bg-[#f6f7f9]"}`}
+                <p
+                  className={`mb-1 text-[10.5px] font-medium ${own ? "text-[#26a4ff]" : "text-[#858c96]"}`}
                 >
-                  <p
-                    className={`mb-1 text-[10.5px] font-medium ${own ? "text-[#26a4ff]" : "text-[#858c96]"}`}
-                  >
-                    {message.authorName}
-                  </p>
-                  {file?.documentId ? (
-                    <SharedFileCard
-                      documentId={file.documentId}
-                      name={file.name}
-                    />
-                  ) : (
-                    <p>{withoutSlotLines(message.body)}</p>
-                  )}
-                </div>
-                <time className="mt-1 text-[9.5px] text-[#858c96]">
-                  {clockLabel(message.createdAt, locale)}
-                </time>
-              </article>
-            );
-          })
-        )}
+                  {message.authorName}
+                </p>
+                {file?.documentId ? (
+                  <SharedFileCard
+                    documentId={file.documentId}
+                    name={file.name}
+                  />
+                ) : (
+                  <p>{withoutSlotLines(message.body)}</p>
+                )}
+              </div>
+              <time className="mt-1 text-[9.5px] text-[#858c96]">
+                {clockLabel(message.createdAt, locale)}
+              </time>
+            </article>
+          );
+        })}
+        {thread.messages.length === 0 ? (
+          <p className="text-[12px] text-[#858c96]">{t("noMessages")}</p>
+        ) : null}
       </div>
       <div className="shrink-0 px-3 pb-[18px] sm:px-5">
         {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
-        {awaitsMentorDecision(request.status) ? (
+        {awaitingRequest ? (
           <p className="mb-3 rounded-lg bg-[#fff9f5] px-3.5 py-2.5 text-[11.5px] leading-[17px] text-[#a65a15]">
             {t("proposeHint")}{" "}
             <Link
-              href={mentorRequestProposeHref(request.id)}
+              href={mentorRequestProposeHref(awaitingRequest.id)}
               className="font-medium underline"
             >
               {t("proposeLink")}
             </Link>
           </p>
         ) : null}
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void messageForm.sendMessage();
-          }}
-          className="flex h-[63px] items-center rounded-lg border border-[#e4e7ea] px-3.5"
-        >
-          <input
-            value={messageForm.message}
-            onChange={(event) => messageForm.setMessage(event.target.value)}
-            className="min-w-0 flex-1 text-[12px] outline-none placeholder:text-[#858c96]"
-            placeholder={t("placeholder")}
-          />
-          <input
-            ref={fileInput}
-            type="file"
-            accept={DOCUMENT_UPLOAD_ACCEPT}
-            className="hidden"
-            aria-label={t("pickFile")}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) onShareFile(file);
-              event.target.value = "";
+        {messages.canWrite ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void messageForm.sendMessage();
             }}
-          />
-          <Upload className="mr-3 size-[18px]" strokeWidth={1.5} />
-          <button
-            type="submit"
-            disabled={messageForm.isSending || !messageForm.message.trim()}
-            className="rounded-full bg-[#26a4ff] px-4 py-2.5 text-[12.5px] text-white disabled:bg-[#c9cdd2]"
+            className="flex h-[63px] items-center rounded-lg border border-[#e4e7ea] px-3.5"
           >
-            {t("send")}
-          </button>
-        </form>
+            <input
+              value={messageForm.message}
+              onChange={(event) => messageForm.setMessage(event.target.value)}
+              className="min-w-0 flex-1 text-[12px] outline-none placeholder:text-[#858c96]"
+              placeholder={t("placeholder")}
+            />
+            <input
+              ref={fileInput}
+              type="file"
+              accept={DOCUMENT_UPLOAD_ACCEPT}
+              className="hidden"
+              aria-label={t("pickFile")}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) fileUpload.mutate(file);
+                event.target.value = "";
+              }}
+            />
+            <Upload className="mr-3 size-[18px]" strokeWidth={1.5} />
+            <button
+              type="submit"
+              disabled={messageForm.isSending || !messageForm.message.trim()}
+              className="rounded-full bg-[#26a4ff] px-4 py-2.5 text-[12.5px] text-white disabled:bg-[#c9cdd2]"
+            >
+              {t("send")}
+            </button>
+          </form>
+        ) : (
+          <p className="py-3 text-[12px] text-[#858c96]">
+            {tChat("closedForMentor")}
+          </p>
+        )}
       </div>
+      {messages.planningRequest ? (
+        <PlanWithMenteeDialog
+          request={messages.planningRequest}
+          onClose={messages.closePlanning}
+        />
+      ) : null}
     </section>
   );
 }
@@ -483,7 +473,6 @@ export function MentorMessagesView() {
     preferredRequestId,
     params.get("conversation"),
   );
-  const meetingLabel = messages.meetingLabel;
   const listVisibility = phoneVisibility(!messages.panelOpen);
   const panelVisibility = phoneVisibility(messages.panelOpen);
 
@@ -509,9 +498,8 @@ export function MentorMessagesView() {
             activeKey={
               messages.programThreads.active || messages.announcements.active
                 ? null
-                : (messages.activeThread?.key ?? null)
+                : (messages.active?.key ?? null)
             }
-            openId={messages.activeId}
             isLoading={messages.isLoading}
             onSelect={messages.select}
             programThreads={messages.programThreads}
@@ -538,18 +526,8 @@ export function MentorMessagesView() {
           ) : messages.active ? (
             <ActiveConversation
               className={panelVisibility}
-              onBack={messages.backToList}
-              shownOnPhone={messages.panelOpen}
-              request={messages.active}
-              topics={messages.topics}
-              onSelectTopic={messages.select}
-              meetingLabel={meetingLabel}
-              viewerUserId={messages.viewerUserId}
-              messageForm={messages.messageForm}
-              isSharing={messages.fileUpload.isPending}
-              onShareFile={(file) => {
-                messages.fileUpload.mutate(file);
-              }}
+              thread={messages.active}
+              messages={messages}
             />
           ) : (
             <EmptyConversation

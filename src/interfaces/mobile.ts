@@ -1,3 +1,8 @@
+import type {
+  ChatEntry,
+  ChatEntryKind,
+  ChatQuestion,
+} from "@/lib/mentorship-messages";
 import type { DueTone } from "@/types/mentee-home";
 
 export enum MobileTab {
@@ -62,7 +67,7 @@ export type MobileConversation = {
   name: string;
   initials: string;
   tag: string;
-  /** A mentor's thread with a startup: square startup avatar, tag names the person. */
+  /** A mentor's chat with a startup's requester: square startup avatar, tag names the startup. */
   isStartup: boolean;
   lastAt: string;
   time: string;
@@ -73,11 +78,17 @@ export type MobileConversation = {
 
 export enum MobileChatItemKind {
   Day = "day",
+  Event = "event",
   Message = "message",
 }
 
 export type MobileChatItem =
   | { kind: MobileChatItemKind.Day; id: string; label: string }
+  | {
+      kind: MobileChatItemKind.Event;
+      id: string;
+      entry: Extract<ChatEntry, { kind: ChatEntryKind.Event }>;
+    }
   | {
       kind: MobileChatItemKind.Message;
       id: string;
@@ -88,6 +99,8 @@ export type MobileChatItem =
       documentId: string | null;
       time: string;
       read: boolean;
+      /** Set on a mentor's question about a request. */
+      question: ChatQuestion | null;
     };
 
 export enum MobileTaskSource {
