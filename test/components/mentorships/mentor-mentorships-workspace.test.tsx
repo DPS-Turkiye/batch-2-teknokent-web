@@ -85,9 +85,9 @@ vi.mock("@/hooks/use-mentor-meeting-duration", () => ({
   useMentorMeetingDuration: vi.fn(() => ({ minutes: 45, ready: true })),
 }));
 
-vi.mock("@/hooks/use-meetings", () => ({
+vi.mock("@/hooks/use-meetings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-meetings")>()),
   useMeetings: vi.fn(),
-  MEETINGS_QUERY_KEY: ["meetings"],
 }));
 
 function request(
@@ -374,10 +374,6 @@ describe("MentorMentorshipsWorkspace", () => {
     await user.click(
       screen.getByRole("button", { name: "10 Eyl 13:00–13:45" }),
     );
-    await user.type(
-      screen.getByPlaceholderText("https://meet.google.com/..."),
-      "https://meet.google.com/abc-defg-hij",
-    );
     await user.click(
       screen.getByRole("button", {
         name: "Bu saati onaylıyorum: 10 Eyl 13:00–13:45",
@@ -394,7 +390,6 @@ describe("MentorMentorshipsWorkspace", () => {
       "req-1",
       expect.objectContaining({
         durationMinutes: 45,
-        meetLink: "https://meet.google.com/abc-defg-hij",
         transcribeRequested: false,
       }),
     );
@@ -557,17 +552,12 @@ describe("MentorMentorshipsWorkspace", () => {
     fireEvent.change(within(dialog).getByLabelText("Saat"), {
       target: { value: "10:00" },
     });
-    await user.type(
-      within(dialog).getByPlaceholderText("https://meet.google.com/..."),
-      " https://meet.google.com/abc-defg-hij ",
-    );
     await user.click(save);
 
     expect(logMentorshipMeeting).toHaveBeenCalledWith("req-stuck", {
       scheduledAt: "2026-09-10T07:00:00.000Z",
       durationMinutes: 45,
       status: MeetingStatus.Scheduled,
-      meetLink: "https://meet.google.com/abc-defg-hij",
       transcribeRequested: false,
     });
     expect(
@@ -684,49 +674,38 @@ describe("MentorMentorshipsWorkspace", () => {
     expect(link).toHaveTextContent("Talebi gör");
   });
 
-  it("lets the mentor add a meet link later from Aktif", async () => {
+  it("lets the mentor choose the transcript on an active card, and shows no way to enter a link", async () => {
     const user = userEvent.setup();
-    mockRequests([
-      request({ id: "req-1", status: MentorshipRequestStatus.Accepted }),
-    ]);
-    vi.mocked(useMeetings).mockReturnValue(
-      successQuery<MeetingItem[]>([
-        {
-          id: "meeting-open",
-          organizationId: "org-1",
-          mentorId: "mentor-1",
-          mentorshipRequestId: "req-1",
-          scheduledAt: "2099-08-30T11:00:00.000Z",
-          durationMinutes: 45,
-          status: MeetingStatus.Scheduled,
-        },
-      ]),
-    );
-    vi.mocked(updateMeeting).mockResolvedValue({
+    const open: MeetingItem = {
       id: "meeting-open",
       organizationId: "org-1",
+      mentorId: "mentor-1",
       mentorshipRequestId: "req-1",
       scheduledAt: "2099-08-30T11:00:00.000Z",
       durationMinutes: 45,
-      meetLink: "https://meet.google.com/xyz",
       status: MeetingStatus.Scheduled,
+    };
+    mockRequests([
+      request({ id: "req-1", status: MentorshipRequestStatus.Accepted }),
+    ]);
+    vi.mocked(useMeetings).mockReturnValue(successQuery<MeetingItem[]>([open]));
+    vi.mocked(updateMeeting).mockResolvedValue({
+      ...open,
+      transcribeRequested: true,
     });
 
     renderWithQueryClient(<MentorMentorshipsWorkspace />);
 
     await user.click(
-      await screen.findByRole("button", { name: "Meet linki ekle" }),
+      await screen.findByRole("checkbox", {
+        name: /Toplantının transkriptinin çıkarılmasını istiyorum/,
+      }),
     );
-    await user.type(
-      screen.getByPlaceholderText("https://meet.google.com/..."),
-      "https://meet.google.com/xyz",
-    );
-    await user.click(screen.getByRole("button", { name: "Kaydet" }));
 
     expect(updateMeeting).toHaveBeenCalledWith("meeting-open", {
-      meetLink: "https://meet.google.com/xyz",
-      transcribeRequested: false,
+      transcribeRequested: true,
     });
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
   it("books the accepted time for the mentor's own meeting length", async () => {
@@ -788,10 +767,6 @@ describe("MentorMentorshipsWorkspace", () => {
     await user.click(
       screen.getByRole("button", { name: "10 Eyl 13:00–13:45" }),
     );
-    await user.type(
-      screen.getByPlaceholderText("https://meet.google.com/..."),
-      "https://meet.google.com/abc-defg-hij",
-    );
     await user.click(
       screen.getByRole("checkbox", {
         name: /Toplantının transkriptinin çıkarılmasını istiyorum/,
@@ -803,111 +778,8 @@ describe("MentorMentorshipsWorkspace", () => {
 
     expect(logMentorshipMeeting).toHaveBeenCalledWith(
       "req-1",
-      expect.objectContaining({
-        meetLink: "https://meet.google.com/abc-defg-hij",
-        transcribeRequested: true,
-      }),
+      expect.objectContaining({ transcribeRequested: true }),
     );
-  });
-
-  it("requests a transcript bot when the mentor checks the box while adding a meet link", async () => {
-    const user = userEvent.setup();
-    mockRequests([
-      request({ id: "req-1", status: MentorshipRequestStatus.Accepted }),
-    ]);
-    vi.mocked(useMeetings).mockReturnValue(
-      successQuery<MeetingItem[]>([
-        {
-          id: "meeting-open",
-          organizationId: "org-1",
-          mentorId: "mentor-1",
-          mentorshipRequestId: "req-1",
-          scheduledAt: "2099-08-30T11:00:00.000Z",
-          durationMinutes: 45,
-          status: MeetingStatus.Scheduled,
-        },
-      ]),
-    );
-    vi.mocked(updateMeeting).mockResolvedValue({
-      id: "meeting-open",
-      organizationId: "org-1",
-      mentorshipRequestId: "req-1",
-      scheduledAt: "2099-08-30T11:00:00.000Z",
-      durationMinutes: 45,
-      meetLink: "https://meet.google.com/xyz",
-      transcribeRequested: true,
-      status: MeetingStatus.Scheduled,
-    });
-
-    renderWithQueryClient(<MentorMentorshipsWorkspace />);
-
-    await user.click(
-      await screen.findByRole("button", { name: "Meet linki ekle" }),
-    );
-    await user.type(
-      screen.getByPlaceholderText("https://meet.google.com/..."),
-      "https://meet.google.com/xyz",
-    );
-    await user.click(
-      screen.getByRole("checkbox", {
-        name: /Toplantının transkriptinin çıkarılmasını istiyorum/,
-      }),
-    );
-    await user.click(screen.getByRole("button", { name: "Kaydet" }));
-
-    expect(updateMeeting).toHaveBeenCalledWith("meeting-open", {
-      meetLink: "https://meet.google.com/xyz",
-      transcribeRequested: true,
-    });
-  });
-
-  it("turns on transcription when editing an existing meet link", async () => {
-    const user = userEvent.setup();
-    mockRequests([
-      request({ id: "req-1", status: MentorshipRequestStatus.Accepted }),
-    ]);
-    vi.mocked(useMeetings).mockReturnValue(
-      successQuery<MeetingItem[]>([
-        {
-          id: "meeting-1",
-          organizationId: "org-1",
-          mentorId: "mentor-1",
-          mentorshipRequestId: "req-1",
-          scheduledAt: "2099-08-30T11:00:00.000Z",
-          durationMinutes: 45,
-          meetLink: "https://meet.google.com/old-old-old",
-          transcribeRequested: false,
-          status: MeetingStatus.Scheduled,
-        },
-      ]),
-    );
-    vi.mocked(updateMeeting).mockResolvedValue({
-      id: "meeting-1",
-      organizationId: "org-1",
-      mentorshipRequestId: "req-1",
-      scheduledAt: "2099-08-30T11:00:00.000Z",
-      durationMinutes: 45,
-      meetLink: "https://meet.google.com/xyz",
-      transcribeRequested: true,
-      status: MeetingStatus.Scheduled,
-    });
-
-    renderWithQueryClient(<MentorMentorshipsWorkspace />);
-
-    await user.click(
-      await screen.findByRole("button", { name: "Meet linkini düzenle" }),
-    );
-    await user.click(
-      screen.getByRole("checkbox", {
-        name: /Toplantının transkriptinin çıkarılmasını istiyorum/,
-      }),
-    );
-    await user.click(screen.getByRole("button", { name: "Kaydet" }));
-
-    expect(updateMeeting).toHaveBeenCalledWith("meeting-1", {
-      meetLink: "https://meet.google.com/old-old-old",
-      transcribeRequested: true,
-    });
   });
 });
 

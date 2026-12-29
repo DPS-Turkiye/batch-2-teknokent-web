@@ -1,5 +1,6 @@
 import { clientText } from "@/i18n/client-texts";
 import { MeetingStatus } from "@/interfaces/meeting";
+import { eventMeetingLink } from "@/lib/meet-link";
 
 /** The message type the OAuth popup posts its token under. */
 const OAUTH_TOKEN_MESSAGE = "GOOGLE_OAUTH_TOKEN";
@@ -31,8 +32,10 @@ type GoogleCalendarEvent = {
   summary?: string;
   description?: string;
   location?: string;
-  htmlLink?: string;
   hangoutLink?: string;
+  conferenceData?: {
+    entryPoints?: { entryPointType?: string; uri?: string }[];
+  };
   start?: { dateTime?: string; date?: string };
   end?: { dateTime?: string; date?: string };
   status?: string;
@@ -48,21 +51,6 @@ function calendarEvents(data: unknown): GoogleCalendarEvent[] {
 const ACCESS_TOKEN_KEY = "metual.googleCalendar.accessToken";
 const ACCESS_TOKEN_EXPIRES_KEY = "metual.googleCalendar.expiresAt";
 const TOKEN_REFRESH_BUFFER_MS = 60_000;
-
-export function parseGoogleMeetLink(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  try {
-    const url = new URL(trimmed);
-    const host = url.hostname.toLowerCase();
-    if (host !== "meet.google.com" && !host.endsWith(".meet.google.com")) {
-      return null;
-    }
-    return url.toString();
-  } catch {
-    return null;
-  }
-}
 
 export function getGoogleClientId(): string {
   return process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
@@ -286,7 +274,16 @@ export async function fetchGoogleCalendarEvents(accessToken: string) {
       durationMinutes,
       agenda: item.summary || "Google Takvim Etkinliği",
       notes: item.description,
-      meetLink: item.hangoutLink || item.htmlLink || item.location,
+      meetLink: eventMeetingLink(
+        [
+          item.hangoutLink,
+          item.conferenceData?.entryPoints?.find(
+            (entry) => entry.entryPointType === "video",
+          )?.uri,
+          item.location,
+        ],
+        `${item.location ?? ""}\n${item.description ?? ""}`,
+      ),
       status: MeetingStatus.GoogleCalendar,
     };
   });

@@ -51,6 +51,7 @@ export type UpdateMeetingPayload = {
   outcomes?: string;
   status?: MeetingStatus;
   transcriptBotDispatched?: boolean;
+  /** Only for a meeting that has none and is about to start (`canAddMeetLink`); refused otherwise. */
   meetLink?: string;
   transcribeRequested?: boolean;
 };

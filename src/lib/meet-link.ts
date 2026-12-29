@@ -1,5 +1,10 @@
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
-import { MEET_LINK_POLL_LIMIT_MS, MEET_LINK_POLL_MS } from "@/lib/const";
+import {
+  MEET_LINK_FALLBACK_LEAD_MS,
+  MEET_LINK_POLL_LIMIT_MS,
+  MEET_LINK_POLL_MS,
+} from "@/lib/const";
+import { httpUrlOrNull } from "@/lib/utils";
 
 export function normalizeMeetLink(value: string) {
   return value.trim();
@@ -12,8 +17,16 @@ export function meetLinkHref(value: string) {
   return `https://${link}`;
 }
 
+function lacksMeetLink(meeting: MeetingItem) {
+  return (
+    meeting.status === MeetingStatus.Scheduled &&
+    !meeting.inPerson &&
+    !meeting.meetLink?.trim()
+  );
+}
+
 /**
- * The backend's job gives an upcoming mentor meeting a Meet link a minute or two
+ * The backend's job gives an upcoming online meeting a Meet link a minute or two
  * after it is saved, so until then the link is on its way rather than missing.
  */
 export function isMeetLinkPending(
@@ -22,11 +35,42 @@ export function isMeetLinkPending(
 ) {
   if (!meeting) return false;
   return (
-    meeting.status === MeetingStatus.Scheduled &&
-    Boolean(meeting.mentorId) &&
-    !meeting.meetLink?.trim() &&
+    lacksMeetLink(meeting) &&
     new Date(meeting.scheduledAt).getTime() > now.getTime()
   );
+}
+
+/**
+ * Menton makes every link, so people add one only when it is still missing from
+ * shortly before the start until the planned end.
+ */
+export function canAddMeetLink(meeting: MeetingItem, now: Date) {
+  const start = new Date(meeting.scheduledAt).getTime();
+  return (
+    lacksMeetLink(meeting) &&
+    now.getTime() >= start - MEET_LINK_FALLBACK_LEAD_MS &&
+    now.getTime() < start + meeting.durationMinutes * 60_000
+  );
+}
+
+const MEETING_PROVIDER_URL =
+  /https:\/\/(?:[\w-]+\.)*(?:meet\.google\.com|zoom\.us|teams\.microsoft\.com|teams\.live\.com|webex\.com)\/[^\s<>"\\]+/i;
+
+/**
+ * The link an outside calendar event is held at: the first of `links` that is a
+ * web address, else a known provider's link inside `text` (invitations often
+ * keep it only in the description). A place such as "Room 3" is no link, and
+ * Menton then makes one.
+ */
+export function eventMeetingLink(
+  links: (string | undefined)[],
+  text: string,
+): string | undefined {
+  for (const link of links) {
+    const url = httpUrlOrNull(link);
+    if (url) return url;
+  }
+  return MEETING_PROVIDER_URL.exec(text)?.[0];
 }
 
 /** The meetings being waited on and since when; null while none waits. */

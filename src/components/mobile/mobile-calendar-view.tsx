@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AddMeetLink } from "@/components/meetings/add-meet-link";
 import { BottomSheet } from "@/components/mobile/bottom-sheet";
 import { MaskIcon } from "@/components/mobile/mask-icon";
 import {
@@ -380,6 +381,9 @@ function SheetActions({ detail }: { detail: EntryDetail }) {
   const t = useTranslations("mobile.calendar");
   return (
     <div className="flex flex-col items-center gap-2.5 pt-2">
+      {detail.entry.meeting ? (
+        <AddMeetLink meeting={detail.entry.meeting} className="w-full" />
+      ) : null}
       {detail.isOver ? null : detail.canJoin && detail.link ? (
         <a
           href={detail.link.href}
