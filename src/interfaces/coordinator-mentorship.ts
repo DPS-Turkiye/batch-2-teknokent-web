@@ -1,5 +1,6 @@
 import type { MeetingStatus } from "@/interfaces/meeting";
 import type { MeetingCapPeriod } from "@/interfaces/mentor";
+import type { TaskCompletion } from "@/interfaces/task-completion";
 
 export enum MentorshipStatus {
   Planned = "PLANNED",
@@ -49,6 +50,8 @@ export type CoordinatorMentorship = {
   missingNotes: number;
   source: MentorshipSource;
   requestId: string | null;
+  /** Absent until the backend sends it. */
+  tasks?: TaskCompletion;
 };
 
 export type CoordinatorMentorshipMeeting = {

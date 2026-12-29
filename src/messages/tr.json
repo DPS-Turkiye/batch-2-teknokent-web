@@ -7959,5 +7959,13 @@
   },
   "programInstitution": {
     "brand": "Menton · {name}"
+  },
+  "taskCompletion": {
+    "title": "Mentorun verdiği görevler",
+    "done": "{completed} / {total} tamamlandı · %{percent}",
+    "short": "Mentor görevleri: %{percent}",
+    "empty": "Henüz görev yok.",
+    "scope": "Mentorun eklediği ve görüşme raporlarından çıkan görevler sayılır. Takımın kendi eklediği maddeler sayılmaz.",
+    "programNote": "biten mentorluklar dahil"
   }
 }

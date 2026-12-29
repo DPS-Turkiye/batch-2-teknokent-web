@@ -179,6 +179,7 @@ function MentorshipRow({
   const t = useTranslations("coordinatorMentorships");
   const locale = useLocale();
   const optionLabel = useOptionLabel();
+  const tTasks = useTranslations("taskCompletion");
   const texts = { t, locale };
   const pair = `${row.mentorName} ↔ ${row.organizationName}`;
   const lateTone =
@@ -241,6 +242,12 @@ function MentorshipRow({
       </span>
       <span className={`text-[13px] ${actionsTone}`}>
         {actionsLabel(row, t)}
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {row.tasks && row.tasks.percent !== null ? (
+          <span className="block text-[12px] text-[#858c96]">
+            {tTasks("short", { percent: row.tasks.percent })}
+          </span>
+        ) : null}
       </span>
       <span className="flex justify-end">
         {row.id === null ? (

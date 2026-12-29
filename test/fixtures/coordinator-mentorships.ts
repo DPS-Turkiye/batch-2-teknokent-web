@@ -33,6 +33,7 @@ export function coordinatorMentorship(
     missingNotes: 0,
     source: MentorshipSource.Mentorship,
     requestId: null,
+    tasks: { total: 5, completed: 3, percent: 60 },
     ...overrides,
   };
 }

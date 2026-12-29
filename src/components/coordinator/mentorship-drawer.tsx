@@ -15,6 +15,7 @@ import { CoordinatorNotesSection } from "@/components/coordinator/coordinator-no
 import { MeetingProposalPanel } from "@/components/coordinator/meeting-proposal-panel";
 import { MeetingsFullBadge } from "@/components/coordinator/meetings-full-badge";
 import { RequestsPausedBadge } from "@/components/coordinator/requests-paused-badge";
+import { TaskCompletionMeter } from "@/components/coordinator/task-completion-meter";
 import { StaffPictureLink } from "@/components/people/profile-picture-link";
 import { ProposeMeetingDialog } from "@/components/propose-meeting-dialog";
 import { useCoordinatorMentorshipDrawer } from "@/hooks/use-coordinator-mentorships";
@@ -449,12 +450,19 @@ function MeetingsTab({ detail }: { detail: CoordinatorMentorshipDetail }) {
 
 function ProgressTab({ detail }: { detail: CoordinatorMentorshipDetail }) {
   const t = useTranslations("coordinatorMentorships.drawer");
+  const tTasks = useTranslations("taskCompletion");
   const row = detail.mentorship;
   return (
     <div className="space-y-6">
       <Section title={t("goalProgress")}>
         <GoalProgress detail={detail} />
       </Section>
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {row.tasks ? (
+        <Section title={tTasks("title")}>
+          <TaskCompletionMeter tasks={row.tasks} />
+        </Section>
+      ) : null}
       <Section title={t("actions")}>
         <dl className="grid grid-cols-3 gap-3 text-center">
           <Stat label={t("open")} value={row.openActions} />

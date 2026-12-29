@@ -101,6 +101,7 @@ export function coordinatorProgramDetail(
     missingNoteMeetings: 4,
     pendingApprovalCount: 6,
     syllabus: null,
+    tasks: { total: 8, completed: 5, percent: 62 },
     ...overrides,
   };
 }
