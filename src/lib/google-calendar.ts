@@ -280,9 +280,9 @@ export async function fetchGoogleCalendarEvents(accessToken: string) {
           item.conferenceData?.entryPoints?.find(
             (entry) => entry.entryPointType === "video",
           )?.uri,
-          item.location,
         ],
         `${item.location ?? ""}\n${item.description ?? ""}`,
+        item.location,
       ),
       status: MeetingStatus.GoogleCalendar,
     };

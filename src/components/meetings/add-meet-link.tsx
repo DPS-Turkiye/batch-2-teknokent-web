@@ -15,7 +15,7 @@ type AddMeetLinkProps = { meeting: MeetingItem; className?: string };
 export function AddMeetLink(props: AddMeetLinkProps) {
   const now = useMinuteClock();
   return canAddMeetLink(props.meeting, now) ? (
-    <AddMeetLinkForm {...props} />
+    <AddMeetLinkForm key={props.meeting.id} {...props} />
   ) : null;
 }
 

@@ -22,6 +22,7 @@ function meeting(overrides: Partial<MeetingItem> = {}): MeetingItem {
     scheduledAt: "2026-12-03T15:00:00Z",
     durationMinutes: 30,
     meetLink: null,
+    inPerson: false,
     ...overrides,
   });
 }
@@ -72,6 +73,17 @@ describe("isMeetLinkPending", () => {
   });
 });
 
+describe("with a backend that sends no inPerson yet", () => {
+  it("waits only for mentor meetings and asks nobody for a link", () => {
+    const old = meeting();
+    delete old.inPerson;
+
+    expect(isMeetLinkPending(old, NOW)).toBe(true);
+    expect(isMeetLinkPending({ ...old, mentorId: null }, NOW)).toBe(false);
+    expect(canAddMeetLink(old, new Date("2026-12-03T14:50:00Z"))).toBe(false);
+  });
+});
+
 describe("canAddMeetLink", () => {
   // The meeting starts at 15:00 and lasts 30 minutes.
   const at = (time: string) => new Date(`2026-12-03T${time}Z`);
@@ -110,11 +122,28 @@ describe("eventMeetingLink", () => {
 
   it("takes only a known provider's link from the text", () => {
     expect(
-      eventMeetingLink(["Oda 3"], "Zoom: <https://us02web.zoom.us/j/1?pwd=a>"),
+      eventMeetingLink([], "Zoom: <https://us02web.zoom.us/j/1?pwd=a>", "Oda"),
     ).toBe("https://us02web.zoom.us/j/1?pwd=a");
+    expect(
+      eventMeetingLink([], "Katıl (https://meet.google.com/abc-defg-hij)."),
+    ).toBe("https://meet.google.com/abc-defg-hij");
     expect(
       eventMeetingLink([], "https://example.com/gundem https://notzoom.us/j/1"),
     ).toBeUndefined();
+  });
+});
+
+describe("eventMeetingLink with a place", () => {
+  it("uses a web address there only when the text has no meeting link", () => {
+    const map = "https://maps.app.goo.gl/abc";
+
+    expect(eventMeetingLink([], "https://meet.google.com/a-b-c", map)).toBe(
+      "https://meet.google.com/a-b-c",
+    );
+    expect(eventMeetingLink([], "", "https://whereby.com/ekip")).toBe(
+      "https://whereby.com/ekip",
+    );
+    expect(eventMeetingLink([], "", "Oda 3")).toBeUndefined();
   });
 });
 

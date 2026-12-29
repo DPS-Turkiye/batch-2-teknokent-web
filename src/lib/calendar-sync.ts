@@ -129,7 +129,7 @@ export function parseICalText(icsText: string): MeetingItem[] {
       scheduledAt: startDate.toISOString(),
       durationMinutes: duration,
       agenda: summaryMatch?.[1]?.trim() || "Google Takvim Etkinliği",
-      meetLink: eventMeetingLink([locationMatch?.[1]], block),
+      meetLink: eventMeetingLink([], block, locationMatch?.[1]),
       status: MeetingStatus.GoogleCalendar,
     });
   }
