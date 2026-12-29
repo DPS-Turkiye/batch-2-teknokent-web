@@ -17,9 +17,11 @@ import { useProgramThreads } from "@/hooks/use-program-threads";
 import { UserRole } from "@/interfaces/session";
 import { conversationMeetingLabel } from "@/lib/mentor-dashboard";
 import {
+  activeMentorship,
   canPlanMeeting,
   chatEntries,
   messagingRequest,
+  planningRequest,
   threadMeeting,
 } from "@/lib/mentorship-messages";
 import { awaitsMentorDecision } from "@/lib/mentorship-workspace";
@@ -67,6 +69,7 @@ export function useMentorMessages(
   }
 
   const writesTo = active ? messagingRequest(active) : null;
+  const plansOn = active ? planningRequest(active) : null;
   const writesToId = writesTo?.id ?? null;
   const isOnScreen =
     programThreads.openId === null &&
@@ -81,6 +84,10 @@ export function useMentorMessages(
   return {
     active,
     activeMeeting,
+    /** What "Mentorluk detayına git" opens: the mentorship going on, or else the request the chat goes on with. */
+    detailRequest: active
+      ? (activeMentorship(active) ?? writesTo ?? active.newest)
+      : null,
     /** The newest request still waiting for the mentor, who may propose another time for it. */
     awaitingRequest:
       active?.requests.findLast((request) =>
@@ -89,12 +96,11 @@ export function useMentorMessages(
     // The mentor plans with people they can write to; one they only refused has to ask again first.
     canPlan:
       active !== null &&
-      writesTo !== null &&
-      !meetingsQuery.isLoading &&
-      canPlanMeeting(meetings, active),
+      plansOn !== null &&
+      canPlanMeeting(meetingsQuery.data, active),
     canWrite: writesTo !== null,
     entries: active ? chatEntries(active, UserRole.Mentor) : [],
-    planningRequest: isPlanning ? writesTo : null,
+    planningRequest: isPlanning ? plansOn : null,
     openPlanning: () => setIsPlanning(true),
     closePlanning: () => setIsPlanning(false),
     threads,

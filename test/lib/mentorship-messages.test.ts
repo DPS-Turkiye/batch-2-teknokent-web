@@ -277,6 +277,36 @@ describe("chatEntries", () => {
     expect(lastWrittenRequest(thread)).toBeNull();
   });
 
+  it("tells the closed one as a cancelled meeting, not as a refused request", () => {
+    const thread = chatThread(
+      UserRole.Mentee,
+      chat("made", {
+        status: MentorshipRequestStatus.Declined,
+        mentorMessage: "Takvimden oluşturuldu",
+        supportArea: "Demo",
+        summary: "Demo",
+      }),
+    );
+
+    expect(chatEntries(thread, UserRole.Mentee)).toEqual([
+      expect.objectContaining({ event: ChatEvent.MeetingPlanned }),
+      expect.objectContaining({ event: ChatEvent.MeetingCancelled }),
+    ]);
+  });
+
+  it("asks for no answer where the mentee can no longer write", () => {
+    const thread = chatThread(
+      UserRole.Mentee,
+      chat("waiting", {
+        status: MentorshipRequestStatus.MoreInfoRequested,
+        takesMessages: false,
+        messages: [question("q", "2026-09-03T10:00:00Z")],
+      }),
+    );
+
+    expect(openQuestions(thread)).toEqual([]);
+  });
+
   it("offers only the last question of a request that still waits for an answer", () => {
     const thread = chatThread(
       UserRole.Mentee,
@@ -342,6 +372,15 @@ describe("canPlanMeeting", () => {
       [meeting("2026-09-21T12:00:00Z", { mentorshipRequestId: "teammate" })],
       true,
     ],
+    [
+      "the one ahead names no request, beside a past one that does",
+      [
+        meeting("2026-09-19T12:00:00Z"),
+        meeting("2026-09-21T12:00:00Z", { mentorshipRequestId: null }),
+      ],
+      false,
+    ],
+    ["the meetings are not known", undefined, false],
   ])("when %s", (_case, meetings, expected) => {
     expect(canPlanMeeting(meetings, thread, NOW)).toBe(expected);
   });

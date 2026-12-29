@@ -70,7 +70,12 @@ function mockMessages(
 ) {
   vi.mocked(useMenteeMessages).mockReturnValue({
     active: thread,
-    answer: { question: null, start: startAnswer, cancel: cancelAnswer },
+    answer: {
+      question: null,
+      start: startAnswer,
+      cancel: cancelAnswer,
+      finish: vi.fn(),
+    },
     canPlan: false,
     canWrite: true,
     entries: chatEntries(thread, UserRole.Mentee),
@@ -280,6 +285,7 @@ describe("MenteeMessagesView", () => {
           question: { requestId: "r1", topic: "Yatırım", isOpen: true },
           start: startAnswer,
           cancel: cancelAnswer,
+          finish: vi.fn(),
         },
       },
       asked,
@@ -290,6 +296,34 @@ describe("MenteeMessagesView", () => {
     );
     await user.click(screen.getByRole("button", { name: "Vazgeç" }));
     expect(cancelAnswer).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens on the newest entry, again after the announcements covered the chat", () => {
+    const jumps = vi.fn();
+    const scrollTop = vi
+      .spyOn(Element.prototype, "scrollTop", "set")
+      .mockImplementation(jumps);
+    try {
+      mockMessages();
+      const { rerender } = render(<MenteeMessagesView />);
+      expect(jumps).toHaveBeenCalledTimes(1);
+
+      rerender(<MenteeMessagesView />);
+      expect(jumps).toHaveBeenCalledTimes(1);
+
+      mockMessages({
+        programThreads: programThreadsStub({
+          active: coordinatorConversation(),
+        }),
+      });
+      rerender(<MenteeMessagesView />);
+      jumps.mockClear();
+      mockMessages();
+      rerender(<MenteeMessagesView />);
+      expect(jumps).toHaveBeenCalledTimes(1);
+    } finally {
+      scrollTop.mockRestore();
+    }
   });
 
   it("tells how to write again instead of the composer when the chat is only readable", () => {

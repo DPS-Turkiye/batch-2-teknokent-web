@@ -2031,6 +2031,7 @@
     "noMatch": "Aramanla eşleşen konuşma yok.",
     "locked": "Bir mentora talep gönderdiğinde konuşman burada açılır.",
     "pick": "Bir konuşma seçin.",
+    "thread": "Mesaj geçmişi",
     "activeMentorship": "Aktif Mentorluk",
     "emptyThread": "Bu konuşmada henüz mesaj yok.",
     "placeholder": "Mesaj yaz…",
@@ -2042,6 +2043,7 @@
     "event": {
       "requested": "Yeni talep: {topic} · {date}",
       "meetingPlanned": "Görüşme planlandı · {date}",
+      "meetingCancelled": "Görüşme iptal edildi · {date}",
       "accepted": "Talep kabul edildi · {date}",
       "declined": "Talep reddedildi · {date}",
       "withdrawn": "Talep geri çekildi · {date}"
@@ -2057,6 +2059,8 @@
       "loading": "Yükleniyor…",
       "unavailableTitle": "Şu an talep gönderemezsin",
       "unavailableBody": "Bu mentor artık talebine açık değil.",
+      "errorTitle": "Bilgiler yüklenemedi",
+      "errorBody": "Pencereyi kapatıp birazdan tekrar dene.",
       "close": "Kapat"
     }
   },

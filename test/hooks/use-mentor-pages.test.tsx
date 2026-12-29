@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -57,6 +57,40 @@ describe("useMentorPage", () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.page).toBeNull();
+    expect(result.current.isError).toBe(false);
+  });
+
+  it("tells a failed load apart from a mentor the caller may not see", async () => {
+    vi.mocked(loadMentorPage).mockRejectedValue(new Error("offline"));
+    vi.mocked(loadMentorSlots).mockResolvedValue([]);
+
+    const { result } = renderHook(() => useMentorPage("m-3"), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+
+  it("keeps what it loaded when a later refresh fails", async () => {
+    vi.mocked(loadMentorPage).mockResolvedValueOnce({
+      mentor: mentorProfile,
+      viewOnlyPrograms: null,
+    });
+    vi.mocked(loadMentorSlots).mockResolvedValue([]);
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const { result } = renderHook(() => useMentorPage("m-4"), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    vi.mocked(loadMentorPage).mockRejectedValue(new Error("offline"));
+    await act(() => client.refetchQueries());
+
+    expect(loadMentorPage).toHaveBeenCalledTimes(2);
+    expect(result.current.isError).toBe(false);
+    expect(result.current.page?.mentor).toEqual(mentorProfile);
   });
 });
 

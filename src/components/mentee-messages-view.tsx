@@ -22,6 +22,7 @@ import {
   ProgramThreadList,
   ProgramThreadPane,
 } from "@/components/program-threads";
+import { useFollowLatest } from "@/hooks/use-follow-latest";
 import { useMenteeMessages } from "@/hooks/use-mentee-messages";
 import { useTopicLabel } from "@/hooks/use-option-label";
 import type { MyAnnouncements } from "@/hooks/use-program-announcements";
@@ -124,11 +125,9 @@ function ConversationList({
                       <strong className="truncate text-sm font-semibold text-[#1a1a1a]">
                         {thread.newest.mentorName}
                       </strong>
-                      {last ? (
-                        <time className="shrink-0 text-[11px] text-[#666b75]">
-                          {timeLabel(last.createdAt, locale)}
-                        </time>
-                      ) : null}
+                      <time className="shrink-0 text-[11px] text-[#666b75]">
+                        {timeLabel(thread.lastAt, locale)}
+                      </time>
                     </span>
                     <span className="flex items-center gap-2">
                       <span
@@ -201,45 +200,34 @@ function MessageBubble({
   );
 }
 
-function Conversation({
+function OpenChat({
+  thread,
   messages,
 }: {
+  thread: MentorshipThread;
   messages: ReturnType<typeof useMenteeMessages>;
 }) {
   const t = useTranslations("messagesPage");
   const tChat = useTranslations("generalChat");
   const fileInput = useRef<HTMLInputElement>(null);
   const composer = useRef<HTMLInputElement>(null);
-  const active = messages.active;
   const answered = messages.answer.question;
-  if (messages.announcements.active)
-    return (
-      <AnnouncementPane
-        thread={messages.announcements.active}
-        accent={ACCENT}
-        className="h-full"
-      />
-    );
-  if (messages.programThreads.active)
-    return (
-      <ProgramThreadPane
-        threads={messages.programThreads}
-        accent={ACCENT}
-        className="h-full"
-      />
-    );
-  if (!active)
-    return (
-      <section className="grid h-full place-items-center text-sm text-[#666b75]">
-        {t("pick")}
-      </section>
-    );
+  const newest = messages.entries.at(-1);
+  const { ref: threadRef, onScroll: onThreadScroll } =
+    useFollowLatest<HTMLDivElement>({
+      threadKey: thread.key,
+      newestId: newest?.id,
+      newestIsOwn:
+        newest?.kind === ChatEntryKind.Message &&
+        newest.message.authorId === messages.viewerUserId,
+    });
+
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-white">
       <header className="flex items-center justify-between gap-3 border-b border-[#e4e7ea] px-8 py-[17px]">
         <div className="min-w-0">
           <h1 className="truncate text-base font-semibold text-[#1a1a1a]">
-            {active.newest.mentorName}
+            {thread.newest.mentorName}
           </h1>
           <div className="mt-1 flex items-center gap-2">
             <span className="text-[13px] text-[#666b75]">{t("mentor")}</span>
@@ -262,7 +250,14 @@ function Conversation({
         ) : null}
       </header>
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 space-y-4 overflow-y-auto px-8 py-6">
+        <div
+          ref={threadRef}
+          onScroll={onThreadScroll}
+          role="log"
+          aria-label={t("thread")}
+          tabIndex={0}
+          className="flex-1 space-y-4 overflow-y-auto px-8 py-6"
+        >
           {messages.entries.map((entry) =>
             entry.kind === ChatEntryKind.Event ? (
               <ChatEventLine key={entry.id} entry={entry} />
@@ -279,7 +274,7 @@ function Conversation({
               />
             ),
           )}
-          {active.messages.length ? null : (
+          {thread.messages.length ? null : (
             <p className="text-xs text-[#666b75]">{t("emptyThread")}</p>
           )}
         </div>
@@ -355,6 +350,37 @@ function Conversation({
       ) : null}
     </section>
   );
+}
+
+function Conversation({
+  messages,
+}: {
+  messages: ReturnType<typeof useMenteeMessages>;
+}) {
+  const t = useTranslations("messagesPage");
+  if (messages.announcements.active)
+    return (
+      <AnnouncementPane
+        thread={messages.announcements.active}
+        accent={ACCENT}
+        className="h-full"
+      />
+    );
+  if (messages.programThreads.active)
+    return (
+      <ProgramThreadPane
+        threads={messages.programThreads}
+        accent={ACCENT}
+        className="h-full"
+      />
+    );
+  if (!messages.active)
+    return (
+      <section className="grid h-full place-items-center text-sm text-[#666b75]">
+        {t("pick")}
+      </section>
+    );
+  return <OpenChat thread={messages.active} messages={messages} />;
 }
 
 export function MenteeMessagesView() {

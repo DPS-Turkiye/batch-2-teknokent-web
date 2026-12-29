@@ -12,10 +12,11 @@ import { NO_STARTUP } from "@/lib/client/startup-context";
 export function usePlanWithMentor(mentorId: string, onDone: () => void) {
   const queryClient = useQueryClient();
   const session = useAppSession();
-  const { isLoading, page, slots } = useMentorPage(mentorId);
+  const { isError, isLoading, page, slots } = useMentorPage(mentorId);
   const startup = useStartupContext(session?.organizationId);
   return {
     isLoading: isLoading || startup.isLoading,
+    isError,
     // A profile the mentee may only look at takes no request.
     mentor: page && !page.viewOnlyPrograms ? page.mentor : null,
     slots,

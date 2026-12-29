@@ -152,11 +152,9 @@ function ConversationList({
                         <b className="truncate text-[13px] font-semibold">
                           {person}
                         </b>
-                        {last ? (
-                          <span className="shrink-0 text-[10px] text-[#858c96]">
-                            {clockLabel(last.createdAt, locale)}
-                          </span>
-                        ) : null}
+                        <span className="shrink-0 text-[10px] text-[#858c96]">
+                          {clockLabel(thread.lastAt, locale)}
+                        </span>
                       </span>
                       <span className="mt-0.5 block truncate text-[10.5px] text-[#676e78]">
                         {teamUnder(thread.newest)}
@@ -273,13 +271,15 @@ function ActiveConversation({
   const request = thread.newest;
   const participant = participantOf(request, t("menteeFallback"));
   const fileInput = useRef<HTMLInputElement>(null);
-  const newest = thread.messages.at(-1);
+  const newest = messages.entries.at(-1);
   // A thread mounted hidden on a phone has no height yet, so coming into view counts as opening it.
   const { ref: threadRef, onScroll: onThreadScroll } =
     useFollowLatest<HTMLDivElement>({
       threadKey: `${thread.key}:${String(messages.panelOpen)}`,
       newestId: newest?.id,
-      newestIsOwn: newest?.authorId === viewerUserId,
+      newestIsOwn:
+        newest?.kind === ChatEntryKind.Message &&
+        newest.message.authorId === viewerUserId,
     });
 
   return (
@@ -344,7 +344,9 @@ function ActiveConversation({
             </p>
           </div>
           <Link
-            href={mentorRequestStartupHref(request.id)}
+            href={mentorRequestStartupHref(
+              (messages.detailRequest ?? request).id,
+            )}
             className="shrink-0 text-[12px] font-medium text-[#26a4ff]"
           >
             {t("openMentorship")}

@@ -26,14 +26,20 @@ export function PlanWithMentorDialog({
   const titleId = useId();
   const plan = usePlanWithMentor(mentorId, onClose);
 
-  if (plan.isLoading || !plan.mentor) {
+  if (plan.isLoading || plan.isError || !plan.mentor) {
     return (
       <ModalDialog labelledBy={titleId} onClose={onClose}>
         <h2 id={titleId} className="text-lg font-semibold text-[#22262b]">
-          {plan.isLoading ? t("loading") : t("unavailableTitle")}
+          {plan.isLoading
+            ? t("loading")
+            : plan.isError
+              ? t("errorTitle")
+              : t("unavailableTitle")}
         </h2>
         {plan.isLoading ? null : (
-          <p className="text-sm text-[#676e78]">{t("unavailableBody")}</p>
+          <p className="text-sm text-[#676e78]">
+            {plan.isError ? t("errorBody") : t("unavailableBody")}
+          </p>
         )}
         <SecondaryButton onClick={onClose}>{t("close")}</SecondaryButton>
       </ModalDialog>

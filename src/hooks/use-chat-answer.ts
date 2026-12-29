@@ -18,5 +18,8 @@ export function useChatAnswer(thread: MentorshipThread | null) {
       ) ?? null,
     start: (id: string) => setRequestId(id),
     cancel: () => setRequestId(null),
+    /** After an answer was sent; a question picked in the meantime stays picked. */
+    finish: (id: string) =>
+      setRequestId((current) => (current === id ? null : current)),
   };
 }

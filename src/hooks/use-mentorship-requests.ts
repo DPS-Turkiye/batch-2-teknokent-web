@@ -113,10 +113,12 @@ export function useMarkChatRead(
       for (const request of updated) {
         queryClient.setQueryData(["mentorship-request", request.id], request);
       }
-      void queryClient.invalidateQueries({
-        queryKey: mentorshipRequestsQueryKey(role),
-      });
     },
+    // Also when one of them failed: the others were still marked.
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: mentorshipRequestsQueryKey(role),
+      }),
   });
   const unreadCount = thread?.unreadCount ?? 0;
   const unreadIds = (thread?.requests ?? [])

@@ -144,6 +144,7 @@ function mockMessages(
     active: open,
     activeMeeting: meeting(),
     awaitingRequest: null,
+    detailRequest: open.newest,
     canPlan: false,
     canWrite: true,
     entries: chatEntries(open, UserRole.Mentor),

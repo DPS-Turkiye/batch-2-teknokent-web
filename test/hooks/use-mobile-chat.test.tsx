@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useMobileChat } from "@/hooks/use-mobile-chat";
 import { CoordinatorConversationCounterpart } from "@/interfaces/coordinator-conversation";
+import type { MeetingItem } from "@/interfaces/meeting";
 import {
   MentorshipRequestMessageType,
   MentorshipRequestStatus,
@@ -38,13 +39,13 @@ import { programAnnouncement } from "@test/fixtures/program-announcements";
 import { createTestQueryClient, InLocale } from "@test/test-utils";
 
 let role = UserRole.Mentee;
-let meetings = [menteeMeetingFixture()];
+let meetings: MeetingItem[] | undefined;
 
 vi.mock("@/components/providers/session-provider", () => ({
   useSession: () => ({ session: { userId: "mentee-1", role } }),
 }));
 vi.mock("@/hooks/use-meetings", () => ({
-  useMeetings: () => ({ data: meetings, isLoading: false }),
+  useMeetings: () => ({ data: meetings }),
 }));
 vi.mock("@/lib/client/documents", () => ({ uploadDocument: vi.fn() }));
 vi.mock("@/lib/client/mentor-requests", () => ({
@@ -359,6 +360,40 @@ describe("useMobileChat over several requests", () => {
     act(() => result.current.openPlanning());
     expect(result.current.planWithMentee).toEqual(newest);
     expect(result.current.planWithMentor).toBeNull();
+  });
+
+  it("hides the planning button until the meetings are known", async () => {
+    meetings = undefined;
+    const result = await openChat("r1");
+
+    expect(result.current.canPlan).toBe(false);
+  });
+
+  it("only reads a mentor's chat whose requests were all refused", async () => {
+    role = UserRole.Mentor;
+    vi.mocked(getPrograms).mockResolvedValue([]);
+    vi.mocked(getMentorRequests).mockResolvedValue([
+      request({ status: MentorshipRequestStatus.Declined }),
+    ]);
+    const result = await openChat("r1");
+
+    expect(result.current.canSend).toBe(false);
+    expect(result.current.canPlan).toBe(false);
+    expect(result.current.closedNote).toBe(
+      "Bu kişi yeni bir talep gönderince tekrar yazabilirsin.",
+    );
+  });
+
+  it("does not let a mentor plan with someone who left the startup", async () => {
+    role = UserRole.Mentor;
+    vi.mocked(getPrograms).mockResolvedValue([]);
+    vi.mocked(getMentorRequests).mockResolvedValue([
+      request({ requesterOnTeam: false }),
+    ]);
+    const result = await openChat("r1");
+
+    expect(result.current.canSend).toBe(true);
+    expect(result.current.canPlan).toBe(false);
   });
 
   it("does not find the chat of a teammate's request", async () => {

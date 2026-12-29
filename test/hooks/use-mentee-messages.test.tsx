@@ -52,7 +52,7 @@ const teammates = menteeRequestFixture({
 });
 
 let requests: MentorshipRequest[] = [];
-let meetings: { data: MeetingItem[]; isLoading: boolean };
+let meetings: { data: MeetingItem[] | undefined };
 const sendReply = vi.fn<ReturnType<typeof useReplyForm>["sendReply"]>();
 const programThreads = programThreadsStub();
 const announcements = myAnnouncementsStub();
@@ -82,7 +82,7 @@ describe("useMenteeMessages", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     requests = [teammates, accepted, asked, refused];
-    meetings = { data: [], isLoading: false };
+    meetings = { data: [] };
     programThreads.openId = null;
     announcements.openProgramId = null;
     vi.mocked(useReplyForm).mockReturnValue({
@@ -145,6 +145,28 @@ describe("useMenteeMessages", () => {
     );
   });
 
+  it("keeps a question picked while a plain message was still being sent", async () => {
+    let sent = () => {};
+    sendReply.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        sent = resolve;
+      }),
+    );
+    const { result } = renderHook(() => useMenteeMessages());
+
+    let sending = Promise.resolve();
+    act(() => {
+      sending = result.current.messageForm.sendReply();
+    });
+    act(() => result.current.answer.start("asked"));
+    await act(async () => {
+      sent();
+      await sending;
+    });
+
+    expect(result.current.answer.question?.requestId).toBe("asked");
+  });
+
   it("only reads a chat whose requests were all refused, but can still ask for a meeting", () => {
     const { result } = renderHook(() => useMenteeMessages(null, "refused"));
 
@@ -169,16 +191,16 @@ describe("useMenteeMessages", () => {
           scheduledAt: "2090-01-01T10:00:00Z",
         }),
       ],
-      isLoading: false,
     };
     const { result, rerender } = renderHook(() => useMenteeMessages());
     expect(result.current.canPlan).toBe(false);
 
-    meetings = { data: [], isLoading: true };
+    // Still loading, or failed.
+    meetings = { data: undefined };
     rerender();
     expect(result.current.canPlan).toBe(false);
 
-    meetings = { data: [], isLoading: false };
+    meetings = { data: [] };
     rerender();
     expect(result.current.canPlan).toBe(true);
   });

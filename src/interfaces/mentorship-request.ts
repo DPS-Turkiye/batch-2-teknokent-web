@@ -88,6 +88,8 @@ export type MentorshipRequest = {
   acceptedAt?: string | null;
   /** Whether its two sides can still write to each other here; absent from an older backend. */
   takesMessages?: boolean;
+  /** False once the requester left the startup, so no meeting can be planned with them for it. */
+  requesterOnTeam?: boolean;
   /** Empty for a teammate of the requester, who sees the request but not the chat. */
   messages: RequestMessage[];
   recommendationSnapshot: RecommendationSnapshot | null;

@@ -37,6 +37,7 @@ import {
   lastWrittenRequest,
   mentorshipThreads,
   messagingRequest,
+  planningRequest,
   threadMeeting,
   threadWithRequest,
 } from "@/lib/mentorship-messages";
@@ -95,6 +96,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
   );
   const answer = useChatAnswer(thread);
   const writesTo = thread ? messagingRequest(thread) : null;
+  const plansOn = thread ? planningRequest(thread) : null;
   const programs = useQuery({
     queryKey: COORDINATOR_CONVERSATIONS_QUERY_KEY,
     queryFn: () => getCoordinatorConversations(),
@@ -151,12 +153,18 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
   }, [programMessages.dataUpdatedAt, programUnread, queryClient]);
 
   const send = useMutation({
-    mutationFn: async (body: string) => {
+    mutationFn: async ({
+      body,
+      answered,
+    }: {
+      body: string;
+      answered: string | null;
+    }) => {
       if (!isMentorship) {
         await sendCoordinatorMessage(id, body);
         return;
       }
-      const target = answer.question?.requestId ?? writesTo?.id;
+      const target = answered ?? writesTo?.id;
       if (!target) return;
       const message = { id: target, message: body };
       const updated =
@@ -164,7 +172,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
           ? await postMentorMessage(message)
           : await replyToMentorRequest({
               ...message,
-              answersQuestion: answer.question !== null,
+              answersQuestion: answered !== null,
             });
       queryClient.setQueryData<MentorshipRequest[]>(
         mentorshipRequestsQueryKey(role),
@@ -174,9 +182,9 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
           ),
       );
     },
-    onSuccess: () => {
+    onSuccess: (_result, { answered }) => {
       setDraft("");
-      answer.cancel();
+      if (answered) answer.finish(answered);
       if (!isMentorship) {
         void queryClient.invalidateQueries({
           queryKey: [...COORDINATOR_CONVERSATIONS_QUERY_KEY, "messages", id],
@@ -294,7 +302,7 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
   const submit = () => {
     const body = draft.trim();
     if (!body || send.isPending) return;
-    send.mutate(body);
+    send.mutate({ body, answered: answer.question?.requestId ?? null });
   };
 
   return {
@@ -314,12 +322,11 @@ export function useMobileChat(kind: MobileConversationKind, id: string) {
     // As on the desktop: a mentor plans with people they can write to.
     canPlan:
       thread !== null &&
-      (role === UserRole.Mentee || writesTo !== null) &&
-      !meetings.isLoading &&
-      canPlanMeeting(meetings.data ?? [], thread),
+      (role === UserRole.Mentee || plansOn !== null) &&
+      canPlanMeeting(meetings.data, thread),
     openPlanning: () => setIsPlanning(true),
     closePlanning: () => setIsPlanning(false),
-    planWithMentee: isPlanning && role === UserRole.Mentor ? writesTo : null,
+    planWithMentee: isPlanning && role === UserRole.Mentor ? plansOn : null,
     planWithMentor:
       isPlanning && thread && role === UserRole.Mentee
         ? { mentorId: thread.key, previous: lastWrittenRequest(thread) }

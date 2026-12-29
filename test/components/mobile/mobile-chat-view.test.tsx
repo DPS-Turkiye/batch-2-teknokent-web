@@ -55,7 +55,12 @@ function chatState(overrides: Partial<Chat> = {}): Chat {
       subtitle: "Mentor · Ürün stratejisi",
       isStartup: false,
     },
-    answer: { question: null, start: startAnswer, cancel: cancelAnswer },
+    answer: {
+      question: null,
+      start: startAnswer,
+      cancel: cancelAnswer,
+      finish: vi.fn(),
+    },
     canAnswer: true,
     canPlan: false,
     openPlanning,
@@ -303,7 +308,12 @@ describe("MobileChatView", () => {
     chat = chatState({
       items,
       canAnswer: false,
-      answer: { question, start: startAnswer, cancel: cancelAnswer },
+      answer: {
+        question,
+        start: startAnswer,
+        cancel: cancelAnswer,
+        finish: vi.fn(),
+      },
     });
     renderChat();
     expect(screen.getByText("Yatırım talebi için soru")).toBeInTheDocument();

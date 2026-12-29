@@ -17,8 +17,7 @@ import { myAnnouncementsStub } from "@test/fixtures/program-announcements";
 
 type ViewState = {
   requests: MentorshipRequest[];
-  meetings: MeetingItem[];
-  meetingsLoading: boolean;
+  meetings: MeetingItem[] | undefined;
   requestsError: Error | null;
   requestsLoading: boolean;
   userId: string | null;
@@ -27,7 +26,6 @@ type ViewState = {
 const state = vi.hoisted((): ViewState => ({
   requests: [],
   meetings: [],
-  meetingsLoading: false,
   requestsError: null,
   requestsLoading: false,
   userId: "mentor-1",
@@ -59,7 +57,6 @@ vi.mock("@/lib/viewport", () => viewport);
 vi.mock("@/hooks/use-meetings", () => ({
   useMeetings: () => ({
     data: state.meetings,
-    isLoading: state.meetingsLoading,
   }),
 }));
 vi.mock("@/hooks/use-program-threads", () => ({
@@ -91,7 +88,6 @@ describe("useMentorMessages", () => {
     vi.clearAllMocks();
     state.requests = [declined, pending, accepted];
     state.meetings = [];
-    state.meetingsLoading = false;
     state.requestsError = null;
     state.requestsLoading = false;
     state.userId = "mentor-1";
@@ -166,10 +162,31 @@ describe("useMentorMessages", () => {
     rerender();
     expect(result.current.canPlan).toBe(false);
 
-    state.meetings = [];
-    state.meetingsLoading = true;
+    // Still loading, or failed.
+    state.meetings = undefined;
     rerender();
     expect(result.current.canPlan).toBe(false);
+  });
+
+  it("plans nothing with someone who left the startup, though they can still write", () => {
+    state.requests = [{ ...accepted, requesterOnTeam: false }];
+    const { result } = renderHook(() => useMentorMessages("accepted"));
+
+    expect(result.current.canWrite).toBe(true);
+    expect(result.current.canPlan).toBe(false);
+  });
+
+  it("links the mentorship going on, even when the person asked for something else since", () => {
+    state.requests = [
+      { ...accepted, createdAt: "2026-09-01T10:00:00Z" },
+      { ...declined, requesterId: "ada", createdAt: "2026-09-20T10:00:00Z" },
+    ];
+    const { result, rerender } = renderHook(() => useMentorMessages());
+    expect(result.current.detailRequest?.id).toBe("accepted");
+
+    state.requests = [declined];
+    rerender();
+    expect(result.current.detailRequest?.id).toBe("declined");
   });
 
   it("marks the chat on screen as read, and none while the list, a program thread or announcements cover it", () => {

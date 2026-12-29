@@ -16,9 +16,9 @@ import { useMyAnnouncements } from "@/hooks/use-program-announcements";
 import { useProgramThreads } from "@/hooks/use-program-threads";
 import { UserRole } from "@/interfaces/session";
 import {
+  activeMentorship,
   canPlanMeeting,
   chatEntries,
-  hasActiveMentorship,
   lastWrittenRequest,
   messagingRequest,
 } from "@/lib/mentorship-messages";
@@ -54,13 +54,10 @@ export function useMenteeMessages(
   return {
     active,
     answer,
-    canPlan:
-      active !== null &&
-      !meetingsQuery.isLoading &&
-      canPlanMeeting(meetingsQuery.data ?? [], active),
+    canPlan: active !== null && canPlanMeeting(meetingsQuery.data, active),
     canWrite: writesTo !== null,
     entries: active ? chatEntries(active, UserRole.Mentee) : [],
-    isActiveMentorship: active !== null && hasActiveMentorship(active),
+    isActiveMentorship: active !== null && activeMentorship(active) !== null,
     threads,
     error: requestsQuery.error,
     fileUpload: useRequestFileUpload(writesTo?.id ?? null, UserRole.Mentee),
@@ -68,8 +65,9 @@ export function useMenteeMessages(
     messageForm: {
       ...messageForm,
       sendReply: async () => {
+        const answered = answer.question?.requestId;
         await messageForm.sendReply();
-        answer.cancel();
+        if (answered) answer.finish(answered);
       },
     },
     planning:

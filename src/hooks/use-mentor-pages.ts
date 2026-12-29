@@ -20,6 +20,8 @@ export function useMentorPage(mentorId: string) {
   });
   return {
     isLoading: page.isPending || slots.isPending,
+    // Not for a failed refresh: what is shown, or being filled in, stays.
+    isError: page.isLoadingError || slots.isLoadingError,
     page: page.data ?? null,
     slots: slots.data ?? [],
   };

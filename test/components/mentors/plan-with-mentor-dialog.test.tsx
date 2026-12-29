@@ -39,6 +39,7 @@ TOMORROW.setHours(10, 0, 0, 0);
 function showMentor(overrides: Partial<MentorPage> = {}) {
   vi.mocked(useMentorPage).mockReturnValue({
     isLoading: false,
+    isError: false,
     page: { mentor: mentorProfile, viewOnlyPrograms: null },
     slots: [
       {
@@ -106,6 +107,23 @@ describe("PlanWithMentorDialog", () => {
     expect(
       screen.getByRole("dialog", { name: "Yükleniyor…" }),
     ).toBeInTheDocument();
+  });
+
+  it("says the information did not load, rather than that the mentor is closed", () => {
+    showMentor({ isError: true, page: null });
+    renderPlan();
+
+    expect(
+      screen.getByRole("dialog", { name: "Bilgiler yüklenemedi" }),
+    ).toBeInTheDocument();
+  });
+
+  it("closes the popup with Escape", async () => {
+    const { onClose } = renderPlan();
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it.each<[string, Partial<MentorPage>]>([

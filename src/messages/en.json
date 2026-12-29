@@ -2029,6 +2029,7 @@
     "noMatch": "No conversations match your search.",
     "locked": "Your conversation opens here once you send a mentor a request.",
     "pick": "Pick a conversation.",
+    "thread": "Message history",
     "activeMentorship": "Active mentorship",
     "emptyThread": "No messages in this conversation yet.",
     "placeholder": "Write a message…",
@@ -2040,6 +2041,7 @@
     "event": {
       "requested": "New request: {topic} · {date}",
       "meetingPlanned": "Meeting planned · {date}",
+      "meetingCancelled": "Meeting cancelled · {date}",
       "accepted": "Request accepted · {date}",
       "declined": "Request declined · {date}",
       "withdrawn": "Request withdrawn · {date}"
@@ -2055,6 +2057,8 @@
       "loading": "Loading…",
       "unavailableTitle": "You can't send a request right now",
       "unavailableBody": "This mentor is no longer open to your requests.",
+      "errorTitle": "The information could not be loaded",
+      "errorBody": "Close this and try again in a moment.",
       "close": "Close"
     }
   },

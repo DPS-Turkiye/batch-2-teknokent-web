@@ -151,9 +151,18 @@ export function messagingRequest(thread: MentorshipThread) {
   );
 }
 
-export function hasActiveMentorship(thread: MentorshipThread) {
-  return thread.requests.some(
-    (request) => request.status === MentorshipRequestStatus.Accepted,
+/** The request a mentor plans a meeting on: none once its requester left the startup, as it would not be theirs. */
+export function planningRequest(thread: MentorshipThread) {
+  const request = messagingRequest(thread);
+  return request?.requesterOnTeam === false ? null : request;
+}
+
+/** The newest mentorship of the two still going on. */
+export function activeMentorship(thread: MentorshipThread) {
+  return (
+    thread.requests.findLast(
+      (request) => request.status === MentorshipRequestStatus.Accepted,
+    ) ?? null
   );
 }
 
@@ -165,12 +174,15 @@ export function lastWrittenRequest(thread: MentorshipThread) {
   );
 }
 
+/** Also those of the mentor and the startup that name no request, even when another meeting does name one. */
 function threadMeetings(meetings: MeetingItem[], thread: MentorshipThread) {
+  const unlinked = meetings.filter((meeting) => !meeting.mentorshipRequestId);
   return [
     ...new Set(
-      thread.requests.flatMap((request) =>
-        meetingsForRequest(meetings, request),
-      ),
+      thread.requests.flatMap((request) => [
+        ...meetingsForRequest(meetings, request),
+        ...meetingsForRequest(unlinked, request),
+      ]),
     ),
   ];
 }
@@ -183,12 +195,16 @@ export function threadMeeting(
   return pickMeeting(threadMeetings(meetings, thread));
 }
 
-/** Another meeting can be planned from the chat while the two have none ahead of them or running. */
+/**
+ * Another meeting can be planned from the chat while the two have none ahead of them or running. Not before the
+ * meetings are known: one may be there.
+ */
 export function canPlanMeeting(
-  meetings: MeetingItem[],
+  meetings: MeetingItem[] | undefined,
   thread: MentorshipThread,
   now = new Date(),
 ) {
+  if (!meetings) return false;
   return threadMeetings(meetings, thread).every((meeting) =>
     isMeetingEnded(meeting, now),
   );
@@ -203,6 +219,7 @@ export enum ChatEntryKind {
 export enum ChatEvent {
   Requested = "requested",
   MeetingPlanned = "meetingPlanned",
+  MeetingCancelled = "meetingCancelled",
   Accepted = "accepted",
   Declined = "declined",
   Withdrawn = "withdrawn",
@@ -254,7 +271,12 @@ function requestEvents(request: MentorshipRequest): ChatEntry[] {
   // A closed request no longer changes, so its last change is the day it closed.
   const closedAt = request.updatedAt ?? request.createdAt;
   if (request.status === MentorshipRequestStatus.Declined) {
-    lines.push(line(ChatEvent.Declined, closedAt));
+    lines.push(
+      line(
+        isCalendarMade ? ChatEvent.MeetingCancelled : ChatEvent.Declined,
+        closedAt,
+      ),
+    );
   }
   if (request.status === MentorshipRequestStatus.Withdrawn) {
     lines.push(line(ChatEvent.Withdrawn, closedAt));
@@ -296,6 +318,7 @@ export function chatEntries(
               topic: request.supportArea,
               isOpen:
                 request.status === MentorshipRequestStatus.MoreInfoRequested &&
+                request.takesMessages !== false &&
                 message.id === lastQuestionId,
             }
           : null,
