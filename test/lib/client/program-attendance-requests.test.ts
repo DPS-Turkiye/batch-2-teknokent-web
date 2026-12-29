@@ -38,7 +38,13 @@ const calls: ClientCall[] = [
     title: "getMyAttendance reads the caller's week",
     call: () => getMyAttendance(),
     method: "get",
-    args: ["/api/programs/mine/attendance"],
+    args: ["/api/programs/mine/attendance", { params: {} }],
+  },
+  {
+    title: "getMyAttendance names the program when the startup is in several",
+    call: () => getMyAttendance("p-2"),
+    method: "get",
+    args: ["/api/programs/mine/attendance", { params: { programId: "p-2" } }],
   },
   {
     title: "checkInSession sends only the scanned token, never who is acting",

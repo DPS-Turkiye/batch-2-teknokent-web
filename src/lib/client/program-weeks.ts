@@ -45,15 +45,20 @@ export async function setProgramWeekVisibility(
   );
 }
 
-export async function getProgramThisWeek() {
+/** Without a program the backend answers for the one the startup works in. */
+export async function getProgramThisWeek(programId: string | null = null) {
   return requireSuccess(
-    await backendHttp.get<ProgramThisWeek>("/api/programs/mine/this-week"),
+    await backendHttp.get<ProgramThisWeek>("/api/programs/mine/this-week", {
+      params: { programId: programId ?? undefined },
+    }),
   );
 }
 
-export async function getProgramWeeksSoFar() {
+export async function getProgramWeeksSoFar(programId: string | null = null) {
   return requireSuccess(
-    await backendHttp.get<ProgramWeeksSoFar>("/api/programs/mine/weeks"),
+    await backendHttp.get<ProgramWeeksSoFar>("/api/programs/mine/weeks", {
+      params: { programId: programId ?? undefined },
+    }),
   );
 }
 

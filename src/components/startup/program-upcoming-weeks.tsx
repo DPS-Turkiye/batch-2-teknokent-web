@@ -12,9 +12,16 @@ import { useProgramUpcomingWeeks } from "@/hooks/use-program-past-weeks";
  * "Yaklaşan haftalar" under "Bu hafta" on Süreç: the weeks the coordinator opened before they begin, soonest first,
  * as the same collapsed cards as "Geçmiş haftalar". Hidden while there is none.
  */
-export function ProgramUpcomingWeeks() {
+export function ProgramUpcomingWeeks({
+  programId = null,
+  programName = null,
+}: {
+  programId?: string | null;
+  /** Named only when the startup is in several programs. */
+  programName?: string | null;
+}) {
   const t = useTranslations("programUpcomingWeeks");
-  const upcoming = useProgramUpcomingWeeks();
+  const upcoming = useProgramUpcomingWeeks(programId);
   const titleId = useId();
   if (upcoming.hidden) return null;
 
@@ -29,14 +36,14 @@ export function ProgramUpcomingWeeks() {
           className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#4a5059]"
         >
           <CalendarClock aria-hidden className="size-4" />
-          {t("title")}
+          {programName ? `${t("title")} · ${programName}` : t("title")}
         </h2>
         <p className="text-[13px] text-[#676e78]">{t("subtitle")}</p>
       </div>
       <ul className="space-y-2">
         {upcoming.weeks.map((week) => (
           <li key={week.plan.week}>
-            <PlanWeekCard week={week} />
+            <PlanWeekCard week={week} programId={programId} />
           </li>
         ))}
       </ul>

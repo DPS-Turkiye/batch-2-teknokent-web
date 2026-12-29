@@ -46,7 +46,16 @@ const calls: ClientCall[] = [
     title: "getMyWeekMaterials reads the files of the caller's visible weeks",
     call: () => getMyWeekMaterials(),
     method: "get",
-    args: ["/api/programs/mine/weeks/materials"],
+    args: ["/api/programs/mine/weeks/materials", { params: {} }],
+  },
+  {
+    title: "getMyWeekMaterials names another of the startup's programs",
+    call: () => getMyWeekMaterials("p-2"),
+    method: "get",
+    args: [
+      "/api/programs/mine/weeks/materials",
+      { params: { programId: "p-2" } },
+    ],
   },
 ];
 
@@ -87,6 +96,19 @@ describe("program week material calls", () => {
     expect(downloadBackendFile).toHaveBeenCalledWith(
       "/api/programs/mine/weeks/materials/mat%2F1/content",
       {},
+      "Okuma.docx",
+    );
+  });
+
+  it("downloads a file of another of the startup's programs by naming it", async () => {
+    await downloadMyWeekMaterial(
+      weekMaterial({ id: "mat/1", filename: "Okuma.docx" }),
+      "p-2",
+    );
+
+    expect(downloadBackendFile).toHaveBeenCalledWith(
+      "/api/programs/mine/weeks/materials/mat%2F1/content",
+      { programId: "p-2" },
       "Okuma.docx",
     );
   });

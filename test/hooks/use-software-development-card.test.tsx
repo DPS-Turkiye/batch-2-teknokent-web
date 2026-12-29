@@ -54,7 +54,8 @@ describe("useSoftwareDevelopmentCard", () => {
 
     await waitFor(() =>
       expect(
-        queryClient.getQueryState(PROGRAM_THIS_WEEK_QUERY_KEY)?.status,
+        queryClient.getQueryState([...PROGRAM_THIS_WEEK_QUERY_KEY, null])
+          ?.status,
       ).toBe("error"),
     );
     expect(result.current).toBeNull();

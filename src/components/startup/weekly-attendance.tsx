@@ -8,11 +8,18 @@ import { useId } from "react";
 import { useWeeklyAttendance } from "@/hooks/use-weekly-attendance";
 
 /** Süreç: this week's sessions and whether the participant's attendance was taken at each (by QR code). */
-export function WeeklyAttendance() {
+export function WeeklyAttendance({
+  programId = null,
+  programName = null,
+}: {
+  programId?: string | null;
+  /** Named only when the startup is in several programs. */
+  programName?: string | null;
+}) {
   const t = useTranslations("weeklyAttendance");
   const titleId = useId();
   const { visible, open, subtitle, closedMessage, sessions } =
-    useWeeklyAttendance();
+    useWeeklyAttendance(programId);
   if (!visible) return null;
 
   return (
@@ -22,7 +29,7 @@ export function WeeklyAttendance() {
     >
       <div>
         <h2 id={titleId} className="text-[15px] font-semibold text-[#22262b]">
-          {t("title")}
+          {programName ? `${t("title")} · ${programName}` : t("title")}
         </h2>
         {subtitle ? (
           <p className="mt-0.5 text-[12.5px] text-[#858c96]">{subtitle}</p>

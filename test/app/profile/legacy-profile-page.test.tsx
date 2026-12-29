@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ProfilePage from "@/app/profile/page";
 import StartupProfileToolsPage from "@/app/startup/profile-tools/page";
+import { ProgramStatus } from "@/interfaces/program";
 import { UserRole, type AppSession } from "@/interfaces/session";
 import { getOrganizationPrograms } from "@/lib/client/programs";
 import { appSession } from "@test/fixtures/session";
@@ -30,7 +31,13 @@ vi.mock("@/components/startup/startup-profile-tools-view", () => ({
 function inPrograms(individualMentees: boolean) {
   vi.mocked(getOrganizationPrograms).mockResolvedValue({
     programs: [
-      { id: "p1", name: "İŞKUR", coordinatorName: "Elif", individualMentees },
+      {
+        id: "p1",
+        name: "İŞKUR",
+        coordinatorName: "Elif",
+        individualMentees,
+        status: ProgramStatus.Active,
+      },
     ],
     activeProgramId: "p1",
   });

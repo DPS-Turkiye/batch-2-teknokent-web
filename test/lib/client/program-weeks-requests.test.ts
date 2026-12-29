@@ -25,13 +25,27 @@ const calls: ClientCall[] = [
     title: "getProgramThisWeek reads the running week",
     call: () => getProgramThisWeek(),
     method: "get",
-    args: ["/api/programs/mine/this-week"],
+    args: ["/api/programs/mine/this-week", { params: {} }],
+  },
+  {
+    title:
+      "getProgramThisWeek names the program when the startup is in several",
+    call: () => getProgramThisWeek("p-2"),
+    method: "get",
+    args: ["/api/programs/mine/this-week", { params: { programId: "p-2" } }],
   },
   {
     title: "getProgramWeeksSoFar reads the weeks reached so far",
     call: () => getProgramWeeksSoFar(),
     method: "get",
-    args: ["/api/programs/mine/weeks"],
+    args: ["/api/programs/mine/weeks", { params: {} }],
+  },
+  {
+    title:
+      "getProgramWeeksSoFar names the program when the startup is in several",
+    call: () => getProgramWeeksSoFar("p-2"),
+    method: "get",
+    args: ["/api/programs/mine/weeks", { params: { programId: "p-2" } }],
   },
 ];
 

@@ -42,12 +42,15 @@ export function MenteeWeekGrid({
   onSelectMeeting,
   onSelectProgramEvent,
   allDayByDay,
+  showProgram,
 }: {
   days: Date[];
   hours: readonly number[];
   entriesByDay: CalendarEntry[][];
   /** Each day's all-day program entries, drawn in a row above the hours. */
   allDayByDay: MemberProgramEvent[][];
+  /** Names each program entry's program, for a startup in several. */
+  showProgram: boolean;
   today: Date;
   onSelectMeeting: (meeting: MeetingItem) => void;
   onSelectProgramEvent: (event: MemberProgramEvent) => void;
@@ -68,6 +71,7 @@ export function MenteeWeekGrid({
           days={days}
           eventsByDay={allDayByDay}
           onSelect={onSelectProgramEvent}
+          showProgram={showProgram}
         />
       ) : null}
       <div className="flex">

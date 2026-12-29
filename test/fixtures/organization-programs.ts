@@ -1,4 +1,4 @@
-import type { OrganizationProgram } from "@/interfaces/program";
+import { ProgramStatus, type OrganizationProgram } from "@/interfaces/program";
 
 /** A startup-mentoring program the mentee's organization is in. */
 export function organizationProgram(
@@ -11,6 +11,7 @@ export function organizationProgram(
     name,
     coordinatorName: "Elif",
     individualMentees: false,
+    status: ProgramStatus.Active,
     ...overrides,
   };
 }

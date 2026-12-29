@@ -101,6 +101,7 @@ export type OrganizationProgram = {
   coordinatorName: string;
   /** Students who joined as a team of one, so mentee screens drop the startup pages and wording. */
   individualMentees: boolean;
+  status: ProgramStatus;
 };
 
 export type OrganizationPrograms = {
