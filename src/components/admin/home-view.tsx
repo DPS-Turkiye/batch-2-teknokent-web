@@ -31,7 +31,11 @@ import {
   pendingMentors,
   unmatchedStartups,
 } from "@/lib/admin-model";
-import { USER_TAB_HREFS, withoutClosedTabLinks } from "@/lib/admin-users";
+import {
+  PENDING_MENTORS_HREF,
+  USER_TAB_HREFS,
+  withoutClosedTabLinks,
+} from "@/lib/admin-users";
 import { isEnumValue } from "@/lib/enum";
 import { programsOfInstitution } from "@/lib/program-institution";
 import { initials } from "@/lib/utils";
@@ -84,7 +88,7 @@ function Home({ data }: { data: AdminOverview }) {
         detail: mentors.length
           ? t("alerts.mentorsDetail")
           : t("alerts.mentorsNone"),
-        href: USER_TAB_HREFS[UserTab.Mentors],
+        href: PENDING_MENTORS_HREF,
         action: t("alerts.review"),
         border: "border-[#f97316]",
       },

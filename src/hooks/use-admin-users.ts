@@ -21,6 +21,7 @@ import {
   filterMentors,
   filterTeams,
   mentorCounts,
+  mentorFilterOf,
   mentorRow,
   pageOf,
   teamCounts,
@@ -35,8 +36,8 @@ import { UserFilter, type UserTab } from "@/types/admin-users";
 type AccountDecision = UserAccountStatus.Approved | UserAccountStatus.Rejected;
 
 /** The chip, program, search text and page of a users table; narrowing it starts again from the first page. */
-export function useUserListFilters() {
-  const [filter, setFilter] = useState<UserFilter>(UserFilter.All);
+export function useUserListFilters(initialFilter = UserFilter.All) {
+  const [filter, setFilter] = useState<UserFilter>(initialFilter);
   const [program, setProgram] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -170,12 +171,13 @@ export function useCoordinatorsTable(
 export function useMentorsTable(
   data: AdminOverview,
   focusUserId: string | null,
+  filterParam: string | null,
 ) {
   const t = useTranslations("adminUsers");
   const users = mentorsOf(data);
   const decide = useDecidePendingAccount();
   const { showToast } = useToast();
-  const filters = useUserListFilters();
+  const filters = useUserListFilters(mentorFilterOf(filterParam));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   useFocusChange(focusUserId, (id) => {
     if (users.some((user) => user.id === id)) setSelectedId(id);

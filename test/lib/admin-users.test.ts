@@ -28,6 +28,7 @@ import {
   isWaitingForMentor,
   liveMentorshipsOf,
   mentorCounts,
+  mentorFilterOf,
   mentorRow,
   ofOrganization,
   pageOf,
@@ -452,6 +453,19 @@ describe("admin users relative time", () => {
   it("measures from the current time by default", () => {
     expect(relativeTime(new Date().toISOString(), t)?.label).toBe("Az önce");
   });
+});
+
+describe("mentorFilterOf", () => {
+  it("reads a chip of the Mentorlar table", () => {
+    expect(mentorFilterOf(UserFilter.Pending)).toBe(UserFilter.Pending);
+  });
+
+  it.each([null, "", "pending", UserFilter.Risky])(
+    "shows every mentor for %j, which is not one of its chips",
+    (param) => {
+      expect(mentorFilterOf(param)).toBe(UserFilter.All);
+    },
+  );
 });
 
 describe("withoutClosedTabLinks", () => {

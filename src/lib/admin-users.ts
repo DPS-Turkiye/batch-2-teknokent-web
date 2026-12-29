@@ -17,6 +17,7 @@ import {
   programsForCoordinator,
   programsForMentor,
 } from "@/lib/admin-model";
+import { isOneOf } from "@/lib/enum";
 import {
   TeamHealth,
   UserDrawerSection,
@@ -36,6 +37,9 @@ export const USER_TAB_HREFS: Record<UserTab, string> = {
   [UserTab.Students]: "/admin/users/students",
   [UserTab.Academics]: "/admin/users/academics",
 };
+
+/** The Mentorlar tab opened on the mentors whose account waits for approval. */
+export const PENDING_MENTORS_HREF = `${USER_TAB_HREFS[UserTab.Mentors]}?filter=${UserFilter.Pending}`;
 
 /**
  * Drops the items that link to a Kullanıcılar tab this deployment does not show, so no screen points at a page that
@@ -67,6 +71,12 @@ export const MENTOR_FILTERS = [
   UserFilter.Invited,
   UserFilter.Inactive,
 ];
+
+/** The chip a `?filter=` link opens the Mentorlar table on; anything that is not one of its chips means all. */
+export function mentorFilterOf(param: string | null) {
+  return isOneOf(MENTOR_FILTERS, param) ? param : UserFilter.All;
+}
+
 export const TEAM_FILTERS = [
   UserFilter.All,
   UserFilter.Mentored,
