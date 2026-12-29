@@ -88,7 +88,9 @@ type AccountDecision = UserAccountStatus.Approved | UserAccountStatus.Rejected;
 export function UsersView({ tab }: { tab: UserTab }) {
   const t = useTranslations("adminUsers");
   const query = useAdminOverview();
-  const focusUserId = useSearchParams().get("user");
+  const searchParams = useSearchParams();
+  const focusUserId = searchParams.get("user");
+  const filterParam = searchParams.get("filter");
   const [inviteOpen, setInviteOpen] = useState(false);
   const offeredTabs = useAdminUserTabs();
   if (!query.data) {
@@ -184,7 +186,13 @@ export function UsersView({ tab }: { tab: UserTab }) {
         <CoordinatorsTable data={data} focusUserId={focusUserId} />
       ) : null}
       {tab === UserTab.Mentors ? (
-        <MentorsTable data={data} focusUserId={focusUserId} />
+        // Keyed so that the plain Mentorlar tab link leaves a ?filter= view.
+        <MentorsTable
+          key={filterParam}
+          data={data}
+          focusUserId={focusUserId}
+          filterParam={filterParam}
+        />
       ) : null}
       {tab === UserTab.Teams ? <TeamsTable data={data} /> : null}
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
@@ -359,15 +367,17 @@ function CoordinatorsTable({
 function MentorsTable({
   data,
   focusUserId,
+  filterParam,
 }: {
   data: AdminOverview;
   focusUserId: string | null;
+  filterParam: string | null;
 }) {
   const t = useTranslations("adminUsers");
   const optionLabel = useOptionLabel();
   const tProfile = useTranslations("personSummary");
   const profileHref = usePersonProfileHref();
-  const table = useMentorsTable(data, focusUserId);
+  const table = useMentorsTable(data, focusUserId, filterParam);
   const { selected } = table;
 
   return (
@@ -1243,6 +1253,7 @@ function Toolbar({
             <button
               key={id}
               type="button"
+              aria-pressed={selected}
               onClick={() => onFilter(id)}
               className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-[7px] text-[13px] leading-[1.3] ${
                 selected

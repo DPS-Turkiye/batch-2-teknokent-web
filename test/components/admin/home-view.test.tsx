@@ -250,9 +250,12 @@ describe("AdminHomeView", () => {
         "href",
         "/admin/mentorships/matching",
       );
-      expect(
-        alertCard("Onay bekleyen mentor").getByText("hesap onayı bekliyor"),
-      ).toBeInTheDocument();
+      const mentors = alertCard("Onay bekleyen mentor");
+      expect(mentors.getByText("hesap onayı bekliyor")).toBeInTheDocument();
+      expect(mentors.getByRole("link", { name: "İncele →" })).toHaveAttribute(
+        "href",
+        "/admin/users/mentors?filter=PENDING",
+      );
       expect(
         alertCard("Erişim gönderilmedi").getByText("2"),
       ).toBeInTheDocument();
@@ -362,8 +365,8 @@ describe("AdminHomeView", () => {
       expect(
         screen
           .getAllByRole("link")
-          .filter(
-            (link) => link.getAttribute("href") === "/admin/users/mentors",
+          .filter((link) =>
+            link.getAttribute("href")?.startsWith("/admin/users/mentors"),
           ),
       ).toEqual([]);
       expect(
