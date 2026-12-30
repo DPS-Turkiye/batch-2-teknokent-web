@@ -322,6 +322,19 @@ describe("MobileChatView", () => {
     expect(cancelAnswer).toHaveBeenCalledTimes(1);
   });
 
+  it("opens at the end of the page, so the message box does not cover the newest message", () => {
+    const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+    try {
+      renderChat();
+
+      expect(scrolled.mock.contexts.at(-1)).toContainElement(
+        screen.getByRole("textbox", { name: "Mesaj" }),
+      );
+    } finally {
+      scrolled.mockRestore();
+    }
+  });
+
   it("plans a meeting from the header, with the popup of the viewer's role", async () => {
     chat = chatState({ canPlan: true });
     const { unmount } = renderChat();

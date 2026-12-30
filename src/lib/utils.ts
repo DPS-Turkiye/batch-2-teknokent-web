@@ -187,3 +187,20 @@ export function matchesPersonName(name: string, query: string) {
   const folded = foldSearchText(name);
   return words.length > 0 && words.every((word) => folded.includes(word));
 }
+
+/** When a chat message was sent: the time today, else the day, as one chat can go back months. */
+export function chatTimeLabel(value: string, locale: string) {
+  const date = new Date(value);
+  const now = new Date();
+  if (date.toDateString() === now.toDateString())
+    return date.toLocaleTimeString(locale, {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (date.toDateString() === yesterday.toDateString()) {
+    return relativeDayLabel(-1, locale);
+  }
+  return formatDayMonth(date, locale);
+}

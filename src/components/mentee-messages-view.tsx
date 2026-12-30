@@ -38,26 +38,10 @@ import {
   type ChatQuestion,
   type MentorshipThread,
 } from "@/lib/mentorship-messages";
-import { formatDayMonth, initials, relativeDayLabel } from "@/lib/utils";
+import { chatTimeLabel, initials } from "@/lib/utils";
 import { AppArea } from "@/types/app-area";
 
 const ACCENT = { strong: "#e86f22", soft: "#fdebdd" };
-
-function timeLabel(value: string, locale: string) {
-  const date = new Date(value);
-  const now = new Date();
-  if (date.toDateString() === now.toDateString())
-    return date.toLocaleTimeString(locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) {
-    return relativeDayLabel(-1, locale);
-  }
-  return formatDayMonth(date, locale);
-}
 
 function ConversationList({
   threads,
@@ -126,7 +110,7 @@ function ConversationList({
                         {thread.newest.mentorName}
                       </strong>
                       <time className="shrink-0 text-[11px] text-[#666b75]">
-                        {timeLabel(thread.lastAt, locale)}
+                        {chatTimeLabel(thread.lastAt, locale)}
                       </time>
                     </span>
                     <span className="flex items-center gap-2">
@@ -194,7 +178,7 @@ function MessageBubble({
         </p>
       )}
       <time className="mt-1 text-[11px] text-[#666b75]">
-        {timeLabel(message.createdAt, locale)}
+        {chatTimeLabel(message.createdAt, locale)}
       </time>
     </article>
   );

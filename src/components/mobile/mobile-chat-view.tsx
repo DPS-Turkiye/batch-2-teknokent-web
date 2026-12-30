@@ -134,15 +134,16 @@ export function MobileChatView({
   const chat = useMobileChat(kind, id);
   const fileInput = useRef<HTMLInputElement>(null);
   const composer = useRef<HTMLInputElement>(null);
-  const bottom = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLDivElement>(null);
   const lastItemId = chat.items.at(-1)?.id;
 
+  // To the end of the page, not of the messages: the message box would cover the newest one.
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
+    page.current?.scrollIntoView({ block: "end" });
   }, [lastItemId]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div ref={page} className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-[#f0f2f4] bg-white pt-[calc(4px+env(safe-area-inset-top))] pr-4 pb-2.5 pl-3">
         <Link
           href={chat.backHref}
@@ -249,7 +250,6 @@ export function MobileChatView({
             )}
           </ol>
         )}
-        <div ref={bottom} />
       </div>
 
       <form

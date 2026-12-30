@@ -42,7 +42,7 @@ import {
   mentorRequestProposeHref,
   mentorRequestStartupHref,
 } from "@/lib/mentorship-workspace";
-import { initials } from "@/lib/utils";
+import { chatTimeLabel, initials } from "@/lib/utils";
 import { AppArea } from "@/types/app-area";
 
 const ACCENT = { strong: "#26a4ff", soft: "#f2f8fc" };
@@ -61,13 +61,6 @@ function participantOf(request: MentorshipRequest, fallback: string) {
 /** The startup under the person's name; nothing when the name above already is the startup's. */
 function teamUnder(request: MentorshipRequest) {
   return request.requesterName ? request.organizationName : null;
-}
-
-function clockLabel(iso: string, locale: string) {
-  return new Date(iso).toLocaleTimeString(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 }
 
 function ConversationList({
@@ -153,7 +146,7 @@ function ConversationList({
                           {person}
                         </b>
                         <span className="shrink-0 text-[10px] text-[#858c96]">
-                          {clockLabel(thread.lastAt, locale)}
+                          {chatTimeLabel(thread.lastAt, locale)}
                         </span>
                       </span>
                       <span className="mt-0.5 block truncate text-[10.5px] text-[#676e78]">
@@ -394,7 +387,7 @@ function ActiveConversation({
                 )}
               </div>
               <time className="mt-1 text-[9.5px] text-[#858c96]">
-                {clockLabel(message.createdAt, locale)}
+                {chatTimeLabel(message.createdAt, locale)}
               </time>
             </article>
           );
