@@ -183,7 +183,6 @@ describe("usePlanRequestMeeting", () => {
 
     act(() => result.current.open(stuck));
     act(() => result.current.updateSlot({ date: "2026-09-10", time: "10:00" }));
-    act(() => result.current.setMeetLink("https://meet.google.com/x"));
     act(() => result.current.setTranscribeRequested(true));
     act(() => result.current.save());
     await waitFor(() => expect(result.current.error).toBe("Hata"));
@@ -191,7 +190,6 @@ describe("usePlanRequestMeeting", () => {
     act(() => result.current.open(stuck));
 
     expect(result.current.slot).toEqual({ date: "", time: "" });
-    expect(result.current.meetLink).toBe("");
     expect(result.current.transcribeRequested).toBe(false);
     expect(result.current.error).toBe("");
   });

@@ -94,12 +94,13 @@ describe("meetingWhenLabel", () => {
     ).toBe("Yarın · 14:00 · 45 dk · Meet linki hazırlanıyor");
   });
 
-  it("names today and leaves out Online without a link", () => {
+  it("names today and leaves out Online for a meeting in person", () => {
     expect(
       meetingWhenLabel(
         meeting({
           scheduledAt: new Date(2026, 8, 14, 16, 30).toISOString(),
           durationMinutes: 30,
+          inPerson: true,
         }),
         texts,
         now,
@@ -113,6 +114,7 @@ describe("meetingWhenLabel", () => {
         meeting({
           scheduledAt: new Date(2026, 8, 20, 9, 30).toISOString(),
           durationMinutes: 60,
+          inPerson: true,
         }),
         texts,
         now,

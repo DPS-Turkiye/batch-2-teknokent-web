@@ -51,7 +51,6 @@ import {
   STARTUP_INFO_CARD_HINT_CLASS,
   STARTUP_INFO_CARD_TITLE_CLASS,
 } from "@/lib/const/programs";
-import { normalizeMeetLink } from "@/lib/meet-link";
 import {
   chosenSlotDecisionMessage,
   counterProposalMessage,
@@ -174,7 +173,6 @@ export function MentorRequestStartupDetail({
 
   async function acceptRequest(
     slot: PreferredSlot | null,
-    meetLink: string,
     transcribeRequested: boolean,
     requestedDocuments: string[],
   ) {
@@ -183,7 +181,6 @@ export function MentorRequestStartupDetail({
     const message = slot
       ? chosenSlotDecisionMessage(slot)
       : MENTOR_ACCEPT_MESSAGE;
-    const normalizedLink = normalizeMeetLink(meetLink);
     const documentTitles = normalizeDocumentTitles(requestedDocuments);
     try {
       await decisionMutation.mutateAsync({
@@ -192,18 +189,13 @@ export function MentorRequestStartupDetail({
         message,
         requestedDocuments: documentTitles,
       });
-      const startsAt = slot
-        ? preferredSlotStartsAt(slot)
-        : normalizedLink
-          ? new Date().toISOString()
-          : null;
+      const startsAt = slot ? preferredSlotStartsAt(slot) : null;
       if (startsAt) {
         try {
           await logMentorshipMeeting(request.id, {
             scheduledAt: startsAt,
             durationMinutes: meetingMinutes,
             status: MeetingStatus.Scheduled,
-            meetLink: normalizedLink || undefined,
             transcribeRequested,
           });
         } catch {}
@@ -570,18 +562,8 @@ export function MentorRequestStartupDetail({
               setReviewing(false);
               setActionError("");
             }}
-            onAccept={(
-              slot,
-              meetLink,
-              transcribeRequested,
-              requestedDocuments,
-            ) =>
-              void acceptRequest(
-                slot,
-                meetLink,
-                transcribeRequested,
-                requestedDocuments,
-              )
+            onAccept={(slot, transcribeRequested, requestedDocuments) =>
+              void acceptRequest(slot, transcribeRequested, requestedDocuments)
             }
             onPropose={(slots, requestedDocuments) =>
               void proposeSlots(slots, requestedDocuments)

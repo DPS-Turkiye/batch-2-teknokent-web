@@ -272,56 +272,25 @@ describe("CreateMeetingDialog", () => {
     expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
   });
 
-  it("sends without a link when the field is left empty", async () => {
+  it("offers no field for a link and sends none", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     renderWithQueryClient(
       dialog([regular], { startAt: new Date("2026-09-18T11:00:00"), onSubmit }),
     );
 
+    expect(document.querySelector('input[type="url"]')).toBeNull();
     expect(
-      screen.getByLabelText(/Google Meet linki/),
-    ).toHaveAccessibleDescription(/Menton bağlantıyı kendisi oluşturur/);
+      screen.queryByPlaceholderText(/meet\.google\.com/),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
     await user.click(screen.getByRole("button", { name: "Gönder" }));
     await user.click(
       await screen.findByRole("button", { name: "Evet, gönder" }),
     );
 
-    expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({ meetLink: undefined }),
-    );
-  });
-
-  it("sends the mentor's own Meet link and refuses another address", async () => {
-    const user = userEvent.setup();
-    const onSubmit = vi.fn();
-    renderWithQueryClient(
-      dialog([regular], { startAt: new Date("2026-09-18T11:00:00"), onSubmit }),
-    );
-    const field = screen.getByLabelText(/Google Meet linki/);
-
-    await user.click(screen.getByRole("checkbox", { name: /Orbit/ }));
-    await user.type(field, "https://example.com/oda");
-    await user.click(screen.getByRole("button", { name: "Gönder" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Geçerli bir Google Meet linki yapıştırın.",
-    );
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(field).toBeInvalid();
-    expect(field).toHaveAccessibleDescription(/Geçerli bir Google Meet linki/);
-
-    await user.clear(field);
-    await user.type(field, "https://meet.google.com/abc-defg-hij");
-    await user.click(screen.getByRole("button", { name: "Gönder" }));
-    await user.click(
-      await screen.findByRole("button", { name: "Evet, gönder" }),
-    );
-    expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        meetLink: "https://meet.google.com/abc-defg-hij",
-      }),
-    );
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0]?.[0]).not.toHaveProperty("meetLink");
   });
 
   it("books the length it was opened with and shows it before sending", async () => {

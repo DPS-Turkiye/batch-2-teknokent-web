@@ -162,7 +162,6 @@ export type LogMeetingPayload = {
   notes?: string;
   outcomes?: string;
   status: MeetingStatus;
-  meetLink?: string | undefined;
   transcribeRequested?: boolean;
 };
 

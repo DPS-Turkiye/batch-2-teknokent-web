@@ -51,7 +51,6 @@ export function MentorRequestReviewDialog({
   onClose: () => void;
   onAccept: (
     slot: PreferredSlot | null,
-    meetLink: string,
     transcribeRequested: boolean,
     requestedDocuments: string[],
   ) => void;
@@ -71,7 +70,6 @@ export function MentorRequestReviewDialog({
   const dayOptions = upcomingPreferenceDays(new Date(), 14, locale);
   const [mode, setMode] = useState(initialMode);
   const [selectedKey, setSelectedKey] = useState("");
-  const [meetLink, setMeetLink] = useState("");
   const [transcribeRequested, setTranscribeRequested] = useState(false);
   const [documentTitleRows, setDocumentTitleRows] = useState<
     DocumentTitleRow[]
@@ -273,25 +271,10 @@ export function MentorRequestReviewDialog({
         </div>
 
         {mode === MentorReviewMode.Accept ? (
-          <>
-            <label className="mt-5 block">
-              <span className="text-base font-medium text-[#22262b]">
-                {t("meetLink")}
-              </span>
-              <input
-                type="text"
-                value={meetLink}
-                onChange={(event) => setMeetLink(event.target.value)}
-                placeholder="https://meet.google.com/..."
-                className="mt-2 min-h-11 w-full rounded-lg border border-[#d4d8dd] px-3.5 text-sm text-[#22262b] outline-none"
-              />
-            </label>
-
-            <TranscribeRequestedField
-              checked={transcribeRequested}
-              onChange={setTranscribeRequested}
-            />
-          </>
+          <TranscribeRequestedField
+            checked={transcribeRequested}
+            onChange={setTranscribeRequested}
+          />
         ) : null}
 
         {mode === MentorReviewMode.AskInfo ? (
@@ -366,7 +349,6 @@ export function MentorRequestReviewDialog({
               onClick={() =>
                 onAccept(
                   selected?.slot ?? null,
-                  meetLink,
                   transcribeRequested,
                   documentTitles,
                 )

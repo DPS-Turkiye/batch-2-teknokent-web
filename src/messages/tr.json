@@ -1839,7 +1839,12 @@
   },
   "meetLink": {
     "missing": "Meet linki henüz koyulmadı",
-    "pending": "Meet linki Menton tarafından oluşturuluyor; hazır olunca burada görünür."
+    "pending": "Meet linki Menton tarafından oluşturuluyor; hazır olunca burada görünür.",
+    "addLabel": "Link hâlâ yok mu? meet.new adresinden bir görüşme açıp Google Meet linkini buraya yapıştır.",
+    "add": "Linki ekle",
+    "adding": "Ekleniyor…",
+    "added": "Meet linki eklendi.",
+    "addFailed": "Link eklenemedi. Lütfen tekrar dene."
   },
   "feedbackLink": {
     "checking": "Kontrol ediliyor…",
@@ -3081,12 +3086,10 @@
     },
     "banner": {
       "label": "Sıradaki görüşme",
-      "hint": "Meet linkini ekleyerek görüşme sonrası düzenlenebilir bir transkript oluştur.",
+      "hint": "Görüşme sonrası düzenlenebilir bir transkript için aşağıdaki seçeneği işaretle.",
       "join": "Görüşmeye katıl",
-      "linkLabel": "Görüşme linki",
       "transcript": "Transkript gönderilsin",
-      "updateFailed": "Görüşme güncellenemedi.",
-      "linkSaved": "Görüşme linki kaydedildi."
+      "updateFailed": "Görüşme güncellenemedi."
     },
     "quick": {
       "planMeeting": "Toplantı planla",
@@ -3298,9 +3301,6 @@
       "nextDays": "Önümüzdeki 7 gün",
       "pickable": "Seçilebilir saat",
       "summary": "İstek Özeti",
-      "meetLink": "Google Meet linki (isteğe bağlı)",
-      "meetLinkHint": "Boş bırakırsan Menton bağlantıyı kendisi oluşturur; birkaç dakika içinde takvimde görünür.",
-      "invalidLink": "Geçerli bir Google Meet linki yapıştırın.",
       "sending": "Gönderiliyor...",
       "send": "Gönder",
       "review": {
@@ -3360,7 +3360,6 @@
     "acceptFailed": "Talep kabul edilemedi. Lütfen tekrar dene.",
     "proposeFailed": "Öneriler gönderilemedi. Lütfen tekrar dene.",
     "askFailed": "Soru gönderilemedi. Lütfen tekrar dene.",
-    "linkFailed": "Meet linki kaydedilemedi. Lütfen tekrar dene.",
     "requests": {
       "empty": "Şu an bekleyen bir talebin yok.",
       "title": "Yeni talepler",
@@ -3386,8 +3385,6 @@
       "meeting": "Görüşme",
       "notPlanned": "Henüz planlanmadı",
       "meetLink": "Meet linki",
-      "editLink": "Meet linkini düzenle",
-      "addLink": "Meet linki ekle",
       "pages": "Aktif mentorluk sayfaları"
     },
     "history": {
@@ -3413,7 +3410,6 @@
       "slotTime": "{number}. öneri saati",
       "pickDay": "Gün seç",
       "addSlot": "+ Bir tane daha ekle",
-      "meetLink": "Meet linki",
       "askTitle": "Startup’a sorun",
       "askPlaceholder": "Karar vermeden önce öğrenmek istediklerini yaz.",
       "viewStartup": "Startup’ı görüntüle",
@@ -3435,14 +3431,6 @@
         "duplicate": "Aynı gün ve saati birden fazla kez önerdin."
       }
     },
-    "meetLinkDialog": {
-      "eyebrow": "Aktif mentorluk",
-      "close": "Kapat",
-      "label": "Meet linki",
-      "cancel": "Vazgeç",
-      "saving": "Kaydediliyor…",
-      "save": "Kaydet"
-    },
     "planDialog": {
       "eyebrow": "Görüşme planla",
       "close": "Kapat",
@@ -3450,7 +3438,6 @@
       "day": "Gün",
       "pickDay": "Gün seç",
       "time": "Saat",
-      "meetLink": "Meet linki",
       "cancel": "Vazgeç",
       "saving": "Kaydediliyor…",
       "save": "Görüşmeyi planla",

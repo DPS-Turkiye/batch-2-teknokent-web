@@ -32,7 +32,6 @@ export type CreateMeetingBatch = {
   scheduledAt: string;
   durationMinutes: number;
   agenda: string;
-  meetLink?: string | undefined;
   transcribeRequested?: boolean;
   requestedDocuments?: string[];
   recipients: CreateMeetingRecipient[];
@@ -88,4 +87,6 @@ export type MeetingItem = {
   /** A startup booked one of the mentor's open times outright, with `bookingNote` for the mentor. */
   instantBooking?: boolean;
   bookingNote?: string | null;
+  /** Asked for face to face, so it gets no link. */
+  inPerson?: boolean;
 };

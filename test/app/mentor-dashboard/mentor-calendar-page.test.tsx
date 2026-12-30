@@ -61,14 +61,6 @@ vi.mock("@/components/mentor-dashboard/create-meeting-dialog", () => ({
       >
         Gönder
       </button>
-      <button
-        type="button"
-        onClick={() => {
-          onSubmit({ ...newMeeting(), meetLink: OWN_LINK });
-        }}
-      >
-        Kendi linkimle gönder
-      </button>
     </div>
   ),
 }));
@@ -92,7 +84,7 @@ vi.mock("@/hooks/use-mentor-calendar", async (importOriginal) => {
   return { ...actual, useMentorCalendar: vi.fn() };
 });
 
-const OWN_LINK = "https://meet.google.com/abc-defg-hij";
+const MEET_LINK = "https://meet.google.com/abc-defg-hij";
 
 function newMeeting(): CreateMeetingBatch {
   return {
@@ -516,7 +508,7 @@ describe("MentorCalendarPage", () => {
     expect(screen.getByTestId("create-meeting-dialog")).toBeInTheDocument();
   });
 
-  it("leaves the link to Menton unless the mentor gives one", async () => {
+  it("leaves the link to Menton", async () => {
     const user = userEvent.setup();
     const addMeetings = vi
       .fn<MentorCalendar["addMeetings"]>()
@@ -529,12 +521,6 @@ describe("MentorCalendarPage", () => {
     );
     await user.click(screen.getByRole("button", { name: "Gönder" }));
     expect(addMeetings.mock.lastCall?.[0]).not.toHaveProperty("meetLink");
-
-    await user.click(
-      screen.getByRole("button", { name: "Kendi linkimle gönder" }),
-    );
-    expect(addMeetings.mock.lastCall?.[0]).toHaveProperty("meetLink", OWN_LINK);
-    expect(addMeetings).toHaveBeenCalledTimes(2);
   });
 
   it("opens the create-meeting dialog from a free availability slot", async () => {
@@ -623,12 +609,12 @@ describe("MentorCalendarPage", () => {
 
     vi.mocked(useMentorCalendar).mockReturnValue({
       ...calendar,
-      latestMeeting: (item) => ({ ...item, meetLink: OWN_LINK }),
+      latestMeeting: (item) => ({ ...item, meetLink: MEET_LINK }),
     });
     rerender(<MentorCalendarPage />);
 
     expect(
       screen.getByRole("link", { name: "Toplantıya katıl" }),
-    ).toHaveAttribute("href", OWN_LINK);
+    ).toHaveAttribute("href", MEET_LINK);
   });
 });

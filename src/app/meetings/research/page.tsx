@@ -8,6 +8,7 @@ import { Suspense, type ReactNode } from "react";
 import { Avatar } from "@/components/common/avatar";
 import { StartupNameLink } from "@/components/common/startup-name-link";
 import { AppShell } from "@/components/hoc/app-shell";
+import { AddMeetLink } from "@/components/meetings/add-meet-link";
 import { MeetingUnavailable } from "@/components/meetings/meeting-unavailable";
 import { DocumentRequestChecklist } from "@/components/mentorships/document-request-checklist";
 import { MeetLinkDisplay } from "@/components/mentorships/meet-link-display";
@@ -209,6 +210,7 @@ function MeetingDetailContent() {
             <div className="w-full max-w-[325px] shrink-0 sm:pt-10">
               <p className="text-[11px] text-[#858c96]">{t("meetLink")}</p>
               <MeetLinkDisplay meetLink={meeting.meetLink} className="mt-1" />
+              <AddMeetLink meeting={meeting} />
             </div>
           </section>
 

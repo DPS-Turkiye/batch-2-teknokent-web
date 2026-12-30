@@ -1,4 +1,5 @@
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
+import { eventMeetingLink } from "@/lib/meet-link";
 
 /**
  * The pure, testable half of Google/iCal sync — no browser APIs, no React.
@@ -65,7 +66,8 @@ export function icalFileContents(
 /** Parses a .ics export (e.g. from Google Calendar) into MeetingItem-shaped events. */
 export function parseICalText(icsText: string): MeetingItem[] {
   const events: MeetingItem[] = [];
-  const veventBlocks = icsText.split("BEGIN:VEVENT");
+  // A long line continues on the next one after a space (RFC 5545), which would cut a link in half.
+  const veventBlocks = icsText.replace(/\r?\n[ \t]/g, "").split("BEGIN:VEVENT");
 
   for (let i = 1; i < veventBlocks.length; i++) {
     const block = veventBlocks[i];
@@ -127,7 +129,7 @@ export function parseICalText(icsText: string): MeetingItem[] {
       scheduledAt: startDate.toISOString(),
       durationMinutes: duration,
       agenda: summaryMatch?.[1]?.trim() || "Google Takvim Etkinliği",
-      meetLink: locationMatch?.[1]?.trim() || undefined,
+      meetLink: eventMeetingLink([], block, locationMatch?.[1]),
       status: MeetingStatus.GoogleCalendar,
     });
   }

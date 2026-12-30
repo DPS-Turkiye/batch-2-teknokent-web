@@ -224,6 +224,7 @@ export function useMentorCalendar() {
       closed: tSchedule("closed"),
     }),
     weekExceptionLabels,
+    /** One call for the whole session. */
     addMeetings: createMeeting.mutateAsync,
     inviteGuest: (
       meetingId: string,

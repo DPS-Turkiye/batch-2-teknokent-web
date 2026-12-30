@@ -69,6 +69,8 @@ export const MENTORSHIP_MEETING_DURATION_MINUTES = 45;
 /** The backend's Meet-link job runs every 30 s and waits a minute after a save, so links land within about two minutes. */
 export const MEET_LINK_POLL_MS = 15_000;
 export const MEET_LINK_POLL_LIMIT_MS = 5 * 60_000;
+/** How long before its start a meeting without a link may be given one by hand; the backend enforces the same. */
+export const MEET_LINK_FALLBACK_LEAD_MS = 30 * 60_000;
 
 /** The backend's meeting assistant: it checks the signed-in caller against the meeting. */
 export const BOT_API_PATH = "/api/assistant/bots";

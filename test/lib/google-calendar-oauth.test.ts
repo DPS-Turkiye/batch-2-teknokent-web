@@ -5,7 +5,6 @@ import {
   authenticateWithGoogle,
   fetchGoogleCalendarEvents,
   getGoogleClientId,
-  parseGoogleMeetLink,
   relayGoogleOAuthTokenFromUrl,
 } from "@/lib/google-calendar";
 import { itemAt } from "@test/fixtures/list-assertions";
@@ -71,23 +70,6 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   sessionStorage.clear();
-});
-
-describe("parseGoogleMeetLink", () => {
-  it("rejects blank input and text that is not a URL", () => {
-    expect(parseGoogleMeetLink("   ")).toBeNull();
-    expect(parseGoogleMeetLink("meet dot google")).toBeNull();
-  });
-
-  it("accepts a Meet subdomain and trims the pasted link", () => {
-    expect(parseGoogleMeetLink("  https://x.meet.google.com/abc  ")).toBe(
-      "https://x.meet.google.com/abc",
-    );
-  });
-
-  it("rejects a look-alike host that only ends in meet.google.com", () => {
-    expect(parseGoogleMeetLink("https://evilmeet.google.com/abc")).toBeNull();
-  });
 });
 
 describe("getGoogleClientId", () => {
@@ -358,6 +340,12 @@ describe("fetchGoogleCalendarEvents", () => {
               id: "short",
               htmlLink: "https://calendar.google.com/e/2",
               location: "Oda 3",
+              conferenceData: {
+                entryPoints: [
+                  { entryPointType: "phone", uri: "tel:+90-212-000" },
+                  { entryPointType: "video", uri: "https://zoom.us/j/2" },
+                ],
+              },
               start: { dateTime: "2026-03-03T09:00:00Z" },
               end: { dateTime: "2026-03-03T09:05:00Z" },
             },
@@ -384,17 +372,17 @@ describe("fetchGoogleCalendarEvents", () => {
       meetLink: "https://meet.google.com/a",
       status: MeetingStatus.GoogleCalendar,
     });
-    // A five-minute slot still shows as a quarter hour; the calendar link stands in for a Meet link.
+    // A five-minute slot still shows as a quarter hour; its video call's link is kept, not its calendar page.
     expect(short).toMatchObject({
       durationMinutes: 15,
       agenda: "Google Takvim Etkinliği",
-      meetLink: "https://calendar.google.com/e/2",
+      meetLink: "https://zoom.us/j/2",
     });
     // An all-day event with no end starts at 09:00 UTC and lasts the default 45 minutes.
     expect(openEnded).toMatchObject({
       scheduledAt: "2026-03-04T09:00:00.000Z",
       durationMinutes: 45,
-      meetLink: "Oda 3",
+      meetLink: undefined,
     });
   });
 

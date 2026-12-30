@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import { MEET_LINK_POLL_LIMIT_MS, MEET_LINK_POLL_MS } from "@/lib/const";
 import {
+  canAddMeetLink,
+  eventMeetingLink,
   isMeetLinkPending,
   latestMeeting,
   meetLinkHref,
@@ -20,6 +22,7 @@ function meeting(overrides: Partial<MeetingItem> = {}): MeetingItem {
     scheduledAt: "2026-12-03T15:00:00Z",
     durationMinutes: 30,
     meetLink: null,
+    inPerson: false,
     ...overrides,
   });
 }
@@ -55,7 +58,7 @@ describe("isMeetLinkPending", () => {
   });
 
   it("does not wait for meetings the backend gives no link", () => {
-    expect(isMeetLinkPending(meeting({ mentorId: null }), NOW)).toBe(false);
+    expect(isMeetLinkPending(meeting({ inPerson: true }), NOW)).toBe(false);
     expect(
       isMeetLinkPending(meeting({ status: MeetingStatus.Cancelled }), NOW),
     ).toBe(false);
@@ -67,6 +70,80 @@ describe("isMeetLinkPending", () => {
     ).toBe(false);
     expect(isMeetLinkPending(null, NOW)).toBe(false);
     expect(isMeetLinkPending(undefined, NOW)).toBe(false);
+  });
+});
+
+describe("with a backend that sends no inPerson yet", () => {
+  it("waits only for mentor meetings and asks nobody for a link", () => {
+    const old = meeting();
+    delete old.inPerson;
+
+    expect(isMeetLinkPending(old, NOW)).toBe(true);
+    expect(isMeetLinkPending({ ...old, mentorId: null }, NOW)).toBe(false);
+    expect(canAddMeetLink(old, new Date("2026-12-03T14:50:00Z"))).toBe(false);
+  });
+});
+
+describe("canAddMeetLink", () => {
+  // The meeting starts at 15:00 and lasts 30 minutes.
+  const at = (time: string) => new Date(`2026-12-03T${time}Z`);
+
+  it("opens half an hour before the start and closes with the planned end", () => {
+    expect(canAddMeetLink(meeting(), at("14:29:59"))).toBe(false);
+    expect(canAddMeetLink(meeting(), at("14:30:00"))).toBe(true);
+    expect(canAddMeetLink(meeting(), at("15:29:59"))).toBe(true);
+    expect(canAddMeetLink(meeting(), at("15:30:00"))).toBe(false);
+  });
+
+  it("covers a team's own meeting, but none that has a link, is in person or is off", () => {
+    const now = at("14:50:00");
+
+    expect(canAddMeetLink(meeting({ mentorId: null }), now)).toBe(true);
+    for (const other of [
+      { meetLink: "https://meet.google.com/abc-defg-hij" },
+      { inPerson: true },
+      { status: MeetingStatus.Cancelled },
+      { status: MeetingStatus.GoogleCalendar },
+    ]) {
+      expect(canAddMeetLink(meeting(other), now)).toBe(false);
+    }
+  });
+});
+
+describe("eventMeetingLink", () => {
+  it("prefers a given web address over one in the text", () => {
+    expect(
+      eventMeetingLink(
+        [undefined, "Oda 3", " https://whereby.com/ekip "],
+        "https://zoom.us/j/1",
+      ),
+    ).toBe("https://whereby.com/ekip");
+  });
+
+  it("takes only a known provider's link from the text", () => {
+    expect(
+      eventMeetingLink([], "Zoom: <https://us02web.zoom.us/j/1?pwd=a>", "Oda"),
+    ).toBe("https://us02web.zoom.us/j/1?pwd=a");
+    expect(
+      eventMeetingLink([], "Katıl (https://meet.google.com/abc-defg-hij)."),
+    ).toBe("https://meet.google.com/abc-defg-hij");
+    expect(
+      eventMeetingLink([], "https://example.com/gundem https://notzoom.us/j/1"),
+    ).toBeUndefined();
+  });
+});
+
+describe("eventMeetingLink with a place", () => {
+  it("uses a web address there only when the text has no meeting link", () => {
+    const map = "https://maps.app.goo.gl/abc";
+
+    expect(eventMeetingLink([], "https://meet.google.com/a-b-c", map)).toBe(
+      "https://meet.google.com/a-b-c",
+    );
+    expect(eventMeetingLink([], "", "https://whereby.com/ekip")).toBe(
+      "https://whereby.com/ekip",
+    );
+    expect(eventMeetingLink([], "", "Oda 3")).toBeUndefined();
   });
 });
 
