@@ -15,6 +15,7 @@ import { meetingTitle } from "@/lib/mobile-home";
 import {
   isAllDay,
   programEntryKindLabel,
+  programEntryLabel,
   programEntryLines,
   programEntryTime,
 } from "@/lib/program-calendar";
@@ -120,6 +121,7 @@ function meetingEntry(
 function programEntry(
   event: MemberProgramEvent,
   { t, locale, program }: MobileTexts,
+  showProgram: boolean,
 ): MobileAgendaEntry {
   const startsAt = new Date(event.startsAt);
   if (event.kind === ProgramCalendarEntryKind.Deadline) {
@@ -159,7 +161,7 @@ function programEntry(
       time: programEntryTime(event, locale, program),
       length: !allDay && minutes > 0 ? t("calendar.minutes", { minutes }) : "",
       title: event.title,
-      detail: [programEntryKindLabel(event.kind, program), lines[0]]
+      detail: [programEntryLabel(event, program, showProgram), lines[0]]
         .filter(Boolean)
         .join(" · "),
       notes: lines.length > 0 ? lines.join("\n") : null,
@@ -177,9 +179,13 @@ function programEntry(
     time: mobileClock(startsAt, locale),
     length: minutes > 0 ? t("calendar.minutes", { minutes }) : "",
     title: event.title,
-    detail: place
-      ? `${t("calendar.kinds.event")} · ${place}`
-      : t("calendar.kinds.event"),
+    detail: [
+      showProgram ? event.programName : null,
+      t("calendar.kinds.event"),
+      place,
+    ]
+      .filter(Boolean)
+      .join(" · "),
     notes: event.description,
     meeting: null,
     event,
@@ -191,12 +197,13 @@ export function agendaEntries(
   meetings: MeetingItem[],
   events: MemberProgramEvent[],
   texts: MobileTexts,
+  showProgram = false,
 ) {
   return [
     ...meetings
       .filter((meeting) => !didNotTakePlace(meeting))
       .map((meeting) => meetingEntry(meeting, texts)),
-    ...events.map((event) => programEntry(event, texts)),
+    ...events.map((event) => programEntry(event, texts, showProgram)),
   ].sort((left, right) => left.startsAt.getTime() - right.startsAt.getTime());
 }
 
@@ -333,12 +340,19 @@ export function entryTimeHint(
   return entry.length ? `${entry.length} · ${when}` : when;
 }
 
-/** "Program oturumu" for a weekly-plan entry, else the agenda kind's name. */
-export function entryKindLabel(entry: MobileAgendaEntry, texts: MobileTexts) {
+/** "Program oturumu" for a weekly-plan entry, else the agenda kind's name; after the program's when `showProgram`. */
+export function entryKindLabel(
+  entry: MobileAgendaEntry,
+  texts: MobileTexts,
+  showProgram = false,
+) {
   if (entry.awaitingApproval) return texts.t("calendar.awaitingApproval");
-  return entry.event?.plan
+  const kind = entry.event?.plan
     ? programEntryKindLabel(entry.event.kind, texts.program)
     : texts.t(`calendar.kinds.${entry.kind}`);
+  return showProgram && entry.event?.programName
+    ? `${entry.event.programName} · ${kind}`
+    : kind;
 }
 
 /** "Google Meet" for a Meet link, otherwise the link's host. */

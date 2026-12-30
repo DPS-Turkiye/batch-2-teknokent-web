@@ -153,7 +153,8 @@ describe("ProgramPastWeeks", () => {
 
     await vi.waitFor(() =>
       expect(
-        queryClient.getQueryState(PROGRAM_PAST_WEEKS_QUERY_KEY)?.status,
+        queryClient.getQueryState([...PROGRAM_PAST_WEEKS_QUERY_KEY, null])
+          ?.status,
       ).toBe("success"),
     );
     expect(screen.queryByText("Geçmiş haftalar")).toBeNull();
@@ -168,7 +169,8 @@ describe("ProgramPastWeeks", () => {
 
     await vi.waitFor(() =>
       expect(
-        queryClient.getQueryState(PROGRAM_PAST_WEEKS_QUERY_KEY)?.status,
+        queryClient.getQueryState([...PROGRAM_PAST_WEEKS_QUERY_KEY, null])
+          ?.status,
       ).toBe("success"),
     );
     expect(screen.queryByText("Geçmiş haftalar")).toBeNull();

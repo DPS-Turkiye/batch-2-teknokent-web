@@ -31,10 +31,11 @@ const overviewState = vi.hoisted(() => {
   const state: { current: AdminOverview | undefined } = { current: undefined };
   return state;
 });
+const navigation = vi.hoisted(() => ({ query: "" }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(navigation.query),
   usePathname: () => "/admin/users",
 }));
 vi.mock("@/hooks/use-edition", async () => {
@@ -421,6 +422,54 @@ describe("UsersView mentors", () => {
     expect(screen.getByText("Kerem Tan")).toBeInTheDocument();
     expect(screen.queryByText("Leyla Aksoy")).toBeNull();
     expect(screen.getByText("1–1 / 1 mentor")).toBeInTheDocument();
+  });
+
+  describe("opened with ?filter=PENDING", () => {
+    beforeEach(() => {
+      navigation.query = "filter=PENDING";
+    });
+
+    afterEach(() => {
+      navigation.query = "";
+    });
+
+    it("lists only the mentors waiting for approval, and all of them again under Tümü", async () => {
+      const user = userEvent.setup();
+      show(UserTab.Mentors, data());
+
+      expect(filterPill("Onay bekliyor")).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      expect(screen.getByText("Selin Ak")).toBeInTheDocument();
+      expect(screen.getByText("1–1 / 1 mentor")).toBeInTheDocument();
+
+      await user.click(filterPill("Tümü"));
+
+      expect(screen.getByText("Leyla Aksoy")).toBeInTheDocument();
+      expect(screen.getByText("1–4 / 4 mentor")).toBeInTheDocument();
+    });
+
+    it("says so when no mentor is waiting", () => {
+      show(UserTab.Mentors, overview({ users: [approved] }));
+
+      expect(screen.getByText("Bu filtrede mentor yok.")).toBeInTheDocument();
+      expect(screen.queryByText("Leyla Aksoy")).toBeNull();
+    });
+
+    it("shows every mentor again when the plain Mentorlar link is followed", () => {
+      overviewState.current = data();
+      const { rerender } = renderWithQueryClient(
+        <UsersView tab={UserTab.Mentors} />,
+      );
+      expect(screen.queryByText("Leyla Aksoy")).toBeNull();
+
+      navigation.query = "";
+      rerender(<UsersView tab={UserTab.Mentors} />);
+
+      expect(filterPill("Tümü")).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByText("Leyla Aksoy")).toBeInTheDocument();
+    });
   });
 
   it("finds a mentor by expertise", async () => {

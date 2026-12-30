@@ -46,6 +46,17 @@ describe("useMyWeekMaterials", () => {
     expect(result.current.materialsOf(3)).toEqual([]);
   });
 
+  it("reads and downloads the files of the program it is asked for", async () => {
+    const { result } = renderHook(() => useMyWeekMaterials("p-2"), { wrapper });
+    await waitFor(() => expect(result.current.materialsOf(2)).toHaveLength(1));
+
+    act(() => result.current.download(reading));
+    await waitFor(() => expect(result.current.downloadingId).toBeNull());
+
+    expect(getMyWeekMaterials).toHaveBeenCalledWith("p-2");
+    expect(downloadMyWeekMaterial).toHaveBeenCalledWith(reading, "p-2");
+  });
+
   it("gives someone outside the program no files and no error", async () => {
     vi.mocked(getMyWeekMaterials).mockRejectedValue(
       new ClientApiError("Bu programın haftalık planını göremezsin.", 403),
@@ -66,7 +77,7 @@ describe("useMyWeekMaterials", () => {
 
     act(() => result.current.download(reading));
     await waitFor(() => expect(result.current.downloadingId).toBeNull());
-    expect(downloadMyWeekMaterial).toHaveBeenCalledWith(reading);
+    expect(downloadMyWeekMaterial).toHaveBeenCalledWith(reading, null);
 
     act(() => result.current.download(reading));
     expect(await screen.findByText("Dosya indirilemedi.")).toBeInTheDocument();

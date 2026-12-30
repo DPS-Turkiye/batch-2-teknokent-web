@@ -182,6 +182,23 @@ describe("mentee calendar entries", () => {
     );
   });
 
+  it("puts the program's name first when the startup is in several programs", () => {
+    const [session, event] = programEntries(
+      [lessonSession(), memberProgramEvent({ programName: "Growth" })],
+      program,
+      true,
+    );
+
+    expect(session).toMatchObject({
+      gridLabel: "Build · Program oturumu",
+      detail: "Build · Konuşmacı: Sarper",
+    });
+    expect(event).toMatchObject({
+      gridLabel: "Growth · Program etkinliği",
+      detail: "Growth",
+    });
+  });
+
   it("turns program entries into grid entries labelled by kind, opening on the entry", () => {
     const lesson = lessonSession();
     const [session, event] = programEntries(

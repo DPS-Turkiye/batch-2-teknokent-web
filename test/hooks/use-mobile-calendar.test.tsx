@@ -10,13 +10,18 @@ import { UserRole } from "@/interfaces/session";
 import { getMyMeetingProposals } from "@/lib/client/meeting-proposals";
 import { getMentorRequests } from "@/lib/client/mentor-requests";
 import { getOrganizationMembersById } from "@/lib/client/organization-members";
-import { getMemberProgramEvents } from "@/lib/client/programs";
+import {
+  getMemberProgramEvents,
+  getOrganizationPrograms,
+} from "@/lib/client/programs";
 import { itemAt } from "@test/fixtures/list-assertions";
 import { meetingProposal } from "@test/fixtures/meeting-proposals";
 import {
   menteeMeetingFixture,
   menteeRequestFixture,
 } from "@test/fixtures/mentee-home";
+import { organizationProgram } from "@test/fixtures/organization-programs";
+import { memberProgramEvent } from "@test/fixtures/program-calendar";
 import { memberFixture } from "@test/fixtures/startup-team";
 import { createTestQueryClient } from "@test/test-utils";
 
@@ -37,7 +42,10 @@ vi.mock("@/hooks/use-meetings", () => ({
     };
   },
 }));
-vi.mock("@/lib/client/programs", () => ({ getMemberProgramEvents: vi.fn() }));
+vi.mock("@/lib/client/programs", () => ({
+  getMemberProgramEvents: vi.fn(),
+  getOrganizationPrograms: vi.fn(),
+}));
 vi.mock("@/lib/client/mentor-requests", () => ({ getMentorRequests: vi.fn() }));
 vi.mock("@/lib/client/meeting-proposals", () => ({
   getMyMeetingProposals: vi.fn(),
@@ -76,6 +84,10 @@ beforeEach(() => {
     }),
   ];
   vi.mocked(getMemberProgramEvents).mockResolvedValue([]);
+  vi.mocked(getOrganizationPrograms).mockResolvedValue({
+    programs: [organizationProgram("program-1", "Build")],
+    activeProgramId: "program-1",
+  });
   vi.mocked(getMyMeetingProposals).mockResolvedValue([]);
   vi.mocked(getMentorRequests).mockResolvedValue([
     menteeRequestFixture({
@@ -124,6 +136,34 @@ describe("useMobileCalendar", () => {
       messageHref: "/m/messages/mentorship/r1",
     });
     expect(result.current.detail?.link?.label).toBe("Google Meet");
+  });
+
+  it("names the program of an entry for a startup in two programs", async () => {
+    role = UserRole.Mentee;
+    vi.mocked(getOrganizationPrograms).mockResolvedValue({
+      programs: [
+        organizationProgram("program-1", "Build"),
+        organizationProgram("program-2", "Growth"),
+      ],
+      activeProgramId: "program-1",
+    });
+    vi.mocked(getMemberProgramEvents).mockResolvedValue([
+      memberProgramEvent({
+        startsAt: new Date(2026, 8, 24, 16, 0).toISOString(),
+        endsAt: new Date(2026, 8, 24, 17, 0).toISOString(),
+      }),
+    ]);
+    const { result } = renderHook(() => useMobileCalendar(), { wrapper });
+
+    await waitFor(() =>
+      expect(
+        result.current.agenda
+          .flatMap((day) => day.entries)
+          .map((entry) => entry.detail),
+      ).toContain("Build · Program etkinliği"),
+    );
+    act(() => result.current.openEntry("event:event-1"));
+    expect(result.current.detail?.kindLabel).toBe("Build · Program etkinliği");
   });
 
   it("opens the meeting a Home link points to", async () => {

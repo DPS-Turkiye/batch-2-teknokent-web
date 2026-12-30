@@ -9,9 +9,15 @@ import { useMyWeekMaterials } from "@/hooks/use-my-week-materials";
 import { formatFileSize } from "@/lib/utils";
 
 /** A week's Eğitim materyalleri on Süreç, each to download; nothing while the week has none. */
-export function WeekMaterialFiles({ week }: { week: number }) {
+export function WeekMaterialFiles({
+  week,
+  programId = null,
+}: {
+  week: number;
+  programId?: string | null;
+}) {
   const t = useTranslations("programWeekFiles");
-  const materials = useMyWeekMaterials();
+  const materials = useMyWeekMaterials(programId);
   const headingId = useId();
   const files = materials.materialsOf(week);
   if (files.length === 0) return null;

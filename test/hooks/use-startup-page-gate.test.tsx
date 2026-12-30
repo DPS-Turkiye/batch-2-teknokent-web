@@ -7,6 +7,7 @@ import {
   useProfileRedirect,
   useStartupPageGate,
 } from "@/hooks/use-individual-program";
+import { ProgramStatus } from "@/interfaces/program";
 import { UserRole, type AppSession } from "@/interfaces/session";
 import { getOrganizationPrograms } from "@/lib/client/programs";
 import { STUDENT_PROJECT_HREF } from "@/lib/startup-tabs";
@@ -39,7 +40,13 @@ const member = appSession({ role: UserRole.Mentee, organizationId: "org-1" });
 function programs(individualMentees: boolean) {
   vi.mocked(getOrganizationPrograms).mockResolvedValue({
     programs: [
-      { id: "p-1", name: "p", coordinatorName: "Elif", individualMentees },
+      {
+        id: "p-1",
+        name: "p",
+        coordinatorName: "Elif",
+        individualMentees,
+        status: ProgramStatus.Active,
+      },
     ],
     activeProgramId: "p-1",
   });

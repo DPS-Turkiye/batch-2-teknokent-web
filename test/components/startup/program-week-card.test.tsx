@@ -54,7 +54,7 @@ describe("ProgramWeekCard", () => {
         name: "Hafta 2 - Sunum.pptx dosyasını indir",
       }),
     );
-    expect(downloadMyWeekMaterial).toHaveBeenCalledWith(slides);
+    expect(downloadMyWeekMaterial).toHaveBeenCalledWith(slides, null);
   });
 
   it("shows no materials heading for a week without files", async () => {

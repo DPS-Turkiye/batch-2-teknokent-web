@@ -539,7 +539,7 @@ describe("useMentorsTable", () => {
   ) {
     return renderHook(
       ({ focusUserId }: { focusUserId: string | null }) =>
-        useMentorsTable(data, focusUserId),
+        useMentorsTable(data, focusUserId, null),
       {
         initialProps: { focusUserId: focus },
         wrapper: wrapperFor(queryClient),
