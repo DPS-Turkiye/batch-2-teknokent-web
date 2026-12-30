@@ -99,6 +99,7 @@ export function CreateMeetingDialog({
   recipient?: { mentorshipRequestId: string; label: string };
 }) {
   const t = useTranslations("mentorCalendar.create");
+  const tChat = useTranslations("generalChat");
   const locale = useLocale();
   const grouped = useMemo(
     () => groupMeetingTargets(mentorships, programs, regularMentorships),
@@ -195,7 +196,9 @@ export function CreateMeetingDialog({
     >
       <div className="max-h-[94vh] w-full max-w-[720px] overflow-y-auto rounded-2xl bg-white p-6 shadow-lg">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-base font-bold text-[#22262b]">{t("title")}</h2>
+          <h2 className="text-base font-bold text-[#22262b]">
+            {recipient ? tChat("planMeeting") : t("title")}
+          </h2>
           <button
             type="button"
             onClick={onClose}

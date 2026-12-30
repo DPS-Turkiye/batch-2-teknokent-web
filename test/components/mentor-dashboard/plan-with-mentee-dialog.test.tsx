@@ -61,6 +61,9 @@ describe("PlanWithMenteeDialog", () => {
     vi.mocked(postMeetingBatch).mockResolvedValue([]);
     const onClose = renderPlan();
 
+    expect(
+      screen.getByRole("heading", { name: "Görüşme planla" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Döngü · Gülse Buran")).toBeInTheDocument();
     expect(
       screen.queryByRole("checkbox", { name: /Döngü/ }),
