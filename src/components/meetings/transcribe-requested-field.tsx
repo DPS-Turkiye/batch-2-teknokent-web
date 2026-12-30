@@ -4,9 +4,11 @@ import { useTranslations } from "next-intl";
 
 export function TranscribeRequestedField({
   checked,
+  disabled = false,
   onChange,
 }: {
   checked: boolean;
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   const t = useTranslations("meetingFields.transcribe");
@@ -16,6 +18,7 @@ export function TranscribeRequestedField({
         <input
           type="checkbox"
           checked={checked}
+          disabled={disabled}
           onChange={(event) => onChange(event.target.checked)}
           className="mt-0.5 size-4 accent-[var(--ms-accent,#e86f22)]"
         />

@@ -11,10 +11,11 @@ import { EmptyState } from "@/components/common/empty-state";
 import { ListPagination } from "@/components/common/list-pagination";
 import { ProgramContext } from "@/components/common/program-context";
 import { AppShell } from "@/components/hoc/app-shell";
+import { AddMeetLink } from "@/components/meetings/add-meet-link";
+import { TranscribeRequestedField } from "@/components/meetings/transcribe-requested-field";
 import { normalizeDocumentTitles } from "@/components/mentorships/document-request-title-editor";
 import { MeetLinkDisplay } from "@/components/mentorships/meet-link-display";
 import { MentorCloseRequestDialog } from "@/components/mentorships/mentor-close-request-dialog";
-import { MentorMeetLinkDialog } from "@/components/mentorships/mentor-meet-link-dialog";
 import { MentorPlanMeetingDialog } from "@/components/mentorships/mentor-plan-meeting-dialog";
 import { MentorRequestReviewDialog } from "@/components/mentorships/mentor-request-review-dialog";
 import { RegularMentorshipsTab } from "@/components/mentorships/regular-mentorships-tab";
@@ -28,13 +29,13 @@ import {
   useMentorshipWorkspace,
 } from "@/hooks/use-mentorship-workspace";
 import { usePlanRequestMeeting } from "@/hooks/use-plan-request-meeting";
+import { useTranscriptChoice } from "@/hooks/use-transcript-choice";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import {
   MentorshipRequestStatus,
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
-import { updateMeeting } from "@/lib/client/meetings";
 import { logMentorshipMeeting } from "@/lib/client/mentor-requests";
 import { MENTOR_MENTORSHIPS_TABS } from "@/lib/const";
 import {
@@ -42,7 +43,7 @@ import {
   MENTOR_ACCEPT_MESSAGE,
 } from "@/lib/const/mentorships";
 import { formatMeetingShort } from "@/lib/format";
-import { isMeetLinkPending, normalizeMeetLink } from "@/lib/meet-link";
+import { isMeetLinkPending } from "@/lib/meet-link";
 import { requestExpectedOutcome } from "@/lib/meeting-context";
 import {
   chosenSlotDecisionMessage,
@@ -84,19 +85,11 @@ export function MentorMentorshipsWorkspace() {
   );
   const closing = useCloseRequest();
   const [reviewing, setReviewing] = useState<MentorshipRequest | null>(null);
-  const [editingLink, setEditingLink] = useState<MentorshipRequest | null>(
-    null,
-  );
-  const [meetLinkDraft, setMeetLinkDraft] = useState("");
-  const [transcribeRequestedDraft, setTranscribeRequestedDraft] =
-    useState(false);
-  const [linkSaving, setLinkSaving] = useState(false);
   const [actionError, setActionError] = useState("");
 
   async function acceptRequest(
     request: MentorshipRequest,
     slot: PreferredSlot | null,
-    meetLink: string,
     transcribeRequested: boolean,
     requestedDocuments: string[],
   ) {
@@ -104,7 +97,6 @@ export function MentorMentorshipsWorkspace() {
     const message = slot
       ? chosenSlotDecisionMessage(slot)
       : MENTOR_ACCEPT_MESSAGE;
-    const normalizedLink = normalizeMeetLink(meetLink);
     const documents = normalizeDocumentTitles(requestedDocuments);
     try {
       await decisionMutation.mutateAsync({
@@ -113,18 +105,13 @@ export function MentorMentorshipsWorkspace() {
         message,
         requestedDocuments: documents,
       });
-      const startsAt = slot
-        ? preferredSlotStartsAt(slot)
-        : normalizedLink
-          ? new Date().toISOString()
-          : null;
+      const startsAt = slot ? preferredSlotStartsAt(slot) : null;
       if (startsAt) {
         try {
           await logMentorshipMeeting(request.id, {
             scheduledAt: startsAt,
             durationMinutes: meetingMinutes,
             status: MeetingStatus.Scheduled,
-            meetLink: normalizedLink || undefined,
             transcribeRequested,
           });
         } catch {}
@@ -179,46 +166,6 @@ export function MentorMentorshipsWorkspace() {
     }
   }
 
-  function openMeetLinkEditor(request: MentorshipRequest) {
-    const meeting = pickRequestMeeting(meetings, request);
-    setActionError("");
-    setMeetLinkDraft(meeting?.meetLink ?? "");
-    setTranscribeRequestedDraft(Boolean(meeting?.transcribeRequested));
-    setEditingLink(request);
-  }
-
-  async function saveMeetLink() {
-    if (!editingLink) return;
-    setLinkSaving(true);
-    setActionError("");
-    const normalizedLink = normalizeMeetLink(meetLinkDraft);
-    const meeting = pickRequestMeeting(meetings, editingLink);
-    try {
-      if (meeting) {
-        await updateMeeting(meeting.id, {
-          meetLink: normalizedLink,
-          transcribeRequested: transcribeRequestedDraft,
-        });
-      } else if (normalizedLink) {
-        await logMentorshipMeeting(editingLink.id, {
-          scheduledAt: new Date().toISOString(),
-          durationMinutes: meetingMinutes,
-          status: MeetingStatus.Scheduled,
-          meetLink: normalizedLink,
-          transcribeRequested: transcribeRequestedDraft,
-        });
-      }
-      await queryClient.invalidateQueries({ queryKey: MEETINGS_QUERY_KEY });
-      setEditingLink(null);
-    } catch (caught) {
-      setActionError(
-        caught instanceof Error ? caught.message : t("linkFailed"),
-      );
-    } finally {
-      setLinkSaving(false);
-    }
-  }
-
   return (
     <AppShell active={AppArea.Mentorships}>
       <div style={MENTOR_ACCENT_STYLE}>
@@ -260,10 +207,7 @@ export function MentorMentorshipsWorkspace() {
               {meetingsError.message}
             </div>
           ) : tab === MentorshipWorkspaceTab.Active ? (
-            <ActiveTab
-              meetings={meetings}
-              onEditMeetLink={openMeetLinkEditor}
-            />
+            <ActiveTab meetings={meetings} />
           ) : tab === MentorshipWorkspaceTab.History ? (
             <HistoryTab meetings={meetings} />
           ) : tab === MentorshipWorkspaceTab.Regular ? (
@@ -289,16 +233,10 @@ export function MentorMentorshipsWorkspace() {
               setReviewing(null);
               setActionError("");
             }}
-            onAccept={(
-              slot,
-              meetLink,
-              transcribeRequested,
-              requestedDocuments,
-            ) =>
+            onAccept={(slot, transcribeRequested, requestedDocuments) =>
               void acceptRequest(
                 reviewing,
                 slot,
-                meetLink,
                 transcribeRequested,
                 requestedDocuments,
               )
@@ -318,23 +256,6 @@ export function MentorMentorshipsWorkspace() {
 
         {closing.request ? (
           <MentorCloseRequestDialog request={closing.request} close={closing} />
-        ) : null}
-
-        {editingLink ? (
-          <MentorMeetLinkDialog
-            request={editingLink}
-            meetLink={meetLinkDraft}
-            transcribeRequested={transcribeRequestedDraft}
-            isPending={linkSaving}
-            error={actionError}
-            onMeetLinkChange={setMeetLinkDraft}
-            onTranscribeRequestedChange={setTranscribeRequestedDraft}
-            onClose={() => {
-              setEditingLink(null);
-              setActionError("");
-            }}
-            onSave={() => void saveMeetLink()}
-          />
         ) : null}
       </div>
     </AppShell>
@@ -512,13 +433,19 @@ function IncomingRequestCard({
   );
 }
 
-function ActiveTab({
-  meetings,
-  onEditMeetLink,
-}: {
-  meetings: MeetingItem[];
-  onEditMeetLink: (request: MentorshipRequest) => void;
-}) {
+/** The transcript choice of a meeting still to come, changed right on its card. */
+function TranscriptChoice({ meeting }: { meeting: MeetingItem }) {
+  const choice = useTranscriptChoice(meeting);
+  return (
+    <TranscribeRequestedField
+      checked={choice.transcribeRequested}
+      disabled={choice.isSaving}
+      onChange={choice.toggleTranscript}
+    />
+  );
+}
+
+function ActiveTab({ meetings }: { meetings: MeetingItem[] }) {
   const t = useTranslations("mentorMentorships");
   const locale = useLocale();
   const [page, setPage] = useState(1);
@@ -619,15 +546,10 @@ function ActiveTab({
                   pending={isMeetLinkPending(meeting)}
                   className="mt-1"
                 />
-                <button
-                  type="button"
-                  onClick={() => onEditMeetLink(request)}
-                  className="mt-2 text-[13px] font-medium text-[#26a4ff]"
-                >
-                  {meeting?.meetLink
-                    ? t("active.editLink")
-                    : t("active.addLink")}
-                </button>
+                {meeting ? <AddMeetLink meeting={meeting} /> : null}
+                {meeting?.status === MeetingStatus.Scheduled ? (
+                  <TranscriptChoice meeting={meeting} />
+                ) : null}
               </div>
             </article>
           );

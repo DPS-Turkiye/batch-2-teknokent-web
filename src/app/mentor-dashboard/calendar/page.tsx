@@ -10,6 +10,7 @@ import { ProgramEntryDialog } from "@/components/calendar/program-entry-dialog";
 import { AppShell } from "@/components/hoc/app-shell";
 import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
+import { AddMeetLink } from "@/components/meetings/add-meet-link";
 import { CancelMeetingConfirm } from "@/components/mentor-dashboard/cancel-meeting-confirm";
 import { CreateMeetingDialog } from "@/components/mentor-dashboard/create-meeting-dialog";
 import { RegularMentorshipWeekChecksPanel } from "@/components/mentor-dashboard/regular-mentorship-week-checks";
@@ -150,6 +151,7 @@ function MeetingModal({
           {!meeting.agenda && !meeting.notes && !meeting.outcomes ? (
             <p className="text-[#858c96]">{t("modal.noNotes")}</p>
           ) : null}
+          <AddMeetLink meeting={meeting} />
         </div>
         {confirmingCancel ? (
           <CancelMeetingConfirm

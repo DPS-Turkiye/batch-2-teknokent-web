@@ -80,6 +80,29 @@ describe("parseICalText", () => {
     expect(events[0].status).toBe(MeetingStatus.GoogleCalendar);
   });
 
+  it("finds the link of an invitation that keeps it in a folded description, and takes no room for a link", () => {
+    const event = (...lines: string[]) =>
+      ["BEGIN:VEVENT", "DTSTART:20260910T090000Z", ...lines, "END:VEVENT"].join(
+        "\r\n",
+      );
+
+    const events = parseICalText(
+      [
+        event(
+          "LOCATION:Microsoft Teams Toplantısı",
+          "DESCRIPTION:Katıl: https://teams.microsoft.com/l/meet",
+          " up-join/19%3a1\\nGündem ektedir",
+        ),
+        event("LOCATION:Oda 3", "DESCRIPTION:Bkz. https://example.com/gundem"),
+      ].join("\r\n"),
+    );
+
+    expect(events.map((item) => item.meetLink)).toEqual([
+      "https://teams.microsoft.com/l/meetup-join/19%3a1",
+      undefined,
+    ]);
+  });
+
   it("parses multiple events and skips blocks with no start time", () => {
     const ics = [
       "BEGIN:VCALENDAR",

@@ -236,9 +236,9 @@ export function useMentorCalendar() {
       closed: tSchedule("closed"),
     }),
     weekExceptionLabels,
-    /** One call for the whole session; an empty link is left out so Menton makes one. */
-    addMeetings: ({ meetLink, ...batch }: CreateMeetingBatch) =>
-      createMeeting.mutateAsync(meetLink ? { ...batch, meetLink } : batch),
+    /** One call for the whole session. */
+    addMeetings: (batch: CreateMeetingBatch) =>
+      createMeeting.mutateAsync(batch),
     inviteGuest: (
       meetingId: string,
       payload: {

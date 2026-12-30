@@ -758,9 +758,8 @@ describe("MentorDashboardView", () => {
     const banner = within(
       screen.getByRole("region", { name: "Sıradaki görüşme" }),
     );
-    expect(banner.getByLabelText("Görüşme linki")).toHaveValue(
-      "https://meet.example/abc",
-    );
+    expect(banner.getByText("https://meet.example/abc")).toBeInTheDocument();
+    expect(banner.queryByRole("textbox")).not.toBeInTheDocument();
     expect(
       banner.getByRole("link", { name: "Görüşmeye katıl" }),
     ).toHaveAttribute("href", "https://meet.example/abc");

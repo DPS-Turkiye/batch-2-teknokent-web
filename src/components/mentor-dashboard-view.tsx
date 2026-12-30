@@ -11,13 +11,15 @@ import { AppShell } from "@/components/hoc/app-shell";
 import { MeetingBotButton } from "@/components/meeting-bot-button";
 import { MeetingJoinLink } from "@/components/meeting-join-link";
 import { MeetingProposalCards } from "@/components/meeting-proposal-cards";
+import { AddMeetLink } from "@/components/meetings/add-meet-link";
 import { AssignTaskButton } from "@/components/mentor-dashboard/assign-task-button";
 import { MentorRequestPauseReminder } from "@/components/mentors/mentor-request-pause-reminder";
+import { MeetLinkDisplay } from "@/components/mentorships/meet-link-display";
 import { RequestFormatBadge } from "@/components/mentorships/request-format-badge";
 import { MenteePictureLink } from "@/components/people/profile-picture-link";
 import { useMentorDashboard } from "@/hooks/use-mentor-dashboard";
-import { useMentorNextMeeting } from "@/hooks/use-mentor-next-meeting";
 import { useMentorshipFiles } from "@/hooks/use-mentorship-files";
+import { useTranscriptChoice } from "@/hooks/use-transcript-choice";
 import { ActionItemStatus, type ActionItem } from "@/interfaces/action-item";
 import type { MeetingItem } from "@/interfaces/meeting";
 import {
@@ -25,6 +27,7 @@ import {
   type MentorshipRequest,
 } from "@/interfaces/mentorship-request";
 import { formatMeetingShort, formatSlotDateTime } from "@/lib/format";
+import { isMeetLinkPending } from "@/lib/meet-link";
 import { requestExpectedOutcome } from "@/lib/meeting-context";
 import type { DecisionSlotOption } from "@/lib/mentor-availability-days";
 import { meetingDayLabel, meetingWhenLabel } from "@/lib/mentor-dashboard";
@@ -207,7 +210,8 @@ function NextMeetingBanner({
   when: string;
 }) {
   const t = useTranslations("mentorHome.banner");
-  const meeting = useMentorNextMeeting(nextMeeting);
+  const transcript = useTranscriptChoice(nextMeeting);
+  const joinHref = nextMeeting.meetLink?.trim();
   return (
     <section
       aria-label={t("label")}
@@ -243,9 +247,9 @@ function NextMeetingBanner({
                 className="inline-flex min-h-[34px] items-center rounded-full border border-white/70 px-[14px] text-[12.5px]! font-medium! leading-[18px]! text-white"
                 noticeClassName="max-w-[260px] text-right text-[11px] leading-4 text-white"
               />
-              {meeting.joinHref ? (
+              {joinHref ? (
                 <MeetingJoinLink
-                  href={meeting.joinHref}
+                  href={joinHref}
                   className="inline-flex min-h-[34px] items-center rounded-full bg-[#26a4ff] px-[14px] text-[12.5px]! font-medium! leading-[18px]! text-white"
                 >
                   {t("join")}
@@ -255,21 +259,19 @@ function NextMeetingBanner({
           </div>
         </div>
         <div className="mt-3 flex flex-col gap-3">
-          <input
-            value={meeting.link}
-            onChange={(event) => meeting.setLink(event.target.value)}
-            onBlur={() => void meeting.saveLink()}
-            disabled={meeting.isSaving}
-            aria-label={t("linkLabel")}
-            placeholder="http//"
-            className="w-full rounded-xl bg-white p-[10px] text-sm! leading-5! text-[#22262b] placeholder:text-[#aeb4bc]"
-          />
+          <div className="rounded-xl bg-white p-[10px]">
+            <MeetLinkDisplay
+              meetLink={nextMeeting.meetLink}
+              pending={isMeetLinkPending(nextMeeting)}
+            />
+            <AddMeetLink meeting={nextMeeting} />
+          </div>
           <label className="flex items-center gap-2 text-sm leading-5 text-white">
             <input
               type="checkbox"
-              checked={meeting.transcribeRequested}
-              onChange={() => void meeting.toggleTranscript()}
-              disabled={meeting.isSaving}
+              checked={transcript.transcribeRequested}
+              onChange={transcript.toggleTranscript}
+              disabled={transcript.isSaving}
               className="size-[18px] rounded border border-[#d4d8dd] accent-[#26a4ff]"
             />
             {t("transcript")}

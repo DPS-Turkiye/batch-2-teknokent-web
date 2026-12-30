@@ -313,7 +313,7 @@ describe("useMentorCalendar", () => {
     ).toEqual(linked);
   });
 
-  it("sends the whole session in one call and leaves an empty link to Menton", async () => {
+  it("sends the whole session in one call", async () => {
     vi.mocked(postMeetingBatch).mockResolvedValue([
       meeting("created", at(22, 10)),
     ]);
@@ -329,7 +329,7 @@ describe("useMentorCalendar", () => {
       copyToMentorIds: ["mentor-2"],
     };
 
-    await act(() => result.current.addMeetings({ ...session, meetLink: "" }));
+    await act(() => result.current.addMeetings(session));
 
     expect(postMeetingBatch).toHaveBeenCalledTimes(1);
     expect(vi.mocked(postMeetingBatch).mock.calls[0]?.[0]).toEqual(session);

@@ -1841,7 +1841,12 @@
   },
   "meetLink": {
     "missing": "No Meet link yet",
-    "pending": "Menton is creating the Meet link; it shows here when it's ready."
+    "pending": "Menton is creating the Meet link; it shows here when it's ready.",
+    "addLabel": "Still no link? Start a meeting at meet.new and paste its Google Meet link here.",
+    "add": "Add link",
+    "adding": "Adding…",
+    "added": "Meet link added.",
+    "addFailed": "Couldn't add the link. Please try again."
   },
   "feedbackLink": {
     "checking": "Checking…",
@@ -3057,12 +3062,10 @@
     },
     "banner": {
       "label": "Next meeting",
-      "hint": "Add the Meet link to get an editable transcript after the meeting.",
+      "hint": "Turn on the transcript to get one you can edit after the meeting.",
       "join": "Join meeting",
-      "linkLabel": "Meeting link",
       "transcript": "Send me the transcript",
-      "updateFailed": "Couldn't update the meeting.",
-      "linkSaved": "Meeting link saved."
+      "updateFailed": "Couldn't update the meeting."
     },
     "quick": {
       "planMeeting": "Plan a meeting",
@@ -3274,9 +3277,6 @@
       "nextDays": "Next 7 days",
       "pickable": "Time you can pick",
       "summary": "Request summary",
-      "meetLink": "Google Meet link (optional)",
-      "meetLinkHint": "Leave it empty and Menton makes the link; it shows in the calendar within a few minutes.",
-      "invalidLink": "Paste a valid Google Meet link.",
       "sending": "Sending...",
       "send": "Send",
       "review": {
@@ -3337,7 +3337,6 @@
     "acceptFailed": "Couldn't accept the request. Please try again.",
     "proposeFailed": "Couldn't send the proposals. Please try again.",
     "askFailed": "Couldn't send the question. Please try again.",
-    "linkFailed": "Couldn't save the Meet link. Please try again.",
     "requests": {
       "empty": "You have no pending requests right now.",
       "title": "New requests",
@@ -3363,8 +3362,6 @@
       "meeting": "Meeting",
       "notPlanned": "Not scheduled yet",
       "meetLink": "Meet link",
-      "editLink": "Edit the Meet link",
-      "addLink": "Add a Meet link",
       "pages": "Active mentorship pages"
     },
     "history": {
@@ -3390,7 +3387,6 @@
       "slotTime": "Proposal {number} time",
       "pickDay": "Pick a day",
       "addSlot": "+ Add another",
-      "meetLink": "Meet link",
       "askTitle": "Ask the startup",
       "askPlaceholder": "Write what you'd like to know before you decide.",
       "viewStartup": "View the startup",
@@ -3412,14 +3408,6 @@
         "duplicate": "You proposed the same day and time more than once."
       }
     },
-    "meetLinkDialog": {
-      "eyebrow": "Active mentorship",
-      "close": "Close",
-      "label": "Meet link",
-      "cancel": "Cancel",
-      "saving": "Saving…",
-      "save": "Save"
-    },
     "planDialog": {
       "eyebrow": "Plan meeting",
       "close": "Close",
@@ -3427,7 +3415,6 @@
       "day": "Day",
       "pickDay": "Pick a day",
       "time": "Time",
-      "meetLink": "Meet link",
       "cancel": "Cancel",
       "saving": "Saving…",
       "save": "Plan meeting",

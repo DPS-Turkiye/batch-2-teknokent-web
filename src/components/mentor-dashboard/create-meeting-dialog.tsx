@@ -21,7 +21,6 @@ import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import type { Program } from "@/interfaces/program";
 import type { RegularMentorship } from "@/interfaces/regular-mentorship";
 import { shortWeekday, timeLabel, upcomingHourColumns } from "@/lib/calendar";
-import { parseGoogleMeetLink } from "@/lib/google-calendar";
 import { meetingDurationOptions } from "@/lib/meeting-duration";
 import {
   groupMeetingTargets,
@@ -130,8 +129,6 @@ export function CreateMeetingDialog({
   const [agenda, setAgenda] = useState(
     t("defaultAgenda", { name: mentorName }),
   );
-  const [manualMeetLink, setManualMeetLink] = useState("");
-  const [linkError, setLinkError] = useState("");
   const [transcribeRequested, setTranscribeRequested] = useState(false);
   const [documentTitles, setDocumentTitles] = useState<DocumentTitleRow[]>([]);
   // Unset until the mentor picks one, so a default that loads late still applies.
@@ -165,8 +162,8 @@ export function CreateMeetingDialog({
     });
   }
 
-  function reviewBatch(meetLink?: string) {
-    if (!scheduledAt) return;
+  function handleSubmit() {
+    if (!scheduledAt || recipients.length === 0) return;
     const uniqueRecipients = new Map<string, CreateMeetingRecipient>();
     for (const target of recipients) {
       const recipient = meetingRecipient(target);
@@ -179,28 +176,10 @@ export function CreateMeetingDialog({
       scheduledAt: scheduledAt.toISOString(),
       durationMinutes: duration,
       agenda,
-      meetLink,
       transcribeRequested,
       requestedDocuments: normalizeDocumentTitles(titlesOf(documentTitles)),
       recipients: [...uniqueRecipients.values()],
     });
-  }
-
-  function handleSubmit() {
-    if (!scheduledAt || recipients.length === 0) return;
-    const pasted = manualMeetLink.trim();
-    if (pasted) {
-      const parsed = parseGoogleMeetLink(pasted);
-      if (!parsed) {
-        setLinkError(t("invalidLink"));
-        return;
-      }
-      setLinkError("");
-      reviewBatch(parsed);
-      return;
-    }
-    setLinkError("");
-    reviewBatch();
   }
 
   return (
@@ -399,44 +378,6 @@ export function CreateMeetingDialog({
                   className="mt-2 w-full resize-y rounded-lg border border-[#e4e7ea] px-2 py-1.5 text-sm font-normal text-[#22262b] outline-none focus:border-[var(--ms-accent,#e86f22)]"
                 />
               </label>
-            </div>
-
-            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
-            <div className="mt-4">
-              <label className="block text-sm font-semibold text-[#22262b]">
-                {t("meetLink")}
-                <input
-                  type="url"
-                  value={manualMeetLink}
-                  onChange={(event) => {
-                    setManualMeetLink(event.target.value);
-                    setLinkError("");
-                  }}
-                  aria-invalid={Boolean(linkError)}
-                  aria-describedby={
-                    linkError
-                      ? "create-meeting-link-hint create-meeting-link-error"
-                      : "create-meeting-link-hint"
-                  }
-                  placeholder="https://meet.google.com/xxx-yyyy-zzz"
-                  className="mt-1 w-full rounded-lg border border-[#e4e7ea] px-2 py-1.5 text-sm font-normal text-[#22262b] outline-none focus:border-[var(--ms-accent,#e86f22)]"
-                />
-              </label>
-              <p
-                id="create-meeting-link-hint"
-                className="mt-1 text-[11px] text-[#858c96]"
-              >
-                {t("meetLinkHint")}
-              </p>
-              {linkError ? (
-                <p
-                  id="create-meeting-link-error"
-                  role="alert"
-                  className="mt-1 text-xs text-[#b42318]"
-                >
-                  {linkError}
-                </p>
-              ) : null}
             </div>
 
             {formError ? (

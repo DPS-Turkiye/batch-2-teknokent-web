@@ -39,7 +39,6 @@ export function usePlanRequestMeeting(onPlanned: () => void) {
   const meetingDuration = useMentorMeetingDuration();
   const [request, setRequest] = useState<MentorshipRequest | null>(null);
   const [slot, setSlot] = useState<PreferredSlot>(emptyPreferredSlot);
-  const [meetLink, setMeetLink] = useState("");
   const [transcribeRequested, setTranscribeRequested] = useState(false);
   // The moment the time was last checked: refreshed on every edit and on save, so a time that passes while the
   // dialog is open is reported instead of the save silently doing nothing.
@@ -74,7 +73,6 @@ export function usePlanRequestMeeting(onPlanned: () => void) {
   function open(next: MentorshipRequest) {
     mutation.reset();
     setSlot(emptyPreferredSlot());
-    setMeetLink("");
     setTranscribeRequested(false);
     setCheckedAt(new Date());
     openRequestId.current = next.id;
@@ -87,7 +85,6 @@ export function usePlanRequestMeeting(onPlanned: () => void) {
     setCheckedAt(now);
     const payload = planMeetingPayload(
       slot,
-      meetLink,
       transcribeRequested,
       now,
       meetingDuration.minutes,
@@ -111,8 +108,6 @@ export function usePlanRequestMeeting(onPlanned: () => void) {
       setCheckedAt(new Date());
       setSlot((current) => ({ ...current, ...patch }));
     },
-    meetLink,
-    setMeetLink,
     transcribeRequested,
     setTranscribeRequested,
     /** The issue to show, once the mentor has started entering a time. */

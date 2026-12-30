@@ -99,18 +99,6 @@ export function MentorPlanMeetingDialog({
         >
           {plan.visibleIssue ? t(`issue.${plan.visibleIssue}`) : null}
         </p>
-        <label className="mt-5 block">
-          <span className="text-sm font-medium text-[#22262b]">
-            {t("meetLink")}
-          </span>
-          <input
-            type="text"
-            value={plan.meetLink}
-            onChange={(event) => plan.setMeetLink(event.target.value)}
-            placeholder="https://meet.google.com/..."
-            className="mt-2 min-h-11 w-full rounded-lg border border-[#d4d8dd] px-3.5 text-sm text-[#22262b] outline-none"
-          />
-        </label>
         <TranscribeRequestedField
           checked={plan.transcribeRequested}
           onChange={plan.setTranscribeRequested}
