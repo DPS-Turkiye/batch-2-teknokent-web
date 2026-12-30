@@ -44,6 +44,7 @@ export function profileMentorshipSubmission({
   mentor,
   startup,
   requestedForName,
+  topic,
   problem,
   outcome,
   preferredSlots,
@@ -51,14 +52,18 @@ export function profileMentorshipSubmission({
   mentor: MentorProfile;
   startup: StartupContext;
   requestedForName: string;
+  /** The topic picked in the form; without one it comes from the need the mentee described earlier. */
+  topic?: string | undefined;
   problem?: string | undefined;
   outcome?: string | undefined;
   preferredSlots?: readonly PreferredSlot[];
 }): MentorshipRequestSubmission {
-  const draft = readNeedDraft();
-  const supportArea = draft
-    ? supportAreaForNeedTopic(draft.topicId)
-    : mentor.specialties[0] || "Diğer";
+  const draft = topic ? null : readNeedDraft();
+  const supportArea =
+    topic ??
+    (draft
+      ? supportAreaForNeedTopic(draft.topicId)
+      : mentor.specialties[0] || "Diğer");
   const draftSummary = draft
     ? summaryForNeed({
         topicId: draft.topicId,

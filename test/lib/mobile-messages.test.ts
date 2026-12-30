@@ -11,7 +11,10 @@ import {
 } from "@/interfaces/mentorship-request";
 import { MobileChatItemKind } from "@/interfaces/mobile";
 import { UserRole } from "@/interfaces/session";
-import { mentorshipUnreadCount } from "@/lib/mentorship-messages";
+import {
+  mentorshipUnreadCount,
+  type MessagingRole,
+} from "@/lib/mentorship-messages";
 import {
   groupedMentorshipConversations,
   mentorshipChatItems,
@@ -22,8 +25,8 @@ import {
   programChatItems,
   programConversation,
   searchConversations,
-  threadTopics,
 } from "@/lib/mobile-messages";
+import { chatThread } from "@test/fixtures/chat-threads";
 import {
   menteeMeetingFixture,
   menteeRequestFixture,
@@ -55,7 +58,7 @@ function message(
   };
 }
 
-function thread(overrides = {}) {
+function request(overrides = {}) {
   return menteeRequestFixture({
     status: MentorshipRequestStatus.Accepted,
     requesterName: "Gamze Kozak",
@@ -72,6 +75,15 @@ function thread(overrides = {}) {
     ],
     ...overrides,
   });
+}
+
+function row(role: MessagingRole, overrides = {}) {
+  return mentorshipConversation(
+    chatThread(role, request(overrides)),
+    role,
+    TR,
+    NOW,
+  );
 }
 
 function programThread(
@@ -97,16 +109,16 @@ function programThread(
 
 describe("mentorshipUnreadCount", () => {
   it("counts the mentor's messages after the team last read the thread", () => {
-    const request = thread({ menteeReadAt: "2026-09-24T12:00:00Z" });
+    const read = request({ menteeReadAt: "2026-09-24T12:00:00Z" });
 
-    expect(mentorshipUnreadCount(request, UserRole.Mentee)).toBe(1);
+    expect(mentorshipUnreadCount(read, UserRole.Mentee)).toBe(1);
   });
 
   it("counts the team's messages for the mentor, all of them when never read", () => {
-    expect(mentorshipUnreadCount(thread(), UserRole.Mentor)).toBe(1);
+    expect(mentorshipUnreadCount(request(), UserRole.Mentor)).toBe(1);
     expect(
       mentorshipUnreadCount(
-        thread({ mentorReadAt: "2026-09-24T09:30:00Z" }),
+        request({ mentorReadAt: "2026-09-24T09:30:00Z" }),
         UserRole.Mentor,
       ),
     ).toBe(0);
@@ -115,14 +127,9 @@ describe("mentorshipUnreadCount", () => {
 
 describe("mentorshipConversation", () => {
   it("names the mentor for a mentee and shows a shared file as its name", () => {
-    const conversation = mentorshipConversation(
-      thread({ menteeReadAt: "2026-09-24T12:00:00Z" }),
-      UserRole.Mentee,
-      TR,
-      NOW,
-    );
-
-    expect(conversation).toMatchObject({
+    expect(
+      row(UserRole.Mentee, { menteeReadAt: "2026-09-24T12:00:00Z" }),
+    ).toMatchObject({
       name: "Barış Öztürk",
       tag: "Mentor",
       preview: "📎 plan.pdf",
@@ -131,24 +138,23 @@ describe("mentorshipConversation", () => {
     });
   });
 
-  it("shows the request's topic for a thread with no messages yet", () => {
-    expect(
-      mentorshipConversation(thread({ messages: [] }), UserRole.Mentee, TR, NOW)
-        .preview,
-    ).toBe("Teknik ekip kurulumu");
+  it("shows the request's topic for a chat with no messages yet", () => {
+    expect(row(UserRole.Mentee, { messages: [] }).preview).toBe(
+      "Teknik ekip kurulumu",
+    );
   });
 
-  it("names the startup for a mentor", () => {
-    const conversation = mentorshipConversation(
-      thread(),
-      UserRole.Mentor,
-      TR,
-      NOW,
-    );
-
-    expect(conversation.name).toBe("Atlas AI");
-    expect(conversation.tag).toBe("Gamze Kozak");
-    expect(conversation.isStartup).toBe(true);
+  it("names the person for a mentor, with their startup beside it", () => {
+    expect(row(UserRole.Mentor)).toMatchObject({
+      name: "Gamze Kozak",
+      tag: "Atlas AI",
+      isStartup: true,
+    });
+    expect(row(UserRole.Mentor, { organizationName: null }).tag).toBe("");
+    expect(row(UserRole.Mentor, { requesterName: undefined })).toMatchObject({
+      name: "Atlas AI",
+      tag: "",
+    });
   });
 });
 
@@ -186,7 +192,7 @@ describe("newestFirst and searchConversations", () => {
   it("orders by the last message and finds names regardless of Turkish case", () => {
     const list = newestFirst([
       programConversation(programThread(), TR, NOW),
-      mentorshipConversation(thread(), UserRole.Mentee, TR, NOW),
+      row(UserRole.Mentee),
     ]);
 
     expect(list.map((item) => item.name)).toEqual([
@@ -199,49 +205,68 @@ describe("newestFirst and searchConversations", () => {
     expect(searchConversations(list, "  ", "tr")).toHaveLength(2);
   });
 
-  it("finds a mentor's startup thread by the person who wrote in, but not by a mentee's tag", () => {
-    const mentor = [mentorshipConversation(thread(), UserRole.Mentor, TR, NOW)];
-    const mentee = [mentorshipConversation(thread(), UserRole.Mentee, TR, NOW)];
-
-    expect(searchConversations(mentor, "gamze", "tr")).toHaveLength(1);
-    expect(searchConversations(mentee, "mentor", "tr")).toHaveLength(0);
+  it("finds a mentor's chat by the startup too, but not a mentee's by its tag", () => {
+    expect(
+      searchConversations([row(UserRole.Mentor)], "atlas", "tr"),
+    ).toHaveLength(1);
+    expect(
+      searchConversations([row(UserRole.Mentee)], "mentor", "tr"),
+    ).toHaveLength(0);
   });
 });
 
-describe("grouped threads", () => {
-  const older = thread({
+describe("one chat over several requests", () => {
+  const older = request({
     id: "r-old",
     supportArea: "Strateji",
-    messages: [message("x", MENTOR, "2026-09-20T09:00:00Z")],
+    createdAt: "2026-09-02T10:00:00Z",
+    menteeReadAt: null,
+    mentorReadAt: "2026-09-20T12:00:00Z",
+    messages: [message("x", MENTEE, "2026-09-20T09:00:00Z", "Eski konu")],
   });
-  const newer = thread({ id: "r-new", supportArea: "Yatırım" });
+  const newer = request({ id: "r-new", createdAt: "2026-09-22T10:00:00Z" });
 
-  it("shows one row per mentor with the newest thread and every topic's unread", () => {
-    const [row, ...rest] = groupedMentorshipConversations(
-      [older, newer],
+  it("shows one row per mentor, linked by the newest request, with the unread of all", () => {
+    expect(
+      groupedMentorshipConversations(
+        [older, newer, request({ id: "mate", requesterId: "mentee-2" })],
+        UserRole.Mentee,
+        MENTEE,
+        TR,
+        NOW,
+      ),
+    ).toEqual([expect.objectContaining({ id: "r-new", unreadCount: 2 })]);
+  });
+
+  it("merges both requests' messages by date, each ticked by its own read mark", () => {
+    const items = mentorshipChatItems(
+      chatThread(UserRole.Mentee, newer, older),
       UserRole.Mentee,
-      TR,
+      MENTEE,
+      "tr",
       NOW,
     );
 
-    expect(rest).toEqual([]);
-    expect(row).toMatchObject({ id: "r-new", unreadCount: 3 });
-  });
-
-  it("lists the topics with the same mentor, newest first, marking the open one", () => {
     expect(
-      threadTopics([older, newer], older, UserRole.Mentee, TR).map((topic) => [
-        topic.topic,
-        topic.isCurrent,
-      ]),
+      items.flatMap((item) =>
+        item.kind === MobileChatItemKind.Message
+          ? [[item.id, item.read]]
+          : item.kind === MobileChatItemKind.Event
+            ? [[item.id]]
+            : [],
+      ),
     ).toEqual([
-      ["Yatırım", false],
-      ["Strateji", true],
+      ["r-old:requested"],
+      ["x", true],
+      ["r-new:requested"],
+      ["a", false],
+      ["b", false],
+      ["c", false],
     ]);
   });
 
   it("hides the machine-readable slot line from previews and bubbles", () => {
-    const proposal = thread({
+    const proposal = {
       messages: [
         message(
           "p",
@@ -250,13 +275,19 @@ describe("grouped threads", () => {
           "Mentörün önerdiği saatler: 10 Eylül · 17:00\nproposedSlots:2026-09-10T17:00",
         ),
       ],
-    });
+    };
 
+    expect(row(UserRole.Mentee, proposal).preview).toBe(
+      "Mentörün önerdiği saatler: 10 Eylül · 17:00",
+    );
     expect(
-      mentorshipConversation(proposal, UserRole.Mentee, TR, NOW).preview,
-    ).toBe("Mentörün önerdiği saatler: 10 Eylül · 17:00");
-    expect(
-      mentorshipChatItems(proposal, UserRole.Mentee, MENTEE, "tr", NOW).at(-1),
+      mentorshipChatItems(
+        chatThread(UserRole.Mentee, request(proposal)),
+        UserRole.Mentee,
+        MENTEE,
+        "tr",
+        NOW,
+      ).at(-1),
     ).toMatchObject({ body: "Mentörün önerdiği saatler: 10 Eylül · 17:00" });
   });
 });
@@ -264,7 +295,10 @@ describe("grouped threads", () => {
 describe("mentorshipChatItems", () => {
   it("adds a day separator per day and ticks only the viewer's messages the other side has read", () => {
     const items = mentorshipChatItems(
-      thread({ mentorReadAt: "2026-09-24T09:30:00Z" }),
+      chatThread(
+        UserRole.Mentee,
+        request({ mentorReadAt: "2026-09-24T09:30:00Z" }),
+      ),
       UserRole.Mentee,
       MENTEE,
       "tr",
@@ -273,50 +307,55 @@ describe("mentorshipChatItems", () => {
 
     expect(items.map((item) => item.kind)).toEqual([
       MobileChatItemKind.Day,
+      MobileChatItemKind.Event,
+      MobileChatItemKind.Day,
       MobileChatItemKind.Message,
       MobileChatItemKind.Message,
       MobileChatItemKind.Day,
       MobileChatItemKind.Message,
     ]);
-    const [, mine, theirs, today, file] = items;
+    const [, , , mine, theirs, today, file] = items;
     expect(mine).toMatchObject({ mine: true, read: true });
     expect(theirs).toMatchObject({ mine: false, read: false });
     expect(today).toMatchObject({ label: "Bugün" });
     expect(file).toMatchObject({ fileName: "plan.pdf", documentId: null });
 
     const english = mentorshipChatItems(
-      thread(),
+      chatThread(UserRole.Mentee, request()),
       UserRole.Mentee,
       MENTEE,
       "en",
       NOW,
     );
-    expect(english[3]).toMatchObject({ label: "Today" });
+    expect(english[5]).toMatchObject({ label: "Today" });
   });
 
   it("carries the id of a file that can be opened", () => {
     const items = mentorshipChatItems(
-      thread({
-        messages: [
-          {
-            ...message(
-              "a",
-              MENTOR,
-              "2026-09-25T08:00:00Z",
-              "Dosya paylaşıldı: plan.pdf",
-            ),
-            documentId: "document-1",
-            fileName: "plan.pdf",
-          },
-        ],
-      }),
+      chatThread(
+        UserRole.Mentee,
+        request({
+          messages: [
+            {
+              ...message(
+                "a",
+                MENTOR,
+                "2026-09-25T08:00:00Z",
+                "Dosya paylaşıldı: plan.pdf",
+              ),
+              documentId: "document-1",
+              fileName: "plan.pdf",
+            },
+          ],
+        }),
+      ),
       UserRole.Mentee,
       MENTEE,
       "tr",
       NOW,
     );
 
-    expect(items[1]).toMatchObject({
+    expect(items.at(-1)).toMatchObject({
       mine: false,
       fileName: "plan.pdf",
       documentId: "document-1",
@@ -361,16 +400,12 @@ describe("programChatItems", () => {
 });
 
 describe("chat header and meeting strip", () => {
-  it("describes the thread from the viewer's side", () => {
-    expect(mentorshipChatSubtitle(thread(), UserRole.Mentee, TR)).toBe(
-      "Mentor · Teknik ekip kurulumu",
-    );
-    expect(mentorshipChatSubtitle(thread(), UserRole.Mentor, TR)).toBe(
-      "Gamze Kozak · Teknik ekip kurulumu",
-    );
+  it("describes the chat from the viewer's side", () => {
+    expect(mentorshipChatSubtitle(row(UserRole.Mentee))).toBe("Mentor");
+    expect(mentorshipChatSubtitle(row(UserRole.Mentor))).toBe("Atlas AI");
     expect(
-      mentorshipChatSubtitle(thread(), UserRole.Mentor, TR, "METU Stars 2026"),
-    ).toBe("METU Stars 2026 · Gamze Kozak");
+      mentorshipChatSubtitle(row(UserRole.Mentor), "METU Stars 2026"),
+    ).toBe("Atlas AI · METU Stars 2026");
   });
 
   it("names the day of the next meeting", () => {

@@ -2,31 +2,21 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { useMentorshipThreads } from "@/hooks/use-mentorship-threads";
-import {
-  MentorshipRequestStatus,
-  type MentorshipRequest,
-} from "@/interfaces/mentorship-request";
+import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import { menteeRequestFixture } from "@test/fixtures/mentee-home";
 
-function request(
-  id: string,
-  organizationId: string,
-  day: string,
-  status = MentorshipRequestStatus.Accepted,
-) {
+function request(id: string, requesterId: string, day: string) {
   return menteeRequestFixture({
     id,
-    organizationId,
-    status,
-    supportArea: id,
+    requesterId,
     createdAt: `2026-09-${day}T10:00:00Z`,
   });
 }
 
-const older = request("older", "org-a", "10");
-const newer = request("newer", "org-a", "20");
-const other = request("other", "org-b", "15");
+const older = request("older", "ada", "10");
+const newer = request("newer", "ada", "20");
+const other = request("other", "can", "15");
 
 type Props = {
   requests: MentorshipRequest[] | undefined;
@@ -36,49 +26,43 @@ type Props = {
 function renderThreads(initialProps: Props) {
   return renderHook(
     ({ requests, linked }: Props) =>
-      useMentorshipThreads(requests, UserRole.Mentor, linked),
+      useMentorshipThreads(requests, UserRole.Mentor, "mentor-1", linked),
     { initialProps },
   );
 }
 
 describe("useMentorshipThreads", () => {
-  it("opens the newest topic of the newest thread", () => {
+  it("opens the chat that moved last", () => {
     const { result } = renderThreads({
       requests: [older, other, newer],
       linked: null,
     });
 
-    expect(result.current.threads).toHaveLength(2);
-    expect(result.current.active?.id).toBe("newer");
-    expect(result.current.activeThread?.key).toBe("org-a");
-    expect(result.current.topics.map((topic) => topic.id)).toEqual([
-      "newer",
-      "older",
+    expect(result.current.threads.map((thread) => thread.key)).toEqual([
+      "ada",
+      "can",
     ]);
+    expect(result.current.active?.key).toBe("ada");
   });
 
-  it("opens a linked request's row on that topic", () => {
+  it("opens the chat of a linked request", () => {
     const { result } = renderThreads({
       requests: [older, other, newer],
-      linked: "older",
+      linked: "other",
     });
 
-    expect(result.current.active?.id).toBe("older");
-    expect(result.current.activeThread?.key).toBe("org-a");
-    expect(result.current.topics.find((topic) => topic.isCurrent)?.id).toBe(
-      "older",
-    );
+    expect(result.current.active?.key).toBe("can");
   });
 
-  it("opens the linked request once it arrives, even after another chat was shown", () => {
+  it("opens the linked chat once it arrives, even after another was shown", () => {
     const { result, rerender } = renderThreads({
       requests: [other],
       linked: "older",
     });
-    expect(result.current.active?.id).toBe("other");
+    expect(result.current.active?.key).toBe("can");
 
     rerender({ requests: [other, older], linked: "older" });
-    expect(result.current.active?.id).toBe("older");
+    expect(result.current.active?.key).toBe("ada");
   });
 
   it("keeps the open chat when a new message moves another one to the top", () => {
@@ -86,40 +70,32 @@ describe("useMentorshipThreads", () => {
       requests: [newer, other],
       linked: null,
     });
-    expect(result.current.active?.id).toBe("newer");
 
     rerender({
-      requests: [newer, request("other", "org-b", "25")],
+      requests: [newer, request("other", "can", "25")],
       linked: null,
     });
-    expect(result.current.threads[0]?.key).toBe("org-b");
-    expect(result.current.active?.id).toBe("newer");
+    expect(result.current.threads[0]?.key).toBe("can");
+    expect(result.current.active?.key).toBe("ada");
   });
 
-  it("falls back to the newest chat when the open one closes", () => {
+  it("keeps the viewer's own pick over the link until the link changes", () => {
     const { result, rerender } = renderThreads({
-      requests: [newer, older, other],
-      linked: null,
+      requests: [newer, other],
+      linked: "newer",
     });
-    act(() => result.current.select("older"));
-    expect(result.current.active?.id).toBe("older");
+    act(() => result.current.select("can"));
+    expect(result.current.active?.key).toBe("can");
 
-    rerender({
-      requests: [
-        newer,
-        other,
-        request("older", "org-a", "10", MentorshipRequestStatus.Declined),
-      ],
-      linked: null,
-    });
-    expect(result.current.active?.id).toBe("newer");
+    rerender({ requests: [newer, other], linked: "older" });
+    rerender({ requests: [newer, other], linked: "newer" });
+    expect(result.current.active?.key).toBe("ada");
   });
 
   it("has nothing open before the requests load", () => {
     const { result } = renderThreads({ requests: undefined, linked: null });
 
     expect(result.current.active).toBeNull();
-    expect(result.current.activeThread).toBeNull();
-    expect(result.current.topics).toEqual([]);
+    expect(result.current.threads).toEqual([]);
   });
 });

@@ -1,6 +1,17 @@
 import type { StartupContext } from "@/interfaces/startup";
 import { backendHttp } from "@/lib/client/backend-http";
 
+/** Stands in while the caller's startup is unknown, so a request can still be written. */
+export const NO_STARTUP: StartupContext = {
+  organizationId: "",
+  name: "",
+  summary: "",
+  sector: "",
+  stage: "",
+  technologies: [],
+  confirmedProfile: false,
+};
+
 type OrganizationResponse = {
   id: string;
   name: string;

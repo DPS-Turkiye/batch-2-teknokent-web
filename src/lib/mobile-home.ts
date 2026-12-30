@@ -118,15 +118,17 @@ export function taskPreviews(tasks: HomeTask[]): MobileTaskPreview[] {
   }));
 }
 
-/** The latest message of each thread that can still be written in, newest first, as Mesajlar lists them. */
+/** The latest message of each chat, newest first, as Mesajlar lists them. */
 export function messagePreviews(
   requests: MentorshipRequest[],
+  viewerId: string,
   texts: MobileTexts,
   now = new Date(),
 ): MobileMessagePreview[] {
   return groupedMentorshipConversations(
     requests.filter((request) => request.messages.length > 0),
     UserRole.Mentee,
+    viewerId,
     texts,
     now,
   )

@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { useSession } from "@/components/providers/session-provider";
 import { useDashboardData } from "@/hooks/use-dashboard-data";
 import { useDashboardNotifications } from "@/hooks/use-dashboard-notifications";
 import { useMeetings } from "@/hooks/use-meetings";
@@ -16,6 +17,7 @@ import {
 
 export function useMobileHome() {
   const queryClient = useQueryClient();
+  const viewerId = useSession().session?.userId ?? "";
   const dashboard = useDashboardData();
   const meetingsQuery = useMeetings();
   const { unreadCount } = useDashboardNotifications();
@@ -30,8 +32,8 @@ export function useMobileHome() {
     [dashboard.nextMeeting, meetingsQuery.data, texts],
   );
   const messages = useMemo(
-    () => messagePreviews(dashboard.requests, texts),
-    [dashboard.requests, texts],
+    () => messagePreviews(dashboard.requests, viewerId, texts),
+    [dashboard.requests, viewerId, texts],
   );
 
   return {

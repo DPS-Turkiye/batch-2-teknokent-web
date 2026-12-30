@@ -31,6 +31,7 @@ export function messagingRoleFor(role?: UserRole | null): MessagingRole {
 /** Mentorship threads and program threads in one list, newest first. */
 export function useMobileConversations() {
   const { session } = useSession();
+  const viewerId = session?.userId ?? "";
   const enabled = hasMobileApp(session?.role);
   const role = messagingRoleFor(session?.role);
   const texts = useMobileTexts();
@@ -57,7 +58,12 @@ export function useMobileConversations() {
   const conversations = useMemo(
     () =>
       newestFirst([
-        ...groupedMentorshipConversations(requests.data ?? [], role, texts),
+        ...groupedMentorshipConversations(
+          requests.data ?? [],
+          role,
+          viewerId,
+          texts,
+        ),
         ...(programs.data ?? []).map((conversation) =>
           programConversation(conversation, texts),
         ),
@@ -65,7 +71,7 @@ export function useMobileConversations() {
           announcementConversation(thread, texts),
         ),
       ]),
-    [requests.data, programs.data, announcements.data, role, texts],
+    [requests.data, programs.data, announcements.data, role, viewerId, texts],
   );
 
   return {

@@ -12,12 +12,14 @@ import {
   type MobileTask,
   type MobileTaskGroup,
 } from "@/interfaces/mobile";
+import { UserRole } from "@/interfaces/session";
 import type {
   ProcessAssignment,
   ProcessPhase,
 } from "@/interfaces/startup-process";
 import { meetingEndedAt } from "@/lib/mentee-home";
 import { isOpenActionItem } from "@/lib/mentor-dashboard";
+import { isChatParticipant } from "@/lib/mentorship-messages";
 import { meetingFeedbackHref } from "@/lib/mentorship-workspace";
 import {
   mobileChatHref,
@@ -87,6 +89,7 @@ function withDue(
 export function mentorshipTask(
   item: ActionItem,
   request: MentorshipRequest,
+  viewerId: string,
   today: Date,
   texts: MobileTexts,
 ): MobileTask {
@@ -106,7 +109,10 @@ export function mentorshipTask(
       ],
       completed: isDone(item.status),
       requestId: request.id,
-      chatHref: mobileChatHref(MobileConversationKind.Mentorship, request.id),
+      // The chat is between the mentor and the requester, not their team.
+      chatHref: isChatParticipant(request, UserRole.Mentee, viewerId)
+        ? mobileChatHref(MobileConversationKind.Mentorship, request.id)
+        : null,
       webHref: null,
     },
     request.mentorName,
@@ -210,6 +216,7 @@ export function collectTasks(
     phases?: ProcessPhase[];
     deadlines: MemberProgramEvent[];
     feedbackMeetings: MeetingItem[];
+    viewerId: string;
   },
   today: Date,
   texts: MobileTexts,
@@ -224,7 +231,9 @@ export function collectTasks(
             !processIds.has(item.id) &&
             (isOpenActionItem(item) || isDone(item.status)),
         )
-        .map((item) => mentorshipTask(item, request, today, texts)),
+        .map((item) =>
+          mentorshipTask(item, request, input.viewerId, today, texts),
+        ),
     ),
     ...input.assignments
       .filter((item) => isOpenActionItem(item) || isDone(item.status))

@@ -17,7 +17,7 @@ import { myAnnouncementsStub } from "@test/fixtures/program-announcements";
 
 type ViewState = {
   requests: MentorshipRequest[];
-  meetings: MeetingItem[];
+  meetings: MeetingItem[] | undefined;
   requestsError: Error | null;
   requestsLoading: boolean;
   userId: string | null;
@@ -31,7 +31,7 @@ const state = vi.hoisted((): ViewState => ({
   userId: "mentor-1",
 }));
 const hooks = vi.hoisted(() => ({
-  useMarkRequestRead: vi.fn(),
+  useMarkChatRead: vi.fn(),
   useMentorshipRequests: vi.fn((_role: string) => ({
     data: state.requests,
     error: state.requestsError,
@@ -55,7 +55,9 @@ vi.mock("@/components/providers/session-provider", () => ({
 vi.mock("@/hooks/use-mentorship-requests", () => hooks);
 vi.mock("@/lib/viewport", () => viewport);
 vi.mock("@/hooks/use-meetings", () => ({
-  useMeetings: () => ({ data: state.meetings }),
+  useMeetings: () => ({
+    data: state.meetings,
+  }),
 }));
 vi.mock("@/hooks/use-program-threads", () => ({
   useProgramThreads: vi.fn(() => threads),
@@ -66,16 +68,18 @@ vi.mock("@/hooks/use-program-announcements", () => ({
 
 const accepted = menteeRequestFixture({
   id: "accepted",
-  organizationId: "org-a",
+  requesterId: "ada",
   status: MentorshipRequestStatus.Accepted,
 });
 const pending = menteeRequestFixture({
   id: "pending",
-  organizationId: "org-p",
+  requesterId: "can",
   status: MentorshipRequestStatus.Pending,
 });
 const declined = menteeRequestFixture({
   id: "declined",
+  requesterId: "ece",
+  createdAt: "2026-08-01T10:00:00Z",
   status: MentorshipRequestStatus.Declined,
 });
 
@@ -98,58 +102,103 @@ describe("useMentorMessages", () => {
     expect(hooks.useMentorshipRequests).toHaveBeenCalledWith(UserRole.Mentor);
   });
 
-  it("lists only requests that still allow messaging and opens the first", () => {
+  it("lists one chat per person, refused ones too, and opens the first", () => {
     const { result } = renderHook(() => useMentorMessages());
 
-    expect(result.current.threads.map(({ newest }) => newest.id)).toEqual([
-      "pending",
-      "accepted",
+    expect(result.current.threads.map(({ key }) => key)).toEqual([
+      "can",
+      "ada",
+      "ece",
     ]);
-    expect(result.current.activeId).toBe("pending");
-    expect(result.current.active).toBe(pending);
+    expect(result.current.active?.key).toBe("can");
     expect(result.current.viewerUserId).toBe("mentor-1");
   });
 
   it("opens the preferred conversation from the link", () => {
     const { result } = renderHook(() => useMentorMessages("accepted"));
 
-    expect(result.current.activeId).toBe("accepted");
+    expect(result.current.active?.key).toBe("ada");
   });
 
-  it("puts a team's requests in one row and opens the linked one's topic", () => {
+  it("puts a person's requests in one chat, and writes on the newest open one", () => {
     state.requests = [
-      accepted,
       menteeRequestFixture({
         id: "second",
-        organizationId: "org-a",
+        requesterId: "ada",
         status: MentorshipRequestStatus.Pending,
-        supportArea: "Yatırım",
+        createdAt: "2026-09-20T10:00:00Z",
       }),
+      accepted,
     ];
 
-    const { result } = renderHook(() => useMentorMessages("second"));
+    const { result } = renderHook(() => useMentorMessages("accepted"));
 
     expect(result.current.threads).toHaveLength(1);
-    expect(result.current.activeThread?.key).toBe("org-a");
-    expect(
-      result.current.topics.map(({ id, isCurrent }) => [id, isCurrent]),
-    ).toEqual([
-      ["accepted", false],
-      ["second", true],
-    ]);
-    expect(hooks.useMentorMessageForm).toHaveBeenLastCalledWith("second");
+    expect(result.current.active?.key).toBe("ada");
+    expect(result.current.awaitingRequest?.id).toBe("second");
+    expect(hooks.useMentorMessageForm).toHaveBeenLastCalledWith(
+      "second",
+      "ada",
+    );
+  });
+
+  it("plans a meeting with the person of the open chat, unless one is ahead", () => {
+    const { result, rerender } = renderHook(() =>
+      useMentorMessages("accepted"),
+    );
+    expect(result.current.canPlan).toBe(true);
+    act(() => result.current.openPlanning());
+    expect(result.current.planningRequest).toBe(accepted);
+    act(() => result.current.closePlanning());
+    expect(result.current.planningRequest).toBeNull();
+
+    state.meetings = [
+      menteeMeetingFixture({
+        mentorId: "mentor-1",
+        mentorshipRequestId: "accepted",
+        scheduledAt: "2090-01-01T10:00:00Z",
+      }),
+    ];
+    rerender();
+    expect(result.current.canPlan).toBe(false);
+
+    // Still loading, or failed.
+    state.meetings = undefined;
+    rerender();
+    expect(result.current.canPlan).toBe(false);
+  });
+
+  it("plans nothing with someone who left the startup, though they can still write", () => {
+    state.requests = [{ ...accepted, requesterOnTeam: false }];
+    const { result } = renderHook(() => useMentorMessages("accepted"));
+
+    expect(result.current.canWrite).toBe(true);
+    expect(result.current.canPlan).toBe(false);
+  });
+
+  it("links the mentorship going on, even when the person asked for something else since", () => {
+    state.requests = [
+      { ...accepted, createdAt: "2026-09-01T10:00:00Z" },
+      { ...declined, requesterId: "ada", createdAt: "2026-09-20T10:00:00Z" },
+    ];
+    const { result, rerender } = renderHook(() => useMentorMessages());
+    expect(result.current.detailRequest?.id).toBe("accepted");
+
+    state.requests = [declined];
+    rerender();
+    expect(result.current.detailRequest?.id).toBe("declined");
   });
 
   it("marks the chat on screen as read, and none while the list, a program thread or announcements cover it", () => {
     const { result, rerender } = renderHook(() => useMentorMessages());
-    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
-      pending,
+    expect(hooks.useMarkChatRead).toHaveBeenLastCalledWith(
+      expect.objectContaining({ key: "can" }),
       UserRole.Mentor,
     );
 
     threads.openId = "thread-1";
     rerender();
-    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
+    expect(hooks.useMarkChatRead).toHaveBeenLastCalledWith(
       null,
       UserRole.Mentor,
     );
@@ -157,7 +206,7 @@ describe("useMentorMessages", () => {
     threads.openId = null;
     announcements.openProgramId = "program-1";
     rerender();
-    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
+    expect(hooks.useMarkChatRead).toHaveBeenLastCalledWith(
       null,
       UserRole.Mentor,
     );
@@ -165,22 +214,28 @@ describe("useMentorMessages", () => {
     announcements.openProgramId = null;
     viewport.isAtLeastWide.mockReturnValue(false);
     rerender();
-    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
+    expect(hooks.useMarkChatRead).toHaveBeenLastCalledWith(
       null,
       UserRole.Mentor,
     );
 
-    act(() => result.current.select("accepted"));
-    expect(hooks.useMarkRequestRead).toHaveBeenLastCalledWith(
-      accepted,
+    act(() => result.current.select("ada"));
+    expect(hooks.useMarkChatRead).toHaveBeenLastCalledWith(
+      expect.objectContaining({ key: "ada" }),
       UserRole.Mentor,
     );
   });
 
-  it("ignores a preferred conversation that is closed for messaging", () => {
+  it("only reads a chat whose requests were all refused", () => {
     const { result } = renderHook(() => useMentorMessages("declined"));
 
-    expect(result.current.activeId).toBe("pending");
+    expect(result.current.active?.key).toBe("ece");
+    expect(result.current.canWrite).toBe(false);
+    expect(result.current.canPlan).toBe(false);
+    expect(hooks.useRequestFileUpload).toHaveBeenLastCalledWith(
+      null,
+      UserRole.Mentor,
+    );
   });
 
   it("keeps the mentor's own pick over the link, until the link changes", () => {
@@ -189,21 +244,24 @@ describe("useMentorMessages", () => {
       { initialProps: { preferred: "pending" } },
     );
 
-    act(() => result.current.select("accepted"));
-    expect(result.current.activeId).toBe("accepted");
+    act(() => result.current.select("ada"));
+    expect(result.current.active?.key).toBe("ada");
 
     rerender({ preferred: "pending" });
-    expect(result.current.activeId).toBe("accepted");
+    expect(result.current.active?.key).toBe("ada");
 
     rerender({ preferred: "accepted" });
     rerender({ preferred: "pending" });
-    expect(result.current.activeId).toBe("pending");
+    expect(result.current.active?.key).toBe("can");
   });
 
   it("hands the active conversation to the message form and the mentor's file upload", () => {
     renderHook(() => useMentorMessages("accepted"));
 
-    expect(hooks.useMentorMessageForm).toHaveBeenLastCalledWith("accepted");
+    expect(hooks.useMentorMessageForm).toHaveBeenLastCalledWith(
+      "accepted",
+      "ada",
+    );
     expect(hooks.useRequestFileUpload).toHaveBeenLastCalledWith(
       "accepted",
       UserRole.Mentor,
@@ -211,12 +269,11 @@ describe("useMentorMessages", () => {
   });
 
   it("has no active conversation, meeting or label when there are none", () => {
-    state.requests = [declined];
+    state.requests = [];
     state.userId = null;
 
     const { result } = renderHook(() => useMentorMessages());
 
-    expect(result.current.activeId).toBeNull();
     expect(result.current.active).toBeNull();
     expect(result.current.activeMeeting).toBeNull();
     expect(result.current.meetingLabel).toBeNull();
@@ -226,7 +283,6 @@ describe("useMentorMessages", () => {
   it("labels the active conversation's past meeting as its last one", () => {
     const meeting = menteeMeetingFixture({
       id: "met",
-      organizationId: "org-a",
       mentorId: "mentor-1",
       mentorshipRequestId: "accepted",
       scheduledAt: "2020-01-01T10:00:00Z",
@@ -252,7 +308,7 @@ describe("useMentorMessages", () => {
   it("closes the program thread and announcements when a conversation is picked", () => {
     const { result } = renderHook(() => useMentorMessages());
 
-    act(() => result.current.select("accepted"));
+    act(() => result.current.select("ada"));
 
     expect(threads.close).toHaveBeenCalledTimes(1);
     expect(announcements.close).toHaveBeenCalledTimes(1);
@@ -274,12 +330,12 @@ describe("useMentorMessages", () => {
     const { result } = renderHook(() => useMentorMessages());
     expect(result.current.panelOpen).toBe(false);
 
-    act(() => result.current.select("accepted"));
+    act(() => result.current.select("ada"));
     expect(result.current.panelOpen).toBe(true);
 
     act(() => result.current.backToList());
     expect(result.current.panelOpen).toBe(false);
-    expect(result.current.activeId).toBe("accepted");
+    expect(result.current.active?.key).toBe("ada");
   });
 
   it("shows the thread straight away when a link names one", () => {

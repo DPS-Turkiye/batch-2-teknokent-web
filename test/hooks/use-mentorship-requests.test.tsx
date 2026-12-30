@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  mentorshipRequestsQueryKey,
+  useMarkChatRead,
   useMentorMessageForm,
   useReplyForm,
   useRequestFileUpload,
@@ -15,15 +17,19 @@ import { DocumentKind } from "@/interfaces/startup-document";
 import { ToastTone } from "@/interfaces/toast";
 import { uploadDocument } from "@/lib/client/documents";
 import {
+  markMentorRequestRead,
   postMentorMessage,
   replyToMentorRequest,
   scheduleMeeting,
   type ScheduledMeeting,
 } from "@/lib/client/mentor-requests";
+import { chatMessage, chatThread } from "@test/fixtures/chat-threads";
+import { menteeRequestFixture } from "@test/fixtures/mentee-home";
 import { mentorshipRequest } from "@test/fixtures/mentorship-requests";
 import { createTestQueryClient } from "@test/test-utils";
 
 vi.mock("@/lib/client/mentor-requests", () => ({
+  markMentorRequestRead: vi.fn(),
   postMentorMessage: vi.fn(),
   replyToMentorRequest: vi.fn(),
   scheduleMeeting: vi.fn(),
@@ -74,10 +80,13 @@ describe("useReplyForm", () => {
       }),
     );
     const queryClient = createTestQueryClient();
-    const { result, rerender } = renderHook(({ id }) => useReplyForm(id), {
-      wrapper: wrapperFor(queryClient),
-      initialProps: { id: "request-1" },
-    });
+    const { result, rerender } = renderHook(
+      ({ id }) => useReplyForm(id, false),
+      {
+        wrapper: wrapperFor(queryClient),
+        initialProps: { id: "request-1" },
+      },
+    );
     act(() => {
       result.current.setReply("Birinci konu");
     });
@@ -102,6 +111,7 @@ describe("useReplyForm", () => {
     expect(replyToMentorRequest).toHaveBeenCalledWith({
       id: "request-1",
       message: "Birinci konu",
+      answersQuestion: false,
     });
     expect(result.current.reply).toBe("İkinci konu");
     expect(
@@ -112,7 +122,7 @@ describe("useReplyForm", () => {
   });
 
   it("does nothing when the reply is empty or whitespace", async () => {
-    const { result } = renderHook(() => useReplyForm("request-1"), {
+    const { result } = renderHook(() => useReplyForm("request-1", true), {
       wrapper: wrapperFor(createTestQueryClient()),
     });
 
@@ -132,7 +142,7 @@ describe("useReplyForm", () => {
       mentorshipRequest({ id: "request-1" }),
     );
 
-    const { result } = renderHook(() => useReplyForm("request-1"), {
+    const { result } = renderHook(() => useReplyForm("request-1", true), {
       wrapper: wrapperFor(createTestQueryClient()),
     });
 
@@ -147,6 +157,7 @@ describe("useReplyForm", () => {
     expect(replyToMentorRequest).toHaveBeenCalledWith({
       id: "request-1",
       message: "Merhaba",
+      answersQuestion: true,
     });
     expect(result.current.reply).toBe("");
   });
@@ -154,7 +165,7 @@ describe("useReplyForm", () => {
   it("does not clear the field when sending fails", async () => {
     vi.mocked(replyToMentorRequest).mockRejectedValue(new Error("network"));
 
-    const { result } = renderHook(() => useReplyForm("request-1"), {
+    const { result } = renderHook(() => useReplyForm("request-1", true), {
       wrapper: wrapperFor(createTestQueryClient()),
     });
 
@@ -330,6 +341,35 @@ describe("useMentorMessageForm", () => {
   });
 });
 
+describe("useMarkChatRead", () => {
+  it("refreshes the list even when one of the requests could not be marked", async () => {
+    const unread = (id: string) =>
+      menteeRequestFixture({
+        id,
+        messages: [chatMessage(`${id}-m`, "2026-09-02T09:00:00Z")],
+      });
+    const thread = chatThread(UserRole.Mentee, unread("one"), unread("two"));
+    vi.mocked(markMentorRequestRead).mockImplementation((id) =>
+      id === "one"
+        ? Promise.resolve(unread("one"))
+        : Promise.reject(new Error("offline")),
+    );
+    const queryClient = createTestQueryClient();
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+
+    renderHook(() => useMarkChatRead(thread, UserRole.Mentee), {
+      wrapper: wrapperFor(queryClient),
+    });
+
+    await waitFor(() =>
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: mentorshipRequestsQueryKey(UserRole.Mentee),
+      }),
+    );
+    expect(markMentorRequestRead).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("useRequestFileUpload", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -378,6 +418,7 @@ describe("useRequestFileUpload", () => {
       id: "request-1",
       message: "Dosya paylaşıldı: financial-model.pdf",
       documentId: "document-1",
+      answersQuestion: false,
     });
   });
 

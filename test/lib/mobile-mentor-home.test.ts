@@ -157,7 +157,7 @@ describe("mentorStartupRows", () => {
 
 describe("mentorMessagePreviews", () => {
   it("shows startup conversations with messages and their unread counts", () => {
-    const previews = mentorMessagePreviews([ATLAS, LUMEN], TR, NOW);
+    const previews = mentorMessagePreviews([ATLAS, LUMEN], MENTOR_ID, TR, NOW);
 
     expect(previews).toHaveLength(1);
     expect(previews[0]).toMatchObject({

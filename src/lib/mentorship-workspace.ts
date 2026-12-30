@@ -80,7 +80,11 @@ export function pickRequestMeeting(
   request: MentorshipRequest,
   now = new Date(),
 ) {
-  const related = meetingsForRequest(meetings, request);
+  return pickMeeting(meetingsForRequest(meetings, request), now);
+}
+
+/** The next of these meetings, or the last one once they are all over. */
+export function pickMeeting(related: MeetingItem[], now = new Date()) {
   const open = related.filter((meeting) => !isMeetingEnded(meeting, now));
   if (open.length > 0) {
     const upcoming = pickUpcomingMeetings(open).nextMeeting;
@@ -264,6 +268,10 @@ export function menteeRequestOwnerLabel(request: MentorshipRequest) {
 
 export function mentorRequestMessagesHref(id: string) {
   return `/mentor-dashboard/messages?request=${encodeURIComponent(id)}`;
+}
+
+export function menteeRequestMessagesHref(id: string) {
+  return `/messages?request=${encodeURIComponent(id)}`;
 }
 
 export function mentorshipRequestAllowsMessaging(

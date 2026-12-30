@@ -253,18 +253,36 @@ describe("RequestStatusPage", () => {
     expect(screen.getByText("Toplantı planlandı")).toBeInTheDocument();
   });
 
-  it("shows the mentor conversation thread when accepted", async () => {
-    showRequest({ status: MentorshipRequestStatus.Accepted });
-
-    const user = userEvent.setup();
+  it("links the requester to the chat, whatever the request's status", () => {
+    showRequest({ status: MentorshipRequestStatus.Declined });
     renderWithQueryClient(<RequestStatusPage />);
 
-    expect(screen.getByText("Mentor ile mesajlaş")).toBeInTheDocument();
-    await user.type(
-      screen.getByPlaceholderText("Mesajınızı yazın..."),
-      "Merhaba",
-    );
-    expect(setReply).toHaveBeenCalled();
+    expect(
+      screen.getByRole("link", { name: "Mentor ile mesajlaş" }),
+    ).toHaveAttribute("href", "/messages?request=request-1");
+  });
+
+  it.each([
+    MentorshipRequestStatus.MoreInfoRequested,
+    MentorshipRequestStatus.Accepted,
+  ])("lets a teammate only follow the %s request", (status) => {
+    showRequest({
+      status,
+      requesterId: "teammate-1",
+      mentorMessage: "Kaç kullanıcınız var?",
+    });
+    renderWithQueryClient(<RequestStatusPage />);
+
+    expect(screen.getByText("Leyla Aksoy")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Mentor ile mesajlaş" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Yanıtı Gönder" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Mentorluk dosyası yükle"),
+    ).not.toBeInTheDocument();
   });
 
   it("uploads a mentorship file from the accepted conversation", async () => {

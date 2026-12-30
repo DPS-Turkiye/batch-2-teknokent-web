@@ -23,10 +23,12 @@ import {
   scheduleMeeting,
   withdrawMentorRequest,
   type ChatMessage,
+  type ReplyMessage,
 } from "@/lib/client/mentor-requests";
 import {
   mentorshipUnreadCount,
   sharedFileMessage,
+  type MentorshipThread,
   type MessagingRole,
 } from "@/lib/mentorship-messages";
 import { useToast } from "@/stores/toast-store";
@@ -72,7 +74,7 @@ export function useAlternativeMentors(id: string | null, enabled: boolean) {
 function useReplyToMentorRequest() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (reply: ChatMessage) => replyToMentorRequest(reply),
+    mutationFn: (reply: ReplyMessage) => replyToMentorRequest(reply),
     onSuccess: (request) => {
       queryClient.setQueryData(["mentorship-request", request.id], request);
       return queryClient.invalidateQueries({
@@ -96,28 +98,36 @@ function usePostMentorMessage() {
 }
 
 /**
- * Marks the chat the viewer has on screen as read, which clears its badge everywhere and keeps the unread-message
- * mail from going out. Pass null while no chat is on screen.
+ * Marks the chat the viewer has on screen as read, on each of its requests, which clears its badge everywhere and
+ * keeps the unread-message mail from going out. Pass null while no chat is on screen.
  */
-export function useMarkRequestRead(
-  request: MentorshipRequest | null,
+export function useMarkChatRead(
+  thread: MentorshipThread | null,
   role: MessagingRole,
 ) {
   const queryClient = useQueryClient();
   const { mutate: markRead } = useMutation({
-    mutationFn: (id: string) => markMentorRequestRead(id),
+    mutationFn: (ids: string[]) =>
+      Promise.all(ids.map((id) => markMentorRequestRead(id))),
     onSuccess: (updated) => {
-      queryClient.setQueryData(["mentorship-request", updated.id], updated);
-      void queryClient.invalidateQueries({
-        queryKey: mentorshipRequestsQueryKey(role),
-      });
+      for (const request of updated) {
+        queryClient.setQueryData(["mentorship-request", request.id], request);
+      }
     },
+    // Also when one of them failed: the others were still marked.
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: mentorshipRequestsQueryKey(role),
+      }),
   });
-  const id = request?.id;
-  const unread = request ? mentorshipUnreadCount(request, role) : 0;
+  const unreadCount = thread?.unreadCount ?? 0;
+  const unreadIds = (thread?.requests ?? [])
+    .filter((request) => mentorshipUnreadCount(request, role) > 0)
+    .map((request) => request.id)
+    .join(" ");
   useEffect(() => {
-    if (id && unread > 0) markRead(id);
-  }, [id, unread, markRead]);
+    if (unreadIds) markRead(unreadIds.split(" "));
+  }, [unreadIds, unreadCount, markRead]);
 }
 
 export function useWithdrawMentorRequest(id: string | null) {
@@ -149,7 +159,7 @@ export function useScheduleMeeting(id: string | null) {
   });
 }
 
-/** What is being typed in each chat, by request, so a draft never moves to another chat or topic. */
+/** What is being typed in each chat, so a draft never moves to another one. */
 function useDrafts(id: string | null) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const setDraftOf = (chat: string | null, text: string) => {
@@ -163,13 +173,22 @@ function useDrafts(id: string | null) {
   };
 }
 
-export function useReplyForm(id: string | null) {
+/** The mentee's message on a request, or their answer to the question the mentor asked about it. */
+export function useReplyForm(
+  id: string | null,
+  answersQuestion: boolean,
+  draftKey: string | null = id,
+) {
   const replyMutation = useReplyToMentorRequest();
-  const { draft: reply, setDraft: setReply, clearDraft } = useDrafts(id);
+  const { draft: reply, setDraft: setReply, clearDraft } = useDrafts(draftKey);
 
   const sendReply = async () => {
     if (!id || !reply.trim()) return;
-    await replyMutation.mutateAsync({ id, message: reply.trim() });
+    await replyMutation.mutateAsync({
+      id,
+      message: reply.trim(),
+      answersQuestion,
+    });
     clearDraft();
   };
 
@@ -182,9 +201,16 @@ export function useReplyForm(id: string | null) {
   };
 }
 
-export function useMentorMessageForm(id: string | null) {
+export function useMentorMessageForm(
+  id: string | null,
+  draftKey: string | null = id,
+) {
   const postMessageMutation = usePostMentorMessage();
-  const { draft: message, setDraft: setMessage, clearDraft } = useDrafts(id);
+  const {
+    draft: message,
+    setDraft: setMessage,
+    clearDraft,
+  } = useDrafts(draftKey);
 
   const sendMessage = async () => {
     if (!id || !message.trim()) return;
@@ -213,13 +239,15 @@ export function useRequestFileUpload(
     networkMode: "always",
     mutationFn: async (file: File) => {
       const stored = await uploadDocument(file, DocumentKind.Other);
-      const sendFileMessage =
-        role === UserRole.Mentor ? postMentorMessage : replyToMentorRequest;
-      const request = await sendFileMessage({
+      const message = {
         id: id!,
         message: sharedFileMessage(stored.originalFilename),
         documentId: stored.id,
-      });
+      };
+      const request =
+        role === UserRole.Mentor
+          ? await postMentorMessage(message)
+          : await replyToMentorRequest({ ...message, answersQuestion: false });
       return { request, stored };
     },
     onSuccess: ({ request }) => {

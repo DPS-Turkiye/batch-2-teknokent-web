@@ -19,7 +19,6 @@ import type {
   MentorAvailabilitySlot,
   MentorProfile,
 } from "@/interfaces/mentor";
-import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { UserRole } from "@/interfaces/session";
 import type { StartupContext } from "@/interfaces/startup";
 import { formatSlotDateTime } from "@/lib/format";
@@ -35,6 +34,7 @@ import {
   menteeLoadLabel,
 } from "@/lib/mentor-detail";
 import { mentorFirstName } from "@/lib/mentor-profile-request";
+import { menteeRequestMessagesHref } from "@/lib/mentorship-workspace";
 import { MentorshipWorkspaceTab } from "@/types/mentorship";
 
 const cardClass =
@@ -87,10 +87,9 @@ export function MentorDetailView({
   const experiences = mentor.experiences ?? [];
   const educations = mentor.educations ?? [];
   const programs = mentor.programNames ?? [];
-  const acceptedRequest = mentorshipsQuery.data?.find(
+  const ownRequest = mentorshipsQuery.data?.find(
     (request) =>
-      request.mentorId === mentor.id &&
-      request.status === MentorshipRequestStatus.Accepted,
+      request.mentorId === mentor.id && request.requesterId === session?.userId,
   );
 
   function openRequest() {
@@ -155,9 +154,9 @@ export function MentorDetailView({
           ) : (
             <span />
           )}
-          {acceptedRequest ? (
+          {ownRequest ? (
             <Link
-              href={`/mentor-request/status?request=${encodeURIComponent(acceptedRequest.id)}#messages`}
+              href={menteeRequestMessagesHref(ownRequest.id)}
               title={t("openChat")}
               className={messageButtonClass}
             >

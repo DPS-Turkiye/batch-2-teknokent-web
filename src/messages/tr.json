@@ -1611,12 +1611,6 @@
       "preferredSlots": "Tercih edilen saatler"
     }
   },
-  "conversation": {
-    "empty": "Henüz mesaj yok.",
-    "placeholder": "Mesajınızı yazın...",
-    "sending": "Gönderiliyor...",
-    "send": "Gönder"
-  },
   "documentChecklist": {
     "title": "İstenen belgeler",
     "loading": "İstenen belgeler yükleniyor…",
@@ -1641,7 +1635,7 @@
     "completed": "tamamlanan mentorluk",
     "openChat": "Mesajlaşmayı aç",
     "message": "Mesaj gönder",
-    "messageLocked": "Mesajlaşma, mentor talebinizi kabul ettiğinde açılır.",
+    "messageLocked": "Mesajlaşma, bu mentora talep gönderdiğinde açılır.",
     "whyTitle": "Bu mentor neden sana önerildi?",
     "whyFallback": "{name} uzmanlığı, ihtiyacınla örtüşüyor.",
     "infoTitle": "Mentorluk bilgisi",
@@ -1706,7 +1700,9 @@
     "cancel": "İptal",
     "sending": "Gönderiliyor…",
     "send": "Talebi gönder",
-    "meetingCapFull": "Mentorun seçtiğin zamana denk gelen haftası ya da ayı dolu. Başka bir gün ve saat seç."
+    "meetingCapFull": "Mentorun seçtiğin zamana denk gelen haftası ya da ayı dolu. Başka bir gün ve saat seç.",
+    "startup": "Startup: {name}",
+    "topicPick": "Konu"
   },
   "mentorRequestBlock": {
     "badge": {
@@ -2038,14 +2034,40 @@
     "loading": "Yükleniyor…",
     "noMessages": "Henüz mesaj yok",
     "noMatch": "Aramanla eşleşen konuşma yok.",
-    "locked": "Mesajlaşma, bir mentorluk kabul edildiğinde açılır.",
+    "locked": "Bir mentora talep gönderdiğinde konuşman burada açılır.",
     "pick": "Bir konuşma seçin.",
-    "mentorOf": "{area} Mentoru",
+    "thread": "Mesaj geçmişi",
     "activeMentorship": "Aktif Mentorluk",
-    "emptyThread": "Bu mentorlukta henüz mesaj yok.",
+    "emptyThread": "Bu konuşmada henüz mesaj yok.",
     "placeholder": "Mesaj yaz…",
     "shareFile": "Dosya paylaş",
-    "send": "Gönder"
+    "send": "Gönder",
+    "mentor": "Mentor"
+  },
+  "generalChat": {
+    "event": {
+      "requested": "Yeni talep: {topic} · {date}",
+      "meetingPlanned": "Görüşme planlandı · {date}",
+      "meetingCancelled": "Görüşme iptal edildi · {date}",
+      "accepted": "Talep kabul edildi · {date}",
+      "declined": "Talep reddedildi · {date}",
+      "withdrawn": "Talep geri çekildi · {date}"
+    },
+    "question": "{topic} talebi için soru",
+    "answer": "Yanıtla",
+    "answering": "{topic} talebinin sorusunu yanıtlıyorsun.",
+    "cancelAnswer": "Vazgeç",
+    "planMeeting": "Görüşme planla",
+    "closedForMentee": "Yeni bir talep gönderince tekrar yazabilirsin.",
+    "closedForMentor": "Bu kişi yeni bir talep gönderince tekrar yazabilirsin.",
+    "plan": {
+      "loading": "Yükleniyor…",
+      "unavailableTitle": "Şu an talep gönderemezsin",
+      "unavailableBody": "Bu mentor artık talebine açık değil.",
+      "errorTitle": "Bilgiler yüklenemedi",
+      "errorBody": "Pencereyi kapatıp birazdan tekrar dene.",
+      "close": "Kapat"
+    }
   },
   "programThreads": {
     "label": "Program mesajları",
@@ -3310,7 +3332,7 @@
     "conversations": "Konuşmalar",
     "search": "Mentee veya startup ara",
     "loading": "Yükleniyor...",
-    "noConversations": "Açık bir mentorluk talebi olunca konuşmalar burada görünür.",
+    "noConversations": "Bir mentorluk talebi geldiğinde konuşmalar burada görünür.",
     "noMatch": "Aramanla eşleşen konuşma yok.",
     "noMessageYet": "Henüz mesaj yok",
     "menteeFallback": "Mentee",
@@ -3320,11 +3342,10 @@
     "backToList": "Konuşmalara dön",
     "thread": "Mesaj geçmişi",
     "shareFile": "Dosya paylaş",
-    "planMeeting": "Toplantı planla",
     "relatedMentorship": "İlgili mentorluk · {name}",
     "noMeeting": "Planlanmış görüşme yok",
     "openMentorship": "Mentorluk detayına git →",
-    "noMessages": "Bu mentorlukta henüz mesaj yok.",
+    "noMessages": "Bu konuşmada henüz mesaj yok.",
     "proposeHint": "Farklı bir saat mi önereceksin? Mesajla yazılan saat onaylanamaz; buradan önerirsen girişimci onaylar ve sana bildirim gelir:",
     "proposeLink": "Kendi saatimi öner",
     "placeholder": "Mesaj yaz…",
@@ -6217,7 +6238,6 @@
     },
     "chat": {
       "back": "Mesajlara dön",
-      "topics": "Konular",
       "detail": "Detay",
       "loadError": "Mesajlar yüklenemedi.",
       "notFound": "Konuşma bulunamadı.",
@@ -6232,8 +6252,7 @@
       "send": "Gönder",
       "sharedFile": "Paylaşılan dosya",
       "read": "Okundu",
-      "announcementsReadOnly": "Duyurular yalnızca okunur; koordinatöre Program konuşmasından yazabilirsin.",
-      "closed": "Bu konuşma kapandı; yeni mesaj gönderilemez."
+      "announcementsReadOnly": "Duyurular yalnızca okunur; koordinatöre Program konuşmasından yazabilirsin."
     },
     "calendar": {
       "title": "Takvim",

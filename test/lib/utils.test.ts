@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   calendarDay,
+  chatTimeLabel,
   dayPart,
   distinctBy,
   errorMessage,
@@ -171,5 +172,18 @@ describe("person name search", () => {
 
   it("matches nothing for a blank query", () => {
     expect(matchesPersonName("Çağrı Yılmaz", "   ")).toBe(false);
+  });
+});
+
+describe("chatTimeLabel", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("names the day of a message once it is not from today", () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 30, 12) });
+    const label = (day: Date) => chatTimeLabel(day.toISOString(), "tr");
+
+    expect(label(new Date(2026, 11, 30, 9, 5))).toBe("09:05");
+    expect(label(new Date(2026, 11, 29, 16, 20))).toBe("Dün");
+    expect(label(new Date(2026, 10, 28, 17, 15))).toBe("28 Kas");
   });
 });

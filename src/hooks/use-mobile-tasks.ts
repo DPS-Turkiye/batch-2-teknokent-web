@@ -93,6 +93,7 @@ export function useMobileTasks() {
           phases: process.data?.phases ?? [],
           deadlines: deadlines.data ?? [],
           feedbackMeetings: unratedMeetings,
+          viewerId: session?.userId ?? "",
         },
         new Date(),
         texts,
@@ -103,6 +104,7 @@ export function useMobileTasks() {
       process.data,
       deadlines.data,
       unratedMeetings,
+      session?.userId,
       texts,
     ],
   );

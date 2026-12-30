@@ -63,6 +63,7 @@ beforeEach(() => {
     menteeRequestFixture({
       id: "closed",
       status: MentorshipRequestStatus.Declined,
+      mentorId: "mentor-2",
       mentorName: "Ayşe Kaya",
     }),
   ]);
@@ -85,13 +86,14 @@ beforeEach(() => {
 });
 
 describe("useMobileMessages", () => {
-  it("lists open mentorship threads and program threads together with the unread total", async () => {
+  it("lists mentorship chats, closed ones too, and program threads together with the unread total", async () => {
     const { result } = renderHook(() => useMobileMessages(), { wrapper });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.conversations.map((item) => item.name)).toEqual([
       "Barış Öztürk",
       "METU Stars",
+      "Ayşe Kaya",
     ]);
     expect(result.current.unreadTotal).toBe(3);
     expect(getMentorRequests).toHaveBeenCalledWith(UserRole.Mentee);

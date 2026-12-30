@@ -186,17 +186,22 @@ describe("messagePreviews", () => {
       }),
     ];
 
-    const previews = messagePreviews(requests, TR, NOW);
+    const previews = messagePreviews(requests, "mentee-1", TR, NOW);
 
-    expect(previews.map((preview) => preview.id)).toEqual(["recent", "middle"]);
-    expect(previews[0]).toMatchObject({
+    expect(previews.map((preview) => preview.id)).toEqual([
+      "declined",
+      "recent",
+    ]);
+    expect(previews[1]).toMatchObject({
       name: "Barış Öztürk",
       initials: "BÖ",
       preview: "Yeni dosyayı inceledim",
       time: "Dün",
       href: "/m/messages/mentorship/recent",
     });
-    expect(messagePreviews(requests, EN, NOW)[0]?.time).toBe("Yesterday");
+    expect(messagePreviews(requests, "mentee-1", EN, NOW)[1]?.time).toBe(
+      "Yesterday",
+    );
   });
 
   it("includes a pending request's thread, which can already be written in", () => {
@@ -209,7 +214,9 @@ describe("messagePreviews", () => {
     ];
 
     expect(
-      messagePreviews(requests, TR, NOW).map((preview) => preview.id),
+      messagePreviews(requests, "mentee-1", TR, NOW).map(
+        (preview) => preview.id,
+      ),
     ).toEqual(["pending"]);
   });
 
@@ -218,6 +225,6 @@ describe("messagePreviews", () => {
       menteeRequestFixture({ status: MentorshipRequestStatus.Accepted }),
     ];
 
-    expect(messagePreviews(requests, TR, NOW)).toEqual([]);
+    expect(messagePreviews(requests, "mentee-1", TR, NOW)).toEqual([]);
   });
 });

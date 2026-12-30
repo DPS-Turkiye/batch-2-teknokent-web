@@ -6,6 +6,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
+import { PlanWithMenteeDialog } from "@/components/mentor-dashboard/plan-with-mentee-dialog";
+import { PlanWithMentorDialog } from "@/components/mentors/plan-with-mentor-dialog";
+import {
+  AnsweringNote,
+  ChatEventLine,
+  ChatQuestionHeader,
+} from "@/components/mentorship/chat-entries";
 import {
   MobileErrorState,
   MobileListSkeleton,
@@ -66,10 +73,21 @@ function SharedFile({
   );
 }
 
-function Bubble({ message }: { message: ChatMessage }) {
+function Bubble({
+  message,
+  onAnswer,
+}: {
+  message: ChatMessage;
+  onAnswer: ((requestId: string) => void) | null;
+}) {
   const t = useTranslations("mobile.chat");
   return (
-    <li className={`flex w-full ${message.mine ? "justify-end" : ""}`}>
+    <li
+      className={`flex w-full flex-col ${message.mine ? "items-end" : "items-start"}`}
+    >
+      {message.question ? (
+        <ChatQuestionHeader question={message.question} onAnswer={onAnswer} />
+      ) : null}
       <div
         className={`flex max-w-[278px] flex-col gap-1.5 px-3.5 py-[11px] ${
           message.mine
@@ -112,18 +130,20 @@ export function MobileChatView({
   id: string;
 }) {
   const t = useTranslations("mobile.chat");
-  const tHome = useTranslations("mobile.home");
+  const tChat = useTranslations("generalChat");
   const chat = useMobileChat(kind, id);
   const fileInput = useRef<HTMLInputElement>(null);
-  const bottom = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLInputElement>(null);
+  const page = useRef<HTMLDivElement>(null);
   const lastItemId = chat.items.at(-1)?.id;
 
+  // To the end of the page, not of the messages: the message box would cover the newest one.
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
+    page.current?.scrollIntoView({ block: "end" });
   }, [lastItemId]);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div ref={page} className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-[#f0f2f4] bg-white pt-[calc(4px+env(safe-area-inset-top))] pr-4 pb-2.5 pl-3">
         <Link
           href={chat.backHref}
@@ -155,42 +175,19 @@ export function MobileChatView({
                 {chat.header.subtitle}
               </p>
             </div>
+            {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+            {chat.canPlan ? (
+              <button
+                type="button"
+                onClick={chat.openPlanning}
+                className="min-h-11 shrink-0 rounded-full border border-[#d4d8dd] px-3 text-[12.5px] font-semibold text-[#22262b]"
+              >
+                {tChat("planMeeting")}
+              </button>
+            ) : null}
           </>
         ) : null}
       </header>
-
-      {chat.topics.length > 1 ? (
-        <nav
-          aria-label={t("topics")}
-          className="flex gap-2 overflow-x-auto border-b border-[#f0f2f4] px-4 py-2.5"
-        >
-          {chat.topics.map((topic) => (
-            <Link
-              key={topic.id}
-              href={topic.href}
-              replace
-              aria-current={topic.isCurrent ? "page" : undefined}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] leading-[1.35] font-medium ${
-                topic.isCurrent
-                  ? "bg-[#22262b] text-white"
-                  : "bg-[#f5f6f8] text-[#676e78]"
-              }`}
-            >
-              {topic.topic}
-              {topic.unreadCount > 0 ? (
-                <span
-                  aria-label={tHome("unreadMessages", {
-                    count: topic.unreadCount,
-                  })}
-                  className="rounded-full bg-[var(--mobile-accent)] px-1.5 text-[11px] font-semibold text-white"
-                >
-                  {topic.unreadCount}
-                </span>
-              ) : null}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
 
       {chat.strip ? (
         <div className="flex items-center gap-2.5 bg-[#f5f6f8] px-4 py-2.5 text-[13px] leading-[1.35]">
@@ -232,13 +229,27 @@ export function MobileChatView({
                     {item.label}
                   </span>
                 </li>
+              ) : item.kind === MobileChatItemKind.Event ? (
+                <li key={item.id}>
+                  <ChatEventLine entry={item.entry} />
+                </li>
               ) : (
-                <Bubble key={item.id} message={item} />
+                <Bubble
+                  key={item.id}
+                  message={item}
+                  onAnswer={
+                    chat.canAnswer
+                      ? (requestId) => {
+                          chat.answer.start(requestId);
+                          composer.current?.focus();
+                        }
+                      : null
+                  }
+                />
               ),
             )}
           </ol>
         )}
-        <div ref={bottom} />
       </div>
 
       <form
@@ -255,6 +266,12 @@ export function MobileChatView({
           >
             {t("sendError")}
           </p>
+        ) : null}
+        {chat.answer.question ? (
+          <AnsweringNote
+            question={chat.answer.question}
+            onCancel={chat.answer.cancel}
+          />
         ) : null}
         {chat.canSend ? (
           <div className="flex items-center gap-2.5">
@@ -292,6 +309,7 @@ export function MobileChatView({
             <label className="flex h-[46px] min-w-0 flex-1 items-center rounded-full bg-[#f5f6f8] px-4">
               <span className="sr-only">{t("message")}</span>
               <input
+                ref={composer}
                 value={chat.draft}
                 onChange={(event) => chat.setDraft(event.target.value)}
                 maxLength={MAX_CHAT_MESSAGE_LENGTH}
@@ -319,6 +337,19 @@ export function MobileChatView({
           </p>
         ) : null}
       </form>
+      {chat.planWithMentee ? (
+        <PlanWithMenteeDialog
+          request={chat.planWithMentee}
+          onClose={chat.closePlanning}
+        />
+      ) : null}
+      {chat.planWithMentor ? (
+        <PlanWithMentorDialog
+          mentorId={chat.planWithMentor.mentorId}
+          previous={chat.planWithMentor.previous}
+          onClose={chat.closePlanning}
+        />
+      ) : null}
     </div>
   );
 }

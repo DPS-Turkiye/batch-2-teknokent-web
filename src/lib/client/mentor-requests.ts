@@ -65,11 +65,20 @@ export type ChatMessage = {
   documentId?: string;
 };
 
-export async function replyToMentorRequest(options: ChatMessage) {
+export type ReplyMessage = ChatMessage & {
+  /** Only an answer settles the mentor's question; any other message leaves the request as it is. */
+  answersQuestion: boolean;
+};
+
+export async function replyToMentorRequest(options: ReplyMessage) {
   return requireSuccess(
     await backendHttp.post<MentorshipRequest>(
       requestPath(options.id, "messages"),
-      { message: options.message, documentId: options.documentId },
+      {
+        message: options.message,
+        documentId: options.documentId,
+        answersQuestion: options.answersQuestion,
+      },
     ),
   );
 }

@@ -1,64 +1,46 @@
 "use client";
 
-import { useLocale } from "next-intl";
 import { useMemo, useState } from "react";
 
-import { useTopicLabel } from "@/hooks/use-option-label";
 import type { MentorshipRequest } from "@/interfaces/mentorship-request";
 import {
   mentorshipThreads,
-  topicTabs,
+  threadWithRequest,
   type MessagingRole,
 } from "@/lib/mentorship-messages";
 
 /**
- * The web Mesajlar's mentorship chats: one thread per mentor or startup, and the request whose topic is open.
- * `linkedId` is the request a link names; it opens whenever the link changes.
+ * The web Mesajlar's mentorship chats, one per person, and the open one. `linkedId` is the request a link names; its
+ * chat opens whenever the link changes.
  */
 export function useMentorshipThreads(
   requests: MentorshipRequest[] | undefined,
   role: MessagingRole,
+  viewerId: string,
   linkedId: string | null = null,
 ) {
-  const locale = useLocale();
-  const topicLabel = useTopicLabel();
   const threads = useMemo(
-    () => mentorshipThreads(requests ?? [], role),
-    [requests, role],
+    () => mentorshipThreads(requests ?? [], role, viewerId),
+    [requests, role, viewerId],
   );
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [openedId, setOpenedId] = useState<string | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [openedKey, setOpenedKey] = useState<string | null>(null);
   const [syncedLink, setSyncedLink] = useState(linkedId);
   if (syncedLink !== linkedId) {
     setSyncedLink(linkedId);
-    setSelectedId(null);
+    setSelectedKey(null);
   }
 
-  const open = threads.flatMap((thread) => thread.topics);
-  const byId = (id: string | null) => open.find((request) => request.id === id);
+  const byKey = (key: string | null) =>
+    threads.find((thread) => thread.key === key);
   const active =
-    byId(selectedId) ??
-    byId(linkedId) ??
-    byId(openedId) ??
-    threads[0]?.newest ??
+    byKey(selectedKey) ??
+    threadWithRequest(threads, linkedId) ??
+    byKey(openedKey) ??
+    threads[0] ??
     null;
   // Rows move with every new message. The open chat must not: a reply being typed would go to someone else.
-  if (active && active.id !== openedId) setOpenedId(active.id);
+  if (active && active.key !== openedKey) setOpenedKey(active.key);
 
-  const activeThread =
-    threads.find((thread) => active && thread.topics.includes(active)) ?? null;
-
-  return {
-    active,
-    activeThread,
-    select: setSelectedId,
-    threads,
-    topics:
-      active && activeThread
-        ? topicTabs(activeThread.topics, active.id, role, {
-            locale,
-            topicLabel,
-          })
-        : [],
-  };
+  return { active, select: setSelectedKey, threads };
 }

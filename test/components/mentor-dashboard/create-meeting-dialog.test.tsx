@@ -73,6 +73,14 @@ function previewed(overrides: Partial<MeetingPreview> = {}) {
 const startAt = new Date("2026-09-18T11:00:00");
 
 describe("CreateMeetingDialog", () => {
+  it("asks the calendar's mentor to pick who the meeting is with", () => {
+    renderWithQueryClient(dialog());
+
+    expect(
+      screen.getByRole("heading", { name: "Toplantı hedefi seç" }),
+    ).toBeInTheDocument();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     previewed();
