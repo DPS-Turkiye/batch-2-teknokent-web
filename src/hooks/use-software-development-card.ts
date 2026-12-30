@@ -5,8 +5,8 @@ import { MENTORSHIPS_ACTIVE_HREF } from "@/lib/const";
 import { softwareDevelopmentCard } from "@/lib/startup-process";
 
 /**
- * The "Yazılım geliştirme" card on Süreç. It shares the "Bu hafta" query, so it costs no extra request; the card is
- * null (not shown) while that loads, when it fails, and for a team in no program.
+ * The "Yazılım geliştirme" card on Süreç, for the program the startup chose, as mentorship is. In one program it shares
+ * the "Bu hafta" query; the card is null (not shown) while that loads, when it fails, and for a team in no program.
  */
 export function useSoftwareDevelopmentCard() {
   const { week } = useProgramThisWeek();

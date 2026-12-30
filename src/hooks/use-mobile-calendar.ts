@@ -12,6 +12,7 @@ import { mentorshipRequestsQueryKey } from "@/hooks/use-mentorship-requests";
 import { messagingRoleFor } from "@/hooks/use-mobile-messages";
 import { useMobileTexts } from "@/hooks/use-mobile-texts";
 import { ORGANIZATION_MEMBERS_QUERY_KEY } from "@/hooks/use-organization-members";
+import { useProcessPrograms } from "@/hooks/use-process-programs";
 import { MobileConversationKind } from "@/interfaces/mobile";
 import { UserRole } from "@/interfaces/session";
 import { monthLabel } from "@/lib/calendar";
@@ -67,6 +68,9 @@ export function useMobileCalendar() {
   const events = useMemberProgramEvents(range);
   const role = messagingRoleFor(session?.role);
   const viewerId = session?.userId ?? "";
+  const showProgram =
+    useProcessPrograms({ enabled: session?.role === UserRole.Mentee }).programs
+      .length > 1;
   // Mentors see meetings by startup and topic; without the requests they fall back to the agenda.
   // Mentees only get the chat link of their own requests from them.
   const requests = useQuery({
@@ -80,7 +84,12 @@ export function useMobileCalendar() {
   });
 
   const entries = useMemo(() => {
-    const all = agendaEntries(meetings.data ?? [], events.data ?? [], texts);
+    const all = agendaEntries(
+      meetings.data ?? [],
+      events.data ?? [],
+      texts,
+      showProgram,
+    );
     if (!isMentor) return all;
     return [
       ...mentorAgendaEntries(all, requests.data ?? [], texts),
@@ -99,6 +108,7 @@ export function useMobileCalendar() {
     proposals.data,
     now,
     texts,
+    showProgram,
   ]);
 
   // A link from Home opens that meeting once the meetings have loaded.
@@ -141,7 +151,7 @@ export function useMobileCalendar() {
     detail: open
       ? {
           entry: open,
-          kindLabel: entryKindLabel(open, texts),
+          kindLabel: entryKindLabel(open, texts, showProgram),
           timeLine: entryTimeLine(open, texts),
           timeHint: entryTimeHint(open, now, texts.t),
           link: open.meeting?.meetLink

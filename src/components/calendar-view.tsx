@@ -150,6 +150,7 @@ export function CalendarView() {
                 hours={calendar.hours}
                 entriesByDay={calendar.entriesByDay}
                 allDayByDay={calendar.allDayByDay}
+                showProgram={calendar.showProgram}
                 today={calendar.now}
                 onSelectMeeting={setSelectedMeeting}
                 onSelectProgramEvent={setSelectedProgramEvent}

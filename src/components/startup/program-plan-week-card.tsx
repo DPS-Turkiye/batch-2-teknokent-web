@@ -13,7 +13,13 @@ import { dayRangeLabel } from "@/lib/program-week";
 const LIST_KEYS = ["topics", "activities", "deliverables"] as const;
 
 /** One week as a collapsed card with what was planned for it, in "Geçmiş haftalar" and "Yaklaşan haftalar". */
-export function PlanWeekCard({ week }: { week: ProgramWeekSoFar }) {
+export function PlanWeekCard({
+  week,
+  programId = null,
+}: {
+  week: ProgramWeekSoFar;
+  programId?: string | null;
+}) {
   const t = useTranslations("programPlanWeekCard");
   const tWeek = useTranslations("programThisWeek");
   const locale = useLocale();
@@ -53,7 +59,7 @@ export function PlanWeekCard({ week }: { week: ProgramWeekSoFar }) {
             </div>
           ))}
         </div>
-        <WeekMaterialFiles week={plan.week} />
+        <WeekMaterialFiles week={plan.week} programId={programId} />
       </div>
     </details>
   );

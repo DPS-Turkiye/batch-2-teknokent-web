@@ -24,12 +24,12 @@ export const MY_WEEK_MATERIALS_QUERY_KEY = [
  * Someone outside a program (404/403), or a failed read, simply gets no files: the week cards already report their own
  * state, and a week without files looks the same.
  */
-export function useMyWeekMaterials() {
+export function useMyWeekMaterials(programId: string | null = null) {
   const t = useTranslations("programWeekFiles");
   const { showToast } = useToast();
   const query = useQuery({
-    queryKey: MY_WEEK_MATERIALS_QUERY_KEY,
-    queryFn: getMyWeekMaterials,
+    queryKey: [...MY_WEEK_MATERIALS_QUERY_KEY, programId],
+    queryFn: () => getMyWeekMaterials(programId),
     retry: false,
   });
   const materials = query.data ?? [];
@@ -38,7 +38,7 @@ export function useMyWeekMaterials() {
   async function download(material: ProgramWeekMaterial) {
     setDownloadingId(material.id);
     try {
-      await downloadMyWeekMaterial(material);
+      await downloadMyWeekMaterial(material, programId);
     } catch (error) {
       showToast({
         message: errorMessage(error, t("downloadFailed")),

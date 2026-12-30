@@ -58,17 +58,25 @@ export async function downloadProgramWeekMaterial(
 
 const MINE_URL = "/api/programs/mine/weeks/materials";
 
-/** The files of the weeks of the caller's program that the caller may see (a participant's Süreç). */
-export async function getMyWeekMaterials() {
-  return requireSuccess(await backendHttp.get<ProgramWeekMaterial[]>(MINE_URL));
+/**
+ * The files of the weeks of one of the caller's programs that the caller may see (a participant's Süreç); the program
+ * the startup works in when none is named.
+ */
+export async function getMyWeekMaterials(programId: string | null = null) {
+  return requireSuccess(
+    await backendHttp.get<ProgramWeekMaterial[]>(MINE_URL, {
+      params: { programId: programId ?? undefined },
+    }),
+  );
 }
 
 export async function downloadMyWeekMaterial(
   material: Pick<ProgramWeekMaterial, "id" | "filename">,
+  programId: string | null = null,
 ) {
   await downloadBackendFile(
     `${MINE_URL}/${encodeURIComponent(material.id)}/content`,
-    {},
+    programId ? { programId } : {},
     material.filename,
   );
 }

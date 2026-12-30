@@ -28,6 +28,18 @@ export function programEntryKindLabel(
   }
 }
 
+/** The kind, after the program's name when `showProgram`: for a startup whose calendar mixes several programs. */
+export function programEntryLabel(
+  entry: Pick<MemberProgramEvent, "kind" | "programName">,
+  t: ProgramCalendarT,
+  showProgram: boolean,
+) {
+  const kind = programEntryKindLabel(entry.kind, t);
+  return showProgram && entry.programName
+    ? `${entry.programName} · ${kind}`
+    : kind;
+}
+
 export function isAllDay(entry: { plan: ProgramCalendarPlanItem | null }) {
   return entry.plan?.allDay ?? false;
 }

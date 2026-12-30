@@ -12,10 +12,10 @@ export const PROGRAM_THIS_WEEK_QUERY_KEY = ["program", "this-week"] as const;
  * "Bu hafta" on Süreç. Someone in no program (404) or outside the program (403) gets no card at all; any other
  * failure is shown on the card.
  */
-export function useProgramThisWeek() {
+export function useProgramThisWeek(programId: string | null = null) {
   const query = useQuery({
-    queryKey: PROGRAM_THIS_WEEK_QUERY_KEY,
-    queryFn: getProgramThisWeek,
+    queryKey: [...PROGRAM_THIS_WEEK_QUERY_KEY, programId],
+    queryFn: () => getProgramThisWeek(programId),
     retry: false,
   });
   const outside =

@@ -12,9 +12,16 @@ import { useProgramPastWeeks } from "@/hooks/use-program-past-weeks";
  * "Geçmiş haftalar" under "Bu hafta" on Süreç: the program weeks already behind the participant, newest first, each
  * a collapsed card with what was planned for it. Hidden until there is a past week.
  */
-export function ProgramPastWeeks() {
+export function ProgramPastWeeks({
+  programId = null,
+  programName = null,
+}: {
+  programId?: string | null;
+  /** Named only when the startup is in several programs. */
+  programName?: string | null;
+}) {
   const t = useTranslations("programPastWeeks");
-  const past = useProgramPastWeeks();
+  const past = useProgramPastWeeks(programId);
   const titleId = useId();
   if (past.hidden) return null;
 
@@ -29,7 +36,7 @@ export function ProgramPastWeeks() {
           className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#4a5059]"
         >
           <History aria-hidden className="size-4" />
-          {t("title")}
+          {programName ? `${t("title")} · ${programName}` : t("title")}
         </h2>
         <p className="text-[13px] text-[#676e78]">{t("subtitle")}</p>
       </div>
@@ -41,7 +48,7 @@ export function ProgramPastWeeks() {
         <ul className="space-y-2">
           {past.weeks.map((week) => (
             <li key={week.plan.week}>
-              <PlanWeekCard week={week} />
+              <PlanWeekCard week={week} programId={programId} />
             </li>
           ))}
         </ul>

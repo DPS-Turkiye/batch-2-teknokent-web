@@ -3,6 +3,7 @@
 // TEST UI: placeholder until the design team's screen; replace when it arrives.
 import { CalendarRange } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useId } from "react";
 
 import { ProgramPlanDays } from "@/components/program-plan-days";
 import { WeekMaterialFiles } from "@/components/startup/week-material-files";
@@ -16,23 +17,40 @@ const LIST_KEYS = ["topics", "activities", "deliverables"] as const;
  * "Bu hafta" on Süreç: the program week running today with what the coordinator planned for it, read from the
  * syllabus. Shown to the program's participants only; anyone outside a program sees nothing.
  */
-export function ProgramWeekCard({ className = "" }: { className?: string }) {
+export function ProgramWeekCard({
+  className = "",
+  programId = null,
+  programName = null,
+}: {
+  className?: string;
+  programId?: string | null;
+  /** Named only when the startup is in several programs. */
+  programName?: string | null;
+}) {
   const t = useTranslations("programThisWeek");
   const locale = useLocale();
-  const current = useProgramThisWeek();
+  const current = useProgramThisWeek(programId);
+  const titleId = useId();
+  const eyebrowId = useId();
   if (current.hidden) return null;
 
   const frame = `space-y-3.5 rounded-xl border border-[#e4e7ea] bg-white px-[22px] py-5 ${className}`;
+  const eyebrowText = programName
+    ? `${t("eyebrow")} · ${programName}`
+    : t("eyebrow");
   const eyebrow = (
-    <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#e86f22]">
+    <p
+      id={eyebrowId}
+      className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#e86f22]"
+    >
       <CalendarRange aria-hidden className="size-4" />
-      {t("eyebrow")}
+      {eyebrowText}
     </p>
   );
 
   if (current.isLoading) {
     return (
-      <section aria-label={t("eyebrow")} className={frame}>
+      <section aria-label={eyebrowText} className={frame}>
         {eyebrow}
         <p role="status" className="text-[13px] text-[#858c96]">
           {t("loading")}
@@ -42,7 +60,7 @@ export function ProgramWeekCard({ className = "" }: { className?: string }) {
   }
   if (current.error || !current.week) {
     return (
-      <section aria-label={t("eyebrow")} className={frame}>
+      <section aria-label={eyebrowText} className={frame}>
         {eyebrow}
         <p role="alert" className="text-[13px] text-[#b42318]">
           {t("loadFailed")}
@@ -60,7 +78,10 @@ export function ProgramWeekCard({ className = "" }: { className?: string }) {
   ].filter(Boolean);
 
   return (
-    <section aria-labelledby="program-week-title" className={frame}>
+    <section
+      aria-labelledby={programName ? `${eyebrowId} ${titleId}` : titleId}
+      className={frame}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         {eyebrow}
         {week.week && week.totalWeeks ? (
@@ -77,7 +98,7 @@ export function ProgramWeekCard({ className = "" }: { className?: string }) {
         <>
           <div className="space-y-1">
             <h2
-              id="program-week-title"
+              id={titleId}
               className="text-[17px] font-semibold leading-[25px] text-[#22262b]"
             >
               {week.plan?.title ?? phase?.name}
@@ -104,14 +125,13 @@ export function ProgramWeekCard({ className = "" }: { className?: string }) {
               {t("expectedOutput", { output: phase.expectedOutput })}
             </p>
           ) : null}
-          {week.plan ? <WeekMaterialFiles week={week.plan.week} /> : null}
+          {week.plan ? (
+            <WeekMaterialFiles week={week.plan.week} programId={programId} />
+          ) : null}
         </>
       ) : (
         <>
-          <h2
-            id="program-week-title"
-            className="text-[15px] font-semibold text-[#22262b]"
-          >
+          <h2 id={titleId} className="text-[15px] font-semibold text-[#22262b]">
             {week.programName}
           </h2>
           <p className="text-[13px] text-[#676e78]">

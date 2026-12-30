@@ -8,10 +8,7 @@ import {
   type MemberProgramEvent,
 } from "@/interfaces/coordinator-program";
 import { shortWeekday } from "@/lib/calendar";
-import {
-  programEntryKindLabel,
-  programEntryTime,
-} from "@/lib/program-calendar";
+import { programEntryLabel, programEntryTime } from "@/lib/program-calendar";
 
 const KIND_STYLES: Record<ProgramCalendarEntryKind, string> = {
   [ProgramCalendarEntryKind.Session]:
@@ -37,12 +34,15 @@ export function ProgramDayRow({
   eventsByDay,
   onSelect,
   embedded = false,
+  showProgram = false,
 }: {
   label: string;
   days: Date[];
   eventsByDay: MemberProgramEvent[][];
   onSelect: (event: MemberProgramEvent) => void;
   embedded?: boolean;
+  /** Names each entry's program, for a startup in several. */
+  showProgram?: boolean;
 }) {
   const t = useTranslations("programCalendar");
   const locale = useLocale();
@@ -69,12 +69,12 @@ export function ProgramDayRow({
                       type="button"
                       onClick={() => onSelect(event)}
                       aria-label={t("openDetail", {
-                        title: `${programEntryKindLabel(event.kind, t)}: ${event.title}`,
+                        title: `${programEntryLabel(event, t, showProgram)}: ${event.title}`,
                       })}
                       className={`block w-full overflow-hidden rounded-md border px-1.5 py-1 text-left leading-[14px] ${KIND_STYLES[event.kind]}`}
                     >
                       <span className="block truncate text-[10px]">
-                        {programEntryKindLabel(event.kind, t)}
+                        {programEntryLabel(event, t, showProgram)}
                       </span>
                       <b className="block truncate text-[10.5px] font-semibold">
                         {event.title}

@@ -77,7 +77,8 @@ describe("WeeklyAttendance", () => {
 
       await waitFor(() =>
         expect(
-          queryClient.getQueryState(WEEKLY_ATTENDANCE_QUERY_KEY)?.status,
+          queryClient.getQueryState([...WEEKLY_ATTENDANCE_QUERY_KEY, null])
+            ?.status,
         ).toBe("success"),
       );
       expect(screen.queryByText("Bu haftaki yoklaman")).not.toBeInTheDocument();

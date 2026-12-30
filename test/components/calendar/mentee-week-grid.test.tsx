@@ -19,6 +19,7 @@ function renderGrid(
       hours={HOURS}
       entriesByDay={DAYS.map(() => [])}
       allDayByDay={allDayByDay}
+      showProgram={false}
       today={MONDAY}
       onSelectMeeting={vi.fn()}
       onSelectProgramEvent={vi.fn()}

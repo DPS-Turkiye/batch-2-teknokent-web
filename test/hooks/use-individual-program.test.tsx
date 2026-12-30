@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useIndividualProgram } from "@/hooks/use-individual-program";
+import { ProgramStatus } from "@/interfaces/program";
 import { UserRole } from "@/interfaces/session";
 import { getOrganizationPrograms } from "@/lib/client/programs";
 import { createTestQueryClient } from "@test/test-utils";
@@ -39,6 +40,7 @@ const program = (id: string, individualMentees: boolean) => ({
   name: id,
   coordinatorName: "Elif",
   individualMentees,
+  status: ProgramStatus.Active,
 });
 
 describe("useIndividualProgram", () => {

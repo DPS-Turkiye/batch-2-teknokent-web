@@ -42,12 +42,12 @@ function closedMessageKey(state: AttendanceState) {
  * Süreç: which of this week's sessions the participant's attendance was taken at. Read only: attendance is taken by
  * scanning the session's QR code, or by a coordinator.
  */
-export function useWeeklyAttendance() {
+export function useWeeklyAttendance(programId: string | null = null) {
   const t = useTranslations("weeklyAttendance");
   const locale = useLocale();
   const query = useQuery({
-    queryKey: WEEKLY_ATTENDANCE_QUERY_KEY,
-    queryFn: getMyAttendance,
+    queryKey: [...WEEKLY_ATTENDANCE_QUERY_KEY, programId],
+    queryFn: () => getMyAttendance(programId),
   });
   const status = query.data;
   const weekRange = status ? weekRangeLabel(status, locale) : null;
