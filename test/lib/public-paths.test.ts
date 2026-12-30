@@ -9,6 +9,7 @@ import {
   phoneLoginKeepsNext,
   safeNextPath,
 } from "@/lib/public-paths";
+import { RECORDING_NOTICE_PATH } from "@/lib/recording-notice";
 
 describe("safeNextPath", () => {
   it("keeps an in-app path", () => {
@@ -41,6 +42,13 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/auth/otg/start")).toBe(true);
     expect(isPublicPath("/auth/otg/callback")).toBe(true);
     expect(isPublicPath("/auth/otg/other")).toBe(false);
+  });
+});
+
+describe("the meeting assistant's privacy notice", () => {
+  // Someone without an account has to be able to read it too.
+  it("opens without a sign-in", () => {
+    expect(isPublicPath(RECORDING_NOTICE_PATH)).toBe(true);
   });
 });
 

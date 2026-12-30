@@ -10,6 +10,7 @@ import { RoleAccent } from "@/components/mentorships/role-accent";
 import { AccountTypeProvider } from "@/components/providers/account-type-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { SessionProvider } from "@/components/providers/session-provider";
+import { RecordingConsentHost } from "@/components/recording-consent/recording-consent-host";
 import { ClientTexts } from "@/i18n/client-texts";
 import { getAccountType } from "@/lib/server/account-type";
 
@@ -65,6 +66,7 @@ export default async function RootLayout({
                 {children}
                 <RoleAccent>
                   <DocumentPreviewHost />
+                  <RecordingConsentHost />
                 </RoleAccent>
               </SessionProvider>
               <Toaster />

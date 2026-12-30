@@ -17,6 +17,10 @@ import { MentorshipFormat } from "@/types/mentor-request";
 import { loadingQuery, successQuery } from "@test/mocks/query-results";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
+vi.mock(
+  "@/hooks/use-recording-consent",
+  () => import("@test/mocks/recording-consent"),
+);
 vi.mock("@/components/mentor-dashboard/assign-task-button", () => ({
   AssignTaskButton: ({
     requestId,

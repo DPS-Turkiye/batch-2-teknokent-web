@@ -4,8 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MobileCalendarView } from "@/components/mobile/mobile-calendar-view";
 import type { useMobileCalendar } from "@/hooks/use-mobile-calendar";
+import {
+  RecordingConsentState,
+  type RecordingConsent,
+} from "@/interfaces/recording-consent";
 import { agendaEntries, MobileAgendaKind } from "@/lib/mobile-calendar";
 import { menteeMeetingFixture } from "@test/fixtures/mentee-home";
+import { recordingConsent } from "@test/fixtures/recording-consent";
 import { mobileTexts } from "@test/mobile-texts";
 import { InLocale } from "@test/test-utils";
 
@@ -32,6 +37,17 @@ const selectDay = vi.fn();
 const pick = vi.fn();
 let calendar: Calendar;
 
+const consent = vi.hoisted((): { current: RecordingConsent | null } => ({
+  current: null,
+}));
+vi.mock("@/hooks/use-recording-consent", async () => ({
+  ...(await import("@test/mocks/recording-consent")),
+  useMeetingRecordingConsent: () => ({
+    consent: consent.current,
+    change: () => undefined,
+  }),
+  useWithdrawRecordingConsent: () => ({ isConfirming: false }),
+}));
 vi.mock("@/hooks/use-mobile-calendar", () => ({
   useMobileCalendar: () => calendar,
 }));
@@ -206,6 +222,26 @@ describe("MobileCalendarView", () => {
         name: "Toplantıya katıl",
       }),
     ).toHaveAttribute("href", "https://meet.google.com/abc");
+  });
+
+  it("lets someone see, change and take back their answer about the assistant", () => {
+    consent.current = recordingConsent({
+      state: RecordingConsentState.Agreed,
+      canWithdraw: true,
+    });
+    calendar = calendarState({ detail: detail(false) });
+    render(<MobileCalendarView />);
+    consent.current = null;
+
+    const section = within(screen.getByRole("dialog")).getByRole("region", {
+      name: "Toplantı asistanı onayı",
+    });
+    expect(
+      within(section).getByRole("button", { name: "Yanıtla ya da değiştir" }),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByRole("button", { name: "Onayımı geri al" }),
+    ).toBeInTheDocument();
   });
 
   it("offers only the chat for a meeting that is over", () => {

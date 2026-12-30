@@ -8,7 +8,7 @@ const OVERLAY_CLASS =
   "fixed inset-0 z-[60] flex items-end justify-center bg-[rgba(34,38,43,0.36)]";
 
 const PANEL_CLASS =
-  "flex w-full max-w-[480px] flex-col gap-5 rounded-t-[28px] bg-white px-5 pt-2.5 pb-[calc(34px+env(safe-area-inset-bottom))] shadow-[0px_-8px_40px_0px_rgba(33,38,43,0.16)] outline-none";
+  "flex max-h-[90dvh] w-full max-w-[480px] flex-col gap-5 overflow-y-auto rounded-t-[28px] bg-white px-5 pt-2.5 pb-[calc(34px+env(safe-area-inset-bottom))] shadow-[0px_-8px_40px_0px_rgba(33,38,43,0.16)] outline-none";
 
 export function BottomSheet({
   labelledBy,

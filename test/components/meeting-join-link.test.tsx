@@ -13,7 +13,7 @@ function screenHasRoom(matches: boolean) {
 
 function clickLink(href = HREF, init: MouseEventInit = {}) {
   render(
-    <MeetingJoinLink href={href} className="">
+    <MeetingJoinLink meeting={null} href={href} className="">
       Katıl
     </MeetingJoinLink>,
   );
@@ -74,7 +74,7 @@ describe("MeetingJoinLink", () => {
     const onCard = vi.fn();
     render(
       <div onClick={onCard}>
-        <MeetingJoinLink href={HREF} className="">
+        <MeetingJoinLink meeting={null} href={HREF} className="">
           Katıl
         </MeetingJoinLink>
       </div>,

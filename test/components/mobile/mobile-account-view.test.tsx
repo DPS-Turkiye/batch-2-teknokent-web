@@ -37,6 +37,7 @@ function accountState(overrides: Partial<Account> = {}): Account {
     chip: "Atlas AI · Takım yetkilisi",
     email: "gamze@atlasai.co",
     fullName: "Gamze Kozak",
+    hasGivenConsents: false,
     initials: "GK",
     isSigningOut: false,
     preferences: {
@@ -84,6 +85,19 @@ describe("MobileAccountView", () => {
     expect(
       screen.getByRole("switch", { name: "Görev son tarihi" }),
     ).not.toBeChecked();
+  });
+
+  it("leads to the consents someone gave, so they can be taken back on the phone too", () => {
+    const { rerender } = render(<MobileAccountView />);
+    expect(
+      screen.queryByRole("link", { name: "Toplantı asistanı onaylarım" }),
+    ).not.toBeInTheDocument();
+
+    account = accountState({ hasGivenConsents: true });
+    rerender(<MobileAccountView />);
+    expect(
+      screen.getByRole("link", { name: "Toplantı asistanı onaylarım" }),
+    ).toHaveAttribute("href", "/settings/recording-consents");
   });
 
   it("labels the switches, push row and sign-out in English", () => {

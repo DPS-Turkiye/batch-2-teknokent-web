@@ -29,6 +29,10 @@ const pagesByTab = vi.hoisted(() => ({
 
 const navigation = vi.hoisted(() => ({ search: "" }));
 
+vi.mock(
+  "@/hooks/use-recording-consent",
+  () => import("@test/mocks/recording-consent"),
+);
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(navigation.search),
 }));

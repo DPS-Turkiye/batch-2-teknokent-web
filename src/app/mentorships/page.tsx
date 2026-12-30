@@ -322,6 +322,7 @@ function ActiveTab({ meetings }: { meetings: MeetingItem[] }) {
                 <p className="text-[11px] text-[#858c96]">{t("meetLink")}</p>
                 <MeetLinkDisplay
                   meetLink={meeting?.meetLink}
+                  meeting={meeting}
                   pending={isMeetLinkPending(meeting)}
                   className="mt-1"
                 />

@@ -10,7 +10,9 @@ import { useAppSession } from "@/components/providers/session-provider";
 import { MentorRequestSettingsLink } from "@/components/settings/mentor-request-settings-link";
 import { NotificationPreferencesList } from "@/components/settings/notification-preferences-list";
 import { usePasswordReset } from "@/hooks/use-password-reset";
+import { useGivenRecordingConsents } from "@/hooks/use-recording-consent";
 import { ENGLISH_ENABLED } from "@/lib/i18n";
+import { RECORDING_CONSENTS_PATH } from "@/lib/recording-consent";
 import { roleWorkspace } from "@/lib/role-workspace";
 import { accountDeletionHref } from "@/lib/self-deletion";
 
@@ -67,6 +69,7 @@ export function AccountSettingsDialog({
   const { isSendingReset, sendPasswordReset } = usePasswordReset();
   const { personalInfoHref } = roleWorkspace(session?.role);
   const deletionHref = accountDeletionHref(session);
+  const givenConsents = useGivenRecordingConsents();
   const t = useTranslations("accountDialogs");
 
   return (
@@ -123,6 +126,16 @@ export function AccountSettingsDialog({
         >
           {t("openNotifications")}
         </button>
+      ) : null}
+      {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+      {givenConsents.meetings.length ? (
+        <Link
+          href={RECORDING_CONSENTS_PATH}
+          onClick={onClose}
+          className="mt-3 block text-sm font-semibold text-[#1583d6] hover:underline"
+        >
+          {t("recordingConsents")}
+        </Link>
       ) : null}
       {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
       {deletionHref ? (

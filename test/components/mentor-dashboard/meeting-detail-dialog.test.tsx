@@ -14,6 +14,10 @@ import { getMeetingRoom } from "@/lib/client/meetings";
 import { itemAt } from "@test/fixtures/list-assertions";
 import { renderWithQueryClient } from "@test/test-utils";
 
+vi.mock(
+  "@/hooks/use-recording-consent",
+  () => import("@test/mocks/recording-consent"),
+);
 vi.mock("@/lib/client/meetings", () => ({
   getMeetingRoom: vi.fn(async () => []),
 }));

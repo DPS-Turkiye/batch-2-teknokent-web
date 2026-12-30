@@ -246,6 +246,7 @@ function NextMeetingBanner({
               {meeting.joinHref ? (
                 <MeetingJoinLink
                   href={meeting.joinHref}
+                  meeting={nextMeeting}
                   className="inline-flex min-h-[34px] items-center rounded-full bg-[#26a4ff] px-[14px] text-[12.5px]! font-medium! leading-[18px]! text-white"
                 >
                   {t("join")}

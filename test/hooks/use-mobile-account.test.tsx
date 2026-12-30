@@ -9,7 +9,9 @@ import {
   getNotificationPreferences,
   saveNotificationPreferences,
 } from "@/lib/client/notifications";
+import { getGivenRecordingConsents } from "@/lib/client/recording-consent";
 import { unregisterPushDevice } from "@/lib/push-device";
+import { consentMeeting } from "@test/fixtures/recording-consent";
 import { createTestQueryClient } from "@test/test-utils";
 
 const replace = vi.fn();
@@ -18,6 +20,7 @@ const order: string[] = [];
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 vi.mock("@/components/providers/session-provider", () => ({
+  useAppSession: () => ({ userId: "u1" }),
   useSession: () => ({
     session: {
       userId: "u1",
@@ -37,6 +40,12 @@ vi.mock("@/hooks/use-push-device", () => ({
     isEnabling: false,
     failed: false,
   }),
+}));
+vi.mock("@/lib/client/recording-consent", () => ({
+  answerRecordingConsent: vi.fn(),
+  getGivenRecordingConsents: vi.fn(),
+  getOpenRecordingConsents: vi.fn(),
+  getRecordingConsent: vi.fn(),
 }));
 vi.mock("@/lib/push-device", () => ({ unregisterPushDevice: vi.fn() }));
 vi.mock("@/lib/client/notifications", () => ({
@@ -65,6 +74,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   order.length = 0;
   vi.mocked(getNotificationPreferences).mockResolvedValue(PREFERENCES);
+  vi.mocked(getGivenRecordingConsents).mockResolvedValue([]);
   vi.mocked(unregisterPushDevice).mockImplementation(async () => {
     order.push("unregister");
   });
@@ -82,6 +92,14 @@ describe("useMobileAccount", () => {
       initials: "GK",
       chip: "Atlas AI · Takım yetkilisi",
     });
+  });
+
+  it("knows when there is a consent to the meeting assistant to take back", async () => {
+    vi.mocked(getGivenRecordingConsents).mockResolvedValue([consentMeeting()]);
+    const { result } = renderHook(() => useMobileAccount(), { wrapper });
+
+    expect(result.current.hasGivenConsents).toBe(false);
+    await waitFor(() => expect(result.current.hasGivenConsents).toBe(true));
   });
 
   it("saves a flipped switch with every other choice unchanged", async () => {

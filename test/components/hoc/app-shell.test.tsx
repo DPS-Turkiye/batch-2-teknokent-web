@@ -13,6 +13,10 @@ const mockLogout = vi.fn().mockResolvedValue(undefined);
 
 const mockIndividualProgram = vi.fn();
 
+vi.mock(
+  "@/hooks/use-recording-consent",
+  () => import("@test/mocks/recording-consent"),
+);
 vi.mock("@/hooks/use-notification-preferences", () => ({
   useNotificationPreferences: () => ({
     preferences: null,
