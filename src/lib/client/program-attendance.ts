@@ -27,8 +27,13 @@ function sessionUrl(programId: string, { week, kind }: AttendanceSessionRef) {
   return `${reportUrl(programId)}/sessions/${encodeURIComponent(String(week))}/${encodeURIComponent(kind)}`;
 }
 
-export async function getMyAttendance() {
-  return requireSuccess(await backendHttp.get<AttendanceStatus>(MINE));
+/** Without a program the backend answers for the one the startup works in. */
+export async function getMyAttendance(programId: string | null = null) {
+  return requireSuccess(
+    await backendHttp.get<AttendanceStatus>(MINE, {
+      params: { programId: programId ?? undefined },
+    }),
+  );
 }
 
 /** A link that is not even a token's shape is refused here, like any dead link, without asking the backend. */

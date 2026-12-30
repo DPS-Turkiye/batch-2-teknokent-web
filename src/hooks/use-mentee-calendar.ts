@@ -8,6 +8,7 @@ import { useActionItemsForRequests } from "@/hooks/use-action-items";
 import { useMeetings } from "@/hooks/use-meetings";
 import { useMemberProgramEvents } from "@/hooks/use-member-program-events";
 import { useMentorshipRequests } from "@/hooks/use-mentorship-requests";
+import { useProcessPrograms } from "@/hooks/use-process-programs";
 import { STARTUP_PROCESS_QUERY_KEY } from "@/hooks/use-startup-process";
 import type { MeetingItem } from "@/interfaces/meeting";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
@@ -82,6 +83,7 @@ export function useMenteeCalendar(importedMeetings: MeetingItem[] = []) {
   const days = useMemo(() => weekDays(weekStart, WEEK_DAY_COUNT), [weekStart]);
   const programRange = useMemo(() => programEventRange(days), [days]);
   const programQuery = useMemberProgramEvents(programRange);
+  const showProgram = useProcessPrograms().programs.length > 1;
 
   const meetings = useMemo(() => {
     const byId = new Map<string, MeetingItem>();
@@ -96,7 +98,7 @@ export function useMenteeCalendar(importedMeetings: MeetingItem[] = []) {
 
   const entries = [
     ...meetingEntries(meetings, texts),
-    ...programEntries(programQuery.data ?? [], tProgram),
+    ...programEntries(programQuery.data ?? [], tProgram, showProgram),
     ...deliverableEntries(
       [
         ...actionItems.byRequest.flat(),
@@ -177,6 +179,8 @@ export function useMenteeCalendar(importedMeetings: MeetingItem[] = []) {
         day,
       ),
     ),
+    /** The startup is in several programs, so each program entry says whose it is. */
+    showProgram,
     allDayByDay: programEventsByDay(allDayProgramEvents(visible), days),
     /** The Program tab on a week without any program entry; the grid gives way to a short note. */
     noProgramThisWeek:

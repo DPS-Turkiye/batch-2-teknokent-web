@@ -26,6 +26,7 @@ import { menteeMeetingFixture } from "@test/fixtures/mentee-home";
 import {
   demoDay,
   lessonSession,
+  memberProgramEvent,
   workshopSession,
 } from "@test/fixtures/program-calendar";
 import { mobileTexts } from "@test/mobile-texts";
@@ -137,6 +138,7 @@ describe("agendaEntries for the weekly plan", () => {
     expect(entryKindLabel(entry, mobileTexts())).toBe("Program oturumu");
     const demo = itemAt(agendaEntries([], [demoDay()], mobileTexts()), 0);
     expect(entryKindLabel(demo, mobileTexts())).toBe("Özel gün");
+    expect(entryKindLabel(demo, mobileTexts(), true)).toBe("Build · Özel gün");
     expect(entryKindLabel(itemAt(ENTRIES, 1), mobileTexts())).toBe(
       "Mentorluk görüşmesi",
     );
@@ -147,6 +149,22 @@ describe("agendaEntries for the weekly plan", () => {
 
     expect(entry?.time).toBe("All day");
     expect(entry?.detail).toBe("Program session · Week 4 · Sorunu Doğrula");
+  });
+});
+
+describe("agendaEntries for a startup in several programs", () => {
+  it("says whose each program entry is", () => {
+    const entries = agendaEntries(
+      [],
+      [lessonSession(), memberProgramEvent()],
+      mobileTexts(),
+      true,
+    );
+
+    expect(entries.map((entry) => entry.detail)).toEqual([
+      "Build · Program oturumu · Konuşmacı: Sarper",
+      expect.stringMatching(/^Build · /),
+    ]);
   });
 });
 

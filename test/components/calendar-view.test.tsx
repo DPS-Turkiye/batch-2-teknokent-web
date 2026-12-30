@@ -8,9 +8,13 @@ import { ActionItemStatus } from "@/interfaces/action-item";
 import { MeetingStatus, type MeetingItem } from "@/interfaces/meeting";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import { getActionItems } from "@/lib/client/action-items";
-import { getMemberProgramEvents } from "@/lib/client/programs";
+import {
+  getMemberProgramEvents,
+  getOrganizationPrograms,
+} from "@/lib/client/programs";
 import { getStartupProcess } from "@/lib/client/startup-process";
 import { menteeRequestFixture } from "@test/fixtures/mentee-home";
+import { organizationProgram } from "@test/fixtures/organization-programs";
 import {
   lessonSession,
   workshopSession,
@@ -53,7 +57,10 @@ vi.mock("@/lib/client/action-items", () => {
   };
 });
 vi.mock("@/lib/client/startup-process", () => ({ getStartupProcess: vi.fn() }));
-vi.mock("@/lib/client/programs", () => ({ getMemberProgramEvents: vi.fn() }));
+vi.mock("@/lib/client/programs", () => ({
+  getMemberProgramEvents: vi.fn(),
+  getOrganizationPrograms: vi.fn(),
+}));
 vi.mock("@/components/hoc/app-shell", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
@@ -106,6 +113,10 @@ beforeEach(() => {
   vi.mocked(getActionItems).mockResolvedValue([]);
   vi.mocked(getStartupProcess).mockResolvedValue(startupProcess());
   vi.mocked(getMemberProgramEvents).mockResolvedValue([]);
+  vi.mocked(getOrganizationPrograms).mockResolvedValue({
+    programs: [organizationProgram("program-1", "Build")],
+    activeProgramId: "program-1",
+  });
 });
 
 afterEach(() => {
@@ -211,6 +222,27 @@ describe("CalendarView", () => {
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Kapat" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("names each session's program for a startup in two programs", async () => {
+    vi.setSystemTime(new Date(2026, 10, 18, 9, 0));
+    mockUseMeetings.mockReturnValue(meetingsResult());
+    vi.mocked(getMemberProgramEvents).mockResolvedValue([lessonSession()]);
+    vi.mocked(getOrganizationPrograms).mockResolvedValue({
+      programs: [
+        organizationProgram("program-1", "Build"),
+        organizationProgram("program-2", "Growth"),
+      ],
+      activeProgramId: "program-2",
+    });
+
+    renderWithQueryClient(<CalendarView />);
+
+    expect(
+      await screen.findByRole("button", {
+        name: "Build · Program oturumu: Değer Önerisi ve Market Fit detayını aç",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("keeps program entries to the Program tab and out of Mentorluk", async () => {

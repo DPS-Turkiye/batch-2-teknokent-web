@@ -4,7 +4,7 @@ import { Check, ChevronRight, Code } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 
 import { DangerButton } from "@/components/common/danger-button";
 import { ModalDialog } from "@/components/common/modal-dialog";
@@ -17,6 +17,7 @@ import {
   startupPrimaryActionClass,
 } from "@/components/startup/startup-page-frame";
 import { WeeklyAttendance } from "@/components/startup/weekly-attendance";
+import { useProcessPrograms } from "@/hooks/use-process-programs";
 import { useSoftwareDevelopmentCard } from "@/hooks/use-software-development-card";
 import { useStartupProcess } from "@/hooks/use-startup-process";
 import { ActionItemStatus } from "@/interfaces/action-item";
@@ -445,6 +446,7 @@ export function StartupProcessView({
   const t = useTranslations("startupProcess");
   const locale = useLocale();
   const process = useStartupProcess(focusAssignmentId);
+  const processPrograms = useProcessPrograms();
 
   if (process.isLoading) {
     return (
@@ -471,15 +473,30 @@ export function StartupProcessView({
   return (
     <StartupPageFrame>
       <div className="space-y-5">
-        <div
-          data-slot="this-week"
-          className="flex flex-col gap-4 lg:flex-row lg:items-start"
-        >
-          <ProgramWeekCard className="lg:flex-1" />
-          <WeeklyAttendance />
-        </div>
-        <ProgramUpcomingWeeks />
-        <ProgramPastWeeks />
+        {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+        {processPrograms.isLoading ? (
+          <p role="status" className="text-sm text-[#858c96]">
+            {t("loading")}
+          </p>
+        ) : (
+          processPrograms.programs.map(({ id, name }) => (
+            <Fragment key={id ?? "own"}>
+              <div
+                data-slot="this-week"
+                className="flex flex-col gap-4 lg:flex-row lg:items-start"
+              >
+                <ProgramWeekCard
+                  className="lg:flex-1"
+                  programId={id}
+                  programName={name}
+                />
+                <WeeklyAttendance programId={id} programName={name} />
+              </div>
+              <ProgramUpcomingWeeks programId={id} programName={name} />
+              <ProgramPastWeeks programId={id} programName={name} />
+            </Fragment>
+          ))
+        )}
         <SoftwareDevelopmentCard />
         <section aria-label={t("stages")} className="space-y-3">
           {process.hasPhases ? (

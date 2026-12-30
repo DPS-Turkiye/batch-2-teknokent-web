@@ -12,7 +12,7 @@ import {
 import { didNotTakePlace } from "@/lib/meeting-status";
 import {
   isAllDay,
-  programEntryKindLabel,
+  programEntryLabel,
   programEntryLines,
   type ProgramCalendarT,
 } from "@/lib/program-calendar";
@@ -130,13 +130,15 @@ export function deliverableEntries(
 
 /**
  * The program's events, deadlines, special days and the sessions of weeks that have begun, as the grid draws them:
- * labelled by kind ("Program oturumu") with the title under it.
+ * labelled by kind ("Program oturumu") with the title under it, and by program too when `showProgram`.
  */
 export function programEntries(
   events: MemberProgramEvent[],
   program: ProgramCalendarT,
+  showProgram = false,
 ): CalendarEntry[] {
   return events.map((event) => {
+    const line = programEntryLines(event, program)[0];
     const startsAt = new Date(event.startsAt);
     const minutes = event.endsAt
       ? Math.round(
@@ -146,9 +148,12 @@ export function programEntries(
     return {
       id: `program:${event.id}`,
       kind: CalendarEntryKind.Program,
-      gridLabel: programEntryKindLabel(event.kind, program),
+      gridLabel: programEntryLabel(event, program, showProgram),
       title: event.title,
-      detail: programEntryLines(event, program)[0] ?? event.programName ?? "",
+      detail:
+        showProgram && line && event.programName
+          ? `${event.programName} · ${line}`
+          : (line ?? event.programName ?? ""),
       startsAt,
       durationMinutes: Math.max(minutes, 0),
       allDay: isAllDay(event),
