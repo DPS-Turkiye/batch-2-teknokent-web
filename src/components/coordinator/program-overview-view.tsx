@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { EmptyNote } from "@/components/admin/admin-ui";
 import { ProgramDetailFrame } from "@/components/coordinator/program-detail-frame";
+import { TaskCompletionMeter } from "@/components/coordinator/task-completion-meter";
 import { useProgramNavigation } from "@/hooks/use-program-navigation";
 import { useProgramTeamsQuery } from "@/hooks/use-program-teams";
 import type { CoordinatorProgramDetail } from "@/interfaces/coordinator-program";
@@ -34,6 +35,8 @@ export function ProgramOverviewView({ programId }: { programId: string }) {
             <div className="min-w-0 space-y-5">
               <PhaseCard detail={detail} />
               <HealthCard detail={detail} />
+              {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+              <TaskCard detail={detail} />
               <Actions detail={detail} />
             </div>
             <div className="space-y-5">
@@ -315,6 +318,16 @@ function HealthCard({ detail }: { detail: CoordinatorProgramDetail }) {
           ))}
         </ul>
       ) : null}
+    </Card>
+  );
+}
+
+function TaskCard({ detail }: { detail: CoordinatorProgramDetail }) {
+  const t = useTranslations("taskCompletion");
+  if (!detail.tasks) return null;
+  return (
+    <Card title={t("title")} note={t("programNote")}>
+      <TaskCompletionMeter tasks={detail.tasks} />
     </Card>
   );
 }

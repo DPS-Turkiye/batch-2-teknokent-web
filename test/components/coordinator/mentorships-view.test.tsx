@@ -122,6 +122,28 @@ describe("CoordinatorMentorshipsView", () => {
     ).toHaveAttribute("href", "/coordinator/people/mentor-1");
   });
 
+  it("shows each mentorship's task completion in the row and in the drawer", async () => {
+    vi.mocked(getCoordinatorMentorships).mockResolvedValue([
+      lumen,
+      { ...kavun, tasks: { total: 0, completed: 0, percent: null } },
+    ]);
+    const user = userEvent.setup();
+    renderWithQueryClient(
+      <CoordinatorMentorshipsView initialSelectedId="mentorship-1" />,
+    );
+
+    // Kavun has no task yet, so only Lumen's row names a rate.
+    const rates = await screen.findAllByText(/^Mentor görevleri:/);
+    expect(rates.map((rate) => rate.textContent)).toEqual([
+      "Mentor görevleri: %60",
+    ]);
+    await user.click(await screen.findByRole("tab", { name: /İlerleme/ }));
+    expect(screen.getByText("3 / 5 tamamlandı · %60")).toBeInTheDocument();
+    expect(
+      screen.getByRole("progressbar", { name: "Mentorun verdiği görevler" }),
+    ).toHaveAttribute("aria-valuenow", "60");
+  });
+
   it("lists a team working through an accepted request without a drawer to open", async () => {
     vi.mocked(getCoordinatorMentorships).mockResolvedValue([
       lumen,

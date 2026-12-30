@@ -4,6 +4,7 @@ import type { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import type { ProgramStatus, ProgramType } from "@/interfaces/program";
 import type { ProgramInstitution } from "@/interfaces/program-institution";
 import type { DocumentKind } from "@/interfaces/startup-document";
+import type { TaskCompletion } from "@/interfaces/task-completion";
 
 export enum ProgramLifecycle {
   Draft = "DRAFT",
@@ -186,6 +187,8 @@ export type CoordinatorProgramDetail = {
   syllabus: ProgramSyllabus | null;
   /** Everything Onaylar lists as waiting: applicants, mentor applications, startups and team changes. */
   pendingApprovalCount: number;
+  /** Ended mentorships count too. Absent until the backend sends it. */
+  tasks?: TaskCompletion;
 };
 
 export type UpdateProgramDetailsInput = {

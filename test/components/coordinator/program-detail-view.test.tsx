@@ -162,6 +162,40 @@ describe("coordinator program detail", () => {
     ).toHaveAttribute("href", "/coordinator/programs/program-1/teams");
   });
 
+  it("shows how many of the mentors' tasks are done in the program", async () => {
+    renderWithQueryClient(<ProgramOverviewView programId="program-1" />);
+
+    expect(
+      await screen.findByText("5 / 8 tamamlandı · %62"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("progressbar", { name: "Mentorun verdiği görevler" }),
+    ).toHaveAttribute("aria-valuenow", "62");
+  });
+
+  it("says a program has no tasks yet instead of showing 0%", async () => {
+    vi.mocked(getCoordinatorProgram).mockResolvedValue(
+      coordinatorProgramDetail({
+        tasks: { total: 0, completed: 0, percent: null },
+      }),
+    );
+    renderWithQueryClient(<ProgramOverviewView programId="program-1" />);
+
+    expect(await screen.findByText("Henüz görev yok.")).toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("leaves the task card out while the backend does not send the counts", async () => {
+    const { tasks: _tasks, ...older } = coordinatorProgramDetail();
+    vi.mocked(getCoordinatorProgram).mockResolvedValue(older);
+    renderWithQueryClient(<ProgramOverviewView programId="program-1" />);
+
+    expect(await screen.findByText("Mentorluk sağlığı")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Mentorun verdiği görevler"),
+    ).not.toBeInTheDocument();
+  });
+
   it("reads Genel Bakış in English", async () => {
     renderWithQueryClient(
       <InLocale locale="en">

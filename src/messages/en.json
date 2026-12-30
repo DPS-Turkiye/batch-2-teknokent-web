@@ -7957,5 +7957,13 @@
   },
   "programInstitution": {
     "brand": "Menton · {name}"
+  },
+  "taskCompletion": {
+    "title": "Tasks from the mentor",
+    "done": "{completed} / {total} done · {percent}%",
+    "short": "Mentor tasks: {percent}% done",
+    "empty": "No tasks yet.",
+    "scope": "Counts the tasks the mentor added and the ones from meeting reports. Items the team added itself are not counted.",
+    "programNote": "ended mentorships included"
   }
 }
