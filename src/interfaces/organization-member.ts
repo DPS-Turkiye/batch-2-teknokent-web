@@ -1,9 +1,12 @@
+import type { UserAccountStatus } from "@/interfaces/session";
+
 export type OrganizationMember = {
   id: string;
   /** Null for a mentor of the startup, who never gets a member's e-mail. */
   email: string | null;
   fullName: string;
   role: string;
+  status: UserAccountStatus;
   organizationId?: string;
   /** Null for a personal team (Organization.visibleName), which is never shown as a team. */
   organizationName?: string | null;

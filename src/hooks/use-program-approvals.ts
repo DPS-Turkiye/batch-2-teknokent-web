@@ -24,7 +24,7 @@ export const programApprovalsQueryKey = (programId: string) =>
 const withoutTeamQueryKey = (programId: string) =>
   [...coordinatorProgramQueryKey(programId), "without-team"] as const;
 
-/** Onaylar: applicants, mentors asking to join, later-created startups and leave/removal requests, decided one by one. */
+/** Onaylar: applicants, mentors asking to join, later-created startups and team change requests, decided one by one. */
 export function useProgramApprovals(programId: string) {
   const t = useTranslations("programApprovals");
   const queryClient = useQueryClient();

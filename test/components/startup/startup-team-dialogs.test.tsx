@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   LeaveTeamDialog,
+  MakeLeaderDialog,
   MemberFormDialog,
   RemoveMemberDialog,
 } from "@/components/startup/startup-team-dialogs";
@@ -125,6 +126,41 @@ describe("MemberFormDialog keyboard", () => {
   });
 });
 
+describe("MakeLeaderDialog", () => {
+  const leader = {
+    ask: vi.fn(),
+    canMake: () => true,
+    chosen: memberFixture("cto"),
+    close: vi.fn(),
+    confirm: vi.fn(),
+    isSending: false,
+    needsApproval: true,
+  };
+
+  it("sends the request to the coordinator inside a program", async () => {
+    const user = userEvent.setup();
+    render(<MakeLeaderDialog leader={leader} />);
+
+    expect(
+      screen.getByText("Kerem Aksoy takım lideri olsun mu?"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/koordinatörüne gider/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Talep gönder" }));
+    expect(leader.confirm).toHaveBeenCalled();
+  });
+
+  it("says the lead changes at once outside a program", () => {
+    render(<MakeLeaderDialog leader={{ ...leader, needsApproval: false }} />);
+
+    expect(
+      screen.getByText(/Kerem Aksoy hemen takım lideri olur/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Takım lideri yap" }),
+    ).toBeInTheDocument();
+  });
+});
+
 type Changes = ReturnType<typeof useTeamChanges>;
 
 /** What useTeamChanges returns for a member asked to confirm leaving; every action is a spy. */
@@ -140,6 +176,7 @@ function changes(overrides: Partial<Changes> = {}): Changes {
     confirmingLeave: true,
     inProgram: true,
     isLeaving: false,
+    leaderRequestWaiting: false,
     myChange: null,
     openLeave: vi.fn<Changes["openLeave"]>(),
     refresh: vi.fn<Changes["refresh"]>(),

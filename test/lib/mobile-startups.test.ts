@@ -4,6 +4,7 @@ import { ActionItemStatus } from "@/interfaces/action-item";
 import { MeetingStatus } from "@/interfaces/meeting";
 import { MentorshipRequestStatus } from "@/interfaces/mentorship-request";
 import type { RegularMentorship } from "@/interfaces/regular-mentorship";
+import { UserAccountStatus } from "@/interfaces/session";
 import {
   activeStartupCards,
   pastStartupCards,
@@ -148,12 +149,19 @@ describe("startupDetail", () => {
     programs: [],
     mentorId: "m1",
     members: [
-      { id: "u2", email: "b@x", fullName: "Barış Arslan", role: "MENTEE" },
+      {
+        id: "u2",
+        email: "b@x",
+        fullName: "Barış Arslan",
+        role: "MENTEE",
+        status: UserAccountStatus.Approved,
+      },
       {
         id: "u1",
         email: "g@x",
         fullName: "Gamze Kozak",
         role: "MENTEE",
+        status: UserAccountStatus.Approved,
         jobTitle: "CEO & Co-founder",
         founder: true,
       },

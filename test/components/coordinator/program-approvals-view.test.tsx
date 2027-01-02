@@ -15,6 +15,7 @@ import {
   getProgramApprovals,
 } from "@/lib/client/coordinator-programs";
 import { coordinatorProgramDetail } from "@test/fixtures/coordinator-programs";
+import { leaveRequestOf } from "@test/fixtures/team-changes";
 import { InLocale, renderWithQueryClient } from "@test/test-utils";
 
 vi.mock("next/navigation", () => ({
@@ -226,7 +227,7 @@ describe("ProgramApprovalsView", () => {
     expect(screen.getByText("Startups created later")).toBeInTheDocument();
     expect(screen.getByText("Mentor applications")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Approve" })).toHaveLength(6);
-    expect(screen.getByText("Leaving and removal")).toBeInTheDocument();
+    expect(screen.getByText("Team changes")).toBeInTheDocument();
   });
 });
 
@@ -240,6 +241,28 @@ describe("ProgramApprovalsView team changes", () => {
       coordinatorProgramDetail(),
     );
     vi.mocked(getProgramApprovals).mockResolvedValue(approvals);
+  });
+
+  it("says who should lead, and who asked", async () => {
+    vi.mocked(getProgramApprovals).mockResolvedValue({
+      ...approvals,
+      teamChanges: [
+        leaveRequestOf("cto", {
+          kind: TeamChangeKind.Leader,
+          requestedByName: "Ayşe Demir",
+        }),
+      ],
+    });
+    renderWithQueryClient(<ProgramApprovalsView programId="program-1" />);
+
+    const kerem = (await screen.findByText("Kerem Aksoy")).closest(
+      "li",
+    ) as HTMLElement;
+    expect(
+      within(kerem).getByText(
+        /Ayşe Demir, Döngü takımının yeni lideri olmasını istiyor/,
+      ),
+    ).toBeInTheDocument();
   });
 
   it("lists leave and removal requests and decides them", async () => {

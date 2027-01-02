@@ -1,4 +1,5 @@
 import type { OrganizationMember } from "@/interfaces/organization-member";
+import { UserAccountStatus } from "@/interfaces/session";
 
 export function memberFixture(
   id: string,
@@ -9,6 +10,7 @@ export function memberFixture(
     email: `${id}@dongu.co`,
     fullName: "Kerem Aksoy",
     role: "MENTEE",
+    status: UserAccountStatus.Approved,
     organizationId: "org-1",
     jobTitle: "CTO",
     founder: false,

@@ -9,7 +9,7 @@ import { useAppSession } from "@/components/providers/session-provider";
 import { useOrganizationPrograms } from "@/hooks/use-programs";
 import { useAdoptStartupSession } from "@/hooks/use-startup-membership";
 import type { OrganizationMember } from "@/interfaces/organization-member";
-import type { TeamChange } from "@/interfaces/team-change";
+import { TeamChangeKind, type TeamChange } from "@/interfaces/team-change";
 import { ToastTone } from "@/interfaces/toast";
 import {
   cancelTeamChange,
@@ -54,9 +54,14 @@ export function useTeamChanges(members: OrganizationMember[]) {
   );
   const changeFor = (memberId: string): TeamChange | null =>
     pending.find((change) => change.memberId === memberId) ?? null;
+  const onTheWayOut = (memberId: string) =>
+    pending.some(
+      (change) =>
+        change.memberId === memberId && change.kind !== TeamChangeKind.Leader,
+    );
   // Someone already on the way out cannot take the lead.
   const successors = members.filter(
-    (member) => member.id !== me && !changeFor(member.id),
+    (member) => member.id !== me && !onTheWayOut(member.id),
   );
   const alone = members.every((member) => member.id === me);
   const myChange = me ? changeFor(me) : null;
@@ -102,7 +107,8 @@ export function useTeamChanges(members: OrganizationMember[]) {
   return {
     alone,
     // Outside a program there is no coordinator to ask, so only the leader can leave.
-    canLeave: !myChange && (viewerIsLeader || inProgram),
+    // Someone asked to lead may still leave; the backend then closes the leader request.
+    canLeave: !(me && onTheWayOut(me)) && (viewerIsLeader || inProgram),
     cancel: (requestId: string) => cancel.mutate(requestId),
     cancellingId: cancel.isPending ? cancel.variables : null,
     changeFor,
@@ -113,6 +119,9 @@ export function useTeamChanges(members: OrganizationMember[]) {
     },
     confirmingLeave,
     inProgram,
+    leaderRequestWaiting: pending.some(
+      (change) => change.kind === TeamChangeKind.Leader,
+    ),
     isLeaving: askLeave.isPending || leave.isPending,
     myChange,
     openLeave: () => {

@@ -1,10 +1,14 @@
-import type { TeamChange, TeamHistory } from "@/interfaces/team-change";
+import type {
+  LeaderChangeResult,
+  TeamChange,
+  TeamHistory,
+} from "@/interfaces/team-change";
 import { requireSuccess } from "@/lib/client/api";
 import { backendHttp } from "@/lib/client/backend-http";
 import { sessionAfterTeamChange } from "@/lib/client/organization";
 import { ownOrganizationPath } from "@/lib/client/own-organization";
 
-/** The signed-in member's startup: leave and removal requests waiting for the coordinator. */
+/** The signed-in member's startup: leave, removal and leader requests waiting for the coordinator. */
 export async function getTeamChanges() {
   return requireSuccess(
     await backendHttp.get<TeamChange[]>(
@@ -27,6 +31,17 @@ export async function requestRemoval(memberId: string) {
     await backendHttp.post<TeamChange>(
       await ownOrganizationPath(
         `/members/${encodeURIComponent(memberId)}/removal-request`,
+      ),
+    ),
+  );
+}
+
+/** The leader hands the lead to a member, once the coordinator approves, and stays in the team. */
+export async function makeTeamLeader(memberId: string) {
+  return requireSuccess(
+    await backendHttp.post<LeaderChangeResult>(
+      await ownOrganizationPath(
+        `/members/${encodeURIComponent(memberId)}/leader`,
       ),
     ),
   );

@@ -10,9 +10,11 @@ import {
 } from "@/components/startup/startup-page-frame";
 import {
   LeaveTeamDialog,
+  MakeLeaderDialog,
   MemberFormDialog,
   RemoveMemberDialog,
 } from "@/components/startup/startup-team-dialogs";
+import { useMakeLeader } from "@/hooks/use-make-leader";
 import { usePendingMembers } from "@/hooks/use-pending-members";
 import { useStartupTeam } from "@/hooks/use-startup-team";
 import { useTeamChanges } from "@/hooks/use-team-changes";
@@ -22,6 +24,11 @@ import { formatShortDate, initials } from "@/lib/utils";
 
 const chipClass =
   "rounded-full px-2.5 py-1 text-[11.5px] font-medium leading-[17px]";
+const PENDING_LABEL = {
+  [TeamChangeKind.Leave]: "changes.leavePending",
+  [TeamChangeKind.Remove]: "changes.removalPending",
+  [TeamChangeKind.Leader]: "makeLeader.pending",
+} as const;
 const rowLinkClass = "text-xs font-medium leading-[18px] hover:underline";
 
 export function StartupTeamView() {
@@ -30,6 +37,7 @@ export function StartupTeamView() {
   const team = useStartupTeam();
   const pendingMembers = usePendingMembers();
   const changes = useTeamChanges(team.members);
+  const leader = useMakeLeader(changes);
 
   const addAction = (
     <button
@@ -161,9 +169,7 @@ export function StartupTeamView() {
                       <span
                         className={`${chipClass} bg-[#fff8e6] text-[#8a5a00]`}
                       >
-                        {change.kind === TeamChangeKind.Leave
-                          ? t("changes.leavePending")
-                          : t("changes.removalPending")}
+                        {t(PENDING_LABEL[change.kind])}
                       </span>
                     ) : null}
                     {change && changes.requestedByMe(change) ? (
@@ -174,6 +180,19 @@ export function StartupTeamView() {
                         className={`${rowLinkClass} text-[#676e78] disabled:opacity-60`}
                       >
                         {t("changes.withdraw")}
+                      </button>
+                    ) : null}
+                    {/* TEST UI: placeholder until the design team's screen; replace when it arrives. */}
+                    {leader.canMake(member) ? (
+                      <button
+                        type="button"
+                        onClick={() => leader.ask(member)}
+                        aria-label={t("makeLeader.actionLabel", {
+                          name: member.fullName,
+                        })}
+                        className={`${rowLinkClass} text-[#676e78]`}
+                      >
+                        {t("makeLeader.action")}
                       </button>
                     ) : null}
                     {!change && team.canRemove(member) ? (
@@ -265,6 +284,7 @@ export function StartupTeamView() {
 
       <MemberFormDialog team={team} />
       <LeaveTeamDialog changes={changes} />
+      <MakeLeaderDialog leader={leader} />
       <RemoveMemberDialog
         asRequest={team.removalNeedsApproval}
         isRemoving={team.isRemoving}

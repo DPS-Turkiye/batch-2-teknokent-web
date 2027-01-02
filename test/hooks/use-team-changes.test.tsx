@@ -8,6 +8,7 @@ import { useAppSession } from "@/components/providers/session-provider";
 import { useOrganizationPrograms } from "@/hooks/use-programs";
 import { useAdoptStartupSession } from "@/hooks/use-startup-membership";
 import { useTeamChanges } from "@/hooks/use-team-changes";
+import { TeamChangeKind } from "@/interfaces/team-change";
 import {
   getTeamChanges,
   leaveTeam,
@@ -116,6 +117,34 @@ describe("useTeamChanges", () => {
 
     await waitFor(() => expect(result.current.myChange?.id).toBe("tc-cto"));
     expect(result.current.canLeave).toBe(false);
+  });
+
+  it("lets the person asked to lead still leave, and the leader still pick them", async () => {
+    setup("cto");
+    vi.mocked(getTeamChanges).mockResolvedValue([
+      leaveRequestOf("cto", {
+        kind: TeamChangeKind.Leader,
+        requestedById: "founder",
+      }),
+    ]);
+    const { result } = renderHook(
+      () => useTeamChanges([founder, cto, designer]),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.leaderRequestWaiting).toBe(true));
+    expect(result.current.canLeave).toBe(true);
+
+    setup("founder");
+    const { result: leader } = renderHook(
+      () => useTeamChanges([founder, cto, designer]),
+      { wrapper },
+    );
+    await waitFor(() => expect(leader.current.leaderRequestWaiting).toBe(true));
+    expect(leader.current.successors.map((member) => member.id)).toEqual([
+      "cto",
+      "designer",
+    ]);
   });
 
   it("offers only members who are staying as the next leader", async () => {

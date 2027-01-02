@@ -1,9 +1,10 @@
 import type { UserAccountStatus } from "@/interfaces/session";
 
-/** A member asking to leave, or the team leader asking to remove a member. */
+/** A member asking to leave, or the team leader asking to remove a member or to make them the new leader. */
 export enum TeamChangeKind {
   Leave = "LEAVE",
   Remove = "REMOVE",
+  Leader = "LEADER",
 }
 
 /** PENDING until the program's coordinator decides; CANCELLED when withdrawn. */
@@ -33,6 +34,11 @@ export interface TeamChange {
   requestedById: string;
   requestedByName: string;
   createdAt: string;
+}
+
+/** What "Takım lideri yap" did: false when the startup is in no program, so the lead changed at once. */
+export interface LeaderChangeResult {
+  waitingForApproval: boolean;
 }
 
 /** One stay in a startup; leftAt is null for the current one. */

@@ -7,6 +7,7 @@ import { fieldClass, labelClass } from "@/components/common/form-field";
 import { ModalDialog } from "@/components/common/modal-dialog";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { SecondaryButton } from "@/components/common/secondary-button";
+import type { useMakeLeader } from "@/hooks/use-make-leader";
 import type { useStartupTeam } from "@/hooks/use-startup-team";
 import type { useTeamChanges } from "@/hooks/use-team-changes";
 import type { OrganizationMember } from "@/interfaces/organization-member";
@@ -114,6 +115,42 @@ export function RemoveMemberDialog({
               ? t("changes.sendRequest")
               : t("remove")}
         </DangerButton>
+      </div>
+    </ModalDialog>
+  );
+}
+
+// TEST UI: placeholder until the design team's screen; replace when it arrives.
+export function MakeLeaderDialog({
+  leader,
+}: {
+  leader: ReturnType<typeof useMakeLeader>;
+}) {
+  const t = useTranslations("startupTeam");
+  if (!leader.chosen) return null;
+  const name = leader.chosen.fullName;
+  return (
+    <ModalDialog labelledBy="make-leader-title" onClose={leader.close}>
+      <h2 id="make-leader-title" className="text-base font-semibold">
+        {t("makeLeader.title", { name })}
+      </h2>
+      <p className="text-sm text-[#676e78]">
+        {t(
+          leader.needsApproval ? "makeLeader.requestBody" : "makeLeader.body",
+          {
+            name,
+          },
+        )}
+      </p>
+      <div className="flex justify-end gap-2">
+        <SecondaryButton onClick={leader.close}>{t("cancel")}</SecondaryButton>
+        <PrimaryButton disabled={leader.isSending} onClick={leader.confirm}>
+          {leader.isSending
+            ? t("changes.sending")
+            : leader.needsApproval
+              ? t("changes.sendRequest")
+              : t("makeLeader.action")}
+        </PrimaryButton>
       </div>
     </ModalDialog>
   );

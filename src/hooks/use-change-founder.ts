@@ -23,7 +23,7 @@ export const founderChangeQueryKey = (organizationId: string) =>
   ["founder-change", organizationId] as const;
 
 /** Every person's profile summary: both founders' "Kurucu" badge changes. */
-const PERSON_SUMMARIES_KEY = ["person-summary"] as const;
+export const PERSON_SUMMARIES_KEY = ["person-summary"] as const;
 
 export type FounderChange = ReturnType<typeof useChangeFounder>;
 

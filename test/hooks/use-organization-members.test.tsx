@@ -9,6 +9,7 @@ import {
   useOrganizationMembers,
   useViewerIsFounder,
 } from "@/hooks/use-organization-members";
+import { UserAccountStatus } from "@/interfaces/session";
 import {
   addOrganizationMember,
   getOrganizationMembers,
@@ -46,6 +47,7 @@ describe("organization members hooks", () => {
         email: "ekip@greenloop.demo",
         fullName: "Ekip Üyesi",
         role: "MENTEE",
+        status: UserAccountStatus.Approved,
         organizationId: "org-1",
         organizationName: "GreenLoop",
       },
@@ -67,6 +69,7 @@ describe("organization members hooks", () => {
       email: "yeni@greenloop.demo",
       fullName: "Yeni Üye",
       role: "MENTEE",
+      status: UserAccountStatus.Approved,
     });
     const queryClient = createTestQueryClient();
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");

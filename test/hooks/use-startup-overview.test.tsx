@@ -94,6 +94,7 @@ describe("useStartupOverview", () => {
         email: "gulse@dongu.app",
         fullName: "Gülse Buran",
         role: "MENTEE",
+        status: UserAccountStatus.Approved,
         founder: true,
       },
       {
@@ -101,6 +102,7 @@ describe("useStartupOverview", () => {
         email: "sude@dongu.app",
         fullName: "Sude Arya",
         role: "MENTEE",
+        status: UserAccountStatus.Approved,
       },
     ]);
     vi.mocked(getStartupDocuments).mockResolvedValue([

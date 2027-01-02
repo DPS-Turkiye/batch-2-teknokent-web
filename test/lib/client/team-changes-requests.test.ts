@@ -7,6 +7,7 @@ import {
   getTeamChanges,
   getTeamHistory,
   leaveTeam,
+  makeTeamLeader,
   requestLeave,
   requestRemoval,
 } from "@/lib/client/team-changes";
@@ -45,6 +46,12 @@ const calls: ClientCall[] = [
     call: () => requestRemoval("mem/1"),
     method: "post",
     args: ["/api/organizations/org%2F1/members/mem%2F1/removal-request"],
+  },
+  {
+    title: "makeTeamLeader posts for the encoded member",
+    call: () => makeTeamLeader("mem/1"),
+    method: "post",
+    args: ["/api/organizations/org%2F1/members/mem%2F1/leader"],
   },
   {
     title: "cancelTeamChange posts to the encoded request's cancel action",

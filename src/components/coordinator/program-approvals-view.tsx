@@ -17,6 +17,12 @@ import { TeamChangeKind } from "@/interfaces/team-change";
 import { ProgramTab } from "@/lib/coordinator-program-detail";
 import { formatLongDate, initials } from "@/lib/utils";
 
+const TEAM_CHANGE_TEXT = {
+  [TeamChangeKind.Leave]: "wantsToLeave",
+  [TeamChangeKind.Remove]: "removalAsked",
+  [TeamChangeKind.Leader]: "leaderAsked",
+} as const;
+
 export function ProgramApprovalsView({ programId }: { programId: string }) {
   return (
     <ProgramDetailFrame programId={programId} tab={ProgramTab.Approvals}>
@@ -135,15 +141,10 @@ function ApprovalsBody({ programId }: { programId: string }) {
               key={change.id}
               name={change.memberName}
               lines={[
-                t(
-                  change.kind === TeamChangeKind.Leave
-                    ? "wantsToLeave"
-                    : "removalAsked",
-                  {
-                    startup: change.organizationName,
-                    leader: change.requestedByName,
-                  },
-                ),
+                t(TEAM_CHANGE_TEXT[change.kind], {
+                  startup: change.organizationName,
+                  leader: change.requestedByName,
+                }),
                 formatLongDate(change.createdAt, locale),
               ]}
               action={actions(change.id, approvals.decideTeamChange)}

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StartupTeamView } from "@/components/startup/startup-team-view";
+import { useMakeLeader } from "@/hooks/use-make-leader";
 import { usePendingMembers } from "@/hooks/use-pending-members";
 import { useStartupTeam } from "@/hooks/use-startup-team";
 import { useTeamChanges } from "@/hooks/use-team-changes";
@@ -37,6 +38,7 @@ vi.mock("@/components/startup/startup-invite-code", () => ({
   StartupInviteCode: () => <section>Davet kodu</section>,
 }));
 vi.mock("@/hooks/use-pending-members", () => ({ usePendingMembers: vi.fn() }));
+vi.mock("@/hooks/use-make-leader", () => ({ useMakeLeader: vi.fn() }));
 vi.mock("@/hooks/use-team-changes", () => ({ useTeamChanges: vi.fn() }));
 
 const pendingEce = {
@@ -72,6 +74,7 @@ function changesState(overrides: Partial<Changes> = {}): Changes {
     confirmingLeave: false,
     inProgram: true,
     isLeaving: false,
+    leaderRequestWaiting: false,
     myChange: null,
     openLeave: vi.fn(),
     refresh: vi.fn(),
@@ -83,6 +86,23 @@ function changesState(overrides: Partial<Changes> = {}): Changes {
     ...overrides,
   };
   vi.mocked(useTeamChanges).mockReturnValue(value);
+  return value;
+}
+
+type Leader = ReturnType<typeof useMakeLeader>;
+
+function leaderState(overrides: Partial<Leader> = {}): Leader {
+  const value: Leader = {
+    ask: vi.fn(),
+    canMake: () => false,
+    chosen: null,
+    close: vi.fn(),
+    confirm: vi.fn(),
+    isSending: false,
+    needsApproval: true,
+    ...overrides,
+  };
+  vi.mocked(useMakeLeader).mockReturnValue(value);
   return value;
 }
 
@@ -143,6 +163,7 @@ describe("StartupTeamView", () => {
     vi.clearAllMocks();
     pendingState();
     changesState();
+    leaderState();
   });
 
   it("shows the invite code to the founder, who is the only one allowed it", () => {
@@ -316,6 +337,28 @@ describe("StartupTeamView", () => {
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Talebi geri al" }));
     expect(changes.cancel).toHaveBeenCalledWith("tc-1");
+  });
+
+  it("offers the lead only for members who can take it, and marks a waiting request", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useStartupTeam).mockReturnValue(state());
+    const leader = leaderState({ canMake: (member) => member.id === "cto" });
+    const { unmount } = renderWithQueryClient(<StartupTeamView />);
+
+    expect(
+      screen.queryByRole("button", { name: "Gülse Buran takım lideri yap" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Kerem Aksoy takım lideri yap" }),
+    );
+    expect(leader.ask).toHaveBeenCalledWith(cto);
+    unmount();
+
+    leaderState();
+    const waiting = teamChange({ kind: TeamChangeKind.Leader });
+    changesState({ changeFor: (id) => (id === "cto" ? waiting : null) });
+    renderWithQueryClient(<StartupTeamView />);
+    expect(screen.getByText("Liderlik onayı bekliyor")).toBeInTheDocument();
   });
 
   it("asks the coordinator instead of removing at once inside a program", () => {

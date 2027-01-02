@@ -2332,6 +2332,17 @@
       "cancelFailed": "Talep geri alınamadı.",
       "left": "Takımdan ayrıldın.",
       "leaveFailed": "Takımdan ayrılınamadı."
+    },
+    "makeLeader": {
+      "action": "Takım lideri yap",
+      "actionLabel": "{name} takım lideri yap",
+      "title": "{name} takım lideri olsun mu?",
+      "requestBody": "Talep programın koordinatörüne gider. Onaylanana kadar takım lideri sen kalırsın ve talebi geri alabilirsin. Onaylanınca takımı {name} yönetir, sen üye olarak takımda kalırsın.",
+      "body": "{name} hemen takım lideri olur ve takımı yönetir. Sen üye olarak takımda kalırsın; liderliği tekrar yalnızca {name} sana verebilir.",
+      "pending": "Liderlik onayı bekliyor",
+      "requested": "Takım lideri talebi koordinatöre gönderildi.",
+      "changed": "Yeni takım lideri: {name}.",
+      "failed": "Takım lideri değiştirilemedi."
     }
   },
   "documentKinds": {
@@ -6811,11 +6822,12 @@
     "withoutTeamHint": "Onaylanmış ama henüz bir startup oluşturmamış ya da bir takıma katılmamış kişiler.",
     "withoutTeamEmpty": "Takımı olmayan kimse yok.",
     "withoutTeamNoMatch": "Bu adla eşleşen takımsız kişi yok.",
-    "teamChangesTitle": "Takımdan ayrılma ve çıkarma",
-    "teamChangesHint": "Ayrılmak isteyen üyeler ve takım liderlerinin çıkarmak istediği kişiler. Onaylanınca kişi takımsız olarak programda kalır.",
+    "teamChangesTitle": "Takım değişiklikleri",
+    "teamChangesHint": "Ayrılmak isteyen üyeler, takım liderlerinin çıkarmak istediği kişiler ve takım lideri talepleri. Ayrılan ya da çıkarılan kişi takımsız olarak programda kalır; lider değişince eski lider takımda üye olarak kalır.",
     "teamChangesEmpty": "Bekleyen talep yok.",
     "wantsToLeave": "{startup} takımından ayrılmak istiyor",
-    "removalAsked": "{leader}, {startup} takımından çıkarılmasını istiyor"
+    "removalAsked": "{leader}, {startup} takımından çıkarılmasını istiyor",
+    "leaderAsked": "{leader}, {startup} takımının yeni lideri olmasını istiyor"
   },
   "programAssignments": {
     "title": "Ödevler",
