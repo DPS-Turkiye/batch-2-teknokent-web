@@ -2333,10 +2333,10 @@
     },
     "makeLeader": {
       "action": "Make team leader",
-      "actionLabel": "Make {name} the team leader",
+      "actionLabel": "Make team leader: {name}",
       "title": "Make {name} the team leader?",
       "requestBody": "The request goes to the program's coordinator. You stay the team leader until it is approved and can withdraw it meanwhile. Once approved, {name} leads the team and you stay in it as a member.",
-      "body": "{name} becomes the team leader right away and leads the team. You stay in the team as a member; only {name} can hand the lead back to you.",
+      "body": "{name} becomes the team leader right away and leads the team. You stay in the team as a member; {name} can hand the lead back to you later.",
       "pending": "Leader approval waiting",
       "requested": "Your team leader request was sent to the coordinator.",
       "changed": "New team leader: {name}.",

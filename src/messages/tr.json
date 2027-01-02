@@ -2335,10 +2335,10 @@
     },
     "makeLeader": {
       "action": "Takım lideri yap",
-      "actionLabel": "{name} takım lideri yap",
+      "actionLabel": "Takım lideri yap: {name}",
       "title": "{name} takım lideri olsun mu?",
       "requestBody": "Talep programın koordinatörüne gider. Onaylanana kadar takım lideri sen kalırsın ve talebi geri alabilirsin. Onaylanınca takımı {name} yönetir, sen üye olarak takımda kalırsın.",
-      "body": "{name} hemen takım lideri olur ve takımı yönetir. Sen üye olarak takımda kalırsın; liderliği tekrar yalnızca {name} sana verebilir.",
+      "body": "{name} hemen takım lideri olur ve takımı yönetir. Sen üye olarak takımda kalırsın; istersen {name} liderliği sana geri verebilir.",
       "pending": "Liderlik onayı bekliyor",
       "requested": "Takım lideri talebi koordinatöre gönderildi.",
       "changed": "Yeni takım lideri: {name}.",

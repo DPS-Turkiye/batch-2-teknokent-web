@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@/components/common/toaster";
 import { useAppSession } from "@/components/providers/session-provider";
 import { useMakeLeader } from "@/hooks/use-make-leader";
+import { useOrganizationPrograms } from "@/hooks/use-programs";
 import type { useTeamChanges } from "@/hooks/use-team-changes";
 import { Edition } from "@/interfaces/edition";
 import { UserAccountStatus } from "@/interfaces/session";
@@ -13,11 +14,13 @@ import { makeTeamLeader } from "@/lib/client/team-changes";
 import { appSession } from "@test/fixtures/session";
 import { memberFixture } from "@test/fixtures/startup-team";
 import { leaveRequestOf } from "@test/fixtures/team-changes";
+import { loadingQuery, successQuery } from "@test/mocks/query-results";
 import { createTestQueryClient } from "@test/test-utils";
 
 vi.mock("@/components/providers/session-provider", () => ({
   useAppSession: vi.fn(),
 }));
+vi.mock("@/hooks/use-programs", () => ({ useOrganizationPrograms: vi.fn() }));
 vi.mock("@/lib/client/team-changes", () => ({ makeTeamLeader: vi.fn() }));
 
 type Changes = ReturnType<typeof useTeamChanges>;
@@ -68,6 +71,9 @@ describe("useMakeLeader", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useAppSession).mockReturnValue(appSession({ userId: "founder" }));
+    vi.mocked(useOrganizationPrograms).mockReturnValue(
+      successQuery({ programs: [], activeProgramId: null }),
+    );
   });
 
   it("offers an approved member to the leader only", () => {
@@ -88,6 +94,11 @@ describe("useMakeLeader", () => {
     expect(render({ leaderRequestWaiting: true }).current.canMake(cto)).toBe(
       false,
     );
+  });
+
+  it("waits until it knows whether the startup is in a program", () => {
+    vi.mocked(useOrganizationPrograms).mockReturnValue(loadingQuery());
+    expect(render().current.canMake(cto)).toBe(false);
   });
 
   it("is off in the ODTÜ edition", () => {

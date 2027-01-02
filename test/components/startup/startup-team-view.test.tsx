@@ -346,10 +346,10 @@ describe("StartupTeamView", () => {
     const { unmount } = renderWithQueryClient(<StartupTeamView />);
 
     expect(
-      screen.queryByRole("button", { name: "Gülse Buran takım lideri yap" }),
+      screen.queryByRole("button", { name: "Takım lideri yap: Gülse Buran" }),
     ).not.toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", { name: "Kerem Aksoy takım lideri yap" }),
+      screen.getByRole("button", { name: "Takım lideri yap: Kerem Aksoy" }),
     );
     expect(leader.ask).toHaveBeenCalledWith(cto);
     unmount();
